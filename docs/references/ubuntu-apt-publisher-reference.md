@@ -1,4 +1,4 @@
-# Moving an Ubuntu Package From a PPA to OBS
+# Moving an Ubuntu Package from a PPA to OBS
 
 Changing the publisher from Launchpad to the Open Build Service (OBS) should leave users on APT with the same binary package name and a normal upgrade path. The package repository owns its release commands, supported Ubuntu series and architectures, archive address, signing-key fingerprint, and installation instructions. A tracking issue is not evidence that an archive exists or a package has shipped.
 
