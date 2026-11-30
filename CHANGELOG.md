@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.24.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1750) - 2026-11-30
+
 ### Changed
 
 - Test authoring guidance makes it easier to choose between a table for one behavioral rule and named tests for distinct causes or outcomes.
