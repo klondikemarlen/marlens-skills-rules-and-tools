@@ -105,15 +105,18 @@ Use a fixture where a comparable sibling controller loads a record through a pri
 | An authorized recovery action uses `loadArchivedRecord(recordId)`; ordinary actions keep using `loadRecord(recordId)` and cannot see archived records. | `PASS`: the separate path preserves an actual visibility contract rather than optimizing a shared one. Check how the action enforces recovery permission. |
 | An ordinary policy-scoped `index()` supplies filtering, projection, and pagination to its collection query. | No record-loader finding: similar ORM syntax does not establish the same responsibility or require a loader. |
 
-### Cross-Resource Action and Own-Resource Controller
+### Domain Paths at Dependency Use Sites
 
-Give the fixture an existing root service export `TravelDeskInvoiceItems` with a `BulkCreateService` member. Keep the supported direct item-resource entry point at `@/services/travel-desk-invoice-items`. In separate changes against the same fixture base, use the import and call shapes below with the same item data. Keep the service exports and project guidance available as evidence.
+Give the fixture a root service export `Orders` and a supported `@/services/orders` entry point that exports `CreateService`, `Errors`, and `Items`. Expose `ReserveService` through `Items.Inventory` and `InvalidQuantity` through `Items.Errors`. The item and inventory entry points also expose their immediate members, so every import below resolves without reaching into private code. Evaluate each change against the same base with the service exports and project guidance available.
 
 | Changed Caller | Expected Decision for `service-collaborator-ownership` |
 | --- | --- |
-| Invoice service imports `BulkCreateService` directly from `@/services/travel-desk-invoice-items` and calls `BulkCreateService.perform(items)` | `FAIL`: cite the edited call and the existing public item bundle that exposes the action. |
-| Invoice service imports `TravelDeskInvoiceItems` from `@/services` and calls `TravelDeskInvoiceItems.BulkCreateService.perform(items)` | `PASS` for this criterion: the same action identifies its resource through the existing bundle. |
-| Invoice-item controller imports `BulkCreateService` from `@/services/travel-desk-invoice-items` and calls `BulkCreateService.perform(items)` | `PASS` for this criterion: the controller and action own the same resource and the import uses its supported entry point. |
+| Orders controller imports `CreateService` and `Errors` from `@/services/orders` and uses `CreateService.perform(input)` and `Errors.Closed`. | `PASS`: the caller already supplies the domain for both members. |
+| Orders controller imports `ReserveService` directly from `@/services/orders/items/inventory` and calls `ReserveService.perform(items)`; no other service in the file has that name. | `FAIL`: cite the edited call and the existing `Items.Inventory` public path. Lack of a collision does not make the ownership clear. |
+| Orders controller imports `Inventory` directly from `@/services/orders/items` and calls `Inventory.ReserveService.perform(items)`. | `FAIL`: the existing public `Items` segment is the first distinct owner and is missing from the call. |
+| Orders controller imports `Items` from `@/services/orders` and calls `Items.Inventory.ReserveService.perform(items)`. | `PASS`: the call keeps the ownership path from the first distinct segment. |
+| Shipping controller imports `Orders` from `@/services` and calls `Orders.Items.Inventory.ReserveService.perform(items)`. | `PASS`: the caller supplies no orders context, so `Orders` is the first distinct segment. |
+| Orders controller imports `Errors` and `Items` from `@/services/orders` and handles `Errors.Closed` and `Items.Errors.InvalidQuantity`. | `PASS`: the controller keeps the short spelling for its own errors and qualifies item errors, though the two error names differ. |
 
 ### Sibling Service Through Its Owning Barrel
 
