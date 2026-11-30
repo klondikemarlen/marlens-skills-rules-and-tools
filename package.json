@@ -1,6 +1,6 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "5.26.4",
+  "version": "5.27.0",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
@@ -260,12 +260,13 @@
       {
         "id": "marlens-rules:configuration-intent-alignment",
         "label": "Configuration Intent Alignment",
-        "description": "Reviews changed YAML configuration against the stated intent using the selected before/after hunks.",
+        "description": "Reviews changed YAML and selected JSON configuration against the stated intent using before/after hunks.",
         "mode": "agentic",
         "contract": "./verifications/configuration-intent-alignment.json",
         "pathTriggers": [
           "**/*.yaml",
-          "**/*.yml"
+          "**/*.yml",
+          "omp-plugins.json"
         ]
       },
       {

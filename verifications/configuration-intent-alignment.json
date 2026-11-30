@@ -1,21 +1,25 @@
 {
   "version": 1,
   "standardId": "marlens-rules:configuration-intent-alignment",
-  "source": "./docs/references/rules-and-verifications-reference.md#yaml-configuration-intent",
-  "gold": "The complete selected YAML comparison makes the stated configuration change and preserves values, path identities, and sequence order outside it unless the accepted intent or binding project guidance justifies a difference. The verdict concerns the captured change only, not document validity or runtime behavior.",
+  "source": "./docs/references/rules-and-verifications-reference.md#configuration-intent-alignment",
+  "gold": "The complete selected YAML or JSON configuration comparison makes the stated edit and preserves values, path identities, and sequence order outside it unless the accepted intent or binding project guidance justifies a difference. The verdict concerns the captured change only, not document validity or runtime behavior.",
   "requiredContext": ["changed-code", "project-guidance"],
   "rubric": [
     {
       "id": "intent-and-comparison",
-      "question": "Use the accepted change intent supplied to the reviewer and applicable project guidance. Do not infer intent from the diff or the work-level handle. For final review use the pinned cumulative PR comparison; a working-tree file, tip-only diff, or clean example cannot substitute for it. Account for every selected hunk in every selected YAML path on its original side, including deletions and rename identities. Judge additions, removals, replacements, reordering, and incidental edits against the stated scope."
+      "question": "Use the accepted change intent supplied to the reviewer and applicable project guidance. Do not infer intent from the diff or the work-level handle. For final review use the pinned cumulative PR comparison; a working-tree file, tip-only diff, or clean example cannot substitute for it. Account for every selected configuration hunk on its original side, including deletions and rename identities. Judge additions, removals, replacements, reordering, and incidental edits against the stated scope."
     },
     {
       "id": "ordered-list-removal",
-      "question": "For an instruction to delete exactly one list-item line and change nothing else, compare the actual hunks with that expected patch: one removed line at the stated location, zero inserted lines. Check both sides before PASS. Do not cancel a removed survivor against an inserted line with the same text: membership is not order. After one deletion, a later survivor must move up by one line; if it remains at its old line number, or moves down, something else changed. Cite the extra removal and insertion on their respective sides and FAIL the out-of-scope move. Likewise FAIL an extra deletion or replacement elsewhere in the cumulative comparison. For other accepted edits, derive the expected change from their own intent rather than imposing a one-line limit."
+      "question": "For a YAML instruction to delete exactly one list-item line and change nothing else, compare the actual hunks with that expected patch: one removed line at the stated location, zero inserted lines. Check both sides before PASS. Do not cancel a removed survivor against an inserted line with the same text: membership is not order. After one deletion, a later survivor must move up by one line; if it remains at its old line number, or moves down, something else changed. Cite the extra removal and insertion on their respective sides and FAIL the out-of-scope move. Likewise FAIL an extra deletion or replacement elsewhere in the cumulative comparison. For other accepted edits, derive the expected change from their own intent rather than imposing a one-line limit."
+    },
+    {
+      "id": "json-members-and-arrays",
+      "question": "For JSON, identify the owning object/member path or array and the affected values or entries. Compare surviving array entries in order, not as a set. Account for every changed line, but allow separator edits necessary for the requested change, such as removing the comma after the preceding entry when deleting the last array element or object member. A punctuation-only replacement of that survivor is not a value change or move. An unrequested change to a survivor's value or array position still fails; cite the relevant before and after lines. Do not apply the YAML one-line deletion rule to JSON."
     },
     {
       "id": "material-evidence-and-limits",
-      "question": "Return BLOCKED rather than inferring compliance or a defect if missing intent, incomplete hunks, or a material relationship prevents the verdict. For example, an isolated deleted item without its owning key is insufficient if it could belong to another list and the captured line and stated location do not distinguish them. Name the missing evidence and why it could change the judgment; do not recover whole files or widen the hunk review. Do not require unrelated surrounding text for a self-contained change. Keep whole-document syntax, schema, effective configuration, and runtime outcomes such as provider reachability separate; never infer them from this check."
+      "question": "Return BLOCKED rather than inferring compliance or a defect if missing intent, incomplete hunks, or a material relationship prevents the verdict. For example, a deleted item without its owning key or container is insufficient if it could belong to another list or object and the captured line and stated location do not distinguish them. Name the missing evidence and why it could change the judgment; do not recover whole files or widen the hunk review. Do not require unrelated surrounding text for a self-contained change. Keep whole-document syntax, schema, effective configuration, and runtime outcomes such as provider reachability separate; never infer them from this check."
     }
   ]
 }

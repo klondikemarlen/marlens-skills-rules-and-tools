@@ -97,7 +97,23 @@ const configurationIntentVerification = verifications.find(
   (verification) => verification.id === "marlens-rules:configuration-intent-alignment"
 )
 assert.equal(configurationIntentVerification?.mode, "agentic")
-assert.deepEqual(configurationIntentVerification.pathTriggers, ["**/*.yaml", "**/*.yml"])
+const configurationPaths = [
+  "settings.yaml",
+  "config/nested/settings.yml",
+  "omp-plugins.json",
+  "config/services.json",
+  "fixtures/omp-plugins.json",
+  "data/records.json",
+  "package-lock.json",
+]
+const automaticConfigurationPaths = configurationPaths.filter((changedPath) =>
+  configurationIntentVerification.pathTriggers.some((trigger) => path.matchesGlob(changedPath, trigger))
+)
+assert.deepEqual(
+  automaticConfigurationPaths,
+  ["settings.yaml", "config/nested/settings.yml", "omp-plugins.json"],
+  "Select the root OMP snapshot without reviewing unrelated JSON automatically or losing YAML coverage"
+)
 assert.equal(configurationIntentVerification.entry, undefined)
 assert.equal(configurationIntentVerification.executionScope, undefined)
 
