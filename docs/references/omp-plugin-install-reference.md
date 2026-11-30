@@ -137,7 +137,7 @@ If native QA launches disposable GUI processes, isolate their display as well as
 
 ## Applying Installed Updates to the Current Session
 
-After an authorized local plugin update that needs a new process, prefer arranging a graceful restart of the current eligible managed session over handing the user a generic “restart OMP” step. Finish delivery, fresh-process QA, and required final review first; honor an explicit instruction not to restart. Publication upstream alone is not a reason to restart a local session.
+Prefer a graceful restart of the current eligible managed session when an authorized local plugin update requires a new process, or when unfinished, authorized work cannot continue until a fresh process loads changed project instructions. For an installed update, finish delivery, fresh-process QA, and required final review first. For unfinished work, preserve the next step before requesting restart; the restart neither performs that step nor clears any review gate. A merge alone is not a reason to restart. Honor an explicit no-restart instruction.
 
 Use the installed [Instance Control interface](https://github.com/klondikemarlen/omp-instance-control#usage). Discover the invoking instance and verify its launcher/session identity and profile/config-root scope against live registration; a matching working directory alone is insufficient. A control-instance ID identifies one running launch, not the persisted conversation, and changes on replacement.
 
@@ -149,11 +149,13 @@ ompi control restart CURRENT_INSTANCE_ID --no-wait
 
 Replace the placeholder with the verified control-instance ID. In managed OMP, bare `/ompi restart` selects the invoking instance. Do not use `ompi restart <session-id>` or wait inside the selected session's tool call for its own replacement: that wait can prevent settlement. Preserve the existing model, provider, credentials, and launch scope.
 
-An accepted request means pending restart. Report “Restart requested; this session will resume with the installed update,” not “restarted.” OMP and Instance Control own active/queued-work settlement, transcript persistence, graceful shutdown, and reopening the same conversation. Never replay queued prompts or inject a continuation command.
+An accepted request means pending restart. Report “Restart requested,” not “restarted.” OMP and Instance Control own active/queued-work settlement, transcript persistence, graceful shutdown, and reopening the same conversation. Never replay queued prompts or inject a continuation command.
 
 The replacement waits for input; restart does not automatically start another model turn or run a suggested command such as `/retitle analytics`. Completion evidence is the controller's live replacement confirmation, correlated by operation and previous instance through `lastRestart`, not disappearance of the old PID. An authorized external observer can verify that state; the exiting agent must not promise a later spoken confirmation. Installed version, restart completion, and proof of loaded plugin behavior remain separate claims.
 
 For an unwrapped, ephemeral, unavailable, ambiguous, or unsupported instance, explain the missing prerequisite and give the supported manual fallback. A plain OMP session with the controller installed may use `/ompi take-over` through its explicit manual handoff; do not perform takeover implicitly. Never kill processes, inject terminal input, or select a different session to simulate restart.
+
+For example, if a release check must run under newly merged project instructions, record the check and its outstanding prerequisites in the existing task record. With restart authorized and the current managed instance verified, request its nonblocking restart. Report that the request was accepted and the check is still pending; the replacement waits for input. If the instance is unsupported or the user said not to restart, leave it running and give the same next check as a manual handoff for a fresh session.
 
 Restart-all remains an unresolved policy choice, not a default. Do not request it merely because a plugin was published or installed. Any broader restart needs explicit scope authorization covering affected sessions and profile boundaries, active/queued work, partial failures, and the user's ability to decline; unrelated sessions stay untouched.
 
