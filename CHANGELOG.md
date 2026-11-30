@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- Destructuring guidance distinguishes useful bindings from aliases that hide whose ID a guard checks.
+
 ## [5.25.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1760) - 2026-11-30
 
 ### Changed

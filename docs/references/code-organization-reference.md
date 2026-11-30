@@ -643,7 +643,9 @@ state.policy = policy
 
 Keep the domain record intact rather than flattening its fields. Preserve result names, policy updates, return values, and property-access behavior (including getters and conditional reads); destructuring is not an API response redesign or permission to evaluate previously unread properties.
 
-For an existing object's same-name property binding, prefer `const { table } = model` over `const table = model.table`, including a single property. This retains a useful local; it does not eliminate meaningful computed intermediates or flatten the model. Preserve when and how often the property is read, and extract only needed fields. Keep receiver-dependent methods attached to their object and keep live reactive property reads live rather than destructuring them into snapshots.
+Decide whether the local is useful before choosing its syntax. In an ownership check, read `this.currentUser.id` directly rather than introducing `const { id: userId } = this.currentUser` merely to compare it twice. If a helper already receives `currentUser`, use `currentUser.id` there.
+
+When a same-name local is useful, prefer `const { table } = model` over `const table = model.table`, even for one property. Preserve meaningful computed intermediates and deliberate snapshots. Extract only the fields needed, preserve when and how often they are read, keep receiver-dependent methods attached to their object, and keep live reactive reads live.
 
 ### Grouped Model Hook Registration
 
