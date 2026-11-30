@@ -1,5 +1,5 @@
 fallbacks:
   - local-index
   - retired-index
-  - public-index
   - archive-index
+  - public-index
