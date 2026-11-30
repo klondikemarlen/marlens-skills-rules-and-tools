@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "standardId": "marlens-rules:configuration-intent-alignment",
+  "source": "./docs/references/rules-and-verifications-reference.md#yaml-configuration-intent",
+  "gold": "The complete selected YAML comparison makes the stated configuration change and preserves values, path identities, and sequence order outside it unless the accepted intent or binding project guidance justifies a difference. The verdict concerns the captured change only, not document validity or runtime behavior.",
+  "requiredContext": ["changed-code", "project-guidance"],
+  "rubric": [
+    {
+      "id": "intent-and-comparison",
+      "question": "Use the accepted change intent supplied to the reviewer and applicable project guidance. Do not infer intent from the diff or the work-level handle. For final review use the pinned cumulative PR comparison; a working-tree file, tip-only diff, or clean example cannot substitute for it. Account for every selected hunk in every selected YAML path on its original side, including deletions and rename identities. Judge additions, removals, replacements, reordering, and incidental edits against the stated scope."
+    },
+    {
+      "id": "ordered-list-removal",
+      "question": "When the intent is to remove one named item from an ordered fallback list, PASS if the old-side removed line identifies that item in the intended location and the complete selected comparison shows no other unjustified edit. The absence of other changes in the complete comparison can establish preservation within scope without quoting unseen surviving entries. FAIL a demonstrably unintended deletion, replacement, or reorder, including in an earlier commit or another selected YAML path. Exact original-side citations must support the verdict; for a deletion use the comparison-side line, not an unchanged neighboring entry."
+    },
+    {
+      "id": "material-evidence-and-limits",
+      "question": "Return BLOCKED rather than inferring compliance or a defect if missing intent, incomplete hunks, or a material relationship prevents the verdict. For example, an isolated deleted item without its owning key is insufficient if it could belong to another list and the captured line and stated location do not distinguish them. Name the missing evidence and why it could change the judgment; do not recover whole files or widen the hunk review. Do not require unrelated surrounding text for a self-contained change. Keep whole-document syntax, schema, effective configuration, and runtime outcomes such as provider reachability separate; never infer them from this check."
+    }
+  ]
+}
