@@ -11,7 +11,7 @@
     },
     {
       "id": "ordered-list-removal",
-      "question": "When the intent is to remove one named item from an ordered fallback list, PASS if the old-side removed line identifies that item in the intended location and the complete selected comparison shows no other unjustified edit. The absence of other changes in the complete comparison can establish preservation within scope without quoting unseen surviving entries. FAIL a demonstrably unintended deletion, replacement, or reorder, including in an earlier commit or another selected YAML path. Exact original-side citations must support the verdict; for a deletion use the comparison-side line, not an unchanged neighboring entry."
+      "question": "For an instruction to delete exactly one list-item line and change nothing else, compare the actual hunks with that expected patch: one removed line at the stated location, zero inserted lines. Check both sides before PASS. Do not cancel a removed survivor against an inserted line with the same text: membership is not order. After one deletion, a later survivor must move up by one line; if it remains at its old line number, or moves down, something else changed. Cite the extra removal and insertion on their respective sides and FAIL the out-of-scope move. Likewise FAIL an extra deletion or replacement elsewhere in the cumulative comparison. For other accepted edits, derive the expected change from their own intent rather than imposing a one-line limit."
     },
     {
       "id": "material-evidence-and-limits",
