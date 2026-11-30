@@ -3035,6 +3035,10 @@ For a collection whose accepted invariant is contiguous zero-based positions, de
 
 Delete B and shift W's successors within the existing atomic operation; do not globally renumber workflows. Check exact remaining W membership/positions, unchanged A and unrelated Z, and rollback if a required write fails. Sparse-rank collections follow their actual invariant and need not close gaps. This is an operation-specific example, not a universal renumbering algorithm or a reason to add an abstraction.
 
+When a mutation depends on a stored or externally supplied state, name the states that permit each operation. For example, withdrawing a `completed` response reverses completion; withdrawing a `rejected` response reverses rejection. Neither raises an unsupported-state error: withdrawal may delete the response after the selected reversal succeeds. A stored value of `pending` or an unrecognized string selects neither operation: use the project's unsupported-state error before reversing anything or deleting the response. Do not let “not completed” stand for “rejected.”
+
+If an earlier validator already admitted only `completed` and `rejected`, dispatch directly to the corresponding reversal and continue the withdrawal on success. Validation does not need repeating, and it does not rule out errors in the reversal itself. A catch-all is appropriate when the same operation is defined for every remaining value. The requirement is about which inputs may mutate data, not whether dispatch uses `if` or `switch`.
+
 ## Scheduler Declaration Readability
 
 Keep each scheduled action and its intended business schedule visible together at the scheduler entry point. When the scheduler polls for work that becomes due in different time zones, distinguish the polling cadence from the intended local execution time there; a descriptive dispatcher name alone does not reveal what runs and when.

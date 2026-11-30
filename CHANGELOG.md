@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.26.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1776) - 2026-11-30
+
+### Changed
+
+- Mutation guidance distinguishes supported stored states from unexpected values before changing a record.
+
 ## [5.26.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1778) - 2026-11-30
 
 ### Changed
