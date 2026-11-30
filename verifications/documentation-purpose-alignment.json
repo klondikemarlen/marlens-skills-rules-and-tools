@@ -7,7 +7,7 @@
   "rubric": [
     {
       "id": "complete-current-documentation",
-      "question": "Assess the complete changed Markdown/MDX passages and enough surrounding document context to establish their purpose, not only added lines or a filename. Capture applicable governing project guidance and every material referenced implementation or existing documentation owner into the current semantic request with targeted context recovery before assessment. Incomplete or unavailable required passages, rules, owners, or source require BLOCKED with the exact missing dependency; empty selection, primary assertions, stale results, formatting, and working links do not establish semantic PASS. Do not require unrelated optional files."
+      "question": "Assess every changed Markdown/MDX passage in the supplied scope, with enough context to establish its reader purpose, placement, existing owner and material accuracy. In commit/final hunk review use the complete selected before/after comparison, including deleted guidance and renamed paths, without reading beyond the captured hunks and binding guidance. A complete standalone discovery line linking to the actual owner can be sufficient when the index role, link destination and owner's purpose are captured and the line makes no behavior claim. If a deleted line may be the only navigation to required instructions, or a new sentence promises automatic retries, name the missing surviving navigation or referenced failure/retry branch needed to decide that claim. Binding instructions are evidence, not extra audit targets; separately selected edits to instructions are reviewed in their own right. In whole-file review capture complete changed passages and surrounding document context, applicable guidance, material implementation and existing ownership into the current semantic request using targeted recovery. BLOCKED requires the exact missing material passage, rule, owner or source and the decision it prevents; empty selection, primary assertions, stale results, formatting and working links do not establish PASS."
     },
     {
       "id": "reader-purpose-and-project-authority",
@@ -31,7 +31,7 @@
     },
     {
       "id": "whole-scope-cited-result",
-      "question": "Return one current whole-scope PASS, FAIL, or BLOCKED judgment supported by exact citations to changed documentation and the material governing guidance and implementation used. Explain reader purpose, legitimate placement, and material code alignment for a clean result; do not invent findings. Keep semantic coverage separate from formatting, links, behavioral tests, and module checks. Missing evidence cannot be waived by those checks, author self-certification, or a partial clean subsection."
+      "question": "Return one current PASS, FAIL, or BLOCKED judgment for the complete supplied scope, with exact citations to changed documentation and the material governing guidance, owner and implementation used. For hunk review do not claim unchanged parts of a document were audited. Explain reader purpose, placement, and any material implementation alignment for a clean result; do not invent findings. Keep semantic coverage separate from formatting, links, behavioral tests, and module checks. Missing material evidence cannot be waived by those checks, author self-certification, or a partial clean subsection."
     }
   ]
 }
