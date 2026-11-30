@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.25.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1761) - 2026-11-30
+
+### Changed
+
+- Feature delivery guidance distinguishes test subscriptions from the verified channel for routine installs and updates.
+
 ## [5.25.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1760) - 2026-11-30
 
 ### Changed
