@@ -169,6 +169,59 @@ For an explicit correction recheck, use `/verifier verify marlens-rules:test-fix
 
 Run the target project's focused tests and test TypeScript check separately. Those results prove their own contracts; they do not prove advisor selection, finding delivery, correction reassessment, or fixture semantics. This package supplies the review standard; Verifier owns execution and its existing completion/reassessment mechanism.
 
+### Required Fields Derived from Relationships
+
+In this example, each `WorkItem` belongs to a `Project` and has a required `workspaceId` copied from that project. `Project` has a Sequelize `hasMany` association named `workItems`, with `WorkItem.project` as its inverse. The factory hooks fill only an omitted `workspaceId`; the title and any explicit overrides still come from the scenario.
+
+With Factory Shark 2.8.0, [`create()` attaches resolved associations and supplied collections before running the factory's `beforeCreate` hooks](https://github.com/klondikemarlen/factory-shark/blob/v2.8.0/src/factory-builder.ts#L65-L85). For a supplied `hasMany` child, [the collection save assigns the saved parent's key and inverse and saves the child model without replaying its factory hooks](https://github.com/klondikemarlen/factory-shark/blob/v2.8.0/src/compatibility/sequelize/supplied-collections.ts#L105-L152).
+
+```ts
+const projectFactory = FactoryShark.define(Project, ({ associate, beforeCreate }) => {
+  associate("workspace", workspaceFactory)
+
+  beforeCreate((project) => {
+    for (const workItem of project.workItems ?? []) {
+      if (workItem.isNewRecord && workItem.workspaceId === undefined) {
+        workItem.workspaceId = project.workspaceId
+      }
+    }
+  })
+
+  return {}
+})
+
+const workItemFactory = FactoryShark.define(WorkItem, ({ associate, beforeCreate }) => {
+  associate("project", projectFactory)
+
+  beforeCreate((workItem) => {
+    if (workItem.workspaceId === undefined && workItem.project !== undefined) {
+      workItem.workspaceId = workItem.project.workspaceId
+    }
+  })
+
+  return {}
+})
+```
+
+```ts
+// Standalone: reuse the existing parent, without restating its workspace.
+const inventoryCheck = await workItemFactory.create({
+  project: savedProject,
+  title: "Check inventory",
+})
+
+// Nested: build the named child without saving it or giving it a parent key.
+const packingList = workItemFactory.build({ title: "Review packing list" })
+const shippingProject = await projectFactory.create({
+  workspace: savedWorkspace,
+  workItems: [packingList],
+})
+```
+
+After persistence, `inventoryCheck.projectId` is `savedProject.id` and `inventoryCheck.workspaceId` is `savedProject.workspaceId`. The nested `packingList` instead belongs to `shippingProject`: its saved `projectId` is `shippingProject.id` and its `workspaceId` is `savedWorkspace.id`. Any unsaved project built as the child's association placeholder is replaced by `shippingProject`, not inserted.
+
+Do not use the nested graph to arrange an intentionally wrong `projectId`: this native path replaces the child's parent key. For example, a test of mismatched workspaces can pass `{ projectId: savedProject.id, workspaceId: otherWorkspace.id, title: "Check inventory" }` to the operation under test. If writing directly with `WorkItem.create(...)`, provide those values explicitly; the model path does not derive a missing `workspaceId`. An explicit invalid `workspaceId`, including `null` when the test reaches validation with it, must not be converted into a valid default.
+
 ## Composable HTTP GET Routes
 
 ### Task

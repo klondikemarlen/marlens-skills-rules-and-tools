@@ -50,6 +50,16 @@ Apply [Factory Defaults and Role Traits](#factory-defaults-and-role-traits) to r
 
 The supplied agentic contract [`test-fixture-api-alignment.json`](../../verifications/test-fixture-api-alignment.json) owns this focused semantic assessment; Verifier owns selection, final-review execution, and reassessment. Each finding must cite the affected test/helper location, governing guidance, installed API evidence, and the behavior-preserving correction. Missing complete tests, invoked helper code, applicable guidance, installed API/version, or necessary association/lifecycle context yields `BLOCKED` with the exact missing prerequisite, not a speculative `PASS` or `FAIL`. Structural test alignment, assertion counts, typechecking, and behavioral test success remain useful but do not prove fixture semantics. See [contrasting fixture examples](../../examples/factory-traits-and-service-shape.md#native-graph-setup-and-preloads).
 
+### Required Fields Derived from Relationships
+
+When an existing relationship determines a required field, derive the field in the factory that owns the applicable persistence path. Keep scenario-defining values in Arrange. Do not ask callers to repeat a value already fixed by the relationship or change production defaults or schema to make a fixture easier to create.
+
+- **Standalone child:** Use the child factory's supported association path to resolve the intended parent. Fill the omitted field from that parent after the association is resolved and before the child is validated or saved. If the caller supplies a foreign key rather than a model instance, verify that the factory resolves that row before deriving from it. Never find or create a substitute parent for an unresolved existing relationship.
+- **Child supplied to a parent:** Confirm whether the native graph save runs the child's factory hooks. If it saves the built child directly, derive the omitted field in the parent factory before the child save, once the source relationship is known. Let the native association assign the real parent's foreign key and inverse; don't persist a placeholder parent, guess its key, or rewrite existing children.
+- **Explicit and invalid values:** Distinguish an omitted value from an explicit value such as `null`. Preserve meaningful overrides or reject conflicts explicitly when the normal fixture promises a consistent relationship. If native graph creation overwrites the conflicting parent key a test needs to exercise, use an explicit write path that preserves that input and reaches the intended validation. Direct model writes bypass factory hooks and still supply the required fields themselves.
+
+Check the installed lifecycle rather than relying on hook names. If native graph persistence cannot honor these guarantees, create the child explicitly against the saved parent. See [standalone and nested relationship examples](../../examples/factory-traits-and-service-shape.md#required-fields-derived-from-relationships).
+
 ## Integration Factory Ownership
 
 Group integration-model factories and integration-specific fixture helpers under that integration's directory in the existing test infrastructure. For example, a project using `api/tests/factories/` can keep:
