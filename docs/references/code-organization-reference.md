@@ -2210,11 +2210,11 @@ The paths and nesting are illustrative, not a required framework or layout. If a
 
 Prefer the configured project-root convention for ordinary internal imports, including immediately co-located sibling runtime and type dependencies. Require every supported compiler, test runner, bundler, and editor/language server to resolve it consistently. Use the project's supported root spelling, such as `@/…` for a configured source-root alias or the native Node package-import convention described below; do not impose `@/…` on an incompatible runtime. Co-location alone is not a reason to prefer a relative import.
 
-Prefer existing named domain bundles and namespace-qualified member access for production dependencies across domain boundaries. For service collaborators, apply the same preference within a domain using the deepest existing supported named bundle instead of implementation leaves. For example, an external caller can use `import { Search } from "@/services"` and `Search.Workflows.WorkflowSearchIndex` when that is the existing public bundle shape. This names the owning domain at the use site; it is not a request for a new namespace alias or a broader barrel.
+Use the caller's core domain path as context for production dependencies. When the caller already identifies the dependency's owning domain, prefer short names from the matching supported entry point. For example, an orders controller directly imports `CreateService` from `@/services/orders` and calls `CreateService.perform(...)`, not `Orders.CreateService.perform(...)`. An owning-barrel import between services in the same domain still follows the [verified initialization rule below](#sibling-services-through-the-owning-barrel).
 
-A controller importing its own resource's services uses direct named imports from the deepest supported matching resource entry point: `import { CreateService, UpdateService } from "@/services/travel-desk-invoices"` in the matching invoice controller, rather than the root `TravelDeskInvoices` namespace. The controller already identifies that resource. Cross-resource service calls retain the namespace preference above; an owning-barrel import between sibling services follows the [verified initialization rule below](#sibling-services-through-the-owning-barrel).
+When the dependency's domain path diverges from the caller's, qualify the use from the first distinct segment exposed by an existing supported named bundle. Omit the shared prefix when the matching entry point exposes the distinct bundle, but retain the remaining member path even when no name collides. For example, an orders caller uses `Items.Inventory.ReserveService.perform(...)` if `@/services/orders` exports `Items` with that member path. A caller outside orders uses `Orders.Items.Inventory.ReserveService.perform(...)` when the root services barrel exports `Orders`.
 
-Keep the complete ownership path from the chosen named bundle at call sites rather than shortening it with an alias or an implementation-level namespace-star import. For application-domain bundles, reserve `import * as ...` for assembling exports in existing bundle index files, such as `index.ts`, not service implementation imports. Preserve third-party API export shapes and stronger project-local conventions.
+Keep that ownership path at the use site rather than shortening it with an alias or an implementation-level namespace-star import. For application-domain bundles, reserve `import * as ...` for assembling exports in existing bundle index files, such as `index.ts`, not service implementation imports. Preserve third-party API export shapes and stronger project-local conventions.
 
 When an existing owning namespace already supplies the domain name, prefer concise public type aliases at its barrel: `WorkflowStepPlayers.CreationAttributes` rather than `WorkflowStepPlayers.WorkflowStepPlayerCreationAttributes`. The implementation may retain its descriptive type name when that remains useful independently:
 
@@ -2227,18 +2227,15 @@ export {
 
 This aliases the public type member, not the owning namespace at call sites. Keep the complete namespace ownership path above; do not introduce new namespaces or shorten domain projection helper names. Apply the preference within requested authoring/review scope, not as an unrelated type/import rewrite.
 
-For example, when these are existing supported exports, a same-domain search service uses:
+The same distinction applies to errors. In an orders controller, if `@/services/orders` exposes its own `Errors` and the `Items` bundle exposes its own `Errors`, import both from the orders entry point:
 
 ```ts
-import { Workflows } from "@/services/search"
-
-const workflowIds = await Workflows.ResolveWorkflowIdsService.perform(input)
-await Workflows.RefreshDocumentsService.perform(workflowIds)
+import { Errors, Items } from "@/services/orders"
 ```
 
-When the existing public services bundle exports `Centres`, prefer `import { Centres } from "@/services"` and `Centres.FundingPeriods.EmployeeBenefits.BulkEnsureService.perform(input)` over `import * as EmployeeBenefits` from its implementation directory and `EmployeeBenefits.BulkEnsureService.perform(input)`. A barrel may still use `import * as Workflows` to assemble and export that existing namespace.
+Refer to the controller's own `Errors.Closed` and the other domain's `Items.Errors.InvalidQuantity`. Keep `Items.Errors` even if no local error has the same name.
 
-Retain direct named imports from supported entry points or leaves for base classes and module-local definitions without a matching bundle. Service-collaborator grouping does not change model/enum import ownership.
+Retain direct named imports from supported entry points or leaves for base classes and module-local definitions without a matching bundle. Domain qualification does not change model/enum import ownership.
 
 Reuse the project's actual export shape and module resolution. This preference concerns import declarations, not barrel re-exports; relative specifiers such as `export { itemsShareGroup } from "./items-share-group"` remain valid. Do not create bundles, widen unrelated exports, introduce mutual implementation dependencies, or reorganize unrelated imports solely to satisfy the preference. Explicit project-local conventions remain authoritative.
 
