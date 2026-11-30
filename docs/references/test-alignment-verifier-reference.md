@@ -247,11 +247,13 @@ Use the actual API signature, full relevant payload, and supported runner-native
 
 The structural verifier cannot determine semantic focus or whether an object is a real result. Its `PASS` means the configured syntax rules passed, not that assertions are useful. `marlens-rules:test-assertion-focus` is a separate declared agentic review of the same changed-test paths against this guidance and applicable ordinary-language local standards; it uses the existing OMP Verifier consumer and semantic contract, not a syntax-only semantic gate.
 
+In commit and final hunk reviews, assess the entire selected before/after test comparison, including removed expectations and path changes that affect test classification. A new parser test file with fully captured success and rejection scenarios and the actual parser can establish assertion quality. If a removed scenario may have been the only successful control, name the surviving scenario evidence needed to decide that; do not infer that coverage remained or was lost. Judge the supplied changes, not untouched tests. Applicable project guidance is an input, not an additional audit target. A separately requested whole-file review still examines complete changed test files with material setup, helpers and subject code.
+
 For placement of persistence-observation queries beside Assert expectations, follow [Scenario-Oriented Verification](code-organization-reference.md#scenario-oriented-verification). This is authoring guidance, not another structural verifier rule.
 
 ## Semantic Assertion-Focus Check
 
-`marlens-rules:test-assertion-focus` reviews the complete changed test files against this shared assertion-quality guidance and applicable ordinary-language local test standards. Its automatic path triggers match `test-alignment`, but the checks answer different questions: test-alignment evaluates deterministic naming, phase, shared exactly-one-expect, and explicit local structural additions; assertion-focus assesses whether assertions prove the intended contract without evasion or lost scenario coverage.
+`marlens-rules:test-assertion-focus` applies this shared assertion-quality guidance and applicable ordinary-language local test standards to the supplied test scope. Its automatic path triggers match `test-alignment`, but the checks answer different questions: test-alignment evaluates deterministic naming, phase, shared exactly-one-expect, and explicit local structural additions; assertion-focus assesses whether assertions prove the intended contract without evasion or lost scenario coverage.
 
 Use the [feature-test counterexample](../../examples/test-assertion-focus.md#scope-matched-findings-for-a-feature-test) to distinguish rule attribution, a measured count, and the judgment about which stale-edit and recovery outcomes can be tested separately.
 
@@ -286,17 +288,19 @@ The verifier includes matching suppressions and their reasons in `PASS` or `FAIL
 
 ## Automatic Selection
 
-Automatic checks require declared `pathTriggers`. This package narrows test alignment to JavaScript and TypeScript test paths; some other checks remain manual. Current OMP Verifier releases consume matching triggers and pass only that turn's matching project-relative paths through `OMP_VERIFIER_CHANGED_PATHS`. Manual invocation uses the diff scope below. Selection and correction belong to [OMP Verifier](https://github.com/klondikemarlen/omp-verifier); the test policy belongs to this package.
+The manifest's optional path triggers match JavaScript and TypeScript test paths. For a permitted file-based run, OMP Verifier can pass matching project-relative paths through `OMP_VERIFIER_CHANGED_PATHS`. A trigger match does not grant hunk execution. Selection and correction belong to [OMP Verifier](https://github.com/klondikemarlen/omp-verifier); the test policy belongs to this package.
 
 ## Diff Scope
 
-For a PR, pass its actual target to `omp-verifier automatic --base <target>`. For a stacked PR, that target is its immediate parent. The coordinator supplies version 1 `OMP_VERIFIER_PR_SCOPE` for the current comparison. Test alignment reads the full test file and its applicable guidance, but reports findings only at eligible head-side locations. If line 1 contains an unchanged violation and the PR adds a violation on line 2, only line 2 is reported. Explicit `--whole-file <path>` makes both lines eligible for that path; it does not widen other files.
+Test alignment reads whole selected test files and applicable guidance. It does not support executable `executionScope: "changed-lines"`. On OMP Verifier 1.41.0, commit and final PR hunk review skip an optional match (`SUPPRESSED`) or report an unsuppressed required match as `BLOCKED`. Neither establishes a structural `PASS`. Use [a separate file audit](rules-and-verifications-reference.md#review-scope-and-evidence) for whole-test evidence.
 
-Replacing a callback’s only assertion with an ordinary statement can introduce a violation even though the test declaration did not change. Compare the callback against the PR’s merge base: report the changed replacement when it removes the last assertion, not an incidental body edit in a callback that was already assertion-free.
+When a compatible legacy or manual file-scoped invocation supplies version 1 `OMP_VERIFIER_PR_SCOPE`, the check limits **finding attribution**, not execution, to eligible head-side locations. If line 1 contains an unchanged violation and the comparison adds a violation on line 2, only line 2 is reported. An explicit whole-file selection in that scope makes both lines eligible for that file, not for other files.
+
+In that attribution mode, replacing a callback’s only assertion with an ordinary statement can introduce a violation even though the test declaration did not change. Compare the callback with its preimage: report the changed replacement when it removes the last assertion, not an incidental body edit in a callback that was already assertion-free.
 
 Without a coordinator PR scope, the standalone or manual check continues to assess every test in each selected file, including legacy callbacks. Record the actual `PASS`, `FAIL`, or `BLOCKED` result. A passing behavioral suite does not establish structural alignment.
 
-In an OMP session launched with `MARLENS_TEST_ALIGNMENT_BASE` set to that base ref, invoke `/verifier verify marlens-rules:test-alignment`. Alternatively, locate the declared check entry in the installed provider and run it from the active project in a terminal:
+In an OMP session launched with `MARLENS_TEST_ALIGNMENT_BASE` set to the actual PR target (the immediate parent branch for a stack), invoke `/verifier verify marlens-rules:test-alignment`. Alternatively, locate the declared check entry in the installed provider and run it from the active project in a terminal:
 
 ```bash
 env -u OMP_VERIFIER_CHANGED_PATHS -u OMP_VERIFIER_PR_SCOPE \

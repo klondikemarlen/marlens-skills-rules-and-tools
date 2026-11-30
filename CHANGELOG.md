@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.25.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1748) - 2026-11-30
+
+### Changed
+
+- Commit and final PR reviews distinguish what the changed hunks prove from checks that need a whole file or project. The root environment-example policy can check the selected Git paths without reading file contents.
+
 ## [5.24.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1747) - 2026-11-28
 
 ### Changed
