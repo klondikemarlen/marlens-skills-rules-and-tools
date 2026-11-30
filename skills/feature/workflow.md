@@ -93,7 +93,7 @@ A package-manager source can stay configured after installation and determine wh
 
 For routine installation and updates, give the exact repository URL and source configuration verified through the intended consumer install and update path. If that channel has not been verified, say it is not ready for routine use and identify what is unverified; do not substitute the trial URL or guess the stable configuration. An isolated trial archive remains valid for authorized testing. Give trial subscription instructions only as explicitly test-only instructions, with how to remove the test source afterward. This guidance does not authorize publishing packages or creating, renaming, or switching an update channel.
 
-For an Ubuntu package moving from a Launchpad PPA to OBS, use [Moving an Ubuntu Package from a PPA to OBS](../../docs/references/ubuntu-apt-publisher-reference.md) to verify the new archive and the upgrade from the existing package.
+For Ubuntu packages published through OBS, use [Publishing Ubuntu Packages With OBS](../../docs/references/ubuntu-apt-publisher-reference.md) to distinguish the tested source artifact for a specific `main` commit, maintainer-approved local submission, signed APT publication, and installation evidence. For a Launchpad PPA cutover, also verify the in-place upgrade from the existing package.
 
 For example, successful APT QA against `https://packages.example.invalid/widget-pilot` with a `widget-pilot.sources` entry proves only the trial path. The routine instructions would use the supported repository (for example, `https://packages.example.invalid/widget`) and a `widget.sources` entry only after that URL and entry have been verified for installation and updates. Until then, report that the routine channel is not ready.
 
