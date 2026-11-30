@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Added
+
+- Ubuntu package maintainers can verify that users receive the intended OBS package when upgrading from a Launchpad PPA, without granting global APT trust.
+
 ## [5.26.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1768) - 2026-11-30
 
 ### Added
