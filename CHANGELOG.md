@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.25.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1760) - 2026-11-30
+
+### Changed
+
+- Prototype guidance shows how to compare static designs in a browser without adding unrequested variation controls.
+
 ## [5.25.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1762) - 2026-11-30
 
 ### Changed
