@@ -7,7 +7,7 @@
   "rubric": [
     {
       "id": "task-baseline-and-scope",
-      "question": "Recover the accepted task, explicit scope/corrections, baseline revision/code, complete changed-code comparison, and governing project guidance before judging justification. If any required evidence is unavailable, report BLOCKED with the missing input rather than guessing intent or treating an empty/partial comparison as PASS. Assess all supplied changed code, not just a highlighted hunk; do not expand into a repository-wide style audit. Shared source links own policy; project guidance and explicit task direction retain precedence."
+      "question": "Use the accepted task, explicit scope/corrections, baseline comparison, complete changed-code comparison, and governing project guidance before judging justification. In commit/final hunk review assess the entire selected before/after comparison, not just a highlighted hunk; treat removals and moves at their original and current locations. For example, an accepted layout-only change expanding logger.error(message, { error }) without changing the call or argument evaluation can be assessed when the full call and applicable guidance are captured. A moved initializer whose dependency, previous definition order, or first read is outside the evidence instead needs that specific missing declaration or consumer when it determines safety. Do not search outside the capture, infer intent from a neat diff, or certify unseen code. In a whole-file review inspect complete changed code and the material surrounding decisions and consumers needed to apply the criteria, without auditing unrelated code. Missing accepted-task, baseline, guidance or other material evidence is BLOCKED. Shared source links own policy; project guidance and explicit task direction retain precedence."
     },
     {
       "id": "ordering-and-formatting-justification",
@@ -71,7 +71,7 @@
     },
     {
       "id": "cited-current-evidence",
-      "question": "Report cited whole-scope PASS, specific location/rule/remediation FAIL findings, or exact missing-prerequisite BLOCKED results. Keep independent findings visible when another criterion is blocked; do not present a partial scope as fully approved. A formatter, typecheck, behavioral suite, source-text assertion, contract installation, or primary author's assurance does not prove this semantic review. Corrections require fresh current-scope assessment through Verifier's supported review path. This supplied policy does not change execution, routes, advisor cadence, or native completion-veto behavior."
+      "question": "Report a cited PASS for the complete supplied authorized scope, specific location/rule/remediation FAIL findings, or exact missing-prerequisite BLOCKED results. For hunk review, a PASS is about the supplied changes, not complete-file compliance. If missing evidence blocks the overall assessment, preserve independent established violations as cited observations in the BLOCKED rationale; do not present partial scope as fully approved. A formatter, typecheck, behavioral suite, source-text assertion, contract installation, or primary author's assurance does not prove this semantic review. Corrections require fresh current-scope assessment through Verifier's supported review path. This supplied policy does not change execution, routes, advisor cadence, or native completion-veto behavior."
     }
   ]
 }
