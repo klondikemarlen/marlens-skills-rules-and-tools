@@ -1641,6 +1641,40 @@ test.each([
 
 Apply the same placement to `describe.each` when it owns the cases. When moving a valid table, preserve supported typing, case order, titles, callback identity, and evaluation and registration timing. Genuinely reused tables and independently meaningful fixture data may stay named; do not inline shared setup or hide complex scenario behavior in the table. Keep valid `test.each` and `test.for` uses; do not rewrite unrelated tests.
 
+Keep the configuration and environment values that select the behavior in each test's Arrange section. Show deliberate absence, blank values, or resets when they matter; omitting an override is not the same as clearing a setting. Call the supported fixture directly when it reads clearly, even if keys repeat. Let shared support own applying overrides, restoring prior state, and setting up invariants that do not distinguish scenarios. If several tests need a clearer interface, improve the fixture at its shared owner without hiding the scenario inputs at the call site. Do not change a fixture API just to save lines.
+
+For example, the test name says the cache directory is blank, but a file-local wrapper makes readers look elsewhere to learn which variable is set and how:
+
+```typescript
+function stubCacheEnvironment({ cacheDirectory = "" } = {}) {
+  vi.stubEnv("CACHE_DIRECTORY", cacheDirectory)
+}
+
+test("uses an in-memory cache when the cache directory is blank", () => {
+  stubCacheEnvironment()
+
+  const cacheMode = resolveCacheMode()
+
+  expect(cacheMode).toBe("memory")
+})
+```
+
+Call Vitest's fixture directly so Arrange shows that `CACHE_DIRECTORY` is set to an empty string, not unset. In both versions, the shared `afterEach` hook restores the prior environment through the same fixture; reuse configured cleanup if the runner already provides it.
+
+```typescript
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+test("uses an in-memory cache when the cache directory is blank", () => {
+  vi.stubEnv("CACHE_DIRECTORY", "")
+
+  const cacheMode = resolveCacheMode()
+
+  expect(cacheMode).toBe("memory")
+})
+```
+
 Control the clock explicitly in time-dependent tests rather than relying on wall time or fixed fixture dates alone. With Vitest, use `vi.useFakeTimers()` and `vi.setSystemTime(...)`; use `await vi.advanceTimersByTimeAsync(...)` when scheduled callbacks are the behavior. Restore real timers through the suite's cleanup owner. For integration tests needing only application-date control while network/database timers must progress, use `vi.useFakeTimers({ toFake: ["Date"] })`. This does not freeze the database server's clock; choose fixtures or a supported database-time mechanism for that separate boundary.
 
 For daylight-saving gap/fold regressions, use established historical transitions rather than assuming a future date will still observe daylight saving time. Verify the chosen zone/date against the supported runtime's timezone data and retain the parser's nonexistent-time, ambiguous-time, and explicit-offset contracts. Keep future-date scheduling tests separate from historical transition tests; neither a frozen clock nor an expected calendar rule guarantees future timezone policy.
@@ -3002,6 +3036,10 @@ For a collection whose accepted invariant is contiguous zero-based positions, de
 | Other workflow / Z | 7      | 7       |
 
 Delete B and shift W's successors within the existing atomic operation; do not globally renumber workflows. Check exact remaining W membership/positions, unchanged A and unrelated Z, and rollback if a required write fails. Sparse-rank collections follow their actual invariant and need not close gaps. This is an operation-specific example, not a universal renumbering algorithm or a reason to add an abstraction.
+
+When a mutation depends on a stored or externally supplied state, name the states that permit each operation. For example, withdrawing a `completed` response reverses completion; withdrawing a `rejected` response reverses rejection. Neither raises an unsupported-state error: withdrawal may delete the response after the selected reversal succeeds. A stored value of `pending` or an unrecognized string selects neither operation: use the project's unsupported-state error before reversing anything or deleting the response. Do not let “not completed” stand for “rejected.”
+
+If an earlier validator already admitted only `completed` and `rejected`, dispatch directly to the corresponding reversal and continue the withdrawal on success. Validation does not need repeating, and it does not rule out errors in the reversal itself. A catch-all is appropriate when the same operation is defined for every remaining value. The requirement is about which inputs may mutate data, not whether dispatch uses `if` or `switch`.
 
 ## Scheduler Declaration Readability
 
