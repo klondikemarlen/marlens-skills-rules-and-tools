@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Added
+
+- YAML configuration reviews compare the requested edit with the full pull request, including earlier changes to the order of a fallback list.
+
 ## [5.25.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1766) - 2026-11-30
 
 ### Changed
