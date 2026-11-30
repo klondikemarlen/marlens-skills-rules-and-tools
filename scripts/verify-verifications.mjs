@@ -93,6 +93,14 @@ assert.equal(typescriptRuntimeEntrypointsVerification?.timeoutMs, 60000)
 assert.ok(typescriptRuntimeEntrypointsVerification?.pathTriggers.includes("package.json"))
 assert.ok(typescriptRuntimeEntrypointsVerification?.pathTriggers.includes("**/*.ts"))
 
+const configurationIntentVerification = verifications.find(
+  (verification) => verification.id === "marlens-rules:configuration-intent-alignment"
+)
+assert.equal(configurationIntentVerification?.mode, "agentic")
+assert.deepEqual(configurationIntentVerification.pathTriggers, ["**/*.yaml", "**/*.yml"])
+assert.equal(configurationIntentVerification.entry, undefined)
+assert.equal(configurationIntentVerification.executionScope, undefined)
+
 const forbiddenPath = ".envrc.example"
 const allowedPath = "environment-local-notes"
 const gitProject = mkdtempSync(path.join(os.tmpdir(), "marlens-verification-"))

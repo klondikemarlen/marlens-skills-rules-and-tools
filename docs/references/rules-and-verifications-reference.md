@@ -56,6 +56,16 @@ For cross-project responsibility and promotion of prose into checks, use [`quali
 
 The default `whitespace-matters` rule selects commit/push and PR creation/readiness/merge commands, not an operation merely named `review`. Request/evidence inspection is not a readiness claim. The rule still requires project formatter/checker use and `git diff --check` at delivery, with existing project/user precedence and explicit overrides.
 
+### YAML Configuration Intent
+
+`marlens-rules:configuration-intent-alignment` reviews root and nested `.yaml` and `.yml` changes against the stated intent for the reviewed change. Give the reviewer the intended path and setting or list, the change to make, and any values or order to preserve. Use the accepted task, issue, or current PR description supplied to the reviewer; do not infer permission from the diff. For final review use the pinned cumulative PR comparison, not just the latest commit.
+
+Account for every selected hunk, including removals on the comparison side and any changed path identity. If the task says to remove one named entry from an ordered fallback list, that removal can pass when the old-side line identifies the intended entry and the full selected comparison shows no other edit. A second deletion, replacement, or reordering is a finding unless independently justified by the stated intent or binding project guidance, even if it came from an earlier commit.
+
+For a one-line deletion with no other edits, expect one removed line and no inserted lines. A surviving item removed in one hunk and inserted in another is not unchanged merely because its text matches. For example, after deleting line 3, the former line 4 should be line 3. If it is still line 4 in the new sequence, the requested deletion alone does not explain the change.
+
+A captured hunk may contain only the deleted line, not the list's owning key or its surviving entries. Use the stated scope and captured evidence to identify the edit; if the same entry may belong to a different list and the evidence does not distinguish them, return `BLOCKED` and name the missing setting identity. Do the same for any other material gap, such as missing intent or an unseen YAML anchor that determines the meaning of the edit. Do not widen hunk review to a whole-file audit. Cite changes on their original sides, and keep the verdict limited to alignment with intent. Whole-document syntax, schema validity, effective configuration, and runtime behavior (including provider reachability) require separate checks.
+
 ## Project Linting Verification
 
 Projects need working lint configuration appropriate to their maintained source. Use the project's existing linter and documented non-fixing command: ESLint with suitable language/framework support, or an equivalent native tool. Inspect effective configuration, included files, parsers/plugins, and the configured warning policy; a dependency or a successful command that ignores the changed source does not establish coverage. Formatting, typechecking, tests, and rendered behavior protect different contracts.
@@ -127,6 +137,7 @@ These run the existing Verifier semantic review, not an executable or child comm
 | `module-boundary-alignment` | Complete relevant implementation and material callers, siblings, or collaborators that establish responsibility, public surface, state lifetime, and effects. A self-contained change can establish a local boundary; an unseen caller cannot prove a lifecycle or API obligation. | Changed implementation or wiring tied to an actual ownership, dependency, or behavior consequence, not size or an unrelated sibling. |
 | `documentation-purpose-alignment` | Complete changed passage and enough surrounding context to establish its purpose, plus governing guidance and the material owner or implementation it relies on. A complete self-contained passage can establish a local placement decision; a truncated passage or unseen source cannot establish material accuracy. | Changed passage with the applicable policy, actual subject owner, or current implementation that supports the finding. |
 | `scoped-readability` | Accepted task and constraints, complete selected before/after comparison, governing guidance, and enough of each changed decision to assess ordering, construction, or operation ownership. Local layout can be self-contained; lifecycle ordering may need an enclosing operation or caller. | Changed decision tied to its concrete readability, behavior, or binding requirement; optional alternatives are not violations or repository-wide style findings. |
+| `configuration-intent-alignment` | Stated intent, binding project guidance, and the complete selected YAML comparison, including old-side removals and path identity when changed. | Changed or removed YAML on its original side that satisfies or departs from the intended edit; no whole-document or runtime claim. |
 
 ## Default-Enabled Package Policies
 
