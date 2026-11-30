@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.26.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1777) - 2026-11-30
+
+### Changed
+
+- Library barrels label bundled namespaces even when the group has only one export.
+
 ## [5.26.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1776) - 2026-11-30
 
 ### Changed

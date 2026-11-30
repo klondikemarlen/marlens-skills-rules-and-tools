@@ -1277,6 +1277,8 @@ Use application-library `index` files for bundling and re-exports; put implement
 
 For export ordering, follow the owning barrel's established logical groups; the [service-barrel convention](#service-orchestration-readability) below preserves CRUD/controller order before alphabetizing other exports. Alphabetization is a default within the applicable group, not a global sort or permission to move initialization-sensitive imports.
 
+When a TypeScript library barrel mixes direct exports with exports of nested namespaces, place `// Bundled Exports` above the namespace group, even for a single namespace. For example, a test-factory barrel can export `buildUser` directly, then label the group containing `export * as Sdk from "./sdk"`. Do not add a namespace or an empty section just for the heading, or copy service-specific CRUD groups into a general library barrel.
+
 For a single-purpose TypeScript function module, declare the primary named exported function before supporting function declarations and supporting runtime constants, then put the matching `export default someName` statement last when initialization semantics permit. Keep imports and supporting types in their established positions, and preserve required initialization order. Its barrel re-exports the named symbol with `export { someName } from "./some-name"`, not `export { default as someName }`. Preserve intentional framework entrypoints and cohesive multi-function modules; do not create one default per secondary function or reorganize unrelated modules.
 
 For example, the primary operation precedes its supporting function and the matching default export ends the module:
