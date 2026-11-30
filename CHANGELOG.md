@@ -6,9 +6,17 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.25.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1758) - 2026-11-30
+
 ### Changed
 
 - Import guidance and module-boundary review keep names short when the caller already identifies their domain, and retain the distinct public path for dependencies from another domain even when names do not collide.
+
+## [5.25.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1755) - 2026-11-30
+
+### Changed
+
+- Fixture guidance shows how to derive a required field from the intended parent, including when the parent saves a supplied child without running its factory hooks.
 
 ## [5.25.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1753) - 2026-11-30
 
