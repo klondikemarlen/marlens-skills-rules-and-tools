@@ -1,3 +1,4 @@
 fallbacks:
   - local-index
   - public-index
+  - archive-index
