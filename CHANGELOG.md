@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.25.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1770) - 2026-11-30
+
 ### Changed
 
 - Feature delivery now explains when to request a managed restart to load changed project instructions and when to leave a manual handoff instead.
