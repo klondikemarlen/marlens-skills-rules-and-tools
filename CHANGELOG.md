@@ -10,7 +10,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Changed
 
-- Authorized website setup now uses the same installed browser-control discovery as browser QA, without granting account access.
+- The `browser-qa` skill now lists authorized website setup as a use case and directs agents to Browser Control Discovery. This is guidance, not permission to open a browser or change an account.
 
 ## [5.25.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1750) - 2026-11-30
 
