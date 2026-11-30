@@ -62,6 +62,8 @@ The default `whitespace-matters` rule selects commit/push and PR creation/readin
 
 Account for every selected hunk, including removals on the comparison side and any changed path identity. If the task says to remove one named entry from an ordered fallback list, that removal can pass when the old-side line identifies the intended entry and the full selected comparison shows no other edit. A second deletion, replacement, or reordering is a finding unless independently justified by the stated intent or binding project guidance, even if it came from an earlier commit.
 
+For a one-line deletion with no other edits, expect one removed line and no inserted lines. A surviving item removed in one hunk and inserted in another is not unchanged merely because its text matches. For example, after deleting line 3, the former line 4 should be line 3. If it is still line 4 in the new sequence, the requested deletion alone does not explain the change.
+
 A captured hunk may contain only the deleted line, not the list's owning key or its surviving entries. Use the stated scope and captured evidence to identify the edit; if the same entry may belong to a different list and the evidence does not distinguish them, return `BLOCKED` and name the missing setting identity. Do the same for any other material gap, such as missing intent or an unseen YAML anchor that determines the meaning of the edit. Do not widen hunk review to a whole-file audit. Cite changes on their original sides, and keep the verdict limited to alignment with intent. Whole-document syntax, schema validity, effective configuration, and runtime behavior (including provider reachability) require separate checks.
 
 ## Project Linting Verification
