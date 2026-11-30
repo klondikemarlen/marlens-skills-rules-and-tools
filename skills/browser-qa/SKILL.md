@@ -1,13 +1,13 @@
 ---
 name: browser-qa
-description: Use when running browser QA and reporting user-visible validation evidence.
+description: Use for authorized website or hosted-service setup that needs browser control, browser QA, and PR screenshot capture or upload.
 ---
 
-# Browser QA
+# Browser Control and QA
 
-Use the local `docs/workflows/browser-qa-workflow.md`, then `agents/workflows/browser-qa-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+For authorized browser-control tasks, including non-QA website setup, start with [Browser Control Discovery](../../docs/references/browser-qa-techniques-reference.md#browser-control-discovery) alongside project-local setup. Check installed Firefox/Geckodriver and maintained bindings/helpers when Firefox is requested, before declaring automation unavailable, recommending a relay, or substituting the requested engine. Discovery is not permission to launch a browser, hand off a visible sign-in window, use an existing profile, or write to a live account.
 
-Before declaring automation unavailable or substituting the requested engine, follow [Browser Control Discovery](../../docs/references/browser-qa-techniques-reference.md#browser-control-discovery) alongside project-local setup. Check installed Firefox/Geckodriver and maintained bindings/helpers when Firefox is requested; keep recipes in that reference, not this entrypoint.
+For browser QA, use the local `docs/workflows/browser-qa-workflow.md`, then `agents/workflows/browser-qa-workflow.md`; otherwise use the [packaged workflow](workflow.md).
 
 For PR testing instructions, use the local `docs/workflows/testing-instructions-workflow.md`, then `agents/workflows/testing-instructions-workflow.md`; otherwise use the [packaged testing workflow](../test-guide/workflow.md).
 
