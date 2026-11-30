@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -25,12 +25,15 @@ for (const verification of automaticVerifications) {
   )
 }
 
-for (const id of ["marlens-rules:no-envrc-example", "marlens-rules:no-oversized-source-files"]) {
-  assert.equal(
-    verifications.find((verification) => verification.id === id)?.pathTriggers,
-    undefined
-  )
-}
+const environmentExampleVerification = verifications.find(
+  (verification) => verification.id === "marlens-rules:no-envrc-example"
+)
+assert.equal(environmentExampleVerification?.executionScope, "changed-lines")
+assert.deepEqual(environmentExampleVerification?.pathTriggers, [".envrc.example"])
+assert.equal(
+  verifications.find((verification) => verification.id === "marlens-rules:no-oversized-source-files")?.pathTriggers,
+  undefined
+)
 
 const testAlignmentVerification = verifications.find(
   (verification) => verification.id === "marlens-rules:test-alignment"
@@ -90,43 +93,191 @@ assert.equal(typescriptRuntimeEntrypointsVerification?.timeoutMs, 60000)
 assert.ok(typescriptRuntimeEntrypointsVerification?.pathTriggers.includes("package.json"))
 assert.ok(typescriptRuntimeEntrypointsVerification?.pathTriggers.includes("**/*.ts"))
 
-function createGitProject() {
-  const projectDirectory = mkdtempSync(path.join(os.tmpdir(), "marlens-verification-"))
-  execFileSync("git", ["init", "--quiet"], { cwd: projectDirectory })
-  return projectDirectory
+const forbiddenPath = ".envrc.example"
+const allowedPath = "environment-local-notes"
+const gitProject = mkdtempSync(path.join(os.tmpdir(), "marlens-verification-"))
+const nonGitProject = mkdtempSync(path.join(os.tmpdir(), "marlens-verification-"))
+const childEnvironment = { ...process.env }
+delete childEnvironment.OMP_VERIFIER_CHANGED_PATHS
+delete childEnvironment.OMP_VERIFIER_PR_SCOPE
+
+function git(args, input) {
+  return execFileSync("git", args, {
+    cwd: gitProject,
+    encoding: "utf8",
+    input,
+    env: childEnvironment,
+  }).trim()
 }
 
-const gitProject = createGitProject()
-const nonGitProject = mkdtempSync(path.join(os.tmpdir(), "marlens-verification-"))
-try {
-  function runEntry(projectDirectory) {
-    const output = execFileSync(process.execPath, [verificationModule], {
-      cwd: projectDirectory,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }).trim()
-    assert.equal(output.split("\n").length, 1)
-    const parsed = JSON.parse(output)
-    assert.deepEqual(Object.keys(parsed).sort(), ["evidence", "nextCheck", "status", "summary"])
-    return parsed
+function runEntry(projectDirectory, changedPaths, scope) {
+  const env = { ...childEnvironment }
+  if (changedPaths !== undefined) {
+    env.OMP_VERIFIER_CHANGED_PATHS = JSON.stringify(changedPaths)
   }
 
-  assert.equal(runEntry(gitProject).status, "PASS")
+  if (scope !== undefined) {
+    env.OMP_VERIFIER_PR_SCOPE = typeof scope === "string" ? scope : JSON.stringify(scope)
+  }
 
-  writeFileSync(path.join(gitProject, ".envrc.example"), "export TOKEN=local-only\n")
-  assert.equal(runEntry(gitProject).status, "PASS")
+  const output = execFileSync(process.execPath, [verificationModule], {
+    cwd: projectDirectory,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env,
+  }).trim()
+  assert.equal(output.split("\n").length, 1)
+  const parsed = JSON.parse(output)
+  assert.deepEqual(Object.keys(parsed).sort(), ["evidence", "nextCheck", "status", "summary"])
+  return parsed
+}
 
-  execFileSync("git", ["add", ".envrc.example"], { cwd: gitProject })
+function commitSnapshot(parent) {
+  const args = ["-c", "user.name=Path Policy", "-c", "user.email=policy@example.invalid",
+    "commit-tree", git(["write-tree"]), "-m", "Path policy fixture"]
+  if (parent) {
+    args.push("-p", parent)
+  }
+
+  return git(args)
+}
+
+function reviewScope({
+  base, target = base, comparison, head, review = "commit", paths, after = {}, before = {}, deleted = [], renames,
+}) {
+  return {
+    version: 1,
+    mode: "changed-lines",
+    reviewScope: review,
+    baseRef: "upstream",
+    baseCommit: target,
+    mergeBaseCommit: base,
+    comparisonCommit: comparison,
+    headCommit: head,
+    changedPaths: paths,
+    lineRanges: after,
+    removedLineRanges: before,
+    wholeFilePaths: [],
+    deletedPaths: deleted,
+    ...(renames ? { renames } : {}),
+  }
+}
+
+try {
+  git(["init", "--quiet"])
   mkdirSync(path.join(gitProject, "nested"))
-  assert.equal(runEntry(path.join(gitProject, "nested")).status, "FAIL")
-  assert.equal(runEntry(gitProject).status, "FAIL")
-
-  execFileSync("git", ["rm", "--cached", "--quiet", ".envrc.example"], {
-    cwd: gitProject,
-  })
-  assert.equal(runEntry(path.join(gitProject, "nested")).status, "PASS")
+  const nested = path.join(gitProject, "nested")
   assert.equal(runEntry(gitProject).status, "PASS")
   assert.equal(runEntry(nonGitProject).status, "BLOCKED")
+
+  // Build commits via the index without ever writing the forbidden pathname into a checkout.
+  const example = "# Example fixture only\n"
+  const exampleBlob = git(["hash-object", "-w", "--stdin"], example)
+  const indexPath = (filePath, blob = exampleBlob) => {
+    git(["update-index", "--add", "--cacheinfo", `100644,${blob},${filePath}`])
+  }
+  const unindexPath = (filePath) => git(["update-index", "--force-remove", "--", filePath])
+  indexPath("nested/.envrc.example")
+  indexPath(".envrc.example/readme")
+  assert.equal(runEntry(nested).status, "PASS")
+  unindexPath(".envrc.example/readme")
+  const base = commitSnapshot()
+  indexPath("target-notes")
+  const target = commitSnapshot(base)
+  unindexPath("target-notes")
+
+  indexPath(forbiddenPath)
+  assert.equal(runEntry(nested).status, "FAIL")
+  assert.equal(runEntry(gitProject).status, "FAIL")
+  const introduction = commitSnapshot(base)
+  indexPath("tip-notes")
+  const tip = commitSnapshot(introduction)
+
+  const tipScope = reviewScope({
+    base, target, comparison: introduction, head: tip, paths: ["tip-notes"], after: { "tip-notes": [[1, 1]] },
+  })
+  // The root path is tracked in both the index and reviewed tip, but was not changed by the tip.
+  assert.equal(runEntry(gitProject, tipScope.changedPaths, tipScope).status, "N/A")
+  assert.equal(runEntry(nonGitProject, tipScope.changedPaths, tipScope).status, "N/A")
+
+  const finalScope = reviewScope({
+    base, target, comparison: base, head: tip, review: "final", paths: [forbiddenPath], after: { [forbiddenPath]: [[1, 1]] },
+  })
+  unindexPath(forbiddenPath)
+  assert.equal(runEntry(nested).status, "PASS")
+  const introductionResult = runEntry(nested, finalScope.changedPaths, finalScope)
+  assert.equal(introductionResult.status, "FAIL")
+  assert.match(introductionResult.evidence, new RegExp(tip, "u"))
+
+  const deletion = commitSnapshot(tip)
+  const deletionScope = reviewScope({
+    base, comparison: tip, head: deletion, paths: [forbiddenPath], before: { [forbiddenPath]: [[1, 1]] }, deleted: [forbiddenPath],
+  })
+  indexPath(forbiddenPath)
+  assert.equal(runEntry(gitProject).status, "FAIL")
+  const deletionResult = runEntry(gitProject, deletionScope.changedPaths, deletionScope)
+  assert.equal(deletionResult.status, "PASS")
+  assert.match(deletionResult.evidence, new RegExp(`${tip}.*${deletion}`, "u"))
+
+  const editedBlob = git(["hash-object", "-w", "--stdin"], `${example}# Edit\n`)
+  indexPath(forbiddenPath, editedBlob)
+  const modification = commitSnapshot(tip)
+  const modificationScope = reviewScope({
+    base, comparison: tip, head: modification, paths: [forbiddenPath],
+    after: { [forbiddenPath]: [[2, 2]] },
+  })
+  assert.equal(runEntry(gitProject, modificationScope.changedPaths, modificationScope).status, "FAIL")
+
+  unindexPath(forbiddenPath)
+  indexPath(allowedPath)
+  const renameAway = commitSnapshot(tip)
+  const renameAwayScope = reviewScope({
+    base, comparison: tip, head: renameAway, paths: [forbiddenPath],
+    renames: [{ from: forbiddenPath, to: allowedPath }],
+  })
+  assert.equal(runEntry(gitProject, renameAwayScope.changedPaths, renameAwayScope).status, "PASS")
+
+  indexPath(allowedPath, editedBlob)
+  const editedRename = commitSnapshot(tip)
+  const editedRenameScope = reviewScope({
+    base, comparison: tip, head: editedRename, paths: [forbiddenPath, allowedPath],
+    after: { [allowedPath]: [[2, 2]] }, renames: [{ from: forbiddenPath, to: allowedPath }],
+  })
+  assert.equal(runEntry(gitProject, editedRenameScope.changedPaths, editedRenameScope).status, "PASS")
+
+  const selectedSourceOnly = { ...editedRenameScope, changedPaths: [forbiddenPath] }
+  assert.equal(runEntry(gitProject, selectedSourceOnly.changedPaths, selectedSourceOnly).status, "BLOCKED")
+
+  unindexPath(allowedPath)
+  indexPath(forbiddenPath)
+  const renameIn = commitSnapshot(renameAway)
+  const renameInScope = reviewScope({
+    base, comparison: renameAway, head: renameIn, paths: [forbiddenPath],
+    after: { [forbiddenPath]: [] }, renames: [{ from: allowedPath, to: forbiddenPath }],
+  })
+  assert.equal(runEntry(gitProject, renameInScope.changedPaths, renameInScope).status, "FAIL")
+
+  // Malformed scoped evidence must not fall through to the manual index audit.
+  unindexPath(forbiddenPath)
+  for (const invalidScope of [
+    undefined,
+    "{unparseable",
+    { ...finalScope, comparisonCommit: tip },
+    { ...finalScope, baseCommit: tip },
+    { ...finalScope, headCommit: "0".repeat(tip.length) },
+    { ...finalScope, lineRanges: {} },
+    { ...finalScope, lineRanges: { [forbiddenPath]: false } },
+    { ...finalScope, removedLineRanges: null },
+    { ...finalScope, deletedPaths: [forbiddenPath] },
+    { ...finalScope, wholeFilePaths: [forbiddenPath] },
+    { ...finalScope, changedPaths: ["unselected"] },
+    { ...renameAwayScope, renames: [{ from: forbiddenPath, to: "../elsewhere" }] },
+    { ...deletionScope, deletedPaths: [] },
+  ]) {
+    assert.equal(runEntry(gitProject, [forbiddenPath], invalidScope).status, "BLOCKED")
+  }
+
+  assert.equal(runEntry(gitProject, undefined, finalScope).status, "BLOCKED")
 
   console.log("Verification manifest checks passed")
 } finally {
