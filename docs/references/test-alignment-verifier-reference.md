@@ -180,7 +180,7 @@ Inspect the complete file and needed subject/setup/helpers, not test names or po
 
 For example, a final-destination service file with only missing-departure and missing-arrival rejection tests lacks a successful setup control. Add an independently arranged complete two-leg itinerary and assert the exact final location while retaining both association regressions. The successful result demonstrates usable fixtures; the rejections protect the same subject's invalid-input behavior.
 
-Name the file and `describe` scopes for the subject whose behavior is asserted. Keep independently evolving workflows and distinct causes or outcomes in separately named scenarios with concrete setup and literal expectations, even when their Act and Assert look alike. Share mechanics and genuine invariants, not flag-driven dispatch between workflows. Use a table when its interchangeable inputs or expected values clarify one rule, not when handwritten row titles are the only way to explain different behaviors.
+Name the file and `describe` scopes for the subject whose behavior is asserted. Keep concrete setup and literal expectations in each scenario. Share mechanics and genuine invariants, not flag-driven dispatch between workflows. Use the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) to decide when a table is appropriate.
 
 ### CLI Scenario Ownership and Shared Mechanics
 

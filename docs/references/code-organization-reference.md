@@ -1557,7 +1557,7 @@ Resolve the action against the actual controller method and routing declaration;
 
 Prefer separate explicit tests with concrete setup and literal expectations for distinct behavioral scenarios, even when their Act and assertion shapes match. Three missing-association scenarios should each name and omit their concrete relationship, not assign `travelOrderEvent[association]` and interpolate an error message. Different control flow, such as commit versus rollback, also needs self-contained tests. Intentional duplicate setup is clearer than scenario flags, conditional Acts, or computed expected-data bundles.
 
-Parameterize interchangeable inputs that illustrate one behavioral rule when the table makes that rule easier to read. If a row needs handwritten prose solely to supply its test title, give the scenario a standalone test with a literal behavioral title instead. Interpolating actual inputs or expected values is different: those values already participate in the test. Even when a title can be derived from real values, keep distinct domain causes, outcomes, or reasons to change in separate tests.
+Apply the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) when choosing between a table and standalone tests.
 
 For example, these workflow-sharing failures have the same click and snackbar assertion shape, but `condition` is prose used only for the title. In these illustrative excerpts, the shared harness provides `user` and the request mock, and `ApiOperationError` takes an HTTP status and a server message:
 
