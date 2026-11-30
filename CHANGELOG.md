@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Added
+
+- Configuration intent review now covers the root `omp-plugins.json` automatically. Projects can opt other JSON configuration paths in without reviewing unrelated JSON. The check distinguishes necessary separator edits from changes to surviving values or array order.
+
 ## [5.26.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1777) - 2026-11-30
 
 ### Changed
