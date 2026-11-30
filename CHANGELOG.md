@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- Test authoring guidance shows how to make behavior-selecting configuration visible in Arrange while leaving cleanup to shared fixtures.
+
 ## [5.26.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1774) - 2026-11-30
 
 ### Added
