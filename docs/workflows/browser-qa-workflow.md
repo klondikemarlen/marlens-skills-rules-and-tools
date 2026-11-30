@@ -1,6 +1,6 @@
 # Browser QA Workflow
 
-Use when validating user-visible behavior in a browser.
+Use when validating user-visible behavior in a browser or preparing actual-product captures for a listing or release preview.
 
 ## Browser Opening Modes
 
@@ -21,6 +21,17 @@ Distinguish a user-led opening from automated QA before choosing a browser or pr
 5. Record exact scenarios exercised, visible outcomes, screenshots if useful, and blockers.
    Complete any required live-record checks before reporting cleanup complete or releasing the access needed to verify it.
 6. For PR screenshot capture or upload, follow [Upload Pull Request Screenshots](upload-pr-screenshots-workflow.md), starting with its capture preflight for the requested browser, application access/data, and supported image capture. Then use its separate GitHub authentication, installed batch upload, saved-body/rendered-placement checks, and owned-session cleanup. Screenshots remain optional when project-local guidance makes them optional; do not invent a screenshot merge gate.
+7. For product listing or release preview media, follow [Product Listing and Release Preview Captures](#product-listing-and-release-preview-captures). Reuse the capture preflight, not the GitHub PR upload steps.
+
+## Product Listing and Release Preview Captures
+
+Run [Capture Preflight](upload-pr-screenshots-workflow.md#capture-preflight) before opening a session or preparing data. Capture only the authorized running product and surfaces, using an owned, isolated demo or QA setup with publishable sample data. A media request does not authorize use or capture of a personal browser or desktop session. A screenshot or demo must show the real user action or its visible result. Label diagrams, mockups, and editorial illustrations as such and keep them supplemental; they do not fill a screenshot or demo slot.
+
+Use one still if the visible result tells the story. Use paired before/after stills with the same setup and comparable framing when the state change is enough; caption what changed and what action connects the images. Use a short recording when the sequence, timing, or automatic response is the point. Video is not a requirement for every listing.
+
+**Example: Terminal-to-browser pairing.** To show which tab is paired with each terminal, use two real captures framed alike: Terminal A active with Tab A selected, then Terminal B active with Tab B selected. To show that switching terminals *automatically* selects the corresponding browser tab, record the terminal switch and the tab selection together in one continuous clip, without an intervening browser click. The stills show the endpoints; they do not show how the transition happened.
+
+Keep captures private until publication to the specific listing, release preview, or other destination is authorized. Capture permission and approval to post to a PR do not authorize reuse elsewhere. Before any authorized publication, inspect the final images or play back the full clip, including audio if present, for private data or unintended surfaces; check filenames, captions, and metadata too. If the real product cannot be captured, report the missing prerequisite rather than substituting an illustration.
 
 ## Rules
 
