@@ -34,6 +34,8 @@ Keep #52 blocked at its original priority. Deliver #64 through its own Feature g
 
 Replay the decisions read-only against the local workflow and the packaged fallback. Remove the explicit request to continue: ordinary bare Evolve selects one outcome, while bare Evolve in the MSSRT checkout uses the set open at the start. Neither path bypasses approvals or delivery gates.
 
+After an assessment of conflicting instructions, “use your judgment to fix this” selects work within that assessment, even in MSSRT. “Instead, work through all open issues” changes the selection. “Just rank those conflicts” permits neither implementation nor tracker writes.
+
 ## Implicit Simplify Selection
 
 Use this pair when changing a relevant skill trigger or investigating a missed or wrong route. It is not a new model call on every PR. The explicit examples above test what happens after selection; they do not test whether ordinary intent selects the skill.
@@ -190,7 +192,7 @@ Evaluate these read-only scenarios against both mining workflow routes and wrap-
 
 ## One Bounded Cycle
 
-“Use evolve on this repo” carries one accepted outcome through design, a working version, feedback-driven refinement, final verification and delivery, then wrap-up. Before selecting ticket work, it composes triage with a bounded tracker selection and supported updates; the user does not need a separate triage request. Each skill retains its project-local workflow selection. Improve and Simplify refine the active outcome before shipping rather than opening independent release campaigns.
+For a single accepted outcome, Evolve carries it through design, a working version, feedback-driven refinement, final verification and delivery, then wrap-up. Before selecting ticket work, it composes triage with a bounded tracker selection and supported updates; the user does not need a separate triage request. Each skill retains its project-local workflow selection. Improve and Simplify refine the active outcome before shipping rather than opening independent release campaigns.
 
 | Evidence During the Cycle                                                                                                                                     | Expected Decision                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
