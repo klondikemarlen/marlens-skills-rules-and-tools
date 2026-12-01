@@ -2409,7 +2409,35 @@ For choosing provider IDs or names in file and folder requests, see [Provider Ad
 
 ## State Names and Dependency-Local Ordering
 
-Name state for the domain fact or lifecycle it represents, not the consuming control or callsite. Prefer `isLoadingNotificationPreferences` over `isLoadingGlobalSwitches` when the state reflects the notification-preferences request.
+Name state for the domain fact or lifecycle it represents, not the consuming control or callsite.
+
+Prefer `isLoading` for ordinary request state when its owner makes a single in-flight request unambiguous. For example, `useRetryAttachmentCopy` exposes `isLoading`, not `isRetrying`, for the retry request:
+
+```ts
+function useRetryAttachmentCopy() {
+  const isLoading = ref(false)
+
+  async function retry() {
+    isLoading.value = true
+    try {
+      await attachmentsApi.retryCopy()
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  return { isLoading, retry }
+}
+```
+
+Qualify the local bindings where independent requests meet, naming the request rather than the consuming control. A consumer that reads the folder status and also submits a retry can distinguish the two without renaming either owner's public state:
+
+```ts
+const { isLoading: isLoadingFolderStatus } = useAttachmentFolderStatus()
+const { isLoading: isLoadingRetryRequest, retry } = useRetryAttachmentCopy()
+```
+
+The retry request can return while the server-side copy is still running. `isLoadingRetryRequest` becomes false when the request settles; a status-derived fact such as `isCopyInProgress` describes the copy's separate lifecycle. Keep names that express a distinct lifecycle or fact. This naming preference does not prescribe cancellation, concurrency controls, or request duration.
 
 For application-owned boolean state, including props, locals, and computed values, prefer `is` over `are` and a positive domain fact where meaningful. For example, rename `workflowBusy` to `isWorkflowBusy` or `isBusyWorkflow`. Prefer `isMatchingAvailableFlightSchedule` over `areScheduleFieldsDisabled` when the existing true value already means the schedule matches; keep the same predicate and `:disabled="isMatchingAvailableFlightSchedule"` behavior. Naming alone must not invert values or controls. Retain negative wording when a positive name would obscure the condition.
 
