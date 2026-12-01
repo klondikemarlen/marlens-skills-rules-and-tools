@@ -48,12 +48,24 @@ For each affected entry point, trace the proposed path to its decisions and effe
 
 Keep central entry points predictable: where the project uses controller actions and use-case services, each action calls its corresponding service. Follow dependencies toward narrower decisions and effects. Share a plain leaf for a common invariant or effect, not because two files look alike. Do not route one use case through another public operation just to reuse its last write. This is about dependency direction, not a fixed layer count or a ban on service calls.
 
+Before designing reconciliation, name the states and transitions the operation actually needs to support. Have the owner enforce the allowed transition before starting work or allocating resources. Reserve the transition atomically if callers can race. Narrowing caller-visible behavior requires an accepted design decision; it is not behavior-preserving cleanup. Keep recovery for required transitions and external failures, including stale-result checks where admitted work can still become obsolete.
+
+When evidence traces a failure to a preventable invariant or lifecycle violation, fix it at the owner rather than teaching one consumer to tolerate the symptom. Trace each relevant exit, including partial setup, and distinguish resources the operation owns from shared or third-party resources. Keep recovery for failures the owner cannot prevent. Check the contract of existing protections before removing them.
+
 ### Example: Withdrawal and Send Back
 
 - **User withdrawal:** The Withdraw action checks its policy for the caller and selected response before calling the Withdraw service. The service checks current workflow state under lock, commits the transition and withdrawal record together, and determines withdrawal notifications. The action selects the HTTP response.
 - **Administrative Send Back:** The Send Back action checks its administrative policy before calling the Send Back service. That service checks current state and commits its own transition and send-back record together. It determines Send Back notifications; its action selects the HTTP response.
 
 Both services can call the same finished-step → pending transition inside their own transactions. The shared transition enforces the state rule, not caller permission. If a repair routes the authorized Withdraw action to the Send Back service, a check for `pending` alone can pass even though withdrawal permission never authorized administrative effects. Check the operation-specific record and notification decision on each path. Keep each action’s policy and service paired; share only the transition.
+
+### Example: Checkout Verification
+
+A verification command creates a temporary network for its run. Inspection confirms that a failed setup left its network allocated, reducing the pool available to later commands. Letting lint run without a network would let that command proceed but would leave the leak in place; this evidence does not show that abandoned verification networks explain all pool exhaustion.
+
+Suppose the accepted contract allows one verification run per checkout. The verification entry point claims the idle checkout before creating a network or starting a process. It returns “busy” to a competing request instead of launching both runs and reconciling their resources afterward. An idle checkout still runs verification, including a deliberate retry after the previous run has finished cleaning up. Separate checkouts can still run independently.
+
+The admitted run tracks the exact network it creates and releases it on success, failure (including partial setup), or cancellation. Cleanup does not remove a pre-existing network, a network owned by another run, or a shared network. If the host terminates the process before cleanup or refuses removal, report that cleanup remains outstanding and retain the ownership record for scoped recovery. Recovery must confirm the owning run is no longer using the network before removing it; it must not prune the host. A genuine shortage from other workloads still needs a clear error and a safe retry once capacity is available.
 
 ## Verification Gate
 
@@ -64,6 +76,7 @@ The design is ready when a maintainer can answer, from the model and its public 
 - Which side effects, transaction, persistence, and external details have one visible owner?
 - Why is each new abstraction needed now, and what simpler option was rejected?
 - What focused runnable check proves the success condition and catches a plausible modeling mistake?
+- For a stateful operation, what evidence shows that a disallowed transition starts no side effects, a required transition still succeeds, and each relevant success or failure exit preserves the owned invariant without disturbing resources the operation does not own? Show what remains recoverable if cleanup itself fails.
 
 ## Output Contract
 
