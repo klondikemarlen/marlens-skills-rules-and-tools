@@ -2214,6 +2214,44 @@ function renderLoadState(state: LoadState<string[]>): string {
 
 The `status` tag narrows each branch to the fields valid for that state, so no value can simultaneously be loading and failed or claim success without data. Use an exhaustive check when it improves safety as the union grows. This is a small type-modeling technique, not a framework or class requirement, and it does not replace runtime validation of untrusted input. See the [TypeScript narrowing handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions).
 
+Prefer the direct scalar when it already distinguishes every state. Name any reserved values and keep them outside the valid data range. For example, a retry can be inactive, require manual recovery, or be active with a start time. A nullable object with one nullable field makes the reader decode two levels of absence:
+
+```ts
+let retry: { startedAt: number | null } | null = null
+
+retry = { startedAt: null } // Manual recovery required.
+retry = { startedAt: Date.now() } // Automatic retry started.
+
+if (retry !== null && retry.startedAt === null) {
+  showManualRecoveryAction()
+} else if (retry !== null && retry.startedAt !== null) {
+  showRetryElapsedSince(retry.startedAt)
+}
+
+retry = null // Reset to normal.
+```
+
+When the retry clock is guaranteed to return nonnegative Unix milliseconds, keep the start time directly:
+
+```ts
+const NO_RETRY = -1
+const MANUAL_RECOVERY_REQUIRED = -2
+let retryStartedAt: number = NO_RETRY
+
+retryStartedAt = MANUAL_RECOVERY_REQUIRED
+retryStartedAt = Date.now()
+
+if (retryStartedAt === MANUAL_RECOVERY_REQUIRED) {
+  showManualRecoveryAction()
+} else if (retryStartedAt !== NO_RETRY) {
+  showRetryElapsedSince(retryStartedAt)
+}
+
+retryStartedAt = NO_RETRY
+```
+
+These assignments illustrate separate transitions. The negative constants cannot collide with the clock's nonnegative timestamps, including `0`. Don't reserve a value that valid input can contain. If absence is the only other state, `number | null` directly expresses “no start time.” If manual recovery also had to carry a reason, keep a tagged state such as `{ status: "manual"; reason: RecoveryReason }` so consumers can rely on that payload. The [retry refresh example](#explanatory-comments) shows a separate concern: a timestamp represents retry state, not the identity of a view across an `await`.
+
 When a read-only view only branches on status and optionally displays explanatory text, prefer a scalar status and a read-only message derived by the status owner. There is no second writable value for callers to reconcile. For example, an archive index composable can expose `status` and a computed `failureMessage` together:
 
 ```ts
@@ -3693,7 +3731,33 @@ For multi-property query/options object arguments, put each property on its own 
 
 ## Explanatory Comments
 
-For explanatory comments, prefer JSDoc-style blocks that explain the mechanism and rationale, especially for non-obvious lifecycle state or invariants. State the actual captured boundary, when it is captured, what it gates, and why that gate or cache exists; describe lazy first-use behavior accurately rather than calling it startup. This does not require converting short inline comments or Arrange/Act/Assert markers.
+First improve names and control flow so comments don't have to decode the statements. When an operation owns a non-obvious lifecycle rule or invariant, document it on the function declaration in JSDoc or the language's equivalent. Explain the mechanism and why it matters: state what is captured, when it is captured, and what the capture gates. Describe lazy first-use behavior accurately rather than calling it startup. Keep concise inline rationale for a constraint local to one statement or call; this does not displace tooling directives or Arrange/Act/Assert markers.
+
+Continuing the [retry example](#tagged-unions-for-exclusive-states), each reopening creates a new view instance for the selected job. The refresh uses that instance, not the job ID or retry timestamp, to decide whether its result can still be displayed:
+
+```ts
+/**
+ * Reopening a retry view refreshes its job status: the retry may have
+ * completed while the view was closed. Closing or reopening the view
+ * during the request invalidates this refresh, even for the same job,
+ * so a late response cannot overwrite a newer view.
+ */
+async function refreshRetryStatusOnReopen() {
+  const viewAtStart = currentRetryView
+  if (viewAtStart === null) return
+
+  // A cached browser response can predate the retry finishing.
+  const status = await fetchRetryStatus(viewAtStart.jobId, {
+    cache: "no-store",
+  })
+
+  if (currentRetryView !== viewAtStart) return
+
+  viewAtStart.showStatus(status)
+}
+```
+
+The declaration explains why the entire refresh needs an [identity check across the await](#identity-across-awaits); `viewAtStart` and `currentRetryView` make the check readable without inline narration. The cache note belongs at the fetch call because it explains only that request's option.
 
 Ask what a future maintainer could safely change without the comment. Omit “rename the column to preserve its values”: that is what `renameColumn` already does. Why this release needs a separate migration belongs in the PR or commit if useful there. Keep a real ordering constraint that the operation cannot express, such as “Deploy the reader that accepts both names before renaming the column; the still-deployed reader queries the old name.”
 
