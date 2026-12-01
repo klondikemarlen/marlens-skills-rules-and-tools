@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- GitHub merge checks distinguish classic protection from active branch rules and report unreadable requirements as unknown.
+
 ## [5.27.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1821) - 2026-12-01
 
 ### Changed
