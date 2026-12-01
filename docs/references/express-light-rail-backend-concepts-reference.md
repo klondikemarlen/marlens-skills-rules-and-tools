@@ -111,7 +111,7 @@ order: [
 ]
 ```
 
-Let Sequelize map model attributes to columns. Wrapping `submittedAt` in `col()` treats it as a SQL identifier instead. Rebuilding each entry as `[field, direction]` also truncates the association order. Check the generated `ORDER BY`: the root `submitted_at` comes first, then the joined category's mapped column, then the root ID. A correctly labeled table header does not verify any of those properties.
+Let Sequelize map model attributes to columns. Wrapping `submittedAt` in `col()` treats it as a SQL identifier instead. Rebuilding each entry as `[field, direction]` also truncates the association order. Check the generated query: the first sort must resolve to `submitted_at`, directly or through its selected alias, followed by the joined category's mapped column and the root ID. A correctly labeled table header does not verify any of those properties.
 
 ## Sequelize: Named Partial Indexes
 
