@@ -1,9 +1,13 @@
 ---
 name: solve-real-user-needs
-description: "Prioritize evidenced user problems and useful outcomes over speculative edge-case expansion."
+description: "Ship the requested happy path with required safeguards; address other edge cases when a concrete bug or requirement calls for them."
 ---
 
 Solve real user needs with the smallest complete requested feature set, not the most technically capable implementation. Use the request, existing product context, usage, or reported failures to identify the useful outcome. Do not invent demand or require new user research for an already-clear request.
+
+**Ship the happy path first.** For an initial feature, name the ordinary user action and what the user should see when it succeeds. Build and verify that path end to end. Once it meets the agreed requirements, including required failure behavior and safeguards, stop expanding the feature and ship it through the normal checks.
+
+For example, if a user can save a draft and reopen it, show that the saved edits are there. Keep the existing save-error reporting; do not design offline replay just because a connection *might* drop. If users later report that reconnecting loses a saved edit, use a focused bug ticket to reproduce and fix that loss, not to redesign every failure path. Do not write code, tests, or tickets for imagined variants. If the current change can already lose edits, fix it now rather than waiting for a user to lose work.
 
 When generating a standalone deliverable, separate staging from delivery before writing any generated files. By default, create a unique directory for the task under the operating system's temporary directory. Write drafts, render inputs, and intermediate or alternate exports there from the first write; do not generate them in the delivery folder and move them out later.
 
