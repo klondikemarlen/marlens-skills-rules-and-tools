@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1811) - 2026-12-01
+
+### Changed
+
+- The withdrawal and Send Back example distinguishes caller authorization from service-owned transactions and notifications.
+
 ## [5.27.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1807) - 2026-12-01
 
 ### Changed
