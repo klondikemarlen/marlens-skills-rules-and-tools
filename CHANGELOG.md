@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1872) - 2026-12-01
+
+### Changed
+
+- The domain modeling workflow shows when to reject an unnecessary operation before it starts and when to prevent a resource leak rather than adding a consumer workaround.
+
 ## [5.28.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1871) - 2026-12-01
 
 ### Changed
