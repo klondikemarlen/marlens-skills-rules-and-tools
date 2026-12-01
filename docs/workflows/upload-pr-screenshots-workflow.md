@@ -8,7 +8,33 @@ Use when a pull request needs GitHub-uploaded screenshots or visual evidence.
 2. Before capturing, allocate the run directory in **Screenshot Staging** below. Capture the actual application in the requested browser at stable states; avoid transient spinners, snackbars, or partially loaded screens.
 3. Keep every image for the run in that directory, use it as the default upload source, and verify the exact selected upload files are readable. Use only the scoped sandbox exception below when necessary; do not scatter working copies.
 
-For an authorized Firefox upload to a PR description, continue with [Firefox GitHub Login and Upload](#firefox-github-login-and-upload). The command handles its own slots, editor discovery, save, and verification. Do not follow the manual steps below.
+Use the GitHub CLI for an authorized upload to a GitHub.com PR description. Firefox is a separate, explicitly selected [browser publishing route](#firefox-github-login-and-upload); the browser used for capture does not select the upload method.
+
+## Publish With GitHub CLI
+
+Keep the manifest and vetted captures in the private run directory. Use this shape; relative file paths are resolved next to the manifest. Supply a one-line caption and a relative app route starting with `/`, without credentials, secrets, or private customer data:
+
+```json
+{
+  "prUrl": "https://github.com/owner/repository/pull/123",
+  "screenshots": [
+    { "filePath": "./overview.png", "caption": "Billing Overview", "route": "/billing" },
+    { "filePath": "./settings.png", "caption": "Billing Settings", "route": "/billing/settings" }
+  ]
+}
+```
+
+
+```bash
+github-pr-screenshots preview --manifest screenshots.json
+github-pr-screenshots publish --manifest screenshots.json
+```
+
+Preview reads local captures only. On Linux with `flock`, publish confirms the exact PR and file order, then uses [`gh pr edit --body-file … --attach …`](https://cli.github.com/manual/gh_pr_edit) with the existing GitHub.com user login. The installed CLI must list `--attach` in `gh pr edit --help`, and the account needs push access and permission to edit that open PR. GitHub App installation tokens, including the Actions token, are not supported. If a prerequisite is missing, stop: do not upgrade software, request broader credentials, or open a login window automatically.
+
+An interrupted or nonzero edit may already have saved some images. Run `github-pr-screenshots resume --manifest screenshots.json` with the original files and receipt directory. Resume inspects the saved description; it does not resubmit the batch. For partial results or edit-history conflicts, inspect the indicated slots and PR revisions before making a separate, authorized correction. A fresh check immediately before the edit is not an atomic GitHub write.
+
+A saved result verifies distinct durable URLs under the approved captions and routes, not image loading. For a rendered claim, inspect the actual PR page with authorized access and verify each image loaded under its own caption and route. On a private PR, rendering GitHub's API-returned HTML in isolation can check the fragment, not access to or placement on the signed-in page. If page access is unavailable, report saved-body verification only.
 
 ## Manual Browser Helper Route
 
@@ -41,21 +67,9 @@ Manual login occurs in that isolated window, not automatically in the user's reg
 
 Run `command -v github-pr-screenshots` and `github-pr-screenshots --help` to discover the command installed with MSSRT; update it through the same package installation. Use Linux with `flock`, GitHub CLI (`gh` signed in as the same authorized GitHub account), an installed Firefox and a compatible installed Node/Puppeteer WebDriver BiDi binding. The command discovers `puppeteer-core` or `puppeteer` from the current project or the installed package; use `--binding /absolute/path/to/puppeteer-core/package.json` if installed elsewhere, and `--firefox /absolute/path/to/firefox` if it is not on `PATH`. See [Installed Puppeteer Firefox Probe](../references/browser-qa-techniques-reference.md#installed-puppeteer-firefox-probe) for binding and engine compatibility. No binding or browser downloads, Chromium fallback, tokens passed as browser credentials, or personal-profile attachment.
 
-Keep the manifest and vetted captures in the private run directory. Use this shape; relative file paths are resolved next to the manifest. Supply a one-line caption and a relative app route starting with `/`, without credentials, secrets, or private customer data:
-
-```json
-{
-  "prUrl": "https://github.com/owner/repository/pull/123",
-  "screenshots": [
-    { "filePath": "./overview.png", "caption": "Billing Overview", "route": "/billing" },
-    { "filePath": "./settings.png", "caption": "Billing Settings", "route": "/billing/settings" }
-  ]
-}
-```
-
 ```bash
 github-pr-screenshots preview --manifest /path/to/private/run/screenshots.json
-github-pr-screenshots publish --manifest /path/to/private/run/screenshots.json
+github-pr-screenshots publish --transport firefox --manifest /path/to/private/run/screenshots.json
 ```
 
 `preview` does not access GitHub or launch Firefox. `publish` shows the target and ordered files, captions, and routes before asking for confirmation in the terminal. It appends the batch to the existing description; it never asks for a fragment, editor selector, pre-published placeholder, or drag-and-drop. If the default PR view has no classic body target, the command tries `?overview=false` on that same PR without changing a GitHub preference.
@@ -74,7 +88,7 @@ The action returns an ordered list of GitHub attachment URLs only after exact sa
 
 Concurrency protection is **best effort, not atomic**. The command hashes the current description with only CRLF normalized to LF, requires the browser editor to match, and checks the PR body hash and latest edit ID again immediately before Save. It stops before the write on drift. GitHub can still accept a stale edit between the final check and Save. The command checks its own saved revision and intervening edits against the baseline in GitHub history. If it can identify a single independent append to a complete prior snapshot, it restores that append alongside the approved screenshot batch and repeats the fresh comparison and readback. It will not guess how to merge replacements, multiple intervening edits, missing or redacted history, or histories whose records do not match the independently fetched body. If necessary, compare **edited** revisions in the PR description manually and preserve unrelated text before updating it.
 
-Run `github-pr-screenshots resume --manifest /path/to/private/run/screenshots.json` using the same captures and profile root after interruption. The private receipt tracks each confirmed attachment and possible Save; resuming can finish known unstarted uploads or verify the already saved batch without re-uploading. If an upload began but no URL was recorded, or Save remains ambiguous, stop and inspect the PR/history. Do not delete the receipt or change the filename or contents to evade that stop. Delete private receipts only when no longer needed for recovery; they contain target/attachment references and hashes, not full PR text or browser credentials. Revoking a profile does not remove attachments already published to GitHub.
+Run `github-pr-screenshots resume --transport firefox --manifest /path/to/private/run/screenshots.json` using the same captures and profile root after interruption. The private receipt tracks each confirmed attachment and possible Save; resuming can finish known unstarted uploads or verify the already saved batch without re-uploading. If an upload began but no URL was recorded, or Save remains ambiguous, stop and inspect the PR/history. Do not delete the receipt or change the filename or contents to evade that stop. Delete private receipts only when no longer needed for recovery; they contain target/attachment references and hashes, not full PR text or browser credentials. Revoking a profile does not remove attachments already published to GitHub.
 
 Compared with calling the low-level uploader, first use needs one manifest, the preview confirmation, and manual sign-in only if needed. Repeat use needs a manifest and preview confirmation, with no new controller or selector setup. Existing low-level helper contracts for page-driven uploads remain available under [Browser Helper](#browser-helper).
 
