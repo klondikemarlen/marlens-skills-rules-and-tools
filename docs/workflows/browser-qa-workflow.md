@@ -20,7 +20,7 @@ Distinguish a user-led opening from automated QA before choosing a browser or pr
 4. Verify labels and controls from the browser or source before writing QA notes.
 5. Record exact scenarios exercised, visible outcomes, screenshots if useful, and blockers.
    Complete any required live-record checks before reporting cleanup complete or releasing the access needed to verify it.
-6. For PR screenshot capture or upload, follow [Upload Pull Request Screenshots](upload-pr-screenshots-workflow.md), starting with its capture preflight for the requested browser, application access/data, and supported image capture. Then use its separate GitHub authentication, installed batch upload, saved-body/rendered-placement checks, and owned-session cleanup. Screenshots remain optional when project-local guidance makes them optional; do not invent a screenshot merge gate.
+6. For PR screenshot capture or upload, follow [Upload Pull Request Screenshots](upload-pr-screenshots-workflow.md), starting with its capture preflight for the requested browser, application access/data, and supported image capture. Then use its separate GitHub authentication, installed batch upload, saved-body/rendered-placement checks, and owned-session cleanup. Apply [UI Screenshots at Readiness](pull-request-management-workflow.md#ui-screenshots-at-readiness) separately from optional supporting QA images.
 7. For product listing or release preview media, follow [Product Listing and Release Preview Captures](#product-listing-and-release-preview-captures). Reuse the capture preflight, not the GitHub PR upload steps.
 
 ## Product Listing and Release Preview Captures

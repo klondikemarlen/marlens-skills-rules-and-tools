@@ -162,7 +162,7 @@ number=PULL_NUMBER
    - Related links
    - Context: why the change exists.
    - Implementation: what user-visible or maintainer-relevant behavior changed.
-   - Screenshots: uploaded images, placeholders, or `N/A — <reason>.`
+   - Screenshots: [required for UI changes at readiness](../../docs/workflows/pull-request-management-workflow.md#ui-screenshots-at-readiness).
    - Testing instructions: runnable steps a reviewer can execute without branch-author context.
 5. After creating or updating a PR body, read the remote PR body and discussion through GitHub. Confirm the body follows the authoritative template or permitted fallback, reflects the latest intended description, preserves issue links and relevant existing images/captions or prerequisites, and has no competing agent-generated description. Confirm links resolve. The remote body—not a local draft or artifact—is the active canonical reviewer description.
 6. Keep testing instructions reproducible and usable without branch-author context, subject to local policy for their placement. Follow the [Testing Instructions Workflow](../test-guide/workflow.md): put end-user/QA checks before separate developer setup/checks when needed, preserve relevant prerequisites before actions that need them, and use the project's existing template headings and structure.
@@ -181,6 +181,8 @@ number=PULL_NUMBER
 Apply [Full-Suite Cost](../autopilot/workflow.md#full-suite-cost) and its cumulative PR attempt budget. Inspect the repository's actual CI triggers and existing attempts, including reruns, before launching anything. Reuse applicable current-head runs rather than duplicating them. Do not impose another repository's readiness trigger or path filters.
 
 For initial review entry, complete initial PR completeness review, focused QA, and actionable feedback/thread resolution first. For authorized restoration from agent-temporary draft, use the current work level's fixup requirements and retain unchanged evidence; do not restart full self-review or QA. When readiness is the configured CI trigger, mark ready once and observe that automatic run rather than dispatching while draft and provisioning it again. Explicitly intended draft PRs stay draft; do not launch a full suite as a completion ritual. Independently required pre-readiness checks and approvals still apply under local policy.
+
+Before marking or restoring a PR as ready, apply [UI Screenshots at Readiness](../../docs/workflows/pull-request-management-workflow.md#ui-screenshots-at-readiness). Drafts do not need finished images; UI changes need real screenshots in the saved, rendered PR body before review entry. Follow [Upload Pull Request Screenshots](../../docs/workflows/upload-pr-screenshots-workflow.md) for capture, upload, and verification.
 
 Readiness is not merge approval. Missing, failed, cancelled, stale, or still-running applicable checks block merge. For PR-triggered checks, a platform-generated synthetic merge SHA is valid when its run/check association demonstrably represents the current PR head and applicable base. Do not require it to equal the branch head. An explicitly dispatched branch run must match its intended branch and head; rerunning a previous revision after a fix does not verify the fix.
 
@@ -293,8 +295,6 @@ See [GitHub Asynchronous Merge for PR Stacks](../../docs/references/engineering-
 - Write PR titles in title case. Read the first available title casing reference: local `docs/references/title-casing-reference.md`, then packaged `skill://pr/title-casing.md`.
 - Keep actionable inline review comments incomplete until the expected `+1`/`-1` reaction and `reviewThread.isResolved: true` have been verified through GitHub.
 - For manual CI dispatch/rerun eligibility and attempt accounting, follow [CI Run Budget and Readiness](#ci-run-budget-and-readiness). For an eligible `workflow_dispatch` launch, use `gh workflow run <workflow> --ref <branch>`, identify the exact new run, verify its intended branch and head, and observe that run. Never dispatch merely to satisfy a pre-readiness ritual or rerun a superseded commit.
-- For UI changes, include screenshots or explain why screenshots do not apply.
-- When screenshots are required or supplied for a PR, use the packaged `../../docs/workflows/upload-pr-screenshots-workflow.md` workflow for upload and PR body formatting, including browser authentication/session bootstrap, installed batch uploads, saved/rendered verification, and cleanup. Preserve project-local screenshot optionality.
 - If a project has a local PR template or workflow, follow it over this generic workflow. Link to the canonical template rather than reproducing its full generic section skeleton; retain focused examples and the no-template fallback.
 - Apply the local or shared code-review workflow at the current work level before authorized readiness, retaining initial completeness review and independently required gates unless explicitly waived. An initial work-in-progress draft still follows [Initial Draft Publication](#initial-draft-publication), preserving material product incompleteness and prerequisites without turning the body into an operational report.
 - Do not stop at PR body drafting: include or update testing instructions unless the user explicitly says not to.
