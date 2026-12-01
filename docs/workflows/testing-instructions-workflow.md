@@ -14,6 +14,7 @@ Use when writing or updating pull request testing instructions.
 8. State short, real prerequisites before the first action that needs them, even when developer setup is presented afterward. Keep end-user scenario prerequisites distinct from optional or developer-only checks; do not move a prerequisite later if doing so makes an earlier action unavailable or changes the behavior under test.
 9. Give each scenario enough tester-facing context to identify where the tester is and the starting state, then pair concrete actions with nearby observable results. Distinguish what should change from what must remain unchanged, and check the named invariant after relevant actions, not only at the end. Remove process commentary that does not help the tester perform or evaluate the check; keep required setup, transitions, and coverage.
 10. Separate independent scenarios with numbered test cases when the flow is complex.
+11. If the tester must switch accounts or sessions, use [Cross-Session Handoff](#cross-session-handoff) to make the remaining steps reachable from the destination.
 
 ## Reviewer and Data Feasibility
 
@@ -30,6 +31,14 @@ Keep manual setup small and practical. Do not require database access, counter r
 When a scenario needs unavailable data, deployment, role, or setup permission, name the exact missing prerequisite and the owner who can supply it, mark that coverage `BLOCKED`, and continue independent checks. Do not invent access, claim an unrun result, or ask reviewers to manufacture large datasets. Keep legitimate isolated fixtures and seeding under developer-only setup, never as implicit prerequisites for deployed-app QA. Preserve the scenario's intended transitions and behavior assertions when adapting its data requirements.
 
 For developer-only feature-worktree setup, use [Reusable Preview Data](worktree-creation-workflow.md#reusable-preview-data) to prepare compatible reusable scenarios in primary before copying into an isolated feature database. Do not turn that local procedure into a prerequisite for reviewers on deployed/shared environments.
+
+## Cross-Session Handoff
+
+When chat or clipboard contents will not follow the tester, put the remaining steps in an existing authorized location they can open from the destination session. For GitHub PR work, prefer the open PR's Testing Instructions, following the repository's PR template. Give the tester a route they can follow from memory without remembering the command: open the repository → **Pull requests** → select the PR by number or title → **Testing Instructions**. Check that the destination has access; access from the current session is not enough. For same-session QA, keep the normal handoff; no new record is needed.
+
+Say which setup is already done and what the tester still needs to do. Put any verified, shareable command the tester must run directly in the instructions so it can be copied there. Keep machine-private details such as local account names, profile paths, and workstation-only launcher paths out of public records. If a required detail cannot safely go in the PR or the destination cannot open the PR, use an existing authorized private handoff the tester can reach from the destination. If no such location is available, state the access blocker. Do not ask the tester to memorize a command or create a launcher or a PR just for the handoff.
+
+**Example:** A candidate is already installed and enabled on a separate desktop test account that cannot access the original chat or clipboard. Tell the tester to switch users and find the named PR via the repository's **Pull requests** tab. Its Testing Instructions say the candidate is ready, then tell the tester to open a terminal, copy `omp` from the PR, and run it before following the shortcut checks below it. The tester can launch OMP and perform the remaining checks without repeating installation. If the launch instead requires a workstation-only path, put the exact command and remaining steps in the authorized private handoff rather than posting the path to the PR.
 
 ## Real-Authentication E2E Preflight
 
