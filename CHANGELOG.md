@@ -6,6 +6,24 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1872) - 2026-12-01
+
+### Changed
+
+- The domain modeling workflow shows when to reject an unnecessary operation before it starts and when to prevent a resource leak rather than adding a consumer workaround.
+
+## [5.28.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1871) - 2026-12-01
+
+### Changed
+
+- An authorized release can recover a missed named review on its original revisions without repeating approval. The result stays labeled post-merge.
+
+## [5.28.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1870) - 2026-12-01
+
+### Changed
+
+- Projects using the local OBS release workflow can publish tested Ubuntu packages without a second approval prompt. The publisher reference explains how to use GNOME Keyring instead of a terminal password prompt.
+
 ## [5.28.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1868) - 2026-12-01
 
 ### Added
