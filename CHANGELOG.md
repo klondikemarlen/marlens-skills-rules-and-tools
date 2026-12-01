@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1845) - 2026-12-01
+
+### Changed
+
+- Assertion reviews now receive the naming rule for test doubles and distinguish hidden scenario setup from reusable test infrastructure.
+
 ## [5.27.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1844) - 2026-12-01
 
 ### Changed
