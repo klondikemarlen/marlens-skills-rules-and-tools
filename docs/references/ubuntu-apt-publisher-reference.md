@@ -8,6 +8,14 @@ A permanent OBS project serves one releasing project. For Marlen's packages the 
 
 Debian version ordering compares the full version, including any epoch and Debian revision. A normal upgrade from a PPA requires the first OBS version to sort strictly above the last PPA version.
 
+## Local OBS Authentication
+
+The local publisher uses the invoking user’s `osc` login. Authentication to OBS and permission to release are separate: a desktop keyring can supply credentials, but neither a stored credential nor a green CI run expands the requested release scope.
+
+On Ubuntu with GNOME Keyring, the optional `python3-keyring` package enables the **Secret Service** password-store choice in `osc`. Install it once (`sudo apt install python3-keyring`) as a separate workstation setup step, not inside the publisher. Then, as the normal user, run `osc config https://api.opensuse.org --change-password` in a private terminal (substitute the intended API URL for another OBS server). Enter the existing OBS password at the hidden prompt and select **Secret Service** by name. This sets the local credential, not a new password on OBS. If only transient, obfuscated, or plaintext stores appear, cancel and check the keyring setup; do not silently downgrade storage.
+
+Run subsequent releases directly. If a credential interaction is necessary, leave it to the native keyring dialog or the operator at the application’s own prompt; never collect the credential in chat, arguments, or logs. If a command is interrupted, inspect the OBS revision and source digests before considering another submission. An identical-release readback verifies the previously published bytes, not a new upload. Success without a terminal does not prove a keyring unlock or retrieval: `osc` can reuse an authenticated session.
+
 ## Evidence for Each Release Stage
 
 Tested-source provenance ties the full Git SHA and Debian version to an exact successful GitHub Actions run and attempt. The artifact's SHA-256 digests identify the tested `.dsc` and all referenced source files; the descriptor's own checksums identify the payload it declares. OBS submission evidence ties those same bytes to a source revision and source identity. Neither CI success nor source submission proves archive availability.
