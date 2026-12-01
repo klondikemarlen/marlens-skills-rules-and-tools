@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1804) - 2026-12-01
+
+### Changed
+
+- QA handoffs give testers a destination-accessible route to the remaining instructions.
+
 ## [5.27.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1803) - 2026-12-01
 
 ### Changed
