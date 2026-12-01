@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1827) - 2026-12-01
+
 ### Changed
 
 - The Sequelize ordering example shows how to sort on a mapped attribute and a joined field without exposing database column names to the UI.
