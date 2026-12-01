@@ -135,6 +135,8 @@ For Sequelize response preloads, apply [Contextual Association Loading](../../..
 
 When a resource already has a destroy service, load and authorize the target in the controller, then pass that same record to the service. Keep the loader's scope and required preloads, any existing parent checks, and the established HTTP responses. Do not unpack the child into an ID and parent just to call a parent-level operation from the controller. The destroy service owns traversal of loaded associations, the deletion and any resulting parent changes, and the concurrency checks needed to make those writes safe.
 
+When the entry point's policy authorizes this caller to delete this record, the destroy service does not independently make that same permission decision, even after acquiring a lock. The lock protects checks against current persisted business state and the writes that depend on them. A loaded record is not proof of permission: callers that bypass the checked entry point must go through an appropriate authorization boundary. Preserve any independently required enforcement, including contracts that require authorization to be current at write time.
+
 This excerpt assumes an existing scoped attachment loader, an attachment policy, and a route adapter that forwards service errors:
 
 ```typescript
@@ -155,7 +157,11 @@ async destroy() {
 }
 ```
 
-Pass the acting user when the deletion depends on the actor or records attribution. If the service needs neither, keep the same controller authorization and call `await DestroyService.perform(attachment)` instead. This handoff does not require adding a service to a delete action that does not already use one.
+Pass the acting user when a business rule needs the actor or the service records attribution. If the service needs neither, keep the same controller authorization and call `await DestroyService.perform(attachment)` instead. This handoff does not require adding a service to a delete action that does not already use one.
+
+For example, consider withdrawing a response from a workflow step that records which response decided it. The entry-point policy checks whether the caller owns the selected response and has access to the step. Under the workflow lock, the service checks that the workflow is still open before deleting the response. It compares the selected response's ID with the currently recorded deciding response's ID to determine whether the withdrawal must also reset the step. Neither state check requires recomputing response ownership or step access.
+
+Exercise authorization denials in policy or entry-point tests. In service tests, show that a workflow that has closed prevents deletion. In an open workflow, show that withdrawing the recorded deciding response resets the step but withdrawing a response that is no longer the recorded decision leaves the step unchanged.
 
 ### Nested Record Loading
 
