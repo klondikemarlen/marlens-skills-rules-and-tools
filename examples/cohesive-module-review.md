@@ -118,6 +118,47 @@ Give the fixture a root service export `Orders` and a supported `@/services/orde
 | Shipping controller imports `Orders` from `@/services` and calls `Orders.Items.Inventory.ReserveService.perform(items)`. | `PASS`: the caller supplies no orders context, so `Orders` is the first distinct segment. |
 | Orders controller imports `Errors` and `Items` from `@/services/orders` and handles `Errors.Closed` and `Items.Errors.InvalidQuantity`. | `PASS`: the controller keeps the short spelling for its own errors and qualifies item errors, though the two error names differ. |
 
+### Shared Write Failure Ownership
+
+Review a response insert shared by completion and rejection under the existing `one_response_per_step_actor` uniqueness constraint. In this fixture, the PostgreSQL driver exposes SQLSTATE as `code` and the violated constraint name as `constraint`. Use actual error evidence for the installed driver or ORM in a real review; don't infer the shape from the database alone. Each use case supplies its transaction, and the shared insert has no operation-specific catch:
+
+```js
+async function createStepResponse(attributes, transaction) {
+  return transaction.insertStepResponse(attributes)
+}
+
+async function completeStep(attributes, transaction) {
+  try {
+    await createStepResponse(attributes, transaction)
+  } catch (error) {
+    if (error?.code === "23505" && error.constraint === "one_response_per_step_actor") {
+      throw new DuplicateStepCompletionError("You have already responded to this step", {
+        cause: error,
+      })
+    }
+
+    throw error
+  }
+
+  await transaction.updateCompletionProgress(attributes.stepId)
+}
+
+async function rejectStep(attributes, transaction) {
+  await createStepResponse(attributes, transaction)
+  await transaction.markStepRejected(attributes.stepId)
+}
+```
+
+Here the callers supply the appropriate response attributes. The named domain error belongs to completion, not the shared insert. The error leaves the transaction for rollback; HTTP mapping happens at the request boundary, not in either use case.
+
+| Change or Scenario | Expected Decision for `write-failure-ownership` |
+| --- | --- |
+| The shared insert translates the constraint violation into `DuplicateStepCompletionError`. | `FAIL`: rejection inherits completion's interpretation. |
+| Completion catches its insert only, using the existing SQLSTATE and specific constraint; rejection keeps its original error. | `PASS` with the producer and both call sites available. A different uniqueness violation, a non-conflict failure, or an error from updating completion progress does not translate. Keep the uniqueness constraint in effect. |
+| Completion now imports `DUPLICATE_RESPONSE_MESSAGE` from the model and compares the caught error's message. The diff also rewrites the model's diagnostic and exports it. | `FAIL` even though the catch is now in completion. Cite the caller's new import and match and the producer's changed diagnostic/export. If the driver still sends the old wording after a producer copy edit, the same conflict stops matching. |
+| The code uses a supported shared constraint identifier (not a message), or matches the existing structured identity without a new import. | `PASS` when changing only diagnostic wording leaves classification unchanged. Do not require deleting legitimate shared invariant constants. |
+| The caller's match is visible, but the supplied source does not establish what the imported value represents or how the error is produced. | `BLOCKED` on the producer contract needed to distinguish invariant identity from diagnostic text; do not expand into unrelated dependencies. |
+
 ### Sibling Service Through Its Owning Barrel
 
 Run this example with Node v24.14.0 or later. It sets up the project-root `#/` alias using Node's package import map, then starts a new process that resolves the barrel and calls the affected service. The barrel deliberately re-exports `BulkCreateService` first.
