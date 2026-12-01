@@ -22,6 +22,10 @@
       "question": "When a changed module extends an existing pattern, does it preserve that pattern's responsibility and dependency direction, or absorb unrelated behavior for an outlier? Apply Pattern Fit and Non-Fit in the source reference: identify the actual owner of non-fitting behavior, preserve architectural ownership, allow purpose-preserving extensions and meaningful local operations, and require current semantic evidence rather than a reuse count before generalizing."
     },
     {
+      "id": "established-local-responsibility-boundaries",
+      "question": "Apply Established Local Responsibility Boundaries from the supplied source. For an introduced or moved responsibility with an established local pattern, use the accepted task, governing project guidance and a functionally comparable sibling at the reviewed revision. Compare actual owners, inputs, handoffs and failure paths. Cite the changed lines and pinned sibling lines. PASS aligned ownership or a contract-required adaptation, such as preserving an action-owned HTTP 404 instead of copying a sibling builder's exception. FAIL an unexplained departure from the established owner, with a concrete correction. Do not require textual duplication or report findings against unchanged siblings. BLOCKED when material pinned source or accepted scope is missing, or competing precedents cannot be resolved."
+    },
+    {
       "id": "change-cohesion",
       "question": "Do the boundary's contents change together for the same domain reason, while independently changing concerns remain separate? Use sibling modules and relevant caller relationships as evidence."
     },

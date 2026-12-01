@@ -41,5 +41,5 @@ Repeat the short factory call, not its implementation, when separate instances b
 
 - [ ] Middleware order matches sibling routers.
 - [ ] More specific routes come before param routes when they conflict.
-- [ ] Route params use the project naming convention.
+- [ ] [Resource ID parameters](../../../workflows/readable-code-workflow.md#resource-id-route-parameters) use full resource names and match the handler's bindings.
 - [ ] Router is mounted/exported through the existing router tree.
