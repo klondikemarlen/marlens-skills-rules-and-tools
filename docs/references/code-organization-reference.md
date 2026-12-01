@@ -2156,7 +2156,7 @@ See [Stryker's mutation-testing documentation](https://stryker-mutator.io/docs/)
 
 ## Tagged Unions for Exclusive States
 
-When states are mutually exclusive, represent the alternatives as a discriminated union rather than independent flags that can describe impossible combinations. For example:
+Represent mutually exclusive states with one status, not independent flags that can describe impossible combinations. Use a discriminated union when consumers need typed, state-specific data. For example, a successful load has data that no other state can supply:
 
 ```ts
 type LoadState<T> =
@@ -2175,6 +2175,23 @@ function renderLoadState(state: LoadState<string[]>): string {
 ```
 
 The `status` tag narrows each branch to the fields valid for that state, so no value can simultaneously be loading and failed or claim success without data. Use an exhaustive check when it improves safety as the union grows. This is a small type-modeling technique, not a framework or class requirement, and it does not replace runtime validation of untrusted input. See the [TypeScript narrowing handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions).
+
+When a read-only view only branches on status and optionally displays explanatory text, prefer a scalar status and a read-only message derived by the status owner. There is no second writable value for callers to reconcile. For example, an archive index composable can expose `status` and a computed `failureMessage` together:
+
+```ts
+const failureMessage = computed(() => {
+  if (status.value === "failed") {
+    return "The archive index could not be rebuilt."
+  }
+  if (status.value === "unavailable") {
+    return "The current indexing status could not be checked."
+  }
+
+  return null
+})
+```
+
+In the consuming template, compare `status` directly: `status === "failed"` offers **Retry indexing**, while `status === "unavailable"` offers **Check indexing status**. Both can display `failureMessage`, but only the first starts another indexing attempt. When the status moves from `"failed"` to `"indexing"` or `"ready"`, the message becomes `null` without a separate reset; if it moves to `"unavailable"`, it shows the status-check message instead of stale failure text. Keep a tagged union where consumers rely on a branch's data guarantees; this display shape is not a reason to flatten an existing union.
 
 ## Initialization Safety
 
