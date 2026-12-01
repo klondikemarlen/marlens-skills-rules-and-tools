@@ -61,7 +61,7 @@ Both services can call the same finished-step → pending transition inside thei
 
 ### Example: Checkout Verification
 
-A verification command creates a temporary network for its run. Inspection confirms that a failed setup left its network allocated, reducing the pool available to later commands. Letting lint run without a network would let that command proceed but would leave the leak in place; this evidence does not show that abandoned verification networks explain all pool exhaustion.
+Consider a hypothetical checkout verifier: setup allocates a temporary network, then fails before starting the child process. If the network outlives the failed run, letting lint start without a network helps that consumer but does not prevent the leak. The following is a proposed design for that case, not a description of an installed verifier.
 
 Suppose the accepted contract allows one verification run per checkout. The verification entry point claims the idle checkout before creating a network or starting a process. It returns “busy” to a competing request instead of launching both runs and reconciling their resources afterward. An idle checkout still runs verification, including a deliberate retry after the previous run has finished cleaning up. Separate checkouts can still run independently.
 
