@@ -2652,6 +2652,13 @@ For example, when SharePoint rejects an attachment copy:
 
 Logs are a separate disclosure boundary. Use the existing logger and allowlisted or redacted context appropriate to its audience and retention policy. Keeping a cause internally does not make it safe to interpolate or serialize, and preserving useful diagnostics does not require capturing a raw provider response. Do not duplicate events when another boundary already owns reporting.
 
+When a later check contradicts an established handoff assumption, an internal diagnostic should name the attempted operation, what the earlier checkpoint established, and what the later check found. State only what those checks establish, not a guessed cause.
+
+- **Ordinary denial:** The withdrawal policy denies the request. Use the existing denial path; do not claim an earlier authorization or a failed service recheck.
+- **Failed handoff:** The withdrawal policy authorized the request, but the service's existing eligibility recheck under lock found the requester ineligible and stopped before any write. An internal diagnostic can say: “Withdrawal stopped: the request passed policy authorization, but the service recheck under lock found the requester ineligible.” The recheck does not establish that an assignment was removed or an account was deactivated. Keep the checkpoint details internal and use the existing safe withdrawal failure response at the public boundary.
+
+Describe the earlier checkpoint only when it is known for this invocation or guaranteed by the caller contract. Reuse the existing authorization, error and logging paths; this guidance does not add checks, strengthen locks, require a new error class, or choose an HTTP status.
+
 ### Explicit Fixed-Family Error Types
 
 For a small fixed domain failure family, prefer named errors with identity, message, and HTTP status visible together over one code-selected constructor. A useful shared base preserves existing classification. Before, for an illustrative established contract:
@@ -3097,9 +3104,25 @@ For a collection whose accepted invariant is contiguous zero-based positions, de
 
 Delete B and shift W's successors within the existing atomic operation; do not globally renumber workflows. Check exact remaining W membership/positions, unchanged A and unrelated Z, and rollback if a required write fails. Sparse-rank collections follow their actual invariant and need not close gaps. This is an operation-specific example, not a universal renumbering algorithm or a reason to add an abstraction.
 
-When a mutation depends on a stored or externally supplied state, name the states that permit each operation. For example, withdrawing a `completed` response reverses completion; withdrawing a `rejected` response reverses rejection. Neither raises an unsupported-state error: withdrawal may delete the response after the selected reversal succeeds. A stored value of `pending` or an unrecognized string selects neither operation: use the project's unsupported-state error before reversing anything or deleting the response. Do not let “not completed” stand for “rejected.”
+When state combinations select meaningfully different effects, let each branch perform the operation it selects. Keep common setup and independent preconditions outside the fork, rather than validating the state combinations and then branching on them again to decide what to write. Start with explicit state cases if they make the domain rule easier to see. Group cases only when they select the same operation and the combined condition remains clear. This does not prescribe `if` versus `switch` or require a helper for a trivial branch.
 
-If an earlier validator already admitted only `completed` and `rejected`, dispatch directly to the corresponding reversal and continue the withdrawal on success. Validation does not need repeating, and it does not rule out errors in the reversal itself. A catch-all is appropriate when the same operation is defined for every remaining value. The requirement is about which inputs may mutate data, not whether dispatch uses `if` or `switch`.
+For illustration, suppose an open step permits withdrawing a rejected response without changing the step. A finished step permits withdrawing either a completed or a rejected response, and both withdrawals reopen the step before deleting the response. These conditions illustrate one possible rule, not a project policy to infer from status labels. The excerpt starts after independent preconditions and after loading the relevant state under the operation's existing concurrency contract:
+
+```typescript
+if (step.status === "open" && response.status === "rejected") {
+  await response.destroy({ transaction })
+} else if (
+  step.status === "finished" &&
+  (response.status === "completed" || response.status === "rejected")
+) {
+  await step.reopen({ transaction })
+  await response.destroy({ transaction })
+} else {
+  throw new UnsupportedWithdrawalStateError()
+}
+```
+
+Both writes in the reopen path use the same transaction so a failed deletion can roll back the reopen. Other combinations, including a pending response or an unrecognized state, reach the unsupported-state error before any write. Do not let “not completed” stand for “rejected.” If an earlier validator already guarantees the admitted combinations, do not repeat that check; a catch-all is safe only when the same operation is defined for every remaining combination. Preserve the existing authorization and error-reporting owners.
 
 ## Scheduler Declaration Readability
 
