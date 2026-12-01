@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1816) - 2026-12-01
+
 ### Changed
 
 - Shape compares simpler workflows with more flexible ones, including how people can still correct mistakes.
