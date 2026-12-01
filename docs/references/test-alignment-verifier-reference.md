@@ -182,6 +182,32 @@ For example, a final-destination service file with only missing-departure and mi
 
 Name the file and `describe` scopes for the subject whose behavior is asserted. Keep concrete setup and literal expectations in each scenario. Share mechanics and genuine invariants, not flag-driven dispatch between workflows. Use the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) to decide when a table is appropriate.
 
+### Scenario Inputs in Arrange
+
+Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. Share the harness and other repeated infrastructure where useful. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
+
+Keep component mount options and scenario-specific API response setup visible in each test's Arrange section. Use owned or inferred API types; do not add scenario-local mount or response-envelope wrappers that hide inputs or copy response contracts into test-only aliases. Retain shared environment/infrastructure setup, including [typed default-plugin mount support](code-organization-reference.md#typed-default-plugin-mount-support), and established entity factories; build each test's scenario-specific overrides inline. A factory build in Arrange does not justify extracting the mount or response setup.
+
+For a typed provider rejection, use the owning error's supported constructor with the scenario's details in Arrange. Preserve the actual rejection shape for generic, plain-data, and deliberately malformed cases. See [Typed Provider Error Fixtures](../../examples/factory-traits-and-service-shape.md#typed-provider-error-fixtures).
+
+### Names That Identify the Replaced Dependency
+
+Name a binding that holds a spy, mock, or fake so the reader can identify both its role and the dependency or operation it replaces at the use site. Before, `getWorkflow` reads like a real getter:
+
+```ts
+const getWorkflow = vi.spyOn(workflowsApi, "get")
+expect(getWorkflow).toHaveBeenCalledExactlyOnceWith(37)
+```
+
+After, the same setup and assertion identify the API method and the spy:
+
+```ts
+const workflowsApiGetSpy = vi.spyOn(workflowsApi, "get")
+expect(workflowsApiGetSpy).toHaveBeenCalledExactlyOnceWith(37)
+```
+
+Choose names that fit the project; there is no required suffix. This applies to bindings that hold doubles, not to production operations, fixtures, or results returned by a call.
+
 ### CLI Scenario Ownership and Shared Mechanics
 
 **Goal:** Let a reader explain the CLI scenario's starting state, commands, and observable outcome from the test itself. Keep material provider/check declarations, baseline source, post-baseline edits/deletions, paging inputs, and recovery transitions visible in Arrange and the command sequence. A multi-mode fixture that selects those scenarios through flags or hidden defaults obscures ownership even when its options have names.
