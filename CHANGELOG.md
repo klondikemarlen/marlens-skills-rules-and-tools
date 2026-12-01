@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1868) - 2026-12-01
+
+### Added
+
+- Publish screenshots to a GitHub.com PR description with the existing GitHub CLI login. The command verifies the saved slots without claiming that the images rendered; Firefox publishing remains an explicit choice.
+
 ## [5.27.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1864) - 2026-12-01
 
 ### Changed

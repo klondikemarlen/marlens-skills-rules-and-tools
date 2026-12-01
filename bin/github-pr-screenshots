@@ -5,15 +5,17 @@ import { parseArgs } from "node:util"
 import githubPrScreenshots from "../lib/github-pr-screenshots.mjs"
 
 const usage = `Usage: github-pr-screenshots <preview|publish|resume|revoke> --manifest FILE
+       [--transport gh|firefox]
        [--binding /path/to/puppeteer-core/package.json] [--firefox PATH]
        [--profile-root /absolute/private/directory]
 
 Manifest: {"prUrl":"https://github.com/OWNER/REPO/pull/123",
   "screenshots":[{"filePath":"./capture.png","caption":"Before","route":"/app"}]}
 
-Firefox publication is best-effort, not an atomic GitHub edit. Every publish or
-resume previews the exact target and ordered files before it asks you to proceed.
-Sign-in is manual when required. Revoke removes only the managed login profile.
+Publish uses GitHub CLI attachments; it verifies saved Markdown, not rendering.
+Choose --transport firefox explicitly for manual sign-in and live placement checks.
+Publish and resume preview the target and files before confirmation. Revoke removes
+only the managed Firefox login profile.
 `
 
 try {
@@ -21,6 +23,7 @@ try {
     allowPositionals: true,
     options: {
       manifest: { type: "string" },
+      transport: { type: "string" },
       binding: { type: "string" },
       firefox: { type: "string" },
       "profile-root": { type: "string" },
