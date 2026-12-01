@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1849) - 2026-12-01
+
+### Changed
+
+- The component guidance prefers an existing public named export to unpacking a static bundle without changing the public API for style.
+
 ## [5.27.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1848) - 2026-12-01
 
 ### Changed
