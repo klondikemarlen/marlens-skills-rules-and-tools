@@ -2602,6 +2602,26 @@ When the orchestration owns propagation and a shared helper only does bookkeepin
 
 Independent follow-up is not cleanup, rollback, or intentional local recovery. Keep those at the boundary that owns the resource or recovery, with an explicit contract for any secondary failure. Preserve `finally` cleanup on all applicable paths; do not let fallible cleanup replace an earlier failure by accident. The [worked remote copy flow](../../examples/scoped-readability-review.md#remote-copy-failure-ownership) contrasts a broad `try` and a hidden throw with a narrow remote handler, explicit propagation after status recording, real local recovery, and cleanup.
 
+### Expected Absence and Unexpected Failures
+
+A successful lookup with no match can return the agreed empty result. For example, an initial lookup for a workflow step can return `null`, and the controller can report not found. If a reload of a previously loaded step rejects, use the original error and the facts already available. A connection failure is not a missing step. Do not query again in the `catch` just to infer why it failed: a later read sees later state and can itself fail, hiding the original error.
+
+When an identified recovery path actually needs another read, prefer to leave the failed operation or let its transaction roll back first. Attempt that read in its own narrow `try`/`catch`. If recovery fails, preserve the original failure and keep any secondary diagnostics separate. An in-transaction read can be justified when the recovery needs it, the transaction is known to be usable, and a secondary failure cannot obscure the first. This is not a blanket ban on database work in a handler.
+
+For example, a provenance helper can return `null` when a successful lookup yields no source record. If the lookup rejects or formatting throws unexpectedly, let that error propagate; don't catch, log, and return the same `null`. The controller or established request error boundary owns request-level reporting, HTTP mapping, and any request-level recovery. Do not add a catch when that boundary already handles the error. An identified recoverable error or necessary cleanup can still have a local handler at the layer that owns it.
+
+### Best-Effort Metadata and Required Writes
+
+If a decision must commit even when optional metadata is unavailable, the use case that owns the write decides which metadata failures permit it to proceed. Isolate the optional step from the atomic write and handle only its identified recoverable failures. For example, enrich the response after the decision commits if the metadata is only for display. If the metadata must be attempted inside the transaction, recover only when the existing transaction semantics support it, such as by successfully rolling back the optional step to a savepoint before continuing. If that rollback fails or the transaction is no longer usable, do not continue as if the metadata were merely absent.
+
+Catching a rejection in the controller after rollback cannot preserve the write. Do not retry the entire decision or report success from a fallback without a successful commit. Keep required writes, commit failures, and required metadata out of the optional recovery path.
+
+### Write Failure Meaning Belongs to the Use Case
+
+When a persistence failure means different things to different callers, let the shared write propagate it unchanged. Translate only the recognized failure around that write in the use case that knows what it means. Rethrow unrelated failures unchanged; keep HTTP status mapping at the transport boundary. A lower layer can still recover or translate when that behavior is part of its own contract.
+
+For example, completion and rejection can both insert a workflow-step response under the same database uniqueness rule. Completion translates a violation of that specific rule into the completion operation's already-responded error. Rejection still uses the same insert and constraint but does not inherit the completion-specific error. Keep the database constraint rather than replacing it with a preflight lookup. Identify the conflict using the structured identity actually exposed by the installed driver or ORM, such as a typed error and the specific constraint. Don't change a model's diagnostic or export it as a matching key just to move a catch. See the [write failure ownership review example](../../examples/cohesive-module-review.md#shared-write-failure-ownership).
+
 ### Input Diagnostics at the Owning Boundary
 
 Describe missing or invalid caller-supplied values using the receiving function's input contract, regardless of where the caller obtained them. Name a concrete configuration key only at the existing boundary that reads or maps it. Use that key and the expected format to guide operators without echoing the supplied value.
@@ -2710,6 +2730,8 @@ class SearchDeadlineError extends SearchSessionError {
 ```
 
 Replace `new SearchSessionError("expired")` with `new SearchExpiredError()` and migrate in-scope throw sites together. Preserve the actual project's exact strings, statuses, names/serialization, causes, and catch/translation contract; these literals are not defaults to adopt. Do not require one file per error, ban ordinary lookup tables, or remove genuinely dynamic provider-error translation.
+
+Choose error types by what a caller must distinguish, not by how many messages an operation can produce. If `InvoiceConflict` exists only to classify client-safe conflicts, throw its concrete domain type `InvoiceStateError`, not the base. Submitting a closed invoice and cancelling a settled invoice can both throw `InvoiceStateError` with different, operation-specific messages: the handler need not parse either string. A payment conflict that instead requires reconciliation needs distinguishable identity even if its HTTP status is also `409`. This does not require a subtype per message or forbid constructing an error the project deliberately defines as concrete. See [Mapping Expected Service Failures](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures) for the policy, service and controller boundaries.
 
 Validate required integration connection configuration at the integration client or its existing initialization boundary, not repeatedly in consuming business services. Inspect that boundary before adding a caller guard; remove redundant checks only when the client already guarantees the prerequisite for the relevant call path. Preserve the accepted initialization timing and failure contract, including legitimately optional integrations; do not introduce eager connection attempts or a new configuration framework.
 
