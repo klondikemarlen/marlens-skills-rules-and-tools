@@ -635,6 +635,8 @@ const { sourceIndex, destinationIndex, orderedWorkflowSteps } = locatePlacement(
 const groupedSteps = groupSteps(sourceIndex, destinationIndex, orderedWorkflowSteps)
 ```
 
+When expected absence fits the same result, have the helper return its required keys on that path too. For example, `resolveAccess()` can return `{ grant: null, source: null }` when no access path exists. The caller uses `const { grant, source } = await resolveAccess()` without `?? {}` and denies creation if `grant` is null. Do not catch an unexpected lookup failure and return this empty result. A lookup that returns a single optional record or an operation with genuinely different outcomes can keep its own contract.
+
 The same principle applies to independently consumed fields of awaited API results in resource composables:
 
 ```typescript
