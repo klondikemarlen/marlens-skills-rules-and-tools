@@ -25,6 +25,18 @@ Expected `FAIL`: cite the moved `isApproved` computed declaration and reordered 
 - **Missing task, baseline, comparison, or required guidance:** `BLOCKED`; name the unavailable input rather than guessing intent.
 - **Import-only correction also reformats an untouched response:** `FAIL` unrelated formatting scope even if the new layout follows the convention. Leave the response unchanged.
 
+## Resource ID Route Parameters
+
+Accepted scope: add a parent-scoped response withdrawal route without changing the literal URL segments. Compare the [corrected WRAP route](https://github.com/icefoganalytics/wrap/blob/f573d102f19add540ba068d9dc862e0ef3d58db6/api/src/router.ts#L337-L343), its [handler lookup](https://github.com/icefoganalytics/wrap/blob/f573d102f19add540ba068d9dc862e0ef3d58db6/api/src/controllers/workflow-steps/responses-controller.ts#L96-L105), and the [nested folder route](https://github.com/icefoganalytics/wrap/blob/f573d102f19add540ba068d9dc862e0ef3d58db6/api/src/router.ts#L258-L266) at the same revision.
+
+| Withdrawal Declaration and Handler | Expected `resource-id-route-parameters` Result |
+| --- | --- |
+| `DELETE /api/workflow-steps/:workflowStepId/responses/:workflowStepResponseId`; lookup reads both named values and selects the response within the parent. | `PASS`: cite both bindings and their reads, and the sibling's full `:workflowId` and `:sharePointFolderId`. |
+| `DELETE /api/workflow-steps/:workflowStepId/responses/:id`; lookup reads `params.id` as the workflow step response ID. | `FAIL`: the handler can work, but the child placeholder hides its resource. Cite the route, lookup and sibling, and use `workflowStepResponseId` in both declaration and handler. `/api/workflow-steps/12/responses/34` stays the same. |
+| The route is available but its runtime handler or naming precedent cannot be established. | `BLOCKED`: name the missing binding consumer or comparable route/convention. Do not infer the handler's resource or extend the assessment to unchanged legacy routes. |
+
+Changing only the route placeholder while the handler still reads `params.id` does not pass: the route and handler must agree. For the related responsibility review, see [Local Resource Builders](cohesive-module-review.md#local-resource-builders).
+
 ## Existing Multiline Object Layout
 
 For an authored or meaningfully changed response, apply [Diff-Friendly Configuration Layouts](../docs/references/code-organization-reference.md#diff-friendly-configuration-layouts), including a nested single-property response. Under that convention this compact response fails:

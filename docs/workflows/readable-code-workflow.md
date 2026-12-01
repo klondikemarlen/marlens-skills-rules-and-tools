@@ -45,3 +45,9 @@ For semantic hunk review, compare the complete supplied before/after changes wit
 3. Follow the current request's [Work Level](hands-off-agentic-coding-workflow.md#work-levels) for verification and [review](code-review-workflow.md). Keep ownership, effects, and failure paths clear while editing; readability is not a quality downgrade in quick tweak mode, which stops after the mechanical edit without agent-initiated post-edit verification or re-review. This modifier does not authorize a separate release, new dependencies, unrelated formatting, or repository-wide cleanup.
 
 For a standalone request to find and improve hard-to-read code, use [Simplify](simplify-workflow.md) instead.
+
+## Resource ID Route Parameters
+
+Name each resource ID placeholder for its full resource in an added or changed route pattern, including the last member of a nested path. Match the casing and spelling of comparable routes. Review the declaration, its handler's parameter reads (including request adapters or loaders when relevant), and a comparable pinned route or governing local convention together. For example, a withdrawal route binds `:workflowStepId` and `:workflowStepResponseId`, and its lookup reads both under those names.
+
+A placeholder rename changes the symbolic router-to-handler binding, not a concrete URL such as `/api/workflow-steps/12/responses/34`. Preserve literal segments, parameter positions, and the lookup's resource scope. Do not rename untouched legacy routes or apply the ID rule to slugs or tokens. If the declaration, handler, or naming evidence is materially missing, report `BLOCKED` and name what is missing. See the [nested response review cases](../../examples/scoped-readability-review.md#resource-id-route-parameters).

@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1876) - 2026-12-01
+
+### Changed
+
+- Endpoint reviews distinguish a justified change in responsibility from an unexplained departure, and check resource-specific route parameter names against actual handler bindings.
+
 ## [5.28.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1874) - 2026-12-01
 
 ### Changed
