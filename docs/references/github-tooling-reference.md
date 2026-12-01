@@ -30,6 +30,20 @@ Honor an explicitly requested alternative, such as HTTPS. If SSH is unavailable 
 
 A repository web URL supplied as a reference identifies the repository; it does not by itself request HTTPS for a clone. For a PR link or browser task, use the web URL. For GitHub API work, keep using authenticated `gh` or the API. Neither task requires a clone unless the user asks for a checkout.
 
+## Targeting GitHub Writes
+
+Before an authorized issue or PR write from an existing checkout, check `git remote get-url origin` against the intended repository. Name that repository explicitly with `--repo OWNER/REPOSITORY` or in the REST endpoint. An issue number is local to a repository; links in the body are evidence, not destinations.
+
+For example, to comment on an authorized local issue about an upstream report and verify the posted comment, substitute the confirmed repository and issue number:
+
+```bash
+comment_id=$(gh api --method POST repos/OWNER/REPOSITORY/issues/123/comments \
+  -f body='Upstream report: https://github.com/UPSTREAM/PROJECT/issues/456' --jq '.id') &&
+  gh api "repos/OWNER/REPOSITORY/issues/comments/$comment_id" --jq '{html_url, body}'
+```
+
+If a boundary warning names an unexpected repository, stop and reconcile the checkout, command target, and intended destination. Correct an ambiguous command rather than asking for permission to write somewhere unintended. A genuine external write still needs authorization for that target; an otherwise authorized API operation does not require a clone.
+
 ## Common Reads
 
 ```bash

@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1795) - 2026-12-01
+
+### Changed
+
+- GitHub write guidance distinguishes a comment’s destination from repositories cited in its text and verifies the posted result in the intended repository.
+
 ## [5.27.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1794) - 2026-12-01
 
 ### Changed
