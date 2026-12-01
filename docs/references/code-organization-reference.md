@@ -2166,7 +2166,7 @@ See [Stryker's mutation-testing documentation](https://stryker-mutator.io/docs/)
 
 ## Tagged Unions for Exclusive States
 
-When states are mutually exclusive, represent the alternatives as a discriminated union rather than independent flags that can describe impossible combinations. For example:
+Represent mutually exclusive states with one status, not independent flags that can describe impossible combinations. Use a discriminated union when consumers need typed, state-specific data. For example, a successful load has data that no other state can supply:
 
 ```ts
 type LoadState<T> =
@@ -2185,6 +2185,23 @@ function renderLoadState(state: LoadState<string[]>): string {
 ```
 
 The `status` tag narrows each branch to the fields valid for that state, so no value can simultaneously be loading and failed or claim success without data. Use an exhaustive check when it improves safety as the union grows. This is a small type-modeling technique, not a framework or class requirement, and it does not replace runtime validation of untrusted input. See the [TypeScript narrowing handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions).
+
+When a read-only view only branches on status and optionally displays explanatory text, prefer a scalar status and a read-only message derived by the status owner. There is no second writable value for callers to reconcile. For example, an archive index composable can expose `status` and a computed `failureMessage` together:
+
+```ts
+const failureMessage = computed(() => {
+  if (status.value === "failed") {
+    return "The archive index could not be rebuilt."
+  }
+  if (status.value === "unavailable") {
+    return "The current indexing status could not be checked."
+  }
+
+  return null
+})
+```
+
+In the consuming template, compare `status` directly: `status === "failed"` offers **Retry indexing**, while `status === "unavailable"` offers **Check indexing status**. Both can display `failureMessage`, but only the first starts another indexing attempt. When the status moves from `"failed"` to `"indexing"` or `"ready"`, the message becomes `null` without a separate reset; if it moves to `"unavailable"`, it shows the status-check message instead of stale failure text. Keep a tagged union where consumers rely on a branch's data guarantees; this display shape is not a reason to flatten an existing union.
 
 ## Initialization Safety
 
@@ -2449,6 +2466,35 @@ const { isLoading: isLoadingRetryRequest, retry } = useRetryAttachmentCopy()
 
 The retry request can return while the server-side copy is still running. `isLoadingRetryRequest` becomes false when the request settles; a status-derived fact such as `isCopyInProgress` describes the copy's separate lifecycle. Keep names that express a distinct lifecycle or fact. This naming preference does not prescribe cancellation, concurrency controls, or request duration.
 
+When one owner coordinates several requests and consumers only need a single busy state, expose a derived `isLoading` and keep request-specific coordination inside that owner. For example, the status reader below already tracks its pending reads; the retry command separately blocks another retry while its own submission is pending:
+
+```ts
+function useReportExport() {
+  const { isLoading: isLoadingStatus, refreshStatus } = useReportExportStatus()
+  const isRetryingExport = ref(false)
+  const isLoading = computed(() => isLoadingStatus.value || isRetryingExport.value)
+
+  async function retryExport() {
+    if (isRetryingExport.value) return
+
+    isRetryingExport.value = true
+    try {
+      await reportExportsApi.retry()
+    } finally {
+      isRetryingExport.value = false
+    }
+  }
+
+  return {
+    isLoading,
+    refreshStatus,
+    retryExport,
+  }
+}
+```
+
+A consumer can bind one `isLoading` indicator. If a status read finishes while a retry is pending, loading remains true and another retry is still blocked. A read alone does not block the retry command. Keep the read-only `refreshStatus` and the command that starts another export distinct. Expose separate state when consumers need to distinguish request lifecycles, for example to give refresh and retry controls different pending feedback, or to show background export progress after both HTTP requests have settled.
+
 For application-owned boolean state, including props, locals, and computed values, prefer `is` over `are` and a positive domain fact where meaningful. For example, rename `workflowBusy` to `isWorkflowBusy` or `isBusyWorkflow`. Prefer `isMatchingAvailableFlightSchedule` over `areScheduleFieldsDisabled` when the existing true value already means the schedule matches; keep the same predicate and `:disabled="isMatchingAvailableFlightSchedule"` behavior. Naming alone must not invert values or controls. Retain negative wording when a positive name would obscure the condition.
 
 Align declarations, defaults, bindings, and in-scope callers together. Preserve framework and third-party names such as `disabled`, stronger local contracts, and established public APIs outside the requested scope; this is not a repository-wide rename.
@@ -2597,6 +2643,35 @@ Protected work should expose its ownership through an intention-revealing `With.
 ### Operation-Specific Handlers and Follow-Up Work
 
 Keep a `try` limited to the operation or cohesive steps whose failures its handler owns. The `catch` can report, translate, or propagate those failures. Put separate fallible follow-up work in the owning orchestration flow, outside that operation-specific handler. Give follow-up work a separate narrow handler only if it needs its own recovery or translation; otherwise let its failure propagate unchanged. This is not one `try` per `await`.
+
+Return expected failure feedback from the operation that produces or translates it. Let the caller deliver that feedback to its presentation owner and coordinate any independent follow-up. Do not pass the message through an unrelated read just to get it displayed.
+
+```typescript
+async function retryCopy(copyId: string): Promise<string | null> {
+  try {
+    await copiesApi.retry(copyId)
+  } catch (error) {
+    if (isRetryRejection(error)) {
+      return error.publicMessage
+    }
+
+    throw error
+  }
+
+  return null
+}
+
+async function retryAndRefreshCopy(copyId: string) {
+  const failureMessage = await retryCopy(copyId)
+  if (failureMessage !== null) {
+    showRetryFailure(failureMessage)
+  }
+
+  await refreshCopyStatus()
+}
+```
+
+Here the retry returns a message only for a recognized rejection with a public message contract. The same status read can be used on its own or after a retry, including after an expected rejection. Keep any real inputs to the read, and preserve how unexpected retry or refresh errors already propagate. The example does not prescribe a return type, require exceptions to become text, or prevent a presentation component from receiving a message as data.
 
 When the orchestration owns propagation and a shared helper only does bookkeeping, have the helper record the failure, not throw it on the caller's behalf. Await the record step when completion matters, then explicitly throw the selected error at the decision point. Preserve which error reaches the caller: if recording succeeds, throw the selected original failure; if the existing contract lets a failed write reject unchanged, do not relabel that database rejection or blanket-catch it to force the original error through. Ordinary returned promises and helpers or framework boundaries that genuinely own termination keep their existing contracts.
 

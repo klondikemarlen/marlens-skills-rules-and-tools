@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1847) - 2026-12-01
+
+### Changed
+
+- The UI guidance keeps retry feedback separate from status reads, derives display messages from status, and preserves independent guards under a single busy indicator.
+
 ## [5.27.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1846) - 2026-12-01
 
 ### Changed
