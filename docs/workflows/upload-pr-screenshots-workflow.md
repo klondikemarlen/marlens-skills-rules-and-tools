@@ -24,7 +24,6 @@ Keep the manifest and vetted captures in the private run directory. Use this sha
 }
 ```
 
-
 ```bash
 github-pr-screenshots preview --manifest screenshots.json
 github-pr-screenshots publish --manifest screenshots.json

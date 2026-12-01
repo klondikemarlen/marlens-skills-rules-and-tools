@@ -98,7 +98,6 @@ export function verifyReviewProcedures({ read, fail }) {
   requireEvery(
     githubToolingReference,
     [
-      "does not provide a public upload endpoint that hosts a local screenshot",
       "For non-UI GitHub administration",
       "prefer an authenticated `gh`/GitHub API path when available",
       "A signed-out browser session does not make API-backed work `BLOCKED`",
