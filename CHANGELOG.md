@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1821) - 2026-12-01
+
+### Changed
+
+- Evolve uses the scope of a follow-up request before falling back to the checkout’s default ticket selection.
+
 ## [5.27.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1816) - 2026-12-01
 
 ### Changed

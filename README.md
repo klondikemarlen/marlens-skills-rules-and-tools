@@ -43,11 +43,9 @@ This is an informed approval handoff, **not a sandbox or popup interceptor**. Ca
 
 ## Four Verbs to Remember
 
-For a complete improvement cycle, ask **“Use evolve on this repo”** or invoke `/skill:evolve` in OMP. It carries one outcome through **design → working implementation → refinement → final verification and delivery → wrap-up**, with bounded triage when selecting ticket work. Prototype only when useful; use Improve and Simplify before shipping, and revisit the affected design or implementation when feedback warrants it. Reuse valid evidence, allow no-change refinement, and stop at the accepted outcome—not an automatic backlog drain.
+For a complete improvement cycle, ask **“Use evolve on this repo”** or invoke `/skill:evolve` in OMP. Each selected outcome goes through **design → working implementation → refinement → final verification and delivery → wrap-up**. Prototype only when useful; use Improve and Simplify before shipping, and revisit the design when feedback warrants it.
 
-In the MSSRT checkout itself, the [local Evolve workflow](docs/workflows/evolve-workflow.md#scope-and-shared-evidence) covers all tickets open at the start by default, grouping related work for delivery. This does not change Evolve in consuming projects.
-
-To deliver more than one outcome, [ask Evolve to continue through a bounded ticket selection](docs/workflows/evolve-workflow.md#continue-through-a-selected-backlog). Supply an order if it matters; each eligible outcome keeps its own delivery gates.
+Name the improvement or [select a bounded set of tickets](docs/workflows/evolve-workflow.md#continue-through-a-selected-backlog); supply an order if it matters. If you leave the scope open, an ordinary consumer gets one improvement. In the MSSRT checkout, the [local default](docs/workflows/evolve-workflow.md#scope-and-shared-evidence) selects the issues open at the start. Neither default expands a request to continue a particular piece of work.
 
 For a narrower task:
 

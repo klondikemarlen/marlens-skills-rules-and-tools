@@ -1,6 +1,6 @@
 ---
 name: evolve
-description: Deliver one bounded improvement by default, or continue through an explicitly selected backlog in separate delivery cycles. Compose design, working implementation, refinement, verification, and wrap-up without expanding authority.
+description: Deliver a project improvement or a selected backlog, one outcome per delivery cycle. Use the project's Evolve workflow to resolve scope before selecting work.
 ---
 
 # Evolve a Project

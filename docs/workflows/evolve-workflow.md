@@ -1,12 +1,14 @@
 # Evolve Workflow
 
-Evolve runs one complete project-improvement cycle by default. A request to continue through a bounded ticket selection can compose several cycles. Use the existing stage workflows; do not build a runner or duplicate their procedures.
+Evolve runs one delivery cycle per selected outcome. Use the existing stage workflows; do not build a runner or duplicate their procedures.
 
 ## Scope and Shared Evidence
 
 Read project-local guidance and the user's target, constraints, and exit intent once. Preserve that scope and authorization throughout the cycle. Reuse the existing issue, plan, or session for accepted decisions, relevant observations, verification results, delivery state, and stage outcomes; do not create another ledger.
 
-**MSSRT checkout default.** When the target repository is `klondikemarlen/marlens-skills-rules-and-tools` and the maintainer gives no narrower scope, select all issues open when the pass starts and use [the backlog procedure](#continue-through-a-selected-backlog). Report a disposition for every selected ticket, including deferred and keep-open reviews. An explicit request for one issue or assessment only still wins. This exception does not apply to consuming repositories.
+Choose the scope from the current request first. A follow-up such as “as you see fit” about a specific audit delegates the choice of improvement within that audit; it does not select unrelated tickets. Follow an explicit change of scope, and preserve limits such as “assessment only.” Apply a checkout default only when neither the request nor the work it clearly continues supplies a scope.
+
+**MSSRT checkout default.** For an unscoped invocation in `klondikemarlen/marlens-skills-rules-and-tools`, select all issues open when the pass starts and use [the backlog procedure](#continue-through-a-selected-backlog). Report a disposition for every selected ticket, including deferred and keep-open reviews. Without a project-specific default, select one bounded improvement.
 
 Carry context forward rather than repeat whole-project discovery. Reuse checks only while their relevant inputs and acceptance requirements remain unchanged. Later changes that invalidate earlier proof require focused revalidation before claiming the cycle complete. No-change stages require evidence, not an assumption that earlier work covered them.
 
