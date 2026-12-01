@@ -2439,6 +2439,35 @@ const { isLoading: isLoadingRetryRequest, retry } = useRetryAttachmentCopy()
 
 The retry request can return while the server-side copy is still running. `isLoadingRetryRequest` becomes false when the request settles; a status-derived fact such as `isCopyInProgress` describes the copy's separate lifecycle. Keep names that express a distinct lifecycle or fact. This naming preference does not prescribe cancellation, concurrency controls, or request duration.
 
+When one owner coordinates several requests and consumers only need a single busy state, expose a derived `isLoading` and keep request-specific coordination inside that owner. For example, the status reader below already tracks its pending reads; the retry command separately blocks another retry while its own submission is pending:
+
+```ts
+function useReportExport() {
+  const { isLoading: isLoadingStatus, refreshStatus } = useReportExportStatus()
+  const isRetryingExport = ref(false)
+  const isLoading = computed(() => isLoadingStatus.value || isRetryingExport.value)
+
+  async function retryExport() {
+    if (isRetryingExport.value) return
+
+    isRetryingExport.value = true
+    try {
+      await reportExportsApi.retry()
+    } finally {
+      isRetryingExport.value = false
+    }
+  }
+
+  return {
+    isLoading,
+    refreshStatus,
+    retryExport,
+  }
+}
+```
+
+A consumer can bind one `isLoading` indicator. If a status read finishes while a retry is pending, loading remains true and another retry is still blocked. A read alone does not block the retry command. Keep the read-only `refreshStatus` and the command that starts another export distinct. Expose separate state when consumers need to distinguish request lifecycles, for example to give refresh and retry controls different pending feedback, or to show background export progress after both HTTP requests have settled.
+
 For application-owned boolean state, including props, locals, and computed values, prefer `is` over `are` and a positive domain fact where meaningful. For example, rename `workflowBusy` to `isWorkflowBusy` or `isBusyWorkflow`. Prefer `isMatchingAvailableFlightSchedule` over `areScheduleFieldsDisabled` when the existing true value already means the schedule matches; keep the same predicate and `:disabled="isMatchingAvailableFlightSchedule"` behavior. Naming alone must not invert values or controls. Retain negative wording when a positive name would obscure the condition.
 
 Align declarations, defaults, bindings, and in-scope callers together. Preserve framework and third-party names such as `disabled`, stronger local contracts, and established public APIs outside the requested scope; this is not a repository-wide rename.
