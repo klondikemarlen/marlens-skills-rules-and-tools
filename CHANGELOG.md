@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1807) - 2026-12-01
+
+### Changed
+
+- State naming distinguishes a single in-flight request from independent requests and background work.
+
 ## [5.27.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1806) - 2026-12-01
 
 ### Changed
