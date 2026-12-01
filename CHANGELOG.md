@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1803) - 2026-12-01
+
+### Changed
+
+- Domain modeling traces each entry point to its own decisions and effects before sharing implementation.
+
 ## [5.27.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1802) - 2026-12-01
 
 ### Changed
