@@ -1,6 +1,6 @@
 ---
 name: reviewable-pull-requests
-description: "Recommend pull requests of at most 30 changed files and reassess growing work for cohesive GitHub stacks."
+description: "Keep pull requests reviewable with cohesive scope and real screenshots of UI changes at readiness."
 condition: "\\bgit\\s+push\\b|\\bgh\\s+pr\\s+(create|ready|merge)\\b|\\bready for review\\b"
 scope: "tool:bash"
 ---
@@ -12,3 +12,5 @@ Prefer cohesive GitHub stacked PRs for dependent slices and separate independent
 When a contract change would force a large atomic cutover, prefer gradual deprecation: add a small wrapper or adapter that defers to the old or new implementation, mark the old path deprecated with its removal step named in the plan, and remove it in a later targeted PR. Extra transitional code is acceptable when it keeps each PR reviewable; it is not an excuse for permanent shims.
 
 This is a global recommendation, not a hard file-count gate. Preserve justified atomic contract cutovers and uniform mechanical changes rather than manufacturing fragmentation. State a useful exception rationale in the existing plan or review discussion. When native GitHub stacking is requested, chained bases and descriptive links alone are not proof of registration; follow the existing stack procedure and verify remote membership/order without changing heads, draft states, or repository authorization implicitly.
+
+Before marking or restoring a PR as ready, and before merging, apply [UI Screenshots at Readiness](../docs/workflows/pull-request-management-workflow.md#ui-screenshots-at-readiness). UI changes require relevant screenshots embedded in the saved, rendered PR body. Draft publication and genuinely non-UI changes do not require images. Missing evidence or publication permission blocks readiness; this rule grants no access or approval.
