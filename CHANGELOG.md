@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1864) - 2026-12-01
+
+### Changed
+
+- Initial feature work stops when the ordinary user action works end to end and meets its requirements. The shared rule distinguishes a hypothetical failure from a bug worth fixing.
+
 ## [5.27.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1855) - 2026-12-01
 
 ### Changed
