@@ -50,10 +50,10 @@ Keep central entry points predictable: where the project uses controller actions
 
 ### Example: Withdrawal and Send Back
 
-- **User withdrawal:** Withdraw action → Withdraw service authorizes the user, owns the transaction for the step transition and withdrawal record, and determines withdrawal notifications → Withdraw action selects its response from the result.
-- **Administrative Send Back:** Send Back action → Send Back service authorizes the administrator, owns the transaction for the step transition and send-back record, and determines Send Back notifications → Send Back action selects its response from the result.
+- **User withdrawal:** The Withdraw action checks its policy for the caller and selected response before calling the Withdraw service. The service checks current workflow state under lock, commits the transition and withdrawal record together, and determines withdrawal notifications. The action selects the HTTP response.
+- **Administrative Send Back:** The Send Back action checks its administrative policy before calling the Send Back service. That service checks current state and commits its own transition and send-back record together. It determines Send Back notifications; its action selects the HTTP response.
 
-Both services can call the same finished-step → pending transition inside their own transactions. The transition enforces the shared state rule; it does not own the transaction or either operation's policy. Suppose a prior correction restored the Withdraw action's dispatch to the Withdraw service. A proposed fix for a missing state update routes that action straight to Send Back instead. A check that only asserts `pending` can pass, but tracing both paths before the edit shows the bypass: withdrawal now runs under Send Back's authorization, writes, and notification policy. Keep both owners and share only the transition.
+Both services can call the same finished-step → pending transition inside their own transactions. The shared transition enforces the state rule, not caller permission. If a repair routes the authorized Withdraw action to the Send Back service, a check for `pending` alone can pass even though withdrawal permission never authorized administrative effects. Check the operation-specific record and notification decision on each path. Keep each action’s policy and service paired; share only the transition.
 
 ## Verification Gate
 
