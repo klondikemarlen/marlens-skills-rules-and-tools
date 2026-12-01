@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1855) - 2026-12-01
+
+### Changed
+
+- The comment examples distinguish ordinary API behavior, patch delivery context, and a constraint that changes which future edits are safe.
+
 ## [5.27.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1854) - 2026-12-01
 
 ### Changed
