@@ -3695,6 +3695,8 @@ For multi-property query/options object arguments, put each property on its own 
 
 For explanatory comments, prefer JSDoc-style blocks that explain the mechanism and rationale, especially for non-obvious lifecycle state or invariants. State the actual captured boundary, when it is captured, what it gates, and why that gate or cache exists; describe lazy first-use behavior accurately rather than calling it startup. This does not require converting short inline comments or Arrange/Act/Assert markers.
 
+Ask what a future maintainer could safely change without the comment. Omit “rename the column to preserve its values”: that is what `renameColumn` already does. Why this release needs a separate migration belongs in the PR or commit if useful there. Keep a real ordering constraint that the operation cannot express, such as “Deploy the reader that accepts both names before renaming the column; the still-deployed reader queries the old name.”
+
 For normalized integration attributes, preserve verified remote-column provenance beside the declaration under [Integration Model Contracts](#integration-model-contracts). A concise source reference explains a non-obvious mapping; it should not repeat every unchanged field or speculate about its origin.
 
 When a comment explains deliberately omitted behavior, name the omission before its rationale. For example: “This factory does not create the associated record because the database trigger creates it; creating both would duplicate the row.” Describe the actual mechanism without assuming the reader knows a rejected implementation. Do not add comments for obvious omissions or speculative alternatives.
