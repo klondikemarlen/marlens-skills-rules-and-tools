@@ -2275,6 +2275,22 @@ Refer to the controller's own `Errors.Closed` and the other domain's `Items.Erro
 
 Retain direct named imports from supported entry points or leaves for base classes and module-local definitions without a matching bundle. Domain qualification does not change model/enum import ownership.
 
+When an application component imports a bundle only to unpack a static export, prefer importing that binding by name from the capability's supported public entry point. For example, if `@/printing` exposes the `PrintJobStatuses` enum directly as well as through `PrintJobs`, prefer:
+
+```ts
+import { PrintJobStatuses } from "@/printing"
+```
+
+over splitting the dependency between the import and the component body:
+
+```ts
+import { PrintJobs } from "@/printing"
+
+const { PrintJobStatuses } = PrintJobs
+```
+
+If the enum is not public by name, keep the supported access path rather than reaching into a private file or widening the API for style alone. Keep meaningful qualification such as `Items.Inventory.ReserveService`, and keep destructuring runtime results and state. A direct import does not require removing bundle exports used elsewhere.
+
 Reuse the project's actual export shape and module resolution. This preference concerns import declarations, not barrel re-exports; relative specifiers such as `export { itemsShareGroup } from "./items-share-group"` remain valid. Do not create bundles, widen unrelated exports, introduce mutual implementation dependencies, or reorganize unrelated imports solely to satisfy the preference. Explicit project-local conventions remain authoritative.
 
 In tests, prefer owning bundle/barrel imports for dependencies and a direct default import for the primary subject under test when its concrete module supports that export. Preserve supported resolution, public package/export boundaries, named-only or third-party export contracts, and explicit project-local conventions, including coupled-fixture import exceptions; a deeper private implementation path is not automatically a valid subject import. The production service-collaborator preference does not override those explicit test conventions.
