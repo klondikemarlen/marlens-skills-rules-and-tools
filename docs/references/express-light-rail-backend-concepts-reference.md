@@ -26,6 +26,27 @@ Validate input at its agreed owner before persistence. Respect caller-owned form
 
 For cumulative field permissions, prefer one explicit base allow-list, conditional additions, and one final return when this makes the policy clearer. For example, an empty base can receive editable question fields for an authorized administrator and response fields for an authorized owner. Preserve the actual roles, overlapping-role behavior, exact field set, and deny-by-default contract; this layout is not permission to combine mutually exclusive rules or broaden authorization.
 
+### Mapping Expected Service Failures
+
+A policy answers whether the caller may attempt an operation. A service checks whether the resource can make that transition. For example, a caller denied access to an invoice gets the endpoint's existing denial or concealment response; the service does not run. An authorized caller trying to submit an already closed invoice reaches the service, which throws `InvoiceStateError("A closed invoice cannot be submitted.")` before writing.
+
+Suppose this API already reports invoice conflicts as `409`, and its `InvoiceConflict` base guarantees that `message` is safe for this audience. A controller can handle every member with the same public outcome without importing the error types of nested services:
+
+```typescript
+try {
+  await submitInvoice(invoice)
+  return response.sendStatus(204)
+} catch (error) {
+  if (error instanceof InvoiceConflict) {
+    return response.status(409).json({ message: error.message })
+  }
+
+  return next(error)
+}
+```
+
+Here the existing request error middleware owns sanitized logging and the generic `500` response; it never sends the arbitrary exception or its technical context to the caller. Match a shared contract only when disclosure and response behavior agree. Keep distinct mappings for outcomes such as missing permission, a hidden resource, or a retryable outage. The example's statuses are not project defaults.
+
 ### Delegated Policy Construction
 
 When one policy constructs another for delegation, put construction in a private, domain-named method on the calling policy. Keep the action focused on the permission decision. For example, replace inline construction:
