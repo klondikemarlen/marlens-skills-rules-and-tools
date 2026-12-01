@@ -2622,6 +2622,13 @@ For example, when SharePoint rejects an attachment copy:
 
 Logs are a separate disclosure boundary. Use the existing logger and allowlisted or redacted context appropriate to its audience and retention policy. Keeping a cause internally does not make it safe to interpolate or serialize, and preserving useful diagnostics does not require capturing a raw provider response. Do not duplicate events when another boundary already owns reporting.
 
+When a later check contradicts an established handoff assumption, an internal diagnostic should name the attempted operation, what the earlier checkpoint established, and what the later check found. State only what those checks establish, not a guessed cause.
+
+- **Ordinary denial:** The withdrawal policy denies the request. Use the existing denial path; do not claim an earlier authorization or a failed service recheck.
+- **Failed handoff:** The withdrawal policy authorized the request, but the service's existing eligibility recheck under lock found the requester ineligible and stopped before any write. An internal diagnostic can say: “Withdrawal stopped: the request passed policy authorization, but the service recheck under lock found the requester ineligible.” The recheck does not establish that an assignment was removed or an account was deactivated. Keep the checkpoint details internal and use the existing safe withdrawal failure response at the public boundary.
+
+Describe the earlier checkpoint only when it is known for this invocation or guaranteed by the caller contract. Reuse the existing authorization, error and logging paths; this guidance does not add checks, strengthen locks, require a new error class, or choose an HTTP status.
+
 ### Explicit Fixed-Family Error Types
 
 For a small fixed domain failure family, prefer named errors with identity, message, and HTTP status visible together over one code-selected constructor. A useful shared base preserves existing classification. Before, for an illustrative established contract:
