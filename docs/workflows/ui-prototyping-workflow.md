@@ -14,7 +14,7 @@ Use for a UI wireframe or a static or interactive design preview, not ordinary a
 - Use [Shape](../../skills/shape/SKILL.md) for unclear product behavior and [Outcome-First Planning](../../skills/plan/SKILL.md) for a material design choice. Reuse established requirements; do not repeat their interviews or invent domain policy.
 - Use [Worktree Creation](../../skills/worktree/SKILL.md) only for authorized checkout preparation. Its implementation-ticket lifecycle does not turn a design-only request into application delivery.
 - Use [Browser QA](../../skills/browser-qa/SKILL.md) for browser selection, control discovery, visual evidence, and owned-resource cleanup. Use [Project Knowledge Base](../../skills/project-docs/SKILL.md) for the saved artifact's existing documentation owner. Compose these procedures rather than recreating them.
-- A chat SVG can illustrate a static sketch. Use browsable HTML when the reviewer needs a browser page for a static or interactive comparison; a chat sketch cannot substitute for a requested interactive comparison. Reuse installed tools and design conventions. For requested interactions, native controls, small local JavaScript, and scoped CSS can suffice; do not impose a framework, single-file format, or new browser/server runtime.
+- Deliver a viewable proposal, even for a single static layout. Use a chat image only when rendering is established on the reviewer’s surface; fenced SVG source is not a preview. Otherwise prefer a directly openable local HTML page within the authorized handoff. Use browsable HTML for a requested browser comparison or interaction. Reuse installed tools and design conventions; native controls, small local JavaScript, and scoped CSS can suffice without a new framework or server.
 
 ## Ground the Design
 
@@ -40,7 +40,7 @@ For an interactive comparison, keep the requested controls. Use the same scenari
 
 ## Verify the Real Preview
 
-For a chat-only sketch, inspect the rendered sketch and state its static limits; do not create files or start a browser/server just to complete this workflow.
+For a chat-only sketch, check that the recipient’s surface actually displays the image and state its static limits. If it only shows markup, offer a directly openable local preview; obtain permission before saving when the request is chat-only. Do not start a server just to show a static sketch.
 
 For a browsable artifact:
 
@@ -55,7 +55,7 @@ For a browsable artifact:
 
 Saving and publication are separate decisions. Keep a chat-only request in chat; save only to the authorized location. If a branch/commit/publication is requested, follow the project's existing Git workflow for the scoped design artifacts and verify the pushed ref when pushing is authorized. Do not silently publish a local-only design.
 
-For an authorized saved preview, link from the project's existing discoverable documentation entrypoint to the artifact and its short startup instructions. Record actual, worktree-relative values for:
+For an authorized saved preview, reuse the project’s design folder and link the openable entrypoint from its index when one exists (for example, a WRAP-style `_Design/` index). Otherwise use the existing discoverable documentation entrypoint rather than introducing a folder convention. Record actual, worktree-relative values for:
 
 - Artifact path, saved branch/revision when applicable, and the intended baseline/source references.
 - For direct opening, the exact HTML entrypoint and any sibling assets that must stay with it. For a server-backed preview, the prerequisites, working directory, exact launch command, loopback URL and port, refresh instructions, and a safe alternative if the port is occupied.
