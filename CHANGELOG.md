@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1806) - 2026-12-01
+
+### Changed
+
+- Vue guidance places private composable policy with its owner while preserving independent helpers.
+
 ## [5.27.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1805) - 2026-12-01
 
 ### Changed
