@@ -358,6 +358,8 @@ Compare every ordering or formatting change with the accepted task and baseline,
 
 Distinguish a preference among readable designs from a finding. Explain the concrete tradeoff and honor the maintainer's in-scope choice when both options satisfy the applicable contracts. For example, a consistent shared record loader for PATCH and DELETE may do more preloading than those handlers consume, but it also lets readers follow one loading path. Selective preloading is an optional recommendation unless evidence shows a material impact, such as request traces showing extra queries causing an accepted latency limit to be exceeded. Investigate and report evidenced correctness, security, and material performance risks and violations of binding requirements; the choice of a readable design does not waive them. Do not treat missing evidence needed to assess a required contract as proof that the design is safe.
 
+For changed locals, guards, and helper boundaries, compare the original and proposed operation from the caller through the effect. Explain what the reader learns from each name or call boundary, and assess async checkpoints together. Use [Identity Across Awaits](#identity-across-awaits) and its worked examples; neither fewer locals nor more helpers proves an improvement.
+
 The supplied `marlens-rules:scoped-readability` contract reviews these decisions alongside construction and operation clarity. Missing accepted-task, baseline, changed-code, or governing guidance evidence is `BLOCKED`, not permission to infer intent or approve from formatter/typecheck success. Cite specific changed locations and their justification or violation, assess the complete supplied scope, and request a fresh assessment after correction. See the contrasting [scoped readability scenarios](../../examples/scoped-readability-review.md); Verifier owns capture, execution, and native result delivery, not this policy document.
 
 ### Operation Calls and Completion
@@ -643,9 +645,17 @@ state.policy = policy
 
 Keep the domain record intact rather than flattening its fields. Preserve result names, policy updates, return values, and property-access behavior (including getters and conditional reads); destructuring is not an API response redesign or permission to evaluate previously unread properties.
 
-Decide whether the local is useful before choosing its syntax. In an ownership check, read `this.currentUser.id` directly rather than introducing `const { id: userId } = this.currentUser` merely to compare it twice. If a helper already receives `currentUser`, use `currentUser.id` there.
+Decide whether a local earns its name before choosing its syntax. Default to direct reads of live instance state, even when repeated: use `this.workflowStep` and `this.currentUser`, not `const { workflowStep, currentUser } = this` merely to shorten references or pass the fields back to instance-bound methods. Keep IDs qualified where the owner gives them meaning: compare `this.workflowStep.ownerId` with `this.currentUser.id`, not an `id` or `userId` alias introduced just for the comparison. If a functional helper already receives `currentUser`, use `currentUser.id` there; see [Private Helper Inputs](#private-helper-inputs).
+
+Prefer `const { workflow } = this.workflowStep` when the associated workflow is what the operation works on. Keep that local and its guard when an optional association needs narrowing. A same-name binding from a returned object, such as the API result above, is likewise useful when its fields are consumed independently. These bindings name values the operation needs rather than unpacking the receiver for brevity. Preserve deliberate [operation snapshots](#identity-across-awaits).
 
 When a same-name local is useful, prefer `const { table } = model` over `const table = model.table`, even for one property. Preserve meaningful computed intermediates and deliberate snapshots. Extract only the fields needed, preserve when and how often they are read, keep receiver-dependent methods attached to their object, and keep live reactive reads live.
+
+### Identity Across Awaits
+
+Keep the simplest version that lets the reader see which identity an operation uses and when it must still be valid. In the [refresh example](../../examples/scoped-readability-review.md#refreshing-the-original-target), `targetAtStart` beside the `await` makes the original target and the live target visibly distinct. A `refreshTarget(activeTarget)` hop introduced only to remove that local puts a call boundary between the capture and the reason it matters. Permission to use an adapter is not a reason to extract one. Keep a helper, even a short one, when it owns a distinct operation or contract. A snapshot of a reference preserves its identity, not a copy of its mutable contents; when the operation needs live state instead, read it at the point of use.
+
+Review validity checks as one flow: identify who captures the original identity, what each continuation needs, and when it checks live state before the next effect. Express one invariant consistently when multiple checkpoints enforce it. In the [capture example](../../examples/scoped-readability-review.md#checking-capture-continuations), successful work requires the original session and window, but reporting a failure needs only the original session. A shared predicate can give the repeated compound check one owner; a single obvious condition can stay inline. Share the predicate, not a cached result. Keep checks at their respective checkpoints rather than hoisting them across an `await` or imposing the same condition on effects with different validity requirements.
 
 ### Grouped Model Hook Registration
 
@@ -2156,7 +2166,7 @@ See [Stryker's mutation-testing documentation](https://stryker-mutator.io/docs/)
 
 ## Tagged Unions for Exclusive States
 
-When states are mutually exclusive, represent the alternatives as a discriminated union rather than independent flags that can describe impossible combinations. For example:
+Represent mutually exclusive states with one status, not independent flags that can describe impossible combinations. Use a discriminated union when consumers need typed, state-specific data. For example, a successful load has data that no other state can supply:
 
 ```ts
 type LoadState<T> =
@@ -2175,6 +2185,23 @@ function renderLoadState(state: LoadState<string[]>): string {
 ```
 
 The `status` tag narrows each branch to the fields valid for that state, so no value can simultaneously be loading and failed or claim success without data. Use an exhaustive check when it improves safety as the union grows. This is a small type-modeling technique, not a framework or class requirement, and it does not replace runtime validation of untrusted input. See the [TypeScript narrowing handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions).
+
+When a read-only view only branches on status and optionally displays explanatory text, prefer a scalar status and a read-only message derived by the status owner. There is no second writable value for callers to reconcile. For example, an archive index composable can expose `status` and a computed `failureMessage` together:
+
+```ts
+const failureMessage = computed(() => {
+  if (status.value === "failed") {
+    return "The archive index could not be rebuilt."
+  }
+  if (status.value === "unavailable") {
+    return "The current indexing status could not be checked."
+  }
+
+  return null
+})
+```
+
+In the consuming template, compare `status` directly: `status === "failed"` offers **Retry indexing**, while `status === "unavailable"` offers **Check indexing status**. Both can display `failureMessage`, but only the first starts another indexing attempt. When the status moves from `"failed"` to `"indexing"` or `"ready"`, the message becomes `null` without a separate reset; if it moves to `"unavailable"`, it shows the status-check message instead of stale failure text. Keep a tagged union where consumers rely on a branch's data guarantees; this display shape is not a reason to flatten an existing union.
 
 ## Initialization Safety
 
@@ -2455,6 +2482,35 @@ const { isLoading: isLoadingRetryRequest, retry } = useRetryAttachmentCopy()
 
 The retry request can return while the server-side copy is still running. `isLoadingRetryRequest` becomes false when the request settles; a status-derived fact such as `isCopyInProgress` describes the copy's separate lifecycle. Keep names that express a distinct lifecycle or fact. This naming preference does not prescribe cancellation, concurrency controls, or request duration.
 
+When one owner coordinates several requests and consumers only need a single busy state, expose a derived `isLoading` and keep request-specific coordination inside that owner. For example, the status reader below already tracks its pending reads; the retry command separately blocks another retry while its own submission is pending:
+
+```ts
+function useReportExport() {
+  const { isLoading: isLoadingStatus, refreshStatus } = useReportExportStatus()
+  const isRetryingExport = ref(false)
+  const isLoading = computed(() => isLoadingStatus.value || isRetryingExport.value)
+
+  async function retryExport() {
+    if (isRetryingExport.value) return
+
+    isRetryingExport.value = true
+    try {
+      await reportExportsApi.retry()
+    } finally {
+      isRetryingExport.value = false
+    }
+  }
+
+  return {
+    isLoading,
+    refreshStatus,
+    retryExport,
+  }
+}
+```
+
+A consumer can bind one `isLoading` indicator. If a status read finishes while a retry is pending, loading remains true and another retry is still blocked. A read alone does not block the retry command. Keep the read-only `refreshStatus` and the command that starts another export distinct. Expose separate state when consumers need to distinguish request lifecycles, for example to give refresh and retry controls different pending feedback, or to show background export progress after both HTTP requests have settled.
+
 For application-owned boolean state, including props, locals, and computed values, prefer `is` over `are` and a positive domain fact where meaningful. For example, rename `workflowBusy` to `isWorkflowBusy` or `isBusyWorkflow`. Prefer `isMatchingAvailableFlightSchedule` over `areScheduleFieldsDisabled` when the existing true value already means the schedule matches; keep the same predicate and `:disabled="isMatchingAvailableFlightSchedule"` behavior. Naming alone must not invert values or controls. Retain negative wording when a positive name would obscure the condition.
 
 Align declarations, defaults, bindings, and in-scope callers together. Preserve framework and third-party names such as `disabled`, stronger local contracts, and established public APIs outside the requested scope; this is not a repository-wide rename.
@@ -2604,9 +2660,58 @@ Protected work should expose its ownership through an intention-revealing `With.
 
 Keep a `try` limited to the operation or cohesive steps whose failures its handler owns. The `catch` can report, translate, or propagate those failures. Put separate fallible follow-up work in the owning orchestration flow, outside that operation-specific handler. Give follow-up work a separate narrow handler only if it needs its own recovery or translation; otherwise let its failure propagate unchanged. This is not one `try` per `await`.
 
+Return expected failure feedback from the operation that produces or translates it. Let the caller deliver that feedback to its presentation owner and coordinate any independent follow-up. Do not pass the message through an unrelated read just to get it displayed.
+
+```typescript
+async function retryCopy(copyId: string): Promise<string | null> {
+  try {
+    await copiesApi.retry(copyId)
+  } catch (error) {
+    if (isRetryRejection(error)) {
+      return error.publicMessage
+    }
+
+    throw error
+  }
+
+  return null
+}
+
+async function retryAndRefreshCopy(copyId: string) {
+  const failureMessage = await retryCopy(copyId)
+  if (failureMessage !== null) {
+    showRetryFailure(failureMessage)
+  }
+
+  await refreshCopyStatus()
+}
+```
+
+Here the retry returns a message only for a recognized rejection with a public message contract. The same status read can be used on its own or after a retry, including after an expected rejection. Keep any real inputs to the read, and preserve how unexpected retry or refresh errors already propagate. The example does not prescribe a return type, require exceptions to become text, or prevent a presentation component from receiving a message as data.
+
 When the orchestration owns propagation and a shared helper only does bookkeeping, have the helper record the failure, not throw it on the caller's behalf. Await the record step when completion matters, then explicitly throw the selected error at the decision point. Preserve which error reaches the caller: if recording succeeds, throw the selected original failure; if the existing contract lets a failed write reject unchanged, do not relabel that database rejection or blanket-catch it to force the original error through. Ordinary returned promises and helpers or framework boundaries that genuinely own termination keep their existing contracts.
 
 Independent follow-up is not cleanup, rollback, or intentional local recovery. Keep those at the boundary that owns the resource or recovery, with an explicit contract for any secondary failure. Preserve `finally` cleanup on all applicable paths; do not let fallible cleanup replace an earlier failure by accident. The [worked remote copy flow](../../examples/scoped-readability-review.md#remote-copy-failure-ownership) contrasts a broad `try` and a hidden throw with a narrow remote handler, explicit propagation after status recording, real local recovery, and cleanup.
+
+### Expected Absence and Unexpected Failures
+
+A successful lookup with no match can return the agreed empty result. For example, an initial lookup for a workflow step can return `null`, and the controller can report not found. If a reload of a previously loaded step rejects, use the original error and the facts already available. A connection failure is not a missing step. Do not query again in the `catch` just to infer why it failed: a later read sees later state and can itself fail, hiding the original error.
+
+When an identified recovery path actually needs another read, prefer to leave the failed operation or let its transaction roll back first. Attempt that read in its own narrow `try`/`catch`. If recovery fails, preserve the original failure and keep any secondary diagnostics separate. An in-transaction read can be justified when the recovery needs it, the transaction is known to be usable, and a secondary failure cannot obscure the first. This is not a blanket ban on database work in a handler.
+
+For example, a provenance helper can return `null` when a successful lookup yields no source record. If the lookup rejects or formatting throws unexpectedly, let that error propagate; don't catch, log, and return the same `null`. The controller or established request error boundary owns request-level reporting, HTTP mapping, and any request-level recovery. Do not add a catch when that boundary already handles the error. An identified recoverable error or necessary cleanup can still have a local handler at the layer that owns it.
+
+### Best-Effort Metadata and Required Writes
+
+If a decision must commit even when optional metadata is unavailable, the use case that owns the write decides which metadata failures permit it to proceed. Isolate the optional step from the atomic write and handle only its identified recoverable failures. For example, enrich the response after the decision commits if the metadata is only for display. If the metadata must be attempted inside the transaction, recover only when the existing transaction semantics support it, such as by successfully rolling back the optional step to a savepoint before continuing. If that rollback fails or the transaction is no longer usable, do not continue as if the metadata were merely absent.
+
+Catching a rejection in the controller after rollback cannot preserve the write. Do not retry the entire decision or report success from a fallback without a successful commit. Keep required writes, commit failures, and required metadata out of the optional recovery path.
+
+### Write Failure Meaning Belongs to the Use Case
+
+When a persistence failure means different things to different callers, let the shared write propagate it unchanged. Translate only the recognized failure around that write in the use case that knows what it means. Rethrow unrelated failures unchanged; keep HTTP status mapping at the transport boundary. A lower layer can still recover or translate when that behavior is part of its own contract.
+
+For example, completion and rejection can both insert a workflow-step response under the same database uniqueness rule. Completion translates a violation of that specific rule into the completion operation's already-responded error. Rejection still uses the same insert and constraint but does not inherit the completion-specific error. Keep the database constraint rather than replacing it with a preflight lookup. Identify the conflict using the structured identity actually exposed by the installed driver or ORM, such as a typed error and the specific constraint. Don't change a model's diagnostic or export it as a matching key just to move a catch. See the [write failure ownership review example](../../examples/cohesive-module-review.md#shared-write-failure-ownership).
 
 ### Input Diagnostics at the Owning Boundary
 
@@ -2637,6 +2742,13 @@ For example, when SharePoint rejects an attachment copy:
 - **Diagnostic log:** The existing logging owner writes "SharePoint attachment copy failed" with approved, sanitized fields such as the provider error code and request ID. Do not log the raw error object, raw provider response, authorization headers, or sensitive URLs.
 
 Logs are a separate disclosure boundary. Use the existing logger and allowlisted or redacted context appropriate to its audience and retention policy. Keeping a cause internally does not make it safe to interpolate or serialize, and preserving useful diagnostics does not require capturing a raw provider response. Do not duplicate events when another boundary already owns reporting.
+
+When a later check contradicts an established handoff assumption, an internal diagnostic should name the attempted operation, what the earlier checkpoint established, and what the later check found. State only what those checks establish, not a guessed cause.
+
+- **Ordinary denial:** The withdrawal policy denies the request. Use the existing denial path; do not claim an earlier authorization or a failed service recheck.
+- **Failed handoff:** The withdrawal policy authorized the request, but the service's existing eligibility recheck under lock found the requester ineligible and stopped before any write. An internal diagnostic can say: “Withdrawal stopped: the request passed policy authorization, but the service recheck under lock found the requester ineligible.” The recheck does not establish that an assignment was removed or an account was deactivated. Keep the checkpoint details internal and use the existing safe withdrawal failure response at the public boundary.
+
+Describe the earlier checkpoint only when it is known for this invocation or guaranteed by the caller contract. Reuse the existing authorization, error and logging paths; this guidance does not add checks, strengthen locks, require a new error class, or choose an HTTP status.
 
 ### Explicit Fixed-Family Error Types
 
@@ -2716,6 +2828,8 @@ class SearchDeadlineError extends SearchSessionError {
 ```
 
 Replace `new SearchSessionError("expired")` with `new SearchExpiredError()` and migrate in-scope throw sites together. Preserve the actual project's exact strings, statuses, names/serialization, causes, and catch/translation contract; these literals are not defaults to adopt. Do not require one file per error, ban ordinary lookup tables, or remove genuinely dynamic provider-error translation.
+
+Choose error types by what a caller must distinguish, not by how many messages an operation can produce. If `InvoiceConflict` exists only to classify client-safe conflicts, throw its concrete domain type `InvoiceStateError`, not the base. Submitting a closed invoice and cancelling a settled invoice can both throw `InvoiceStateError` with different, operation-specific messages: the handler need not parse either string. A payment conflict that instead requires reconciliation needs distinguishable identity even if its HTTP status is also `409`. This does not require a subtype per message or forbid constructing an error the project deliberately defines as concrete. See [Mapping Expected Service Failures](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures) for the policy, service and controller boundaries.
 
 Validate required integration connection configuration at the integration client or its existing initialization boundary, not repeatedly in consuming business services. Inspect that boundary before adding a caller guard; remove redundant checks only when the client already guarantees the prerequisite for the relevant call path. Preserve the accepted initialization timing and failure contract, including legitimately optional integrations; do not introduce eager connection attempts or a new configuration framework.
 
@@ -3081,9 +3195,25 @@ For a collection whose accepted invariant is contiguous zero-based positions, de
 
 Delete B and shift W's successors within the existing atomic operation; do not globally renumber workflows. Check exact remaining W membership/positions, unchanged A and unrelated Z, and rollback if a required write fails. Sparse-rank collections follow their actual invariant and need not close gaps. This is an operation-specific example, not a universal renumbering algorithm or a reason to add an abstraction.
 
-When a mutation depends on a stored or externally supplied state, name the states that permit each operation. For example, withdrawing a `completed` response reverses completion; withdrawing a `rejected` response reverses rejection. Neither raises an unsupported-state error: withdrawal may delete the response after the selected reversal succeeds. A stored value of `pending` or an unrecognized string selects neither operation: use the project's unsupported-state error before reversing anything or deleting the response. Do not let “not completed” stand for “rejected.”
+When state combinations select meaningfully different effects, let each branch perform the operation it selects. Keep common setup and independent preconditions outside the fork, rather than validating the state combinations and then branching on them again to decide what to write. Start with explicit state cases if they make the domain rule easier to see. Group cases only when they select the same operation and the combined condition remains clear. This does not prescribe `if` versus `switch` or require a helper for a trivial branch.
 
-If an earlier validator already admitted only `completed` and `rejected`, dispatch directly to the corresponding reversal and continue the withdrawal on success. Validation does not need repeating, and it does not rule out errors in the reversal itself. A catch-all is appropriate when the same operation is defined for every remaining value. The requirement is about which inputs may mutate data, not whether dispatch uses `if` or `switch`.
+For illustration, suppose an open step permits withdrawing a rejected response without changing the step. A finished step permits withdrawing either a completed or a rejected response, and both withdrawals reopen the step before deleting the response. These conditions illustrate one possible rule, not a project policy to infer from status labels. The excerpt starts after independent preconditions and after loading the relevant state under the operation's existing concurrency contract:
+
+```typescript
+if (step.status === "open" && response.status === "rejected") {
+  await response.destroy({ transaction })
+} else if (
+  step.status === "finished" &&
+  (response.status === "completed" || response.status === "rejected")
+) {
+  await step.reopen({ transaction })
+  await response.destroy({ transaction })
+} else {
+  throw new UnsupportedWithdrawalStateError()
+}
+```
+
+Both writes in the reopen path use the same transaction so a failed deletion can roll back the reopen. Other combinations, including a pending response or an unrecognized state, reach the unsupported-state error before any write. Do not let “not completed” stand for “rejected.” If an earlier validator already guarantees the admitted combinations, do not repeat that check; a catch-all is safe only when the same operation is defined for every remaining combination. Preserve the existing authorization and error-reporting owners.
 
 ## Scheduler Declaration Readability
 
