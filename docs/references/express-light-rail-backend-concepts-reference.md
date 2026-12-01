@@ -153,9 +153,19 @@ When a second PostgreSQL client needs the same credentials but a different datab
 const reportingClient = knex(buildKnexConfig({ database: reportingDatabase }))
 ```
 
-The builder must return a fresh connection object, not the object already passed to Knex. For an object connection with a nonempty password, the [Knex 3.1.0 client constructor](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/client.js#L43-L49) calls a helper that [sets `enumerable: false` on `password`](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/util/security.js#L13-L21). Spreading `primary.client.config.connection` therefore omits the password even though direct property access still returns it. An enumerable-only comparison can miss the same difference. This does not preclude spreading plain, owned options before handing them to Knex.
+The builder must return a fresh connection object, not the object already passed to Knex. For an object connection with a nonempty password, the [Knex 3.1.0 client constructor](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/client.js#L43-L49) calls `setHiddenProperty(this.config.connection)`. With the connection as both `source` and `target` and `password` as `propertyName`, the [helper](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/util/security.js#L13-L21) uses `Object.defineProperty(target, propertyName, { enumerable: false, value: source[propertyName] })`. The value remains accessible, but a spread omits it. This does not preclude spreading plain, owned options before handing them to Knex.
 
-Verify with synthetic credentials: compare the second client's database, host, user, and password by direct property access. Assert the password comparison as a boolean so a failing assertion cannot print either value. Matching keys alone do not prove matching credentials.
+To see the difference without a database or real credentials, run this probe with Knex 3.1.0 and the PostgreSQL driver installed:
+
+```javascript
+const knex = require("knex")
+const client = knex({ client: "pg", connection: { password: "synthetic" }, pool: { max: 0 } })
+const connection = client.client.config.connection
+const copy = { ...connection }
+console.log(connection.password === "synthetic", Object.hasOwn(copy, "password")) // true false
+```
+
+For the second client, compare the database, host, user, and password directly against synthetic expectations. Assert the password comparison as a boolean so a failing assertion cannot print either value. Matching keys alone do not prove matching credentials.
 
 ## Knex PostgreSQL Partial Unique Indexes
 
