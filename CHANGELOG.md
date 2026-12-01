@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1854) - 2026-12-01
+
+### Changed
+
+- Static proposals now require a viewable handoff, with saved previews linked from the project’s existing design index when available.
+
 ## [5.27.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1853) - 2026-12-01
 
 ### Changed
