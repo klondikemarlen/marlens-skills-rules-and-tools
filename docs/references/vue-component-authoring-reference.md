@@ -460,6 +460,8 @@ For example, with existing action handlers and busy state, keep both controls in
 
 Preserve control order, handlers, actual busy restrictions, and keyboard/accessibility behavior. The example assumes `isBusy` represents pending work; use [Loading and Disabled State](#loading-and-disabled-state) for presentation without weakening activation guards. Inspect the actual slot contract and verify the rendered spacing, alignment, and relevant responsive layouts; compilation alone does not prove layout, and a successful gap in one product does not prescribe a universal pixel value. Check equivalent occurrences within the affected authoring or review scope, not unrelated components.
 
+Prefer a direct Vue method binding when forwarding the arguments preserves the handler's behavior. `@click="refresh"` forwards the native click event, which a parameterless `refresh` ignores; a component binding such as `@selected="openInvoice"` forwards the emitted arguments to `openInvoice`. Keep an explicit call when the binding adapts arguments or needs another expression: `@click="openInvoice(invoice.id)"` supplies an ID instead of a click event, and `@click="refreshInvoices()"` deliberately omits the event if `refreshInvoices` accepts an optional filter. Check the handler and event contract rather than removing parentheses mechanically.
+
 Retain wrappers that own evidenced semantics, accessibility, lifecycle, or interaction behavior. This preference removes a spacing-only boundary, not every wrapper or meaningful action component. Genuinely reusable components still follow [One Template Root and Existing Components](#one-template-root-and-existing-components); controls passed into an existing slot do not authorize converting them into fragment-root components.
 
 ## Vuetify Form Grid Layout
@@ -1340,6 +1342,8 @@ defineExpose({ focus })
 ```
 
 Respect Vue's [exposure lifecycle](https://vuejs.org/guide/essentials/template-refs.html#ref-on-component): `defineExpose` must execute before the first top-level `await`. If setup awaits, keep exposure and its required definitions before that suspension rather than moving it past `await` to satisfy the last-declaration preference. An `await` inside a later-invoked handler is not a top-level setup suspension. Do not remove an accepted public API or change initialization order merely to apply this convention.
+
+Prefer a plain exposed verb when the component ref already identifies its subject. Use `filesList.value?.refresh()`, not `filesList.value?.refreshFiles()`; the child can expose its existing `refreshFiles` implementation as `refresh`. Keep a qualifier that tells the caller which narrower effect to expect: `form.value?.resetValidation()` clears validation state, not the form's values, so `reset()` would misdescribe that operation. Preserve established public method names and stronger project-local API conventions outside the requested change.
 
 ### Accepted Form Guards
 
