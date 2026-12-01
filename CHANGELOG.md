@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1853) - 2026-12-01
+
+### Changed
+
+- Temporary user-test handoffs use a directory their consumer can read and retain only the artifacts the user still needs.
+
 ## [5.27.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1852) - 2026-12-01
 
 ### Changed
