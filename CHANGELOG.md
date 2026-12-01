@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1873) - 2026-12-01
+
+### Changed
+
+- The code organization reference shows when one scalar is enough to represent retry state and where to explain behavior that spans a whole function.
+
 ## [5.28.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1872) - 2026-12-01
 
 ### Changed
