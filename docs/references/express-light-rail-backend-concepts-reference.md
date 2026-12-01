@@ -145,6 +145,28 @@ declare name: string
 
 Here `TagsNameUniqueIndex` is the TypeScript declaration identity; `tags_name_unique` is the migration's database index name on `tags(name)` with the same uniqueness and `deleted_at IS NULL` predicate. Use the installed decorator API and actual column/predicate mapping. When replacing an inline declaration, preserve all indexed fields, ordering, uniqueness, and predicate; do not invent a new constraint. Follow [Self-Contained Migrations](code-organization-reference.md#self-contained-migrations) for routine soft-delete naming. Simple indexes need no mandatory extraction, and another project's directory names are not universal.
 
+## Creating a Second Knex Client
+
+When a second PostgreSQL client needs the same credentials but a different database, ask the project's configuration owner for fresh options. For example, if its existing builder accepts a database override:
+
+```typescript
+const reportingClient = knex(buildKnexConfig({ database: reportingDatabase }))
+```
+
+The builder must return a fresh connection object, not the object already passed to Knex. For an object connection with a nonempty password, the [Knex 3.1.0 client constructor](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/client.js#L43-L49) calls `setHiddenProperty(this.config.connection)`. With the connection as both `source` and `target` and `password` as `propertyName`, the [helper](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/util/security.js#L13-L21) uses `Object.defineProperty(target, propertyName, { enumerable: false, value: source[propertyName] })`. The value remains accessible, but a spread omits it. This does not preclude spreading plain, owned options before handing them to Knex.
+
+To see the difference without a database or real credentials, run this probe with Knex 3.1.0 and the PostgreSQL driver installed:
+
+```javascript
+const knex = require("knex")
+const client = knex({ client: "pg", connection: { password: "synthetic" }, pool: { max: 0 } })
+const connection = client.client.config.connection
+const copy = { ...connection }
+console.log(connection.password === "synthetic", Object.hasOwn(copy, "password")) // true false
+```
+
+For the second client, compare the database, host, user, and password directly against synthetic expectations. Assert the password comparison as a boolean so a failing assertion cannot print either value. Matching keys alone do not prove matching credentials.
+
 ## Knex PostgreSQL Partial Unique Indexes
 
 Use the installed schema builder when it preserves the required semantics. A PostgreSQL partial unique index is an index, not a unique constraint: create it with supported `table.unique(..., { predicate })` and remove that named index with `table.dropIndex(...)`, not `dropUnique(...)`. For an existing `bookings` table whose accepted rule allows only one active row per reference:

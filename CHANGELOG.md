@@ -6,6 +6,14 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1831) - 2026-12-01
+
+### Changed
+
+- The Knex reference explains how to create a second client without losing a non-enumerable password and how to check the result without logging credentials.
+
+## [5.27.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1836) - 2026-12-01
+
 ### Changed
 
 - UI-changing pull requests need actual screenshots in the description before review. Drafts can open without finished images, and non-UI changes do not need them.
