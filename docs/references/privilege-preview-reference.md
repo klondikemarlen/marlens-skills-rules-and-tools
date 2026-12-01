@@ -1,6 +1,12 @@
 # Privilege Preview Reference
 
-`privilege-preview` explains what is about to happen in a GNOME window before running any caller-selected command. Use it when an upcoming action or window would otherwise be confusing. GPG signing, administrator checks, and application/key unlocks are examples, not an allowlist: a command need not request credentials or open another window. Select ordinary-user or administrator execution separately from the explanation. Use it only for an already-authorized task. It does not intercept arbitrary popups, collect passwords, change system policy, or install a root daemon.
+`privilege-preview` explains what is about to happen in a GNOME window before running a caller-selected command. GPG signing, administrator checks, and application/key unlocks are examples, not an allowlist. Use it only for an already-authorized task. The helper does not intercept arbitrary popups, collect passwords, change system policy, or install a root daemon.
+
+## When to Use a Preview
+
+Run an already-authorized command directly by default when it needs neither local elevation nor user interaction. For example, run an authorized, already-authenticated OBS staging command without a preview if it can complete unattended. Direct execution does not bypass any independent approval or authorization requirement.
+
+Use a current-user preview when the user explicitly requests one for the command or when it is needed to explain an unavoidable native interaction, such as an application credential window. A request to preview one command does not carry over to later commands. The preview can explain a command even if it will not prompt for credentials. Choose the execution identity separately: opening a preview does not make a current-user operation an administrator operation.
 
 The window leads with the affected resource, meaningful progress, why the operation is needed, and the execution identity. **Details** exposes the exact command, working directory, user goal, intended effect, and requesting agent. **Continue** immediately closes the explanation and permits only that command to proceed. Any credentials stay in the existing OS/application UI; the caller still waits for the actual command result.
 
@@ -111,7 +117,7 @@ For source signing, identify the actual prepared package/version, signing key fi
 }
 ```
 
-Use the existing GPG agent and native pinentry; never put a passphrase, PIN, token, or unlock secret in the request, command arguments, logs, screenshots, or chat. Do not use root plus `runuser` to reach the user's keyring. Do not copy keys, change ownership, or weaken authentication/cache settings to avoid a prompt. A cached unlock may mean no password window appears; the preview still explains the operation.
+Use the existing GPG agent and native pinentry; never put a passphrase, PIN, token, or unlock secret in the request, command arguments, logs, screenshots, or chat. Do not use root plus `runuser` to reach the user's keyring. Do not copy keys, change ownership, or weaken authentication/cache settings to avoid a prompt. A cached unlock may mean no password window appears after **Continue**.
 
 After successful execution, verify the signature against the intended public key and artifact, and check ownership independently. For Debian source signing, verify the actual `.dsc`/`.changes` signatures and source checksums with the project's documented verification command. Keep signing, upload, and installation separately authorized.
 

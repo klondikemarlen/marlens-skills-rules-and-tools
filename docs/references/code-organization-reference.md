@@ -3290,6 +3290,15 @@ Extraction is warranted when the helper name captures a cohesive domain decision
 
 Extraction is not warranted for a trivial one-line transform, direct delegation that adds no meaningful domain-step clarity, a short branch that is clearer inline, or a helper that hides unrelated database queries, aggregate boundaries, transactions, or permissions.
 
+Keep operation-specific decisions and short writes in the service that owns the use case. Matching lines or the same resulting state do not establish a shared operation. Reuse capabilities with an independent contract, such as looking up access, holding a lock, or recording an audit event. The use case decides when to invoke them, what to do with their results, and which effects belong in the protected scope.
+
+For example, two support-ticket operations can both set `status` to `open`:
+
+- **Reopen on Customer Reply:** Under the ticket lock, verify that the ticket is still closed and has received a reply that needs a new response. Save `status: "open"` in this service, then record that a customer reply reopened the ticket.
+- **Reopen After Failed Verification:** Under the ticket lock, verify that the failed check applies to the resolution that closed the ticket and is still in effect. Save `status: "open"` in this service, then record that verification failed.
+
+Both use the same ticket-lock capability and audit writer, passing the audit reason and the lock-owned transaction to the writer. Neither calls the other or moves the one-field write into a generic mutation helper. If the domain instead requires every reopening to clear the previous resolution and save the status together, that atomic change has its own invariant and can have one reusable owner. Callers would still decide why reopening is appropriate; shared infrastructure and genuinely shared invariants should not be duplicated.
+
 One narrow delegation case is preserving an action's established flow of named private domain steps. If a direct shared-validator call interrupts that flow, a private `assertArrangementHasContiguousGroups` step may delegate to the existing `assertContiguousGroups` owner without copying its rules or relocating the shared validator. For example, within an existing service whose replacement operation and `Arrangement` type are already defined:
 
 ```typescript
