@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1844) - 2026-12-01
+
+### Changed
+
+- Authoring and review guidance distinguish a useful snapshot from a forwarding helper and explain which identity must still match before each asynchronous effect.
+
 ## [5.27.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1843) - 2026-12-01
 
 ### Changed
