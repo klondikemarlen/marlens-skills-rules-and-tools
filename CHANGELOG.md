@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1848) - 2026-12-01
+
+### Changed
+
+- Vue examples distinguish direct event forwarding from argument adaptation and name exposed actions by the effect callers can expect.
+
 ## [5.27.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1847) - 2026-12-01
 
 ### Changed
