@@ -7,6 +7,8 @@ Solve real user needs with the smallest complete requested feature set, not the 
 
 When generating a standalone deliverable, separate staging from delivery before writing any generated files. By default, create a unique directory for the task under the operating system's temporary directory. Write drafts, render inputs, and intermediate or alternate exports there from the first write; do not generate them in the delivery folder and move them out later.
 
+For a temporary user-test handoff, such as an extension or preview package, use a task-owned temporary directory that its consuming tool can read. If the user must reopen it later, give the exact path and retain it for the agreed test window; temporary storage is not a permanent archive. Do not use Downloads unless requested. On cleanup, remove only the known agent-created artifacts after they are no longer needed; leave unrelated files in place.
+
 Place only the requested finished files at the delivery destination. If the user asks for only a PDF in Documents, render and check it in staging, then copy or move only the finished PDF to Documents. Honor explicit staging and delivery paths, leave unrelated user files untouched, and keep maintained project files in their normal project locations.
 
 Developers and package consumers are end users too. Identify the actual human consumer, discoverable native entrypoint, and normal journey through first successful use, routine reuse/update, status, and recovery. Reuse already-clear requirements rather than making the person repeat them. Backend/API success alone does not prove consumer activation or maintenance; missing routine controls are a product gap, not something solved by a longer runbook.
