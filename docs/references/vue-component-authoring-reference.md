@@ -1341,6 +1341,8 @@ defineExpose({ focus })
 
 Respect Vue's [exposure lifecycle](https://vuejs.org/guide/essentials/template-refs.html#ref-on-component): `defineExpose` must execute before the first top-level `await`. If setup awaits, keep exposure and its required definitions before that suspension rather than moving it past `await` to satisfy the last-declaration preference. An `await` inside a later-invoked handler is not a top-level setup suspension. Do not remove an accepted public API or change initialization order merely to apply this convention.
 
+Prefer a plain exposed verb when the component ref already identifies its subject. Use `filesList.value?.refresh()`, not `filesList.value?.refreshFiles()`; the child can expose its existing `refreshFiles` implementation as `refresh`. Keep a qualifier that tells the caller which narrower effect to expect: `form.value?.resetValidation()` clears validation state, not the form's values, so `reset()` would misdescribe that operation. Preserve established public method names and stronger project-local API conventions outside the requested change.
+
 ### Accepted Form Guards
 
 In loading-controlled create/edit form handlers under this convention, use `if (isNil(form.value)) return` for the template-ref availability guard and remove redundant `isCreating`/`isSaving` early returns. Reuse the project's supported `isNil` import and narrowing for both `null` and `undefined`; do not substitute a null-only or truthiness check. Apply an accepted correction to the relevant sibling create/edit handlers in the PR, including their guards and imports, rather than fixing only the reported line.
