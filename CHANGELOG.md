@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1852) - 2026-12-01
+
+### Changed
+
+- The installation guidance distinguishes a supported stable path from a nightly-only prerequisite or an unverified backport.
+
 ## [5.27.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1851) - 2026-12-01
 
 ### Changed
