@@ -1793,6 +1793,14 @@ Preserve initial values, writable returned refs, and runtime state ownership. Le
 
 When an operation restores initial/empty state and siblings call that operation `reset`, use `reset` rather than a specialized synonym such as `clearError`. Inspect sibling contracts first and retain names for genuinely different operations. Apply accepted API changes to affected callers and tests together, preserving behavior and required invariant boundaries.
 
+## Composable-Local Helpers
+
+Prefer declaring private helpers inside the composable whose behavior they implement. A helper can be stateless and still belong there: decide by who owns the behavior, not whether the function closes over reactive state or how many callers it has.
+
+For example, keep `nextPollDelay` inside `useAttachmentStatusPolling` when it caps the delay at the time remaining in that operation's polling window. It can call an existing generic `calculateBackoff` utility without moving the reusable calculation into the composable. Likewise, keep the decision about which status-read errors this operation retries inside the polling composable rather than assigning that policy to the scheduler.
+
+Follow [Ownership Before Extraction](module-boundary-reference.md#ownership-before-extraction) for independently owned algorithms and genuinely shared helpers. Keep module-lifetime code at module scope when moving it would change initialization, identity, or state shared across composable instances. Apply the preference to the helper being authored or reviewed; do not move unrelated declarations.
+
 ## Composable Return-Object Sections
 
 Group related returned values so a composable's public API is easy to scan. Inspect nearby composables for meaningful section labels; when following the established `// helpers` pattern, put derived helper values in a separate section after the returned resource functions. This organizes the return object, not declaration order or domain ownership.
