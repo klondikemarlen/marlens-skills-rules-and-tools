@@ -111,7 +111,15 @@ order: [
 ]
 ```
 
-Let Sequelize map model attributes to columns. Wrapping `submittedAt` in `col()` treats it as a SQL identifier instead. Rebuilding each entry as `[field, direction]` also truncates the association order. Check the generated query: the first sort must resolve to `submitted_at`, directly or through its selected alias, followed by the joined category's mapped column and the root ID. A correctly labeled table header does not verify any of those properties.
+Let Sequelize map model attributes to columns. Its [6.37.8 query generator](https://github.com/sequelize/sequelize/blob/cb7f99ad05de56137672ab95586359ff6ceba004/src/dialects/abstract/query-generator.js#L947-L1009) resolves a string attribute to its model field and prefixes a joined field with the association alias. [`col()` quotes its argument as an identifier](https://github.com/sequelize/sequelize/blob/cb7f99ad05de56137672ab95586359ff6ceba004/src/dialects/abstract/query-generator.js#L2427-L2435); do not wrap every sort key in `col()` or truncate each tuple to `[field, direction]`.
+
+Check the generated query, not the table header. With `displayName` mapped to `display_name` and only the root ID projected, the example generates this PostgreSQL clause in 6.37.8:
+
+```sql
+ORDER BY "Expense"."submitted_at" DESC, "category"."display_name" ASC, "Expense"."id" ASC
+```
+
+If the projection includes `"Expense"."submitted_at" AS "submittedAt"`, the same query can [order by the selected alias](https://github.com/sequelize/sequelize/blob/cb7f99ad05de56137672ab95586359ff6ceba004/src/dialects/abstract/query-generator.js#L2266-L2278) instead. Both forms sort on the mapped column.
 
 ## Sequelize: Named Partial Indexes
 
