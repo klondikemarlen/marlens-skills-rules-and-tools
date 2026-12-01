@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1805) - 2026-12-01
+
+### Changed
+
+- Routine authorized current-user commands run directly unless preview or native interaction is needed.
+
 ## [5.27.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1804) - 2026-12-01
 
 ### Changed
