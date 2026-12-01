@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1874) - 2026-12-01
+
+### Changed
+
+- Refactor guidance compares the moved code and tests with their original revision and distinguishes required boundary changes from unrelated rewrites.
+
 ## [5.28.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1873) - 2026-12-01
 
 ### Changed
