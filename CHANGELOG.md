@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- The Knex reference explains how to create a second client without losing a non-enumerable password and how to check the result without logging credentials.
+
 ## [5.27.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1827) - 2026-12-01
 
 ### Changed

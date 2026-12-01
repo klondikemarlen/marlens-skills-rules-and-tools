@@ -145,6 +145,18 @@ declare name: string
 
 Here `TagsNameUniqueIndex` is the TypeScript declaration identity; `tags_name_unique` is the migration's database index name on `tags(name)` with the same uniqueness and `deleted_at IS NULL` predicate. Use the installed decorator API and actual column/predicate mapping. When replacing an inline declaration, preserve all indexed fields, ordering, uniqueness, and predicate; do not invent a new constraint. Follow [Self-Contained Migrations](code-organization-reference.md#self-contained-migrations) for routine soft-delete naming. Simple indexes need no mandatory extraction, and another project's directory names are not universal.
 
+## Creating a Second Knex Client
+
+When a second PostgreSQL client needs the same credentials but a different database, ask the project's configuration owner for fresh options. For example, if its existing builder accepts a database override:
+
+```typescript
+const reportingClient = knex(buildKnexConfig({ database: reportingDatabase }))
+```
+
+The builder must return a fresh connection object, not the object already passed to Knex. For an object connection with a nonempty password, the [Knex 3.1.0 client constructor](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/client.js#L43-L49) calls a helper that [sets `enumerable: false` on `password`](https://github.com/knex/knex/blob/4ca3dd5bc28e0665c5bed55026fac2ec45489d81/lib/util/security.js#L13-L21). Spreading `primary.client.config.connection` therefore omits the password even though direct property access still returns it. An enumerable-only comparison can miss the same difference. This does not preclude spreading plain, owned options before handing them to Knex.
+
+Verify with synthetic credentials: compare the second client's database, host, user, and password by direct property access. Assert the password comparison as a boolean so a failing assertion cannot print either value. Matching keys alone do not prove matching credentials.
+
 ## Knex PostgreSQL Partial Unique Indexes
 
 Use the installed schema builder when it preserves the required semantics. A PostgreSQL partial unique index is an index, not a unique constraint: create it with supported `table.unique(..., { predicate })` and remove that named index with `table.dropIndex(...)`, not `dropUnique(...)`. For an existing `bookings` table whose accepted rule allows only one active row per reference:
