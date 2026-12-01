@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1871) - 2026-12-01
+
+### Changed
+
+- An authorized release can recover a missed named review on its original revisions without repeating approval. The result stays labeled post-merge.
+
 ## [5.28.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1870) - 2026-12-01
 
 ### Changed
