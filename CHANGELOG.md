@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- The backend guidance distinguishes authorization denials from invalid transitions and shows which service error messages a controller can safely return.
+
 ## [5.27.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1831) - 2026-12-01
 
 ### Changed
