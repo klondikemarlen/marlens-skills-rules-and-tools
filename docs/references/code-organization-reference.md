@@ -1838,6 +1838,32 @@ Arrange data through the project's factories rather than unrelated production se
 
 ### Test Doubles
 
+#### Declarative Mock Outcomes
+
+Arrange literal success or failure outcomes for each scenario using the existing mock API. A controller pagination test can supply pages directly instead of branching on the folder URL, slicing records, or recalculating continuation in a mock callback:
+
+```typescript
+const foldersApiListPageSpy = vi.spyOn(foldersApi, "listPage")
+foldersApiListPageSpy
+  .mockResolvedValueOnce({
+    items: ["agenda.pdf"],
+    nextPageToken: "page-2",
+  })
+  .mockResolvedValueOnce({
+    items: ["minutes.pdf"],
+    nextPageToken: null,
+  })
+```
+
+For a separate provider-failure scenario, arrange the rejection directly rather than adding another branch to the same setup:
+
+```typescript
+const foldersApiListPageSpy = vi.spyOn(foldersApi, "listPage")
+foldersApiListPageSpy.mockRejectedValueOnce(providerUnavailableError)
+```
+
+Use the real collaborator's result and rejection shapes and retain the existing mock lifecycle. Ordered outcomes prescribe call order, not which arguments the calls must receive. If the folder URL or continuation token is an independent contract, check it in a focused boundary test or use an existing declarative argument matcher where the scenario depends on it. Keep the controller's response assertions about the response; do not hide assertions or provider logic in a ternary, dispatch helper, or mock callback. This is an authoring default, not a syntax rule or a ban on protocol simulators when the scenario genuinely requires protocol behavior.
+
 #### Names That Identify the Replaced Dependency
 
 Name a binding that holds a spy, mock, or fake so the reader can identify both its role and the dependency or operation it replaces at the use site. Before, `getWorkflow` reads like a real getter:
