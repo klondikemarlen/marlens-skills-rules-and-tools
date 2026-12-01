@@ -6,6 +6,72 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1852) - 2026-12-01
+
+### Changed
+
+- The installation guidance distinguishes a supported stable path from a nightly-only prerequisite or an unverified backport.
+
+## [5.27.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1851) - 2026-12-01
+
+### Changed
+
+- The mock examples arrange individual pages and failures without implementing a second provider or mistaking call order for argument verification.
+
+## [5.27.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1850) - 2026-12-01
+
+### Changed
+
+- The named-result example represents expected absence explicitly without masking lookup failures or granting access.
+
+## [5.27.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1849) - 2026-12-01
+
+### Changed
+
+- The component guidance prefers an existing public named export to unpacking a static bundle without changing the public API for style.
+
+## [5.27.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1848) - 2026-12-01
+
+### Changed
+
+- Vue examples distinguish direct event forwarding from argument adaptation and name exposed actions by the effect callers can expect.
+
+## [5.27.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1847) - 2026-12-01
+
+### Changed
+
+- The UI guidance keeps retry feedback separate from status reads, derives display messages from status, and preserves independent guards under a single busy indicator.
+
+## [5.27.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1846) - 2026-12-01
+
+### Changed
+
+- The withdrawal example maps supported state pairs directly to writes and distinguishes a policy denial from a later failed eligibility check.
+
+## [5.27.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1845) - 2026-12-01
+
+### Changed
+
+- Assertion reviews now receive the naming rule for test doubles and distinguish hidden scenario setup from reusable test infrastructure.
+
+## [5.27.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1844) - 2026-12-01
+
+### Changed
+
+- Authoring and review guidance distinguish a useful snapshot from a forwarding helper and explain which identity must still match before each asynchronous effect.
+
+## [5.27.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1843) - 2026-12-01
+
+### Changed
+
+- The error-handling guidance shows which layer can recover without losing a required write or disguising its failure.
+
+## [5.27.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1841) - 2026-12-01
+
+### Changed
+
+- The backend guidance distinguishes authorization denials from invalid transitions and shows which service error messages a controller can safely return.
+
 ## [5.27.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1831) - 2026-12-01
 
 ### Changed

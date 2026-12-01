@@ -6,6 +6,8 @@ Follow [Create-Service Input Boundaries](../../../references/code-organization-r
 
 For required transactions, follow [Database Transaction Entry Point](../../../references/express-light-rail-backend-concepts-reference.md#database-transaction-entry-point): use the project's established database owner (`import db from "@/models"` and `db.transaction(...)` where supported), not a scoped model's `.sequelize`. This includes required read-only snapshots; preserve options, callback awaiting, scoped queries, and propagation. Do not add transactions or redirect an integration's work to an unrelated database.
 
+Follow [Error Ownership and Local Recovery](../../../references/code-organization-reference.md#error-ownership-and-local-recovery): distinguish an empty lookup from a failed lookup, and keep caller-specific error translation and best-effort metadata recovery with the use case that owns the write.
+
 When controller helpers already resolve request sorting, consume their supplied order unchanged under [Controller-Owned Request Ordering](../../../references/express-light-rail-backend-concepts-reference.md#controller-owned-request-ordering). Domain operations that independently own ordering retain it.
 
 The list example assumes owner-only visibility, ID ordering, and no other filters. In the paired controller, use the project's existing pagination resolver with its normal validation, defaults, and caps. Preserve the actual application's policy scope, ordering, and filters.
