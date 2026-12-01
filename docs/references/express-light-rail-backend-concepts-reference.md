@@ -101,6 +101,18 @@ return [...primaryOrder, ["id", "ASC"]]
 
 Here client sorts take precedence; `createdAt DESC` is the default only without client sorting, and `id ASC` is an already-required unique tie-breaker when not already present. Use the real helper's types and supported field/direction representation, and retain an explicit client ID sort rather than appending a conflicting duplicate. Pass the resolved `order` into the export service and its scoped query unchanged; do not append another fallback in the service. Service-owned ordering remains valid for independently owned domain operations and other architectures need not add a controller helper.
 
+For a Sequelize 6 expense list, suppose `submittedAt` maps to `submitted_at` and the UI displays the joined category's `displayName` as `categoryName`. Resolve those public keys in the controller's existing allowlist; keep rejecting unsupported keys and directions. With `submittedAt DESC` first and `categoryName ASC` second, the query with the `category` association included should receive:
+
+```typescript
+order: [
+  ["submittedAt", "DESC"],
+  [Expense.associations.category, "displayName", "ASC"],
+  ["id", "ASC"],
+]
+```
+
+Let Sequelize map model attributes to columns. Wrapping `submittedAt` in `col()` treats it as a SQL identifier instead. Rebuilding each entry as `[field, direction]` also truncates the association order. Check the generated `ORDER BY`: the root `submitted_at` comes first, then the joined category's mapped column, then the root ID. A correctly labeled table header does not verify any of those properties.
+
 ## Sequelize: Named Partial Indexes
 
 For partial or complex indexes, prefer named `createIndexDecorator` declarations in the owning project's existing index-module layout rather than an inline `@Index({ unique: true, where: ... })`. Use a descriptive stable decorator identifier and an explicit snake_case database index name matching the migration:
