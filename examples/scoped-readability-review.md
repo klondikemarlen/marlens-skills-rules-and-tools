@@ -91,6 +91,87 @@ The maintainer chooses one loader for PATCH and DELETE so both paths load a reco
 - **Measured material regression:** `FAIL` when comparable traces tie repeated unnecessary queries from the loader to the endpoint exceeding its accepted latency budget. Cite the loader, query fan-out, and affected request; suggest removing the measured cost rather than mandating a specific control-flow shape.
 - **Missing required association:** `FAIL` if a proposed selective loader omits an association required by the PATCH response serializer. A readable optimization cannot waive the required preload.
 
+## Identity Across Awaits
+
+Author and review these cases with [Identity Across Awaits](../docs/references/code-organization-reference.md#identity-across-awaits) and [Named Helper Results](../docs/references/code-organization-reference.md#named-helper-results). Compare the path from the caller to the effect, not the number of locals or methods.
+
+### Refreshing the Original Target
+
+Accepted task: keep `refresh()`'s public signature and load the target active at invocation. Apply the loaded details only if that same target is still active. Here are two alternatives in the same class, with a required `activeTarget`:
+
+```typescript
+async refresh() {
+  const targetAtStart = this.activeTarget
+  const details = await this.loadDetails(targetAtStart.id)
+  if (this.activeTarget !== targetAtStart) return
+
+  this.applyDetails(details)
+}
+```
+
+```typescript
+async refresh() {
+  return this.refreshTarget(this.activeTarget)
+}
+
+private async refreshTarget(target: Target) {
+  const details = await this.loadDetails(target.id)
+  if (this.activeTarget !== target) return
+
+  this.applyDetails(details)
+}
+```
+
+- **Snapshot in the operation:** `PASS`. `targetAtStart` distinguishes the original target from the live one at the guard. The reader sees the capture, request, stale-result check, and effect together.
+- **Forwarding solely to remove the local:** `FAIL` when the proposed style correction adds `refreshTarget` for no other reason. It preserves the stale check but makes the reader cross a boundary to discover what the original target is and why it matters. This is a readability finding, not a claim that the example breaks the public API.
+- **Distinct operation or contract:** `PASS` a short helper that actually owns a separate loading, validation, or adapter contract and makes the path easier to understand. Accept live reads when the effect calls for current state; do not substitute one for the captured target when the effect depends on the original.
+
+### Checking Capture Continuations
+
+Accepted behavior: selection, destination lookup, and sending can each yield. The operation must not continue to the next success step if either its original session is inactive or its original window is no longer focused. A failure is reported as long as the original session is still active, even if focus moved. In this excerpt, the capture operation owns the original identities and the two reporting calls are synchronous:
+
+```javascript
+async function sendCapture() {
+  const sessionAtStart = activeSession
+  const windowAtStart = focusedWindow
+  if (!sessionAtStart || !windowAtStart) {
+    return
+  }
+
+  function isCaptureStillCurrent() {
+    return activeSession === sessionAtStart && focusedWindow === windowAtStart
+  }
+
+  try {
+    const text = await readSelection(windowAtStart)
+    if (!isCaptureStillCurrent()) return
+
+    const destination = await findDestination(sessionAtStart)
+    if (!isCaptureStillCurrent()) return
+
+    await sendText(destination, text)
+  } catch (error) {
+    if (activeSession === sessionAtStart) {
+      reportCaptureFailure(error)
+    }
+    return
+  }
+
+  if (!isCaptureStillCurrent()) return
+
+  reportCaptureSent()
+}
+```
+
+- **One readable success invariant at the actual checkpoints:** `PASS`. Each call reads the live context again against the same originals. A single obvious condition, such as the failure branch's session check, does not need a helper.
+- **Success invariant scattered:** `FAIL` a refactor that repeats the compound test after selection and lookup, then splits the session check into the caller and the window check into the success notifier so the reader must reconstruct the same invariant across owners. Keep the checkpoint timing and make the shared decision visible.
+- **Changed timing or scope:** `FAIL` a cached pre-`await` verdict, a post-send check that forgets the original window, or using the success predicate for failure reporting. Change only focus during each await to distinguish suppressed success from still-reported failure; replacing the session suppresses both.
+
+### Reading Instance State
+
+- **Shortening the receiver:** Instead of `const { workflowStep, currentUser } = this` followed by `workflowStep.ownerId === currentUser.id`, prefer `this.workflowStep.ownerId === this.currentUser.id` when the method simply reads its own fields. Even at repeated reads, the receiver and ID owners carry useful meaning.
+- **Naming the value used by the next step:** `PASS` `const { workflow } = this.workflowStep` when the workflow itself matters, including a guard that narrows the captured optional association, or `const { record, policy } = await api.get(id)` when both result fields are independently consumed. The locals earn their names by what the operation does with them, not by matching property names.
+
 ## Traversal Versus Core Processing
 
 Use the [file pagination example](../docs/references/code-organization-reference.md#nontrivial-traversal-and-core-processing) as a comparison against a direct loop with the same contract. Supply the baseline, proposed patch, and installed client behavior. The accepted change reorganizes pagination without changing which files are requested or how they are mapped.

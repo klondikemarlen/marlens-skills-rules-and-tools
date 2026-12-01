@@ -77,6 +77,45 @@ assert.ok(
   "Ship the complete test import passage with assertion reviews"
 )
 
+const arrangePassages = [
+  {
+    owner: authoringGuide,
+    passage: /^Keep each test's meaningful Arrange, Act, and Assert visible[^\n]+/mu,
+  },
+  {
+    owner: authoringGuide,
+    passage: /^Keep component mount options and scenario-specific API response setup visible[^\n]+/mu,
+  },
+  {
+    owner: readFileSync(
+      path.join(root, "docs/workflows/test-factory-traits-and-service-shape-workflow.md"),
+      "utf8"
+    ),
+    passage: /^ +For a typed provider rejection[^\n]+/mu,
+  },
+]
+const assertionSourceWithLocalAnchors = assertionSource.replaceAll(
+  "](code-organization-reference.md#",
+  "](#"
+)
+for (const { owner, passage } of arrangePassages) {
+  const arrangePassage = owner.match(passage)?.[0].trim()
+  assert.ok(arrangePassage, `Locate Arrange guidance for ${passage}`)
+  assert.ok(
+    assertionSourceWithLocalAnchors.includes(arrangePassage),
+    `Ship the Arrange guidance for ${passage} with assertion reviews`
+  )
+}
+
+const doubleNamingPassage = authoringGuide.match(
+  /^Name a binding that holds a spy, mock, or fake .*?^Choose names that fit the project[^\n]+/msu
+)?.[0]
+assert.ok(doubleNamingPassage, "Locate the test-double naming rule and example")
+assert.ok(
+  assertionSource.includes(doubleNamingPassage),
+  "Ship the test-double naming rule and contrasting example with assertion reviews"
+)
+
 const defaultFunctionExportsVerification = verifications.find(
   (verification) => verification.id === "marlens-rules:default-function-exports"
 )
