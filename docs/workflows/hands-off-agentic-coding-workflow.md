@@ -192,6 +192,12 @@ Before the first push, trace the changed path again and compare new or materiall
 
 After extraction, compare total ownership and navigation cost, not just the original file's length. Trace a normal call and a failure/cleanup path through the proposed public API. Reject chunk-named modules, exported implementation details, duplicated locks/caches, and cycles; retain a small cohesive module when a folder or facade adds no useful boundary. Apply [Feature-Level Public APIs](../references/code-organization-reference.md#feature-level-public-apis), with its explicit exceptions.
 
+### Behavior-Preserving Refactors
+
+Before moving or splitting code, identify the pre-refactor revision and the original source and test paths. Move or copy the actual methods and affected tests from that revision; change only what the new boundary requires, such as imports, ownership wiring, or setup that belongs to the old owner. Do not rebuild an equivalent implementation or test suite from memory.
+
+Compare each destination directly with its source at the named revision, not just the latest intermediate rewrite. Preserve method structure and names, mappings, guard order and layout, test scenarios and suite scopes, and formatting outside the necessary adaptations. Explain differences by the boundary, binding project conventions (including required formatting), or an explicitly accepted redesign. Keep deliberate redesign distinguishable from the move so it can be reviewed against its own intent. Passing tests prove exercised behavior, not source fidelity.
+
 ## Verify Existing Behavior Before Policy Changes
 
 For a review request that could change defaults, fallback behavior, precedence, or opt-outs:
