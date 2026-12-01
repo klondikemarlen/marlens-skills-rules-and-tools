@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1794) - 2026-12-01
+
+### Changed
+
+- Ubuntu release guidance uses the tested source artifact for a specific `main` commit. The maintainer approves OBS submission locally, with separate checks for signed APT publication and installation.
+
 ## [5.27.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1782) - 2026-11-30
 
 ### Added
