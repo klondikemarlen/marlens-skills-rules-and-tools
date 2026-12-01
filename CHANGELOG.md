@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1851) - 2026-12-01
+
+### Changed
+
+- The mock examples arrange individual pages and failures without implementing a second provider or mistaking call order for argument verification.
+
 ## [5.27.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1850) - 2026-12-01
 
 ### Changed
