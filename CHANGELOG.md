@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- UI-changing pull requests need actual screenshots in the description before review. Drafts can open without finished images, and non-UI changes do not need them.
+
 ## [5.27.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1827) - 2026-12-01
 
 ### Changed

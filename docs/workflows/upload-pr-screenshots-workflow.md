@@ -4,7 +4,7 @@ Use when a pull request needs GitHub-uploaded screenshots or visual evidence.
 
 ## Capture for Either Publishing Route
 
-1. Identify reviewer-relevant UI states from the diff or PR body. Follow project-local guidance on whether screenshots are required or optional, and use **Capture Preflight** before opening a browser or preparing data.
+1. Identify reviewer-relevant UI states from the diff or PR body. Apply [UI Screenshots at Readiness](pull-request-management-workflow.md#ui-screenshots-at-readiness) and use **Capture Preflight** before opening a browser or preparing data.
 2. Before capturing, allocate the run directory in **Screenshot Staging** below. Capture the actual application in the requested browser at stable states; avoid transient spinners, snackbars, or partially loaded screens.
 3. Keep every image for the run in that directory, use it as the default upload source, and verify the exact selected upload files are readable. Use only the scoped sandbox exception below when necessary; do not scatter working copies.
 
@@ -102,7 +102,7 @@ Record the actual stage reached; do not collapse these into a generic “screens
 
 Retain valid captures when publication is blocked, separate from disposable authentication profiles, so session cleanup does not delete the only evidence. After a UI revision, inspect whether existing images still represent the changed state; recapture affected states and preserve unrelated images. A prior successful upload is not proof of replacement-image delivery.
 
-Screenshot publication is a merge/readiness gate only when the user or project policy requires it. Do not turn optional images or explicitly permitted captioned placeholders into a new gate. An explicit screenshot request remains an outstanding deliverable until completed or truthfully reported blocked, even when the PR may otherwise proceed. Keep required behavioral QA and review gates separate.
+For a UI-changing PR, raise missing or unverified images under [UI Screenshots at Readiness](pull-request-management-workflow.md#ui-screenshots-at-readiness). A draft slot or successful local capture is not evidence of publication. Keep required behavioral QA and review gates separate.
 
 ## Screenshot Staging
 
