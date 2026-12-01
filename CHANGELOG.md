@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1850) - 2026-12-01
+
+### Changed
+
+- The named-result example represents expected absence explicitly without masking lookup failures or granting access.
+
 ## [5.27.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1849) - 2026-12-01
 
 ### Changed
