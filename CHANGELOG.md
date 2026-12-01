@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.27.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1824) - 2026-12-01
+
+### Changed
+
+- The GitHub tooling reference explains how to check active branch rules when classic protection returns `404`, and what remains unknown when a lookup fails.
+
 ## [5.27.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1821) - 2026-12-01
 
 ### Changed

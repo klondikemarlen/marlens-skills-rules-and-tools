@@ -53,6 +53,10 @@ gh pr list --json number,title,headRefName,state,isDraft
 gh pr view 456 --json title,body,state,isDraft,mergeStateStatus,url
 ```
 
+### Checking Target Branch Rules
+
+For the PR's base repository and branch, read both [classic branch protection](https://docs.github.com/en/rest/branches/branch-protection#get-branch-protection) (`GET /repos/OWNER/REPO/branches/BRANCH/protection`) and [active rules that apply to the branch](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch) (`GET /repos/OWNER/REPO/rules/branches/BRANCH`, all pages). A classic `404` does not establish that the branch is unprotected. If the rules include a `pull_request` rule requiring an approving review, that requirement still applies. If either source cannot be read or interpreted, report what is known and mark the unresolved protection state **unknown**, not “no approval required.” These are read-only checks; neither an empty rules list nor a protection lookup establishes that a particular PR is ready to merge.
+
 ### Large Comparisons and Exact-Ref Evidence
 
 An absent path in a large comparison's `files` array does not prove unchanged source. GitHub's [compare endpoint](https://docs.github.com/en/rest/commits/commits#compare-two-commits) limits changed files to 300 for the entire comparison, shown only on the first page; paginating commits does not recover omitted files. For known boundary files, resolve both intended refs to exact commit SHAs and query the [contents endpoint](https://docs.github.com/en/rest/repos/contents#get-repository-content) for each exact path with `ref=<commit-sha>`, comparing file blob SHAs. Fetch and diff changed blobs before judging relevance. Missing/inaccessible paths or unsupported content leave that comparison unverified; do not substitute the default branch or infer equality from a missing patch.
