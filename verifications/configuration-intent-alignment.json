@@ -2,7 +2,7 @@
   "version": 1,
   "standardId": "marlens-rules:configuration-intent-alignment",
   "source": "./docs/references/rules-and-verifications-reference.md#configuration-intent-alignment",
-  "gold": "The complete selected YAML or JSON configuration comparison makes the stated edit and preserves values, path identities, and sequence order outside it unless the accepted intent or binding project guidance justifies a difference. The verdict concerns the captured change only, not document validity or runtime behavior.",
+  "gold": "The complete selected YAML or JSON configuration comparison makes the stated edit and preserves values, path identities, and sequence order outside it unless the accepted intent or binding project guidance justifies a difference. The verdict concerns the captured change only, not document validity or runtime behavior. For an edge-case finding, explain the necessary trigger sequence, user-visible effect, recovery or persistent harm, and expected frequency among exposed operations or users. Separate measured incidence from qualitative inference or unknown frequency; do not invent rates. Justify severity and whether to block, including rare consequential failures. This does not waive required checks.",
   "requiredContext": ["changed-code", "project-guidance"],
   "rubric": [
     {

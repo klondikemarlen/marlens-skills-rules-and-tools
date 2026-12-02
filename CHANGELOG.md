@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1892) - 2026-12-02
+
+### Changed
+
+- Explain the user impact, recovery, and expected frequency behind an edge-case review finding before recommending a delivery decision.
+
 ## [5.28.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1890) - 2026-12-02
 
 ### Changed
