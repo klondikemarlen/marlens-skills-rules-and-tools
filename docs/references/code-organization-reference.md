@@ -3888,9 +3888,23 @@ Review and verify the behavior the contract requires, not the number of guards. 
 
 ## Guard Clauses and Exceptional Responses
 
-In generated or touched JavaScript and TypeScript, a guard with a short, easy-to-read condition and only a bare `return` may be written on one line; the multiline braced form is also acceptable. Prefer multiline braced guards for complex conditions, returns with a value, throws, and other bodies. Follow the project's formatter, linter, and explicit style rules.
+In generated or touched JavaScript and TypeScript, a guard may use one line when both the condition and the exit are easy to scan: `if (!input) return null` and `if (!isRetryable(error)) throw error` are simple exits. Prefer multiline braces for a complex condition, a return or throw expression that takes explanation, or a body with several operations. Readability, not a line-count limit, determines the layout. Follow the project's formatter, linter, and explicit style rules.
 
-When only changing guard layout, keep early exits, conditions, errors, and evaluation semantics unchanged; this is layout, not new validation. Leave a blank line between the guard and the next logical step. Keep `else` attached to its closing brace, and do not add a blank line before an enclosing block's end. Apply in the requested scope, not a repository-wide snippet sweep.
+When consecutive one-line guards serve the same purpose, keep them adjacent, one guard per line. Leave one blank line after the group (or a standalone guard) before the next distinct step. Here, all three guards decide whether to fetch the document:
+
+```ts
+if (skipFetch) return
+if (isNil(folderId)) return
+if (isNil(documentId)) return
+
+await fetchDocument(folderId, documentId)
+```
+
+Only group guards that are already consecutive. In `parseTimestamp`, a missing-input guard precedes `const timestamp = Date.parse(input)`; the invalid-timestamp guard depends on that declaration. Keep the parse between the two guards.
+
+When only changing guard layout, keep early exits, conditions, errors, and evaluation semantics unchanged; this is layout, not new validation. Keep `else` attached to its closing brace, and do not add a blank line before an enclosing block's end. Apply in the requested scope, not a repository-wide snippet sweep.
+
+By contrast, a no-change exit and a validation error are distinct steps:
 
 ```ts
 if (oldValue === newValue) return
