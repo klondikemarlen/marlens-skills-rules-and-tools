@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1935) - 2026-12-02
+
+### Changed
+
+- Retarget a stacked pull request before publishing a rewrite that would make its head reachable from its old base.
+
 ## [5.28.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1930) - 2026-12-02
 
 ### Changed
