@@ -42,13 +42,15 @@ Use when a feature, bug fix, or refactor needs clearer domain concepts, invarian
 
 ## Operation Ownership
 
+Start with the outcome the owner must prevent. For example, if saving twice must create only one order, check whether the existing transaction and uniqueness constraint already guarantee that result. If they do, keep them; there is nothing to retry or reconcile. If a supported path can still create two orders, close that path at the owner before it produces the duplicate effect. Do not reject a valid save or remove recovery for an external failure in the name of prevention.
+
 Trace call paths when first designing a new or changed operation boundary. Repeat the trace **before the next edit** if a correction changes ownership on a related path or exposes a regression to an already corrected boundary. An isolated mechanical edit that leaves call paths and responsibilities unchanged does not need a flow review.
 
 For each affected entry point, trace the proposed path to its decisions and effects. Name who authorizes the action, chooses the response, determines notification behavior, and owns the atomic writes. Compare the paths together against the project's entry-point pattern and all still-applicable corrections. If these cannot all hold, name the concrete conflict before editing rather than moving a decision to another owner.
 
 Keep central entry points predictable: where the project uses controller actions and use-case services, each action calls its corresponding service. Follow dependencies toward narrower decisions and effects. Share a plain leaf for a common invariant or effect, not because two files look alike. Do not route one use case through another public operation just to reuse its last write. This is about dependency direction, not a fixed layer count or a ban on service calls.
 
-Before designing reconciliation, name the states and transitions the operation actually needs to support. Have the owner enforce the allowed transition before starting work or allocating resources. Reserve the transition atomically if callers can race. Narrowing caller-visible behavior requires an accepted design decision; it is not behavior-preserving cleanup. Keep recovery for required transitions and external failures, including stale-result checks where admitted work can still become obsolete.
+When callers can race, the protection must still hold under overlap. Choose the smallest mechanism that provides that guarantee. Narrowing caller-visible behavior requires an accepted design decision; keep stale-result checks where admitted work can still become obsolete.
 
 When evidence traces a failure to a preventable invariant or lifecycle violation, fix it at the owner rather than teaching one consumer to tolerate the symptom. Trace each relevant exit, including partial setup, and distinguish resources the operation owns from shared or third-party resources. Keep recovery for failures the owner cannot prevent. Check the contract of existing protections before removing them.
 
@@ -76,7 +78,7 @@ The design is ready when a maintainer can answer, from the model and its public 
 - Which side effects, transaction, persistence, and external details have one visible owner?
 - Why is each new abstraction needed now, and what simpler option was rejected?
 - What focused runnable check proves the success condition and catches a plausible modeling mistake?
-- For a stateful operation, what evidence shows that a disallowed transition starts no side effects, a required transition still succeeds, and each relevant success or failure exit preserves the owned invariant without disturbing resources the operation does not own? Show what remains recoverable if cleanup itself fails.
+- Which reachable transition could violate the invariant? Show that the owner prevents its unwanted effect and still permits valid work. Where the operation acquires resources, check the relevant failure exit without disturbing resources it does not own.
 
 ## Output Contract
 
