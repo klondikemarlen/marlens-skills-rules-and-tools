@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1902) - 2026-12-02
+
+### Changed
+
+- Preserve explicitly accepted files during follow-up edits without treating Viewed as permission or acceptance.
+
 ## [5.28.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1901) - 2026-12-02
 
 ### Changed
