@@ -28,6 +28,14 @@ Start a new OMP process: existing processes retain extension modules loaded at s
 
 When changing Simplify's implicit trigger or investigating related misrouting, use the [matched and near-miss Simplify replay](../../examples/outcome-skills.md#implicit-simplify-selection). Score observed selection separately from the work performed; explicit invocation and command discovery only prove other contracts. Do not add this model replay to routine PR checks.
 
+### Daemon Isolation for Alternate OMP Versions
+
+When a released-plugin test exercises a daemon-backed path on an alternate OMP version, give the run its own daemon endpoint and state. A fresh CLI or separate profile may still share the ordinary daemon. Pass the intended executable and daemon settings through the harness to every process that can connect, including helpers and nested OMP launches; check wrappers that replace the environment or resolve `omp` on `PATH`. Use the selected version's supported isolation controls and check for inherited endpoint overrides.
+
+Verify which live daemon served the tested request. Record its endpoint and build or process identity and match them to the daemon owned by the run; a version banner, environment variable, or separate health check does not prove where the child request went. For example, on OMP 19.4.1, `OMP_DAEMON_DIR` selects the daemon directory, but `OMP_DAEMON_TCP` can override the transport. With a private directory and no TCP override, an `omp ps --all --json` child probe can report the serving daemon's PID and build. For a different test command, observe that command's connection or request on the isolated daemon rather than substituting the probe's result.
+
+Before cleanup, recheck the exact daemon's identity, live connections, and active work. Stop and remove only resources owned by this run and no longer in use. An empty unit list does not rule out a connected client. Leave an ordinary, shared, still-in-use, or uncertain daemon running and report what was retained. For guidance-only QA, compare a child that reaches the intended daemon with one that reaches the wrong daemon, and contrast an unused owned daemon with one that still has a live consumer. Keep both controls isolated from the ordinary daemon.
+
 ### User and Agent Feature Access
 
 Every feature in Marlen’s OMP plugins must be runnable by both a user and an agent. This includes state-changing actions, interactive workflows, configuration, and reports. Document the installed public invocation for each audience, the inputs and scope it uses, and where callers can observe the outcome or failure. One supported interface can serve both audiences; neither a second command nor identical presentation is required.
