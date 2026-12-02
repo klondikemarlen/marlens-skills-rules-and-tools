@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1883) - 2026-12-02
+
 ### Changed
 
 - Estimate how often an edge case occurs only when it matters to the decision. For stateful operations, check what the owner already prevents before adding recovery.
