@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1878) - 2026-12-02
+
+### Changed
+
+- Decide whether to add edge-case handling from the reachable user action, its consequences and defensible exposure estimates. Unknown rates can remain unknown.
+
 ## [5.28.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1876) - 2026-12-01
 
 ### Changed
