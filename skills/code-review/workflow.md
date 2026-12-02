@@ -244,6 +244,10 @@ Report selected paths, reviewed revision, findings or verification limits, and o
 
 List findings first, ordered by severity.
 
+For a finding about an edge case, trace the supported actions and state transitions in the order required. Say what the user sees or loses, whether normal use restores it, and what harm persists. Estimate frequency among the operations or users that can actually encounter it: distinguish observed counts, denominator and time window from qualitative reasoning. If incidence is unknown, say so; a test that forces the sequence establishes possibility, not prevalence. Use both exposure and consequence to explain severity and whether to block delivery. A rare irreversible loss can block; a plausible transient inconvenience need not. This is not a telemetry prerequisite or a waiver of a binding safeguard.
+
+For example, reopening a card alone does not hide copied attachments. Two status reads must overlap, the folder must change from copying to completed, and the older response must arrive last. The card can then hide attachments or offer a needless retry; that is not evidence that files were deleted. Distinguish affected status transitions from all card opens. Without counts or evidence of recovery, report those limits rather than inventing a rate or promising that refresh fixes it.
+
 ```text
 [severity] Short finding title
 File: path/to/file.ts:42
