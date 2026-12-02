@@ -46,6 +46,8 @@ During active implementation or PR feedback, investigate a specific concern even
 
 For example, a maintainer asks, “Does this input type duplicate the model fields?” Inspect the declaration and its callers. If the input repeats fields that must track the model, derive those fields from the model and update the affected caller. If the input instead represents unvalidated wire data, explain why the separate type is correct. If asked to “check, but don’t edit,” report the finding without changing either type.
 
+For a scoped follow-up, treat paths the maintainer explicitly accepted as fixed inputs unless the maintainer revises that scope. Read their contracts and adapt the requested files to fit them; do not include incidental cleanup in accepted paths. If the fix cannot work within that boundary, explain which accepted path must change and why, and get the maintainer's approval before editing it. A GitHub Viewed marker is personal review progress, not acceptance or a limit on edit scope; follow the actual request regardless of marker state.
+
 Reuse the existing ticket, actual PR head, registered worktree, accepted decisions, and valid evidence. A narrow follow-up does not create another issue, branch, worktree, design exercise, or release cycle merely because it edits code. A request to tweak code alone does not authorize merging or publishing it.
 
 Normal fixups review the changed portion and affected contracts, rerunning only evidence invalidated by that change. Expand review to the whole affected design when the fix invalidates earlier architectural assumptions or a broader review is explicitly requested. Complete initial PR self-review remains part of delivery; do not repeat it from scratch after each mechanical correction.
