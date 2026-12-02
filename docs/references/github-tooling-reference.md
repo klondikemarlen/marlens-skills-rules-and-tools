@@ -190,6 +190,14 @@ Before publishing an upstream feature request or follow-up, draft for the receiv
 
 For an existing request, add the missing behavior or acceptance example rather than replaying its history. Remove process reports, defensive disclaimers, and unexplained jargon, not material uncertainty, reproduction details, or safety limits. Review the actual proposed text from the recipient's perspective under [Reader-Focused Publication](../../examples/reader-focused-publication.md#upstream-feature-requests), not just a checklist. This writing guidance does not authorize upstream publication or assert upstream defect ownership.
 
+### Refiling a Declined Upstream Feature
+
+Read the original issue and its closure rationale before proposing another issue. A new title or narrower restatement is not new evidence. Keep it unfiled unless a working plugin implementation or workaround provides material evidence that addresses the reason for declining. Explain what works today, what native support would replace, and the concrete benefit; cite the prior decision so the receiving maintainer can see what changed.
+
+If a shipped solution is useful to readers of the old issue, a brief link there may be enough instead of a new request. Post that link only when it adds useful information and the upstream write is authorized. Meeting the evidence threshold makes a proposal worth considering; it never authorizes filing or commenting.
+
+**Example:** If a request for built-in export routing was declined because no working use case was shown, renaming it “Add an Export Folder Option” does not justify refiling. A shipped plugin that reliably writes scheduled exports to a chosen directory, but requires a maintained command wrapper, supplies a concrete case: explain how native routing would replace that wrapper. If the original rationale still stands, keep the new issue unfiled even with a working plugin.
+
 ## Metadata Updates
 
 For issue or pull request body/title changes, prefer the high-level commands and verify with `gh issue view` or `gh pr view`:
