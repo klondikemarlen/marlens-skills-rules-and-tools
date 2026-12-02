@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1899) - 2026-12-02
+
+### Changed
+
+- Bind specialized reads, edits, and delegated work to the selected worktree.
+
 ## [5.28.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1898) - 2026-12-02
 
 ### Changed
