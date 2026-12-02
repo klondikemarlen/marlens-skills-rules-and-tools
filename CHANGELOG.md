@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1886) - 2026-12-02
+
+### Fixed
+
+- Preserve literal GitHub label names in triage reports and PR labeling, including Unicode emoji and legacy shortcode names.
+
 ## [5.28.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1883) - 2026-12-02
 
 ### Changed

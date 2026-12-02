@@ -125,17 +125,16 @@ number=PULL_NUMBER
 
   Keep identities service-specific: a Jira assignment requires a separately resolved Jira account, not a GitHub login. A Jira account ID likewise does not establish a PR owner's GitHub identity.
 
-- **Available labels:** Query the repository's current label taxonomy with an explicit limit.
-  If it returns 100 labels, rerun it with a higher limit before selection:
+- **Available labels:** List the repository’s exact names across all pages. GitHub does not expand emoji shortcodes in label names: `bug`, `🐛 bug`, and `:bug: bug` are distinct. Choose the existing name rather than translating it or creating a second label.
 
   ```bash
-  gh label list --repo "$repo" --limit 100
+  gh api --paginate "repos/$repo/labels" --jq '.[].name'
   ```
 
 - **Addition:** Add every applicable label without discarding unrelated labels:
 
   ```bash
-  # Include every applicable current label.
+  # Copy only applicable, missing names verbatim from the list above.
   applicable_labels=(
     "<existing-label-1>"
     "<existing-label-2>"
@@ -144,7 +143,9 @@ number=PULL_NUMBER
   for label in "${applicable_labels[@]}"; do
     label_fields+=(-f "labels[]=$label")
   done
-  gh api "repos/$repo/issues/$number/labels" -X POST "${label_fields[@]}"
+  if ((${#label_fields[@]})); then
+    gh api "repos/$repo/issues/$number/labels" -X POST "${label_fields[@]}"
+  fi
   ```
 
   `POST` adds the selected labels. Use `PUT` only when local policy explicitly owns the complete
