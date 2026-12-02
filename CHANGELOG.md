@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1937) - 2026-12-02
+
+### Changed
+
+- Verify which daemon an alternate OMP client and its children reach, and clean up only an idle QA-owned daemon.
+
 ## [5.28.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1931) - 2026-12-02
 
 ### Changed
