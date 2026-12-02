@@ -17,10 +17,11 @@ function fixtureNumbers(ts, block, source) {
   if (!ts.isNumericLiteral(expected) || !ts.isPropertyAccessExpression(actual)) return
   if (!ts.isIdentifier(actual.expression) || actual.expression.text !== fixture.name.text) return
 
-  const property = fixture.initializer.properties.find(member =>
-    ts.isPropertyAssignment(member) && ts.isIdentifier(member.name) && member.name.text === actual.name.text
-  )
-  if (property && ts.isNumericLiteral(property.initializer)) {
+  const properties = fixture.initializer.properties
+  if (properties.length !== 1) return
+  const [property] = properties
+  if (ts.isPropertyAssignment(property) && ts.isIdentifier(property.name)
+    && property.name.text === actual.name.text && ts.isNumericLiteral(property.initializer)) {
     return [property.initializer, expected]
   }
 }
