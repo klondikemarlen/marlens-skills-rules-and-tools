@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- Skip optional module-boundary review for an isolated numeric fixture and direct assertion change. Imports, ambiguous edits and final reviews retain coverage.
+
 ## [5.28.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1886) - 2026-12-02
 
 ### Fixed
