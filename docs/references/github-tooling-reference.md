@@ -53,6 +53,41 @@ gh pr list --json number,title,headRefName,state,isDraft
 gh pr view 456 --json title,body,state,isDraft,mergeStateStatus,url
 ```
 
+### Repository Issues and Projects V2 Reads
+
+Repository issue state and Projects V2 item state are independent. A board view with all filters cleared can still omit archived items and issues that were never added. For an all-open repository audit, use the [repository issues endpoint](https://docs.github.com/en/rest/issues/issues#list-repository-issues) with pagination, filtering out pull requests (which this endpoint also returns):
+
+```bash
+gh api --paginate 'repos/OWNER/REPO/issues?state=open&per_page=100' \
+  --jq '.[] | select(has("pull_request") | not) | {node_id, number, html_url, state}'
+```
+
+If project membership is in scope, resolve the exact project owner and number and its Projects V2 node ID. Read the `ProjectV2.items` connection in the [GitHub GraphQL Projects reference](https://docs.github.com/en/graphql/reference/projects) with both archive states explicitly included; the default is active items only. Set `project_id` to the verified node ID:
+
+```bash
+gh api graphql --paginate -f projectId="$project_id" -f query='
+  query($projectId: ID!, $endCursor: String) {
+    node(id: $projectId) {
+      ... on ProjectV2 {
+        items(first: 100, after: $endCursor, archivedStates: [NOT_ARCHIVED, ARCHIVED]) {
+          nodes {
+            isArchived
+            content { __typename ... on Issue { id } }
+            fieldValueByName(name: "Status") {
+              ... on ProjectV2ItemFieldSingleSelectValue { name }
+            }
+          }
+          pageInfo { hasNextPage endCursor }
+        }
+      }
+    }
+  }'
+```
+
+Match issue `node_id` to issue `content.id`, not the project item's ID or an issue number without the repository. Drafts, pull requests, issues from other repositories, and closed issues do not expand the open repository inventory. Interpret Status against the project's actual field options; distinguish a verified unset Status from an unreadable one, and do not infer issue closure from a completed option.
+
+Require successful reads through the last page (`hasNextPage: false` for the GraphQL connection). A missing connection, error (including a partial GraphQL response), missing permissions, or redacted content that prevents identifying a possible match is an evidence gap, not an empty result. Keep confirmed matches and report unresolved membership as unknown; do not infer absence from an active-only or incomplete read. Use the [triage workflow](../workflows/ticket-triage-workflow.md#github-open-issues-and-project-membership) to reconcile and report the results without mutating repository issues or project items.
+
 ### Checking Target Branch Rules
 
 For the PR's base repository and branch, read both [classic branch protection](https://docs.github.com/en/rest/branches/branch-protection#get-branch-protection) (`GET /repos/OWNER/REPO/branches/BRANCH/protection`) and [active rules that apply to the branch](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch) (`GET /repos/OWNER/REPO/rules/branches/BRANCH`, all pages). A classic `404` does not establish that the branch is unprotected. If the rules include a `pull_request` rule requiring an approving review, that requirement still applies. If either source cannot be read or interpreted, report what is known and mark the unresolved protection state **unknown**, not “no approval required.” These are read-only checks; neither an empty rules list nor a protection lookup establishes that a particular PR is ready to merge.
