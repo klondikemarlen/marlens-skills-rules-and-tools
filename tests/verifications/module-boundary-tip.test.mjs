@@ -23,7 +23,10 @@ for (const [label, extra, expected] of [
       git("add", "--", path)
       return git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit-tree", git("write-tree"), "-m", "fixture")
     }
-    const scope = { reviewScope: "commit", changedPaths: [path], comparisonCommit: snapshot(100), headCommit: snapshot(125) }
+
+    const comparisonCommit = snapshot(100)
+    const headCommit = snapshot(125)
+    const scope = { reviewScope: "commit", changedPaths: [path], comparisonCommit, headCommit }
     const output = execFileSync(process.execPath, [predicate], { cwd, encoding: "utf8", env: {
       ...process.env, OMP_VERIFIER_CHANGED_PATHS: JSON.stringify([path]), OMP_VERIFIER_PR_SCOPE: JSON.stringify(scope),
     } })
