@@ -88,17 +88,29 @@ The worktree name must be one safe path segment. Use the project convention plus
 
 For a new worktree, use the command's verified returned path. For an existing worktree, identify its registered path and branch before continuing; do not recreate it or change an unrelated checkout.
 
-A shell's cwd and file tools' workspace roots can be independent. A successful `cd`/`pwd` proves that shell's location, not an all-tool workspace switch. Use each tool's supported workspace/cwd selector when available; otherwise qualify file/search/edit paths with the selected checkout. Relative paths remain valid when that tool's root is known and verified.
+A shell's cwd and specialized file tools' workspace roots can be independent. A successful `cd`/`pwd` proves that shell's location, not an all-tool workspace switch; ordinary shell-relative operations still resolve there. For specialized reads, searches, writes, and edits, use absolute paths under the selected checkout or an explicit tool workspace selector pointing there. If you rebind the session instead, verify the workspace root used by each relevant tool before relying on relative paths.
 
-For example, after discovering a source path inside the selected checkout:
+Pair each anchored edit with a fresh read of the same file in the selected worktree. Use the same qualified path for both calls, or the same relative path under the verified binding. An anchor describes file content, not checkout identity: identical files in two worktrees can have matching anchors.
+
+For example, suppose a read at the discovered path below returns tag `AB12` and line 1 is the line to change. Replace the placeholder with the selected checkout's verified absolute path, and use the tag returned by that read:
 
 ```text
-bash(cwd="<selected-checkout>", command="git status --short --branch")
 read(path="<selected-checkout>/src/feature.ts")
-grep(path="<selected-checkout>/src", pattern="expectedSymbol")
 ```
 
-Replace the example file with the discovered path; do not infer that a PR file is absent from an unexpected empty/missing relative result. Check the selected checkout and the file tool's root first, then retry with the verified qualified path. Keep the primary checkout and unrelated worktrees untouched.
+Pass this patch to `edit`:
+
+```text
+*** Begin Patch
+[<selected-checkout>/src/feature.ts#AB12]
+PUT 1.=1:
++export const checkout = "selected"
+*** End Patch
+```
+
+When delegating, pass the selected worktree's absolute root and intended branch in the task. Have the worker verify its checkout and bind its own tools to that root before reading or editing; do not assume it inherits your shell cwd or tool binding.
+
+Do not infer that a PR file is absent from an unexpected empty/missing relative result. Check the selected checkout and the file tool's root first, then retry with the verified qualified path. Keep the primary checkout and unrelated worktrees untouched.
 
 ## Local Environment
 
