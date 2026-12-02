@@ -10,6 +10,8 @@ Use a current-user preview when the user explicitly requests one for the command
 
 The window leads with the affected resource, meaningful progress, why the operation is needed, and the execution identity. **Details** exposes the exact command, working directory, user goal, intended effect, and requesting agent. **Continue** immediately closes the explanation and permits only that command to proceed. Any credentials stay in the existing OS/application UI; the caller still waits for the actual command result.
 
+For an administrator preview, show the ordinary command the user is authorizing. For example, if installing a reviewed local package is the approved change, preview `apt install ./reviewed-package.deb` rather than a root shell script that also discovers packages, verifies their provenance, and prints a final inventory. Check provenance before requesting elevation and read back the installed version afterward as the current user when possible. If another step genuinely needs elevation, identify that operation explicitly; do not hide it in diagnostic shell logic.
+
 | Execution                          | Operation After Continue                                                         | Credential UI                                                                          |
 | ---------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `administrator` (existing default) | Pass the exact command to `pkexec` as root.                                      | The system's polkit agent, when policy requires authentication.                        |
