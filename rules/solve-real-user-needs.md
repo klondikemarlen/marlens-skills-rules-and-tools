@@ -25,7 +25,11 @@ Treat additional error handling, retries, cancellation APIs, concurrency/scalabi
 
 Before choosing a mechanism, decide in order:
 
-1. **Is the problem worth solving now?** Assess likelihood under realistic normal use, consequence and recoverability, actual project scale, and quality expectations against implementation, test, and ongoing maintenance cost. Available evidence and labeled assumptions suffice; do not require telemetry or quantitative thresholds. Accept unlikely, low-impact imperfections when the contract allows, but protect against credible serious harm even at low frequency.
+1. **Is the problem worth solving now?** For proposed edge-case handling, name the real user action, how the case can occur through the product, what the user experiences, and the evidence. A synthetic test can reproduce a reachable failure, but forcing an overlap in a test does not by itself show that users can encounter it or how often.
+
+   Use available evidence to report exposure as a percentage of relevant operations and cases per day or month. State the affected count, relevant-operation denominator, and observation window. Distinguish measured exposure from estimates or projections and state their assumptions. If either rate cannot be supported, name the missing evidence rather than inventing a number or treating unknown as rare. Do not require new telemetry or a numeric threshold.
+
+   Weigh exposure, severity, and recoverability at the actual project scale against implementation, testing, and maintenance cost. Keep the happy path simple when there is no supported case or an optional low-impact imperfection is tolerable. Preserve binding requirements and safeguards, and address credible serious harm even when exposure is rare or unquantified.
 2. **Does it belong in this change?** Useful work can still be unrelated to the accepted outcome or owned elsewhere. Keep required and justified in-scope work; defer worthwhile out-of-scope work and omit unjustified additions. Report material adjacent findings separately without silently expanding the diff, automatically filing tickets, or blocking delivery on optional work. Review advice follows the same boundary.
 3. **What is the smallest sufficient mechanism?** Prefer existing owners and keep an existing sufficient mechanism rather than replacing it merely because another is shorter.
 
