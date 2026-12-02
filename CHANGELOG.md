@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1879) - 2026-12-02
+
+### Changed
+
+- GNOME extension release guidance distinguishes live upgrades, staged updates and same-version recovery, and checks the website Update route separately.
+
 ## [5.28.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1878) - 2026-12-02
 
 ### Changed
