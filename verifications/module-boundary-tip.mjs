@@ -3,19 +3,50 @@ import { execFileSync } from "node:child_process"
 function fixtureNumbers(ts, block, source) {
   if (block.statements.length !== 2) return
   const [setup, assertion] = block.statements
-  if (!ts.isVariableStatement(setup) || !ts.isExpressionStatement(assertion)) return
+  if (
+    !ts.isVariableStatement(setup)
+    || !ts.isExpressionStatement(assertion)
+  ) {
+    return
+  }
 
   const declarations = setup.declarationList
-  if (!(declarations.flags & ts.NodeFlags.Const) || declarations.declarations.length !== 1) return
+  if (
+    !(declarations.flags & ts.NodeFlags.Const)
+    || declarations.declarations.length !== 1
+  ) {
+    return
+  }
   const [fixture] = declarations.declarations
-  if (!ts.isIdentifier(fixture.name) || !fixture.initializer || !ts.isObjectLiteralExpression(fixture.initializer)) return
+  if (
+    !ts.isIdentifier(fixture.name)
+    || !fixture.initializer
+    || !ts.isObjectLiteralExpression(fixture.initializer)
+  ) {
+    return
+  }
 
   const call = assertion.expression
-  if (!ts.isCallExpression(call) || call.arguments.length !== 2) return
+  if (
+    !ts.isCallExpression(call)
+    || call.arguments.length !== 2
+  ) {
+    return
+  }
   if (!["assert.equal", "assert.strictEqual"].includes(call.expression.getText(source))) return
   const [actual, expected] = call.arguments
-  if (!ts.isNumericLiteral(expected) || !ts.isPropertyAccessExpression(actual)) return
-  if (!ts.isIdentifier(actual.expression) || actual.expression.text !== fixture.name.text) return
+  if (
+    !ts.isNumericLiteral(expected)
+    || !ts.isPropertyAccessExpression(actual)
+  ) {
+    return
+  }
+  if (
+    !ts.isIdentifier(actual.expression)
+    || actual.expression.text !== fixture.name.text
+  ) {
+    return
+  }
 
   const properties = fixture.initializer.properties
   if (properties.length !== 1) return
@@ -53,17 +84,32 @@ function fixtureShape(ts, path, text) {
 async function isLocalFixtureChange() {
   const scope = JSON.parse(process.env.OMP_VERIFIER_PR_SCOPE)
   const paths = JSON.parse(process.env.OMP_VERIFIER_CHANGED_PATHS)
-  if (scope.reviewScope !== "commit" || paths.length !== 1 || scope.changedPaths.length !== 1) return false
+  if (
+    scope.reviewScope !== "commit"
+    || paths.length !== 1
+    || scope.changedPaths.length !== 1
+  ) {
+    return false
+  }
 
   const [path] = paths
-  if (scope.changedPaths[0] !== path || !/\.(?:test|spec)\.[cm]?[jt]s$/u.test(path)) return false
+  if (
+    scope.changedPaths[0] !== path
+    || !/\.(?:test|spec)\.[cm]?[jt]s$/u.test(path)
+  ) {
+    return false
+  }
 
   const readBlob = commit => new TextDecoder("utf-8", { fatal: true }).decode(
     execFileSync("git", ["cat-file", "blob", `${commit}:${path}`], { stdio: ["ignore", "pipe", "ignore"] })
   )
   const before = readBlob(scope.comparisonCommit)
   const after = readBlob(scope.headCommit)
-  if (before === after) return false
+  if (
+    before === after
+  ) {
+    return false
+  }
 
   const { default: ts } = await import("typescript")
   const previous = fixtureShape(ts, path, before)
