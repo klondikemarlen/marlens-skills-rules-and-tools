@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1881) - 2026-12-02
+
 ### Fixed
 
 - Fixture reviewers can check the trait a changed test actually calls without expanding review to unrelated code.
