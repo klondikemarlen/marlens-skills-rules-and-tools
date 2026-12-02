@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1890) - 2026-12-02
+
+### Changed
+
+- Distinguish live preflight, named verifier pickup, and a retained verdict when handing off review.
+
 ## [5.28.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1889) - 2026-12-02
 
 ### Changed
