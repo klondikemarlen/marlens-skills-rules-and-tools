@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1898) - 2026-12-02
+
+### Changed
+
+- Use the verified historical parent to check a child replay after a parent rewrite.
+
 ## [5.28.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1892) - 2026-12-02
 
 ### Changed
