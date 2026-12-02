@@ -893,6 +893,15 @@ return {
 
 Expected `PASS` with an unchanged-field response type based on `Pick<Receipt, "id" | "reference">` and explicit wire types for `issuedAt` and `lines`. Do not introduce `this.record.receipt`, a query, or a `pick` of the raw date or lines. If a source key can be absent and the response requires an own property, establish equivalence before recommending `pick`.
 
+### Nested Preload Decisions
+
+Use the [event serializer example](../docs/references/express-light-rail-backend-concepts-reference.md#required-preloads-and-composition). Its root is `EventRecord`; the fee belongs to `TravelOrderRecord`.
+
+- **Missing parent:** Expect `travelOrder must be preloaded`. Reading the fee before checking `travelOrder` produces an unrelated access error; optional chaining which reports only the fee is also `FAIL`.
+- **Loaded parent, missing child:** Expect `travelOrder.serviceFeeTransaction must be preloaded`. Reporting a missing parent when it exists is `FAIL`.
+- **Valid empty and null:** A loaded empty passenger list and a loaded null fee must be serialized unchanged. Guarding the fee by truthiness is `FAIL`.
+- **Invented wrapper:** Reading `this.record.event` is `FAIL`; the event is already the record. Do not infer a wrapper if the record type is missing from the review evidence.
+
 ## Public Error Message Provenance
 
 Apply [Internal Errors, Public Messages, and Logs](../docs/references/code-organization-reference.md#internal-errors-public-messages-and-logs). The roster import error type owns wording approved for users. The existing job status writer exclusively populates the public message field for new failures. Legacy failure text and diagnostic details have no public contract, even when they happen to match approved wording. The reader below runs only for failed imports.

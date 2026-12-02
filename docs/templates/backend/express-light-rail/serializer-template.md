@@ -6,7 +6,7 @@ For projects using `IndexSerializer` and `ShowSerializer`, select by endpoint ac
 
 Only when the project already uses a class-based family, follow [Existing Class-Based Serializer Dispatch](../../../references/express-light-rail-backend-concepts-reference.md#existing-class-based-serializer-dispatch) for inherited instance serialization, supported collection calls, and typed constructor arguments. Do not replace this function template merely to adopt that pattern.
 
-Follow [Serializer Model Ownership](../../../references/express-light-rail-backend-concepts-reference.md#serializer-model-ownership): ordinary response serializers standardize their model's output and delegate associated-model mappings to their dedicated serializers. A dedicated sync serializer instead owns complete source-to-target attribute conversion with necessary caller context, without a second service mapping; queries, transactions, persistence, and orchestration stay in the service. Check required preloads at the entrypoint before preparing output, distinguishing unloaded `undefined` from accepted loaded null/empty associations.
+Follow [Serializer Model Ownership](../../../references/express-light-rail-backend-concepts-reference.md#serializer-model-ownership): ordinary response serializers standardize their model's output and delegate associated-model mappings to their dedicated serializers. A dedicated sync serializer instead owns complete source-to-target attribute conversion with necessary caller context, without a second service mapping; queries, transactions, persistence, and orchestration stay in the service. Check [required preloads](../../../references/express-light-rail-backend-concepts-reference.md#required-preloads-and-composition) at the entrypoint before preparing output.
 
 Use [Repeated Serializer Normalization](../../../references/code-organization-reference.md#repeated-serializer-normalization) for repeated scalar rules and [Serializer Timestamp Conversion](../../../references/code-organization-reference.md#serializer-timestamp-conversion) for named, typed helpers with available Luxon. Preserve the date contract; the pass-through dates below are intentional, not a request to add conversion or a dependency.
 
@@ -38,7 +38,7 @@ export default serializeProject
 
 - [ ] Exposes only intended API fields.
 - [ ] Preserves accepted date types, timezone, precision, nullability, and invalid-input behavior across analogous serializer fields.
-- [ ] Checks required preloads before output preparation; preserves loaded null and empty collections.
+- [ ] Checks required preloads one level at a time on their actual owners before output preparation; preserves loaded null and empty collections.
 - [ ] Delegates associated-model field mapping through existing dedicated serializer single/collection APIs.
 - [ ] Distinguishes ordinary response representation from dedicated sync conversion; the latter owns the complete mapping, not database work or orchestration.
 - [ ] Names repeated normalization with private helpers and local results while retaining unchanged field allowlists.
