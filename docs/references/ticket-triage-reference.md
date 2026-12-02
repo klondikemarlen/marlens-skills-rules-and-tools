@@ -31,7 +31,9 @@ For new GitHub label usage, prefer these names. Work type, triage condition, and
 
 Add optional labels only for a real routing decision or recurring query: `regression` for previously working behavior, `security` for security-related work suitable for the tracker, `dependencies` for dependency maintenance, and `awaiting-approval` for a documented approval gate. Use the project's private vulnerability-reporting channel for sensitive reports. Use scoped names such as `platform:linux` only where a maintainer acts on that distinction. Request a PR review through GitHub rather than inventing a generic `review` label.
 
-Map existing equivalents by meaning (`:recycle: refactor` to `refactor`, for example); do not rename them during triage. Check saved searches, boards, and automation before a separately authorized migration. This vocabulary is not a bootstrap list or permission to provision labels, relabel a backlog, or change other repositories.
+GitHub displays label names literally. For a new canonical name, use plain text (`bug`) or the actual Unicode character (`🐛 bug`), not a Markdown shortcode (`:bug: bug`). When applying an existing label, copy its exact name from the repository vocabulary. A legacy `:bug: bug` can classify a bug, but it is not an alias for either of the other names.
+
+Do not create, convert, or rename legacy labels during triage. A separately authorized migration must account for issues and PRs already using the label, destination-name collisions, saved searches, boards, and automation. Preserve unrelated labels and assignments; verify affected records afterward.
 
 ## Command-Line Interface
 
@@ -64,7 +66,7 @@ For the workflow's apply mode, authorized by an ordinary triage request unless n
 ```sh
 gh api repos/OWNER/REPO/issues/NUMBER
 gh api --paginate repos/OWNER/REPO/issues/NUMBER/comments
-gh api --paginate repos/OWNER/REPO/labels
+gh api --paginate repos/OWNER/REPO/labels --jq '.[].name'
 # Only after assessing current evidence, authority, missing labels, and conflicts:
 gh api --method POST repos/OWNER/REPO/issues/NUMBER/labels -f 'labels[]=bug'
 gh api repos/OWNER/REPO/issues/NUMBER

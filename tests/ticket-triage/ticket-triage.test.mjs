@@ -6,6 +6,8 @@ import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
+import { marked } from "marked"
+
 import { calculateSnapshotId } from "../../lib/ticket-triage/snapshot-id.js"
 import { renderAssessment } from "../../lib/ticket-triage/render.js"
 import { createSnapshot, parseIssueNumber } from "../../lib/ticket-triage/snapshot.js"
@@ -219,6 +221,25 @@ test("when implementation is proposed, readiness, work type, and owner must all 
     () => validateAssessment(snapshot, wrongOwner),
     /owner to be the current repository/
   )
+})
+
+test("when label names differ only by emoji spelling, the report preserves each literal name", async () => {
+  // Arrange
+  const labels = ["bug", "🐛 bug", ":bug: bug", "needs `review`"].map((name) => ({ name }))
+  const snapshot = await makeSnapshot({
+    primary: issue(PRIMARY_NUMBER, { labels }),
+    labelPages: [labels],
+    related: [],
+  })
+
+  // Act
+  const report = marked.parse(renderAssessment(snapshot, assessmentFor(snapshot)))
+
+  // Assert
+  assert.ok(report.includes("<code>bug</code>"))
+  assert.ok(report.includes("<code>🐛 bug</code>"))
+  assert.ok(report.includes("<code>:bug: bug</code>"))
+  assert.ok(report.includes("<code>needs `review`</code>"))
 })
 
 test("when rendering untrusted assessment text, it stays compact and visibly advisory", async () => {
