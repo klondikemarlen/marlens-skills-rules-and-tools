@@ -360,6 +360,8 @@ Distinguish a preference among readable designs from a finding. Explain the conc
 
 For changed locals, guards, and helper boundaries, compare the original and proposed operation from the caller through the effect. Explain what the reader learns from each name or call boundary, and assess async checkpoints together. Use [Identity Across Awaits](#identity-across-awaits) and its worked examples; neither fewer locals nor more helpers proves an improvement.
 
+For a forwarding helper, compare the enclosing caller with the helper and with the delegated call inline. Apply [Service Orchestration Readability](#effect-oriented-method-slices): weigh the domain step made visible against the extra hop. When the task preserves or restores an existing flow, inspect the actual PR base as well as the reviewed change; a helper restored by a fixup is not necessarily a new design.
+
 The supplied `marlens-rules:scoped-readability` contract reviews these decisions alongside construction and operation clarity. Missing accepted-task, baseline, changed-code, or governing guidance evidence is `BLOCKED`, not permission to infer intent or approve from formatter/typecheck success. Cite specific changed locations and their justification or violation, assess the complete supplied scope, and request a fresh assessment after correction. See the contrasting [scoped readability scenarios](../../examples/scoped-readability-review.md); Verifier owns capture, execution, and native result delivery, not this policy document.
 
 ### Operation Calls and Completion
@@ -3511,7 +3513,9 @@ For example, two support-ticket operations can both set `status` to `open`:
 
 Both use the same ticket-lock capability and audit writer, passing the audit reason and the lock-owned transaction to the writer. Neither calls the other or moves the one-field write into a generic mutation helper. If the domain instead requires every reopening to clear the previous resolution and save the status together, that atomic change has its own invariant and can have one reusable owner. Callers would still decide why reopening is appropriate; shared infrastructure and genuinely shared invariants should not be duplicated.
 
-One narrow delegation case is preserving an action's established flow of named private domain steps. If a direct shared-validator call interrupts that flow, a private `assertArrangementHasContiguousGroups` step may delegate to the existing `assertContiguousGroups` owner without copying its rules or relocating the shared validator. For example, within an existing service whose replacement operation and `Arrangement` type are already defined:
+A private method may delegate directly when its name makes a domain decision or effect easier to understand in the caller than the inline call. Read the enclosing sequence both ways: what can a reader tell about the step without navigating, and what useful ownership or behavior would the inline call make more visible? One extra hop can be worthwhile; a vague alias such as `runService` costs a hop and hides the effect. When preserving or restoring an established flow, compare the caller and helper against the actual PR base before treating them as a new abstraction. See [Forwarding Helpers in a Workflow](../../examples/scoped-readability-review.md#forwarding-helpers-in-a-workflow).
+
+For example, a private `assertArrangementHasContiguousGroups` step may delegate to the existing `assertContiguousGroups` owner without copying its rules or relocating the shared validator. Within an existing service whose replacement operation and `Arrangement` type are already defined:
 
 ```typescript
 perform() {
@@ -3525,7 +3529,7 @@ private assertArrangementHasContiguousGroups(arrangement: Arrangement): void {
 }
 ```
 
-Keep the validation at the same point before mutation, pass the same inputs, and preserve thrown errors and side effects. This example delegates a synchronous assertion with no result; retain meaningful return values and existing asynchronous awaiting/rejection behavior when applicable. The private step names the service's role in orchestration; the shared validator still owns the rule. Leave an already-clear external call inline, and do not add wrappers around every external dependency merely for uniformity. Apply this exception only within the requested authoring/review scope.
+Keep the validation at the same point before mutation, pass the same inputs, and preserve thrown errors and side effects. This example delegates a synchronous assertion with no result; retain meaningful return values and existing asynchronous awaiting and rejection behavior when applicable. The private step names the service's role in orchestration; the shared validator still owns the rule. Leave an already-clear external call inline instead of wrapping it for uniformity.
 
 When extracting a bulk replacement operation, let the sub-service own that operation's validation and persistence while the higher-level action continues to orchestrate related side effects, such as notification-preference transitions. Preserve the existing transaction boundary, rollback and safety invariants, and required side-effect order across that call. Prefer straightforward existing orchestration over combining responsibilities or adding machinery without a concrete gain; this does not require extracting trivial forwarding steps.
 
