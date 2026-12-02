@@ -9,7 +9,7 @@ Write code for the next maintainer: explanatory names, cohesive responsibilities
 
 Use the [Human Readability](../docs/references/code-organization-reference.md#human-readability) standard and [Contextual Defaults](../docs/references/guidance-precedence-reference.md#contextual-defaults) for detail. Apply the specific convention before a generic style preference; preserve binding contracts. A separate skill invocation is not required to apply this baseline.
 
-For [JavaScript and TypeScript guards](../docs/references/code-organization-reference.md#guard-clauses-and-exceptional-responses), a guard with a short condition and only a bare `return` may use one line or a multiline braced block; other guards default to multiline braces. Keep a blank line before the next logical step and honor local formatting and style rules.
+For [JavaScript and TypeScript guards](../docs/references/code-organization-reference.md#guard-clauses-and-exceptional-responses), a short condition and simple exit can share one line, including `return null` or rethrowing the caught error. Prefer multiline braces when the condition or exit is complex. Keep consecutive simple guards for the same step adjacent, then leave a blank line before the next step. Do not move a guard across a calculation it depends on. Honor local formatting and style rules.
 
 ## Naming Test Scenarios
 
