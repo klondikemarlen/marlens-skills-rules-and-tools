@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1889) - 2026-12-02
+
+### Changed
+
+- Group related simple guard exits while preserving dependent calculations and project formatting.
+
 ## [5.28.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1888) - 2026-12-02
 
 ### Changed
