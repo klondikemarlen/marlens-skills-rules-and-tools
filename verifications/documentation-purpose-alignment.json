@@ -2,7 +2,7 @@
   "version": 1,
   "standardId": "marlens-rules:documentation-purpose-alignment",
   "source": "./docs/workflows/code-review-workflow.md#documentation-purpose-and-placement",
-  "gold": "Every changed documentation passage serves its intended reader question in the correct existing owner, honors applicable project guidance, and accurately describes material current implementation. Legitimate source-local authoring guidance, operator procedures, and discovery links remain valid; missing required evidence is BLOCKED, not semantic approval.",
+  "gold": "Every changed documentation passage serves its intended reader question in the correct existing owner, honors applicable project guidance, and accurately describes material current implementation. Legitimate source-local authoring guidance, operator procedures, and discovery links remain valid; missing required evidence is BLOCKED, not semantic approval. For an edge-case finding, explain the necessary trigger sequence, user-visible effect, recovery or persistent harm, and expected frequency among exposed operations or users. Separate measured incidence from qualitative inference or unknown frequency; do not invent rates. Justify severity and whether to block, including rare consequential failures. This does not waive required checks.",
   "requiredContext": ["changed-code", "project-guidance"],
   "rubric": [
     {
