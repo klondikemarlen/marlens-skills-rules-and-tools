@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1900) - 2026-12-02
+
+### Changed
+
+- Use the binding-specific double-click option for Firefox BiDi and verify the resulting application state.
+
 ## [5.28.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1902) - 2026-12-02
 
 ### Changed
