@@ -166,6 +166,22 @@ Keep entries minimal and flow-specific; reserve wildcard subdomains for developm
 
 Check the installed binding's API rather than translating locator syntax by name. Puppeteer's [`Locator.filter(predicate)`](https://pptr.dev/api/puppeteer.locator.filter) adds a retrying expectation on the located value; it is not Playwright's [collection filtering](https://playwright.dev/docs/locators#filtering-locators). In inspected Puppeteer Core 25.3.0 source (`NodeLocator._wait` and `FilteredLocator._wait`), a CSS locator delegates to `waitForSelector` and filters that returned handle, not every CSS match. A broad dialog-button selector can repeatedly find Cancel and time out while OK is present. Use a unique supported CSS/text/role selector or enumerate handles and select explicitly; verify this behavior against the version in use. Distinguish an actual navigation control from a similarly linked or disabled breadcrumb, then observe the resulting route/state.
 
+For a double-click in Firefox using Puppeteer Core **25.3.0** with `protocol: "webDriverBiDi"`, use `locator.click({ count: 2 })`. [`Locator.click`](https://github.com/puppeteer/puppeteer/blob/58d9b023ed74c3a1f14ec5fd9315872602270c72/packages/puppeteer-core/src/api/locators/locators.ts#L385-L410) passes the options to [`ElementHandle.click`](https://github.com/puppeteer/puppeteer/blob/58d9b023ed74c3a1f14ec5fd9315872602270c72/packages/puppeteer-core/src/api/ElementHandle.ts#L768-L775), which passes them to the page mouse. [`BidiMouse.click`](https://github.com/puppeteer/puppeteer/blob/58d9b023ed74c3a1f14ec5fd9315872602270c72/packages/puppeteer-core/src/bidi/Input.ts#L531-L569) reads `options.count` and sends two native pointer-down/up pairs in one BiDi action sequence. Passing `clickCount: 2` alone takes the default single-click path in this implementation. Check the installed binding and protocol before reusing the option elsewhere; do not substitute a synthetic `dblclick` event.
+
+For example, start with the editor closed and a document row that opens it only on double-click. Check that the editor actually opens **for the selected document**, not just that the click resolves:
+
+```js
+import assert from "node:assert/strict"
+
+await page.locator("#quarterly-report-row").click({ count: 2 })
+
+const editorTitle = await page.waitForSelector("#document-editor h2", {
+  visible: true,
+  timeout: 5_000,
+})
+assert.equal(await editorTitle.evaluate((title) => title.textContent.trim()), "Quarterly Report")
+```
+
 ## Screenshots
 
 - Capture stable reviewer-facing states.
