@@ -1,6 +1,6 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "5.28.11",
+  "version": "5.28.13",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
@@ -234,6 +234,7 @@
         "description": "Evaluates changed modules against the accepted module-boundary standard.",
         "mode": "agentic",
         "contract": "./verifications/module-boundary-alignment.json",
+        "tipApplicability": "./verifications/module-boundary-tip.mjs",
         "pathTriggers": [
           "**/*.js",
           "**/*.jsx",
