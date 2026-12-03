@@ -1,6 +1,6 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "5.29.0",
+  "version": "5.30.0",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
@@ -64,6 +64,13 @@
     "skills": [
       "./skills"
     ],
+    "settings": {
+      "reconcileAuthoredGlobalMemory": {
+        "type": "boolean",
+        "default": false,
+        "description": "Allow MSSRT to soft-invalidate authored global memories fully covered by installed, synced, recallable guidance."
+      }
+    },
     "verificationDependencies": [
       "typescript"
     ],

@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.30.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1974) - 2026-12-03
+
+### Changed
+
+- Add a separate opt-in to retire authored global memories only when installed guidance fully replaces them; keep unproven matches active.
+
 ## [5.29.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1971) - 2026-12-03
 
 ### Changed

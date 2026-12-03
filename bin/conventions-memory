@@ -1,4 +1,20 @@
 #!/usr/bin/env bun
-import { runCli } from "../lib/conventions-memory/run-cli.js"
+const [, , command, ...args] = process.argv
+if (command === "reconcile") {
+  const [action] = args
+  try {
+    if (args.length !== 1 || !["on", "off", "status"].includes(action)) {
+      throw new Error("Usage: conventions-memory reconcile on|off|status")
+    }
 
-process.exitCode = await runCli(process.argv.slice(2))
+    const { reconciliationSetting } = await import("../lib/conventions-memory/reconciliation-setting.js")
+    const enabled = await reconciliationSetting(action, { cwd: process.cwd() })
+    console.log(JSON.stringify({ reconcileAuthoredGlobalMemory: enabled }))
+  } catch (error) {
+    console.error(`conventions-memory: ${error.message}`)
+    process.exitCode = 1
+  }
+} else {
+  const { runCli } = await import("../lib/conventions-memory/run-cli.js")
+  process.exitCode = await runCli(process.argv.slice(2))
+}

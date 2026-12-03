@@ -1,3 +1,5 @@
+<!-- mssrt-global-memory: complete-reference -->
+
 # Title Casing Reference
 
 Use for pull request titles, Markdown headings, email subjects, and other short user-visible display titles that should read like headlines. Explicit local style guides win.

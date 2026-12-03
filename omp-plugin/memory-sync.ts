@@ -5,14 +5,15 @@ import { withFileLock } from "@oh-my-pi/pi-utils/file-lock"
 import { randomUUID } from "node:crypto"
 import { lstat, mkdir, readFile, realpath, rename, unlink, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { dirname, isAbsolute, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { captureInstalledConventions } from "../lib/conventions-memory/source.js"
 import { synchronizeConventions } from "../lib/conventions-memory/sync.js"
+import { globalReconciliationCommand, runGlobalReconciliation } from "./memory-reconciliation.ts"
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url))
 const help =
-  "Usage: /mssrt memory sync on|status|off\non: import installed guidance now and refresh on future starts; status: source, last result and live recall; off: stop refresh, keep memories and recall settings."
+  "Usage: /mssrt memory sync on|status|off or /mssrt memory reconcile on|status|off\nSync imports installed guidance. Reconciliation is a separate opt-in to retire fully superseded authored global memories."
 
 type ImportResult = {
   inserted: number
@@ -352,15 +353,13 @@ export function registerMemorySync(pi: ExtensionAPI): void {
     }
   })()
 
-  async function run(
-    action: "on" | "off" | "status" | "startup",
-    ctx: ExtensionContext
-  ): Promise<void> {
-    const stateDirectory = join(settings.getAgentDir(), "mssrt", "memory-sync")
-    const statePath = join(stateDirectory, "state.json")
+  const stateDirectory = join(settings.getAgentDir(), "mssrt", "memory-sync")
+  const statePath = join(stateDirectory, "state.json")
+
+  async function run(action: "on" | "off" | "status" | "startup", ctx: ExtensionContext) {
     try {
       await mkdir(stateDirectory, { recursive: true, mode: 0o700 })
-      await withFileLock(statePath, async () => {
+      return await withFileLock(statePath, async () => {
         const state = await loadState(statePath)
         if (action === "off") {
           state.enabled = false
@@ -373,6 +372,9 @@ export function registerMemorySync(pi: ExtensionAPI): void {
         }
         if (action === "startup" && !state.enabled) return
         try {
+          // Keep the bank selected before reload: different shared database files
+          // can use the same project-bank path reported by native status.
+          const targetAtEntry = syncTarget(settings)
           await settings.reloadFromDisk({ includeParents: true })
           let sourceNow
           let sourceFailure
@@ -457,7 +459,7 @@ export function registerMemorySync(pi: ExtensionAPI): void {
                 `MSSRT ${captured.version} guidance is up to date`
               )
             }
-            return
+            return { captured, completion: prior, targetAtEntry }
           }
           const completion: Completion = {
             id: randomUUID(),
@@ -471,6 +473,7 @@ export function registerMemorySync(pi: ExtensionAPI): void {
           delete state.failure
           await saveState(statePath, state)
           await notifySync(ctx, settings, target, `MSSRT ${captured.version} guidance updated`)
+          return { captured, completion, targetAtEntry }
         } catch (error) {
           if (action !== "status") {
             state.failure = { at: new Date().toISOString(), message: errorMessage(error) }
@@ -487,25 +490,85 @@ export function registerMemorySync(pi: ExtensionAPI): void {
     }
   }
 
+  async function syncAndSchedule(action: "on" | "off" | "status" | "startup", ctx: ExtensionContext) {
+    const synced = await run(action, ctx)
+    if (!synced || ctx.agent?.kind !== "main") return
+
+    runGlobalReconciliation({
+      ctx,
+      agentDirectory: settings.getAgentDir(),
+      packageRoot,
+      statePath,
+      ...synced,
+      assertCurrentSync: async () => {
+        const state = await loadState(statePath)
+        if (!state.enabled || state.failure || state.completion?.id !== synced.completion.id) {
+          throw new Error("The successful installed guidance sync is no longer current.")
+        }
+
+        await settings.reloadFromDisk({ includeParents: true })
+        assertEffectiveSettings(settings)
+        const currentSource = captureInstalledConventions(packageRoot)
+        if (currentSource.revision !== synced.captured.revision) {
+          throw new Error("The installed guidance changed; restart OMP before reconciling.")
+        }
+
+        const selectedTarget = syncTarget(settings)
+        if (
+          selectedTarget.database !== synced.targetAtEntry.database ||
+          selectedTarget.bank !== synced.targetAtEntry.bank
+        ) {
+          throw new Error("The shared bank selection changed; restart OMP before reconciling.")
+        }
+
+        const configuredDatabase = setting("mnemopi.dbPath").get(settings) as string | undefined
+        const rawPath = configuredDatabase?.trim().replace(/^~(?=$|[/\\])/u, homedir())
+        if (rawPath && !isAbsolute(rawPath)) {
+          throw new Error("Set mnemopi.dbPath to an absolute path and restart OMP before reconciling.")
+        }
+
+        const database = await realpath(rawPath || selectedTarget.database)
+        const target = { database, bank: selectedTarget.bank }
+        if (
+          target.database !== synced.completion.target.database ||
+          target.bank !== synced.completion.target.bank ||
+          (await recallReadiness(ctx, settings, target)).state !== "ready"
+        ) {
+          throw new Error("OMP could not confirm the synced global bank and live recall.")
+        }
+      },
+    })
+  }
+
   pi.registerCommand("mssrt", {
-    description: "Installed guidance memory sync: memory sync on|status|off",
+    description: "Installed guidance memory sync and authored global memory reconciliation",
     getArgumentCompletions(prefix) {
-      const values = ["memory sync on", "memory sync status", "memory sync off", "help"]
+      const values = [
+        "memory sync on", "memory sync status", "memory sync off",
+        "memory reconcile on", "memory reconcile status", "memory reconcile off", "help",
+      ]
       const matches = values
         .filter((value) => value.startsWith(prefix))
         .map((value) => ({ value, label: value }))
       return matches.length ? matches : null
     },
     async handler(args, ctx) {
-      const match = /^memory\s+sync\s+(on|off|status)$/u.exec(args.trim())
+      const match = /^memory\s+(sync|reconcile)\s+(on|off|status)$/u.exec(args.trim())
       if (!match) {
         ctx.ui.notify(help, "info")
         return
       }
-      await run(match[1] as "on" | "off" | "status", ctx)
+      const action = match[2] as "on" | "off" | "status"
+      if (match[1] === "reconcile") {
+        await globalReconciliationCommand(action, ctx, settings.getAgentDir(), statePath, async () =>
+          (await loadState(statePath)).completion
+        )
+      } else {
+        await syncAndSchedule(action, ctx)
+      }
     },
   })
   pi.on("session_start", async (_event, ctx) => {
-    await run("startup", ctx)
+    await syncAndSchedule("startup", ctx)
   })
 }
