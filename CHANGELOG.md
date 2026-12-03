@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1986) - 2026-12-03
+
+### Changed
+
+- Preserve the evidence around an interrupted task when sanitizing an issue screenshot; crop when the smaller frame tells the whole story.
+
 ## [5.31.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1985) - 2026-12-03
 
 ### Changed
