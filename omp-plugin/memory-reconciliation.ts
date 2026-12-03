@@ -69,7 +69,7 @@ export async function runGlobalReconciliation({
       )
     })
   } catch (error) {
-    if (optedIn) ctx.ui.notify(`MSSRT kept authored global memories: ${errorMessage(error)}`, "warning")
+    if (optedIn) ctx.ui.notify(`MSSRT global memory reconciliation did not finish: ${errorMessage(error)}`, "warning")
   }
 }
 
@@ -101,6 +101,11 @@ export async function globalReconciliationCommand(
     const receipt = await readReconciliationReceipt(path)
     if (!receipt) {
       ctx.ui.notify(`${setting}\nNo reconciliation report for the last synced revision.`, "info")
+      return
+    }
+
+    if (receipt.status === "pending") {
+      ctx.ui.notify(`${setting}\nReconciliation is pending; the receipt does not confirm which retirements committed.\nLocal report: ${path}`, "info")
       return
     }
 
