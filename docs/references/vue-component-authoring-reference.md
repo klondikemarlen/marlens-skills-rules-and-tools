@@ -1263,7 +1263,7 @@ Model-access composables expose data, loading/error state needed by accepted con
 
 Named-instance style is separate from ownership: [Named Snackbar Composable Instances](#named-snackbar-composable-instances) does not authorize presentation inside data access.
 
-### Refresh From the Data Owner
+### Refresh from the Data Owner
 
 When a parent owns the resource or query context and coordinates when data is refreshed, let it call the existing data composable's `refresh` directly. Give the rendering child the composable's reactive data and the state it needs to render. Do not expose a child reload method solely to relay the parent's refresh: a rendering child can unmount or be replaced without changing which request owns the result.
 
