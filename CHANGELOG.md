@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.30.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1966) - 2026-12-03
+
+### Changed
+
+- Use the message of an application-owned error designed for public display; keep untrusted diagnostics out of user feedback.
+
 ## [5.30.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1968) - 2026-12-03
 
 ### Changed
