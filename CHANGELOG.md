@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.34](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1946) - 2026-12-03
+
+### Changed
+
+- Resolve nullable display text at the Vue consumer without changing the producer contract or replacing an intentional blank string.
+
 ## [5.28.33](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1944) - 2026-12-03
 
 ### Changed
