@@ -124,12 +124,14 @@ function isProjectRelative(value) {
 }
 
 function vuePaths(repositoryRoot, selectedPaths) {
-  const paths =
-    selectedPaths === undefined
-      ? git(repositoryRoot, ["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
-          .split("\0")
-          .filter(Boolean)
-      : JSON.parse(selectedPaths)
+  let paths
+  if (selectedPaths === undefined) {
+    const args = ["ls-files", "--cached", "--others", "--exclude-standard", "-z"]
+    paths = git(repositoryRoot, args).split("\0").filter(Boolean)
+  } else {
+    paths = JSON.parse(selectedPaths)
+  }
+
   if (!Array.isArray(paths) || paths.some((file) => !isProjectRelative(file))) {
     throw new Error("Expected repository-relative paths in OMP_VERIFIER_CHANGED_PATHS.")
   }
