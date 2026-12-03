@@ -53,41 +53,37 @@ type RetirementReceipt = {
 
 export function registerProjectMemory(pi: ExtensionAPI): void {
   const { z } = pi.zod
-  const scan = z.object({ action: z.literal("scan"), bank: z.string().min(1) })
-  const retire = z.object({
-    action: z.literal("retire"),
-    receipt: z.object({
-      source: z.object({
-        bank: z.string().min(1),
-        database: z.string().min(1),
-        fileIdentity: z.string().regex(/^\d+:\d+$/u),
-      }),
-      record: z.object({
-        id: z.string().min(1),
-        store: z.enum(["working", "episodic"]),
-        version: z.string().regex(/^[a-f0-9]{64}$/u),
-      }),
-      replacement: z.object({
-        repository: z.string().min(1),
-        revision: z.string().min(1),
-        path: z.string().min(1),
-        line: z.number().int().positive(),
-      }),
-      review: z.object({
-        ownership: z.enum(["verified", "ambiguous"]),
-        visibility: z.enum(["authorized", "ambiguous"]),
-        externalization: z.enum(["reviewed", "draft", "rejected"]),
-        shared: z.enum(["project-only", "covered", "missing", "conflict"]),
-        sharedSources: z
-          .array(
-            z.object({
-              revision: z.string().min(1),
-              path: z.string().min(1),
-              line: z.number().int().positive(),
-            })
-          )
-          .optional(),
-      }),
+  const retirementReceipt = z.object({
+    source: z.object({
+      bank: z.string().min(1),
+      database: z.string().min(1),
+      fileIdentity: z.string().regex(/^\d+:\d+$/u),
+    }),
+    record: z.object({
+      id: z.string().min(1),
+      store: z.enum(["working", "episodic"]),
+      version: z.string().regex(/^[a-f0-9]{64}$/u),
+    }),
+    replacement: z.object({
+      repository: z.string().min(1),
+      revision: z.string().min(1),
+      path: z.string().min(1),
+      line: z.number().int().positive(),
+    }),
+    review: z.object({
+      ownership: z.enum(["verified", "ambiguous"]),
+      visibility: z.enum(["authorized", "ambiguous"]),
+      externalization: z.enum(["reviewed", "draft", "rejected"]),
+      shared: z.enum(["project-only", "covered", "missing", "conflict"]),
+      sharedSources: z
+        .array(
+          z.object({
+            revision: z.string().min(1),
+            path: z.string().min(1),
+            line: z.number().int().positive(),
+          })
+        )
+        .optional(),
     }),
   })
 
@@ -113,7 +109,7 @@ export function registerProjectMemory(pi: ExtensionAPI): void {
         } else if (action === "retire") {
           let receipt
           try {
-            receipt = retire.shape.receipt.parse(JSON.parse(input))
+            receipt = retirementReceipt.parse(JSON.parse(input))
           } catch {
             throw new Error(
               "Supply a valid private reconciliation receipt. See the project-docs workflow."
@@ -159,19 +155,27 @@ export function registerProjectMemory(pi: ExtensionAPI): void {
     label: "Reconcile Reviewed Wrong-Bank Memory",
     description:
       "Scan only the explicitly selected active OMP source bank for authored IDs and versions. After the user authorizes exact retirement and complete replacement is reviewed in Git, retire one unchanged authored record from its original bank while in the owning project's OMP session. Verify ownership, visibility, and every shared clause before approving a private receipt; keep ambiguous, rejected, draft, missing, or conflicting evidence active. Never report raw memory text.",
-    parameters: z.union([scan, retire]),
+    parameters: z.object({
+      action: z.enum(["scan", "retire"]),
+      bank: z.string().min(1).optional(),
+      receipt: retirementReceipt.optional(),
+    }),
     approval: (input) =>
       input && typeof input === "object" && "action" in input && input.action === "scan"
         ? "read"
         : "write",
     async execute(_id, request, _signal, _onUpdate, ctx) {
       if (request.action === "scan") {
+        if (!request.bank) throw new Error("Supply the exact OMP source bank name before scanning.")
+
         const inventory = await scanAuthoredMemory(ctx, request.bank)
         return {
           content: [{ type: "text", text: JSON.stringify(inventory, null, 2) }],
           details: inventory,
         }
       }
+      if (!request.receipt) throw new Error("Supply the private reviewed receipt before retiring.")
+
       const result = await reconcileProjectMemory(ctx, request.receipt)
       return { content: [{ type: "text", text: formatRetirement(result) }], details: result }
     },
