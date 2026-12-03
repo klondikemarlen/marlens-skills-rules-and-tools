@@ -56,7 +56,7 @@ test("when a refresh button is a sibling of the list, identifies both roots on t
   assert.equal(result.status, "FAIL")
   assert.equal(
     result.evidence,
-    `Multiple rendered roots: ${filesList}:4 <button>, ${filesList}:6 <AttachmentList>.`
+    `Multiple compiled root groups: ${filesList}:4 <button>, ${filesList}:6 <AttachmentList>.`
   )
 })
 
@@ -108,7 +108,7 @@ test("when a transparent if branch contains simultaneous siblings, reports the b
   assert.equal(result.status, "FAIL")
   assert.equal(
     result.evidence,
-    `Multiple rendered roots: ${filesList}:3 <button>, ${filesList}:4 <AttachmentList>.`
+    `Multiple compiled root groups: ${filesList}:3 <button>, ${filesList}:4 <AttachmentList>.`
   )
 })
 
@@ -127,7 +127,7 @@ test("when a text group starts with formatting whitespace, attributes it to its 
   assert.equal(result.status, "FAIL")
   assert.equal(
     result.evidence,
-    `Multiple rendered roots: ${filesList}:1 <AttachmentList>, ${filesList}:2 interpolation.`
+    `Multiple compiled root groups: ${filesList}:1 <AttachmentList>, ${filesList}:2 interpolation.`
   )
 })
 
@@ -176,7 +176,7 @@ test("when a component is misnamed like a page, still rejects its declared reusa
   const result = audit(page)
 
   assert.equal(result.status, "FAIL")
-  assert.match(result.evidence, /Multiple rendered roots:/u)
+  assert.match(result.evidence, /Multiple compiled root groups:/u)
 })
 
 test("when both conventions classify the same multi-root file, reports the conflicting matches", (t) => {

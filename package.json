@@ -91,7 +91,7 @@
       {
         "id": "marlens-rules:vue-template-roots",
         "label": "Vue Template Roots",
-        "description": "Checks complete selected Vue templates for simultaneous reusable component roots, with project-declared page exceptions.",
+        "description": "Checks complete Vue templates for multiple compiled root groups in reusable components, with project-declared page exceptions.",
         "entry": "./verifications/vue-template-roots.mjs",
         "executionScope": "changed-files",
         "pathTriggers": [

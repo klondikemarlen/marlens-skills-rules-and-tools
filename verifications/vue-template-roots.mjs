@@ -48,7 +48,7 @@ export function runVerification(projectDirectory = process.cwd(), environment = 
 
         const locations = roots.map(({ label, line }) => `${file}:${line} ${label}`).join(", ")
         if (classification === "component") {
-          violations.push(`Multiple rendered roots: ${locations}.`)
+          violations.push(`Multiple compiled root groups: ${locations}.`)
         } else {
           const reason =
             classification === "conflicting"
@@ -64,9 +64,9 @@ export function runVerification(projectDirectory = process.cwd(), environment = 
     if (violations.length) {
       return result(
         "FAIL",
-        `${violations.length} reusable Vue component(s) can render multiple template roots.`,
+        `${violations.length} reusable Vue component(s) have multiple compiled root groups.`,
         boundedEvidence([...violations, ...blockers]),
-        "Contain the sibling roots in an existing compatible root, then rerun the changed-file audit."
+        "Inspect the reported groups. Use a v-if/v-else chain for alternatives or place simultaneous siblings inside an existing compatible root, then rerun the audit."
       )
     }
     if (blockers.length) {
@@ -81,7 +81,7 @@ export function runVerification(projectDirectory = process.cwd(), environment = 
 
     return result(
       "PASS",
-      "Selected reusable Vue components have at most one rendered template root.",
+      "Selected reusable Vue components have at most one compiled root group.",
       `Inspected ${inspected} Vue template(s).`
     )
   } catch (error) {
