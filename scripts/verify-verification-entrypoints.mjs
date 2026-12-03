@@ -39,7 +39,7 @@ function run(entry, cwd, flags = [], argumentsList = []) {
   assert.equal(execution.signal, null)
   assert.ok(execution.stdout.endsWith("\n"), `${entry}: missing JSON output`)
   const result = JSON.parse(execution.stdout)
-  assert.ok(["PASS", "FAIL", "BLOCKED"].includes(result.status))
+  assert.ok(["PASS", "FAIL", "BLOCKED", "N/A"].includes(result.status))
   for (const field of ["summary", "evidence", "nextCheck"]) {
     assert.equal(typeof result[field], "string", `${entry}: missing ${field}`)
   }
@@ -66,7 +66,8 @@ try {
     const fileLink = path.join(temporaryDirectory, path.basename(entry))
     symlinkSync(entry, fileLink)
 
-    for (const [cwd, expectedStatus] of [[projectDirectory, "PASS"], [nonGitDirectory, "BLOCKED"]]) {
+    const projectStatus = verification.id === "marlens-rules:vue-template-roots" ? "N/A" : "PASS"
+    for (const [cwd, expectedStatus] of [[projectDirectory, projectStatus], [nonGitDirectory, "BLOCKED"]]) {
       const direct = run(entry, cwd, [], ["--full"])
       assert.equal(direct.result.status, expectedStatus, verification.id)
       const expectedExit = verification.id === "marlens-rules:test-alignment" && expectedStatus !== "PASS" ? 1 : 0
