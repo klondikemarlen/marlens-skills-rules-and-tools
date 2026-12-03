@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1981) - 2026-12-03
+
+### Changed
+
+- Give distinct unresolved problems their own linked issues, and route confirmed recurrences to the covering issue without automatically reopening it.
+
 ## [5.31.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1963) - 2026-12-03
 
 ### Changed
