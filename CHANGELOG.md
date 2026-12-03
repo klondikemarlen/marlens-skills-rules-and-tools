@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1972) - 2026-12-03
+
+### Changed
+
+- Keep refresh with the owner of the active record and pass reactive data to the rendering component.
+
 ## [5.31.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1975) - 2026-12-03
 
 ### Changed
