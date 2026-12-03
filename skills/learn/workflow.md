@@ -12,9 +12,9 @@ Use when the user explicitly says `learn`, asks the agent to remember a correcti
 
 - `learn` means durable persistence beyond the current conversation.
 - Extract only durable, reusable lessons from the current session; ignore one-off friction, transient tool failures, and speculative ideas that have not repeated.
-- Store personal preferences or recurring agent behavior corrections in memory, subject to [Explicit Remember Requests](#explicit-remember-requests) for reusable shared guidance.
+- Store personal preferences and recurring agent behavior corrections that are not reusable engineering guidance in memory, subject to [Explicit Remember Requests](#explicit-remember-requests).
 - Externalize project-specific lessons in the nearest appropriate repo file: `AGENTS.md`, a local `README.md`, or a `docs/` workflow/reference.
-- Propose shared workflow or rule updates only when the lesson is reusable across projects.
+- Propose shared workflow or rule updates only when the lesson is reusable across projects. A clearly stated package maintainer preference about reusable engineering work is sufficient authority for a package-wide default; outside consensus is not required. State accepted defaults directly for package users, not as instructions that apply only when working for the maintainer. Preserve explicit applicability limits, binding project requirements, and justified exceptions.
 - When a code-style correction repeats, do not only remember it or add another local rule. First classify whether it reveals project-specific style, reusable policy or check definitions, or a verification execution/runtime gap; propose an upstream feature request for the appropriate owner, but file it only when issue filing is explicitly authorized.
 - Route shared evidence standards, verification discipline, code/test rules, and check definitions to `klondikemarlen/marlens-skills-rules-and-tools`; project-only policy stays in the owning project. Route check discovery/execution, verifier setup, and runtime advisor-correction mechanisms to `omp-verifier`. Follow [Quality Ownership](../../docs/references/quality-ownership-reference.md#purpose-and-boundaries); a request to verify a standard does not move its policy to the runtime owner.
 - Propose an upstream `omp-verifier` feature request title/body when the lesson needs command, runtime, harness, or automation support; file it only when issue filing is explicitly authorized.
@@ -33,7 +33,7 @@ Use when the user explicitly says `learn`, asks the agent to remember a correcti
 2. Identify the durable lesson: preference, project convention, reusable workflow/rule, repeated code-style correction, verifier guidance, verifier feature request, or no action.
 3. Choose the capability owner before persistence: product repo docs/checks for project-only policy, `klondikemarlen/marlens-skills-rules-and-tools` for shared doctrine, workflows, review guidance, and check definitions, or `omp-verifier` for discovery/execution, advisor-correction mechanisms, and runtime/tooling gaps.
 4. Ask for clarification if the lesson is ambiguous.
-5. Store personal corrections in memory; for reusable shared guidance, memory is supplemental to the issue path below.
+5. Store personal corrections in memory; for reusable shared guidance, memory is supplemental to the issue path below. Keep private facts, project-only decisions, and version-specific observations out of shared defaults; if they support a separate reusable rule, propose the rule, not the local fact.
 6. Externalize repo-specific guidance in the nearest appropriate repo file.
 7. For cross-project lessons, apply [Explicit Remember Requests](#explicit-remember-requests) when requested; otherwise propose shared workflow/rule updates. Apply updates only when implementation is already authorized.
    7a. When the lesson concerns a prompt, command injection, or agent identity, record it with [`docs/templates/prompt-improvement-template.md`](../../docs/templates/prompt-improvement-template.md) before choosing its owner or next step.
@@ -83,6 +83,7 @@ Check the proposal's actual origin and potential security impact under [External
 
 - Release/install claims require shipped-artifact evidence: update shared verification guidance in this package; propose an `omp-verifier` change only for an evidenced execution/runtime gap. Do not claim success from local checks alone.
 - Product-scope rules belong in the product repo; internal agent workflow rules belong in shared workflows or rules.
+- “Match sibling endpoints’ error behavior for equivalent failures” is reusable engineering guidance. Check the existing standard first; if it does not cover the preference, propose an amendment in that direct wording. “This project’s endpoints currently return 422 for this error” is a local observation, not a package default. Neither classification authorizes a duplicate proposal or a change that has not been approved for implementation.
 - Repeated code-style feedback such as "avoid terse chains; use named intermediate variables" should not become another one-off memory if it keeps recurring. Propose shared workflow/review guidance or a check definition for `klondikemarlen/marlens-skills-rules-and-tools`, or an `omp-verifier` request only when the lesson needs execution/runtime support.
 - A correction such as "this is wrong, read project standards, fix and learn" should produce a terse durable lesson, placement decision, and smallest safe persistence action from the current session.
 
