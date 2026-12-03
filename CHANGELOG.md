@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1939) - 2026-12-03
+
+### Changed
+
+- Distinguish selecting a TUI command from executing it, and verify the visible result and process shutdown separately.
+
 ## [5.28.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1937) - 2026-12-02
 
 ### Changed
