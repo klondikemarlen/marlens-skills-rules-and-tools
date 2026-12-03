@@ -1,11 +1,15 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync, realpathSync, statSync } from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
-
-import { NodeTypes } from "@vue/compiler-core"
-import { compileTemplate, parse } from "@vue/compiler-sfc"
+import { fileURLToPath } from "node:url"
 
 import { isMainModule } from "../lib/is-main-module.mjs"
+
+// A preserved symlink can put the entrypoint outside the installed dependency tree.
+const require = createRequire(realpathSync(fileURLToPath(import.meta.url)))
+const { NodeTypes } = require("@vue/compiler-core")
+const { compileTemplate, parse } = require("@vue/compiler-sfc")
 
 const CONFIGURATION_FILE = ".marlens-verifications.json"
 const CONFIGURATION_KEY = "vueTemplateRoots"
