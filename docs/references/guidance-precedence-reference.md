@@ -104,6 +104,12 @@ In human-facing reports, tables, and command output, prefer milliseconds over de
 
 For the presentation and retention of small OMP plugin status results, see [Persistent Plugin Status Reports](omp-plugin-install-reference.md#persistent-plugin-status-reports).
 
+#### Wait Captions and Completion Counts
+
+Name the actual outstanding job or reviewer and include a useful target when available. Show completed/total only when the underlying operation reports comparable work units, with both counts observed for the current target. For example, “Waiting for checks · 3/5 complete” means three of five checks finished, not that they passed. Polling the same state, waiting longer, or fetching another results page does not complete a check.
+
+If the total or completed count is unknown or not meaningful, use a specific count-free caption, such as “Waiting for external review · PR #123”. Do not label an external reviewer as Verifier, or imply that a prepared but unclaimed Verifier request is active review. Report completion, failure, or a blocker when observed rather than leaving a stale waiting caption.
+
 ### Actionable Operational Handoffs
 
 Describe the receiving role's actions in its target environment, using artifacts it already has or explicit steps to obtain or generate them. Do not assume developer-local files or prior setup exist for the recipient. Keep necessary filenames, prerequisites, and supplied-file instructions; omit unrelated developer actions.
