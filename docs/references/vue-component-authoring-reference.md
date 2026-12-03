@@ -1263,6 +1263,48 @@ Model-access composables expose data, loading/error state needed by accepted con
 
 Named-instance style is separate from ownership: [Named Snackbar Composable Instances](#named-snackbar-composable-instances) does not authorize presentation inside data access.
 
+### Refresh from the Data Owner
+
+When a parent owns the resource or query context and coordinates when data is refreshed, let it call the existing data composable's `refresh` directly. Give the rendering child the composable's reactive data and the state it needs to render. Do not expose a child reload method solely to relay the parent's refresh: a rendering child can unmount or be replaced without changing which request owns the result.
+
+For example, a file panel can keep one subscription for the visible record and pass the returned state to its list:
+
+```vue
+<template>
+  <section v-if="props.isVisible">
+    <button
+      type="button"
+      @click="refresh()"
+    >
+      Refresh Attachments
+    </button>
+    <AttachmentFilesList
+      :files="files"
+      :is-loading="isLoading"
+      :error="error"
+    />
+  </section>
+</template>
+
+<script setup lang="ts">
+import AttachmentFilesList from "./AttachmentFilesList.vue"
+import useAttachmentFiles from "@/use/use-attachment-files"
+
+const props = defineProps<{
+  recordId: string
+  isVisible: boolean
+}>()
+
+const { files, isLoading, error, refresh } = useAttachmentFiles(() =>
+  props.isVisible ? props.recordId : null
+)
+</script>
+```
+
+This example assumes the existing composable accepts a reactive getter, treats `null` as no active scope, and owns the request, state, and refresh promise. The list renders those props; it has neither another data source nor a public reload for this panel. Preserve the real composable's visibility and identity inputs, read/error behavior, and any separate parent-owned mutation follow-up. On record change, hide, or disposal, keep the existing cancellation and stale-result protection at the [request owner](#record-scoped-async-ownership): an old request must not replace the current list or publish an obsolete error, including when the same record is shown again.
+
+Do not lift independently owned child data merely to avoid a ref. Keep genuinely component-owned imperative APIs, such as focusing an input, with the component that performs the action.
+
 ### Form-Owned Submission and Public Component APIs
 
 Keep validation, saving state, persistence, and save feedback inside the owning form. Do not expose its raw form ref merely so a parent can validate and save it. Keep page loading, permission gating, and navigation with the parent, and communicate successful completion through the established event or component contract. Reuse the existing model and persistence owner; internal submission does not require another draft, store, or API layer.
