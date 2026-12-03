@@ -14,3 +14,5 @@ For [JavaScript and TypeScript guards](../docs/references/code-organization-refe
 ## Naming Test Scenarios
 
 Use a table when one behavioral description covers all rows and the inputs or expected values make that rule clearer. Interpolating those values in the title is fine. If a row needs its own prose to explain the cause or expected outcome, write a separate, explicitly named test, even when its Act and Assert look identical to another test’s. Keep independently evolving scenarios separate even when values alone can supply descriptive titles. This is a judgment about behavior, not a ban on tables or a syntax lint rule.
+
+When only one concrete case remains in a table used only by that test, write a plain test with a specific behavioral title. Put the concrete input in Arrange and keep the same observable assertion. Keep a genuinely shared case table with other consumers, even if it currently has one row; keep useful multi-row tables that demonstrate one invariant.

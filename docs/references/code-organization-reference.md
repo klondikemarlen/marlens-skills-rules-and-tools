@@ -1581,6 +1581,8 @@ Prefer separate explicit tests with concrete setup and literal expectations for 
 
 Apply the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) when choosing between a table and standalone tests.
 
+For example, if `"  BOOK-7  "` → `"BOOK-7"` is the only remaining row of a private `test.each` for `normalizeBookingReference`, name the plain test `when the reference has surrounding whitespace, trims it`. Put `"  BOOK-7  "` in Arrange and still assert `"BOOK-7"` against the actual result. Keep a table with additional meaningful whitespace cases for the same rule, or one shared by the booking form and import path to verify the same supported references.
+
 For example, these workflow-sharing failures have the same click and snackbar assertion shape, but `condition` is prose used only for the title. In these illustrative excerpts, the shared harness provides `user` and the request mock, and `ApiOperationError` takes an HTTP status and a server message:
 
 ```typescript
