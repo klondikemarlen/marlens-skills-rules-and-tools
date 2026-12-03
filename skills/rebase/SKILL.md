@@ -1,6 +1,6 @@
 ---
 name: rebase
-description: Use when fixing up, amending, rewording, squashing, or reordering older commits, or resolving stacked child PR conflicts by rebasing onto the actual parent with history-rewrite safety.
+description: Use for authorized topic synchronization onto the actual base, older-commit edits, or stacked child PR conflict resolution with history-rewrite safety.
 ---
 
 # Rebase
