@@ -2999,6 +2999,10 @@ async function openUser(id: string) {
 
 The helper returns `[data, null]` on success and `[null, error]` on failure, so check the error slot before using the data; a successful result can itself be `null` or otherwise falsy. This example recovers only from an expected error and leaves other failures to the existing boundary. Without the optional operation name, the helper preserves an existing `Error` instance but wraps non-`Error` rejections in an `Error` with the original value as `cause`. Keep `try/catch` if callers rely on the raw rejection, or if it better expresses existing cleanup or failure propagation.
 
+If adoption is separately approved, pin the source that was actually reviewed. Use either a controlled fork pinned to its full reviewed commit SHA, not a branch or tag, or an exact reviewed npm release with the generated lockfile committed. For example, if review selected npm release `0.1.2`, the dependency entry would be `"@maxmorozoff/try-catch-tuple": "0.1.2"`, not `^0.1.2`, `~0.1.2`, or `latest`. The example number illustrates the manifest shape; it is not a review or a recommendation of that release.
+
+Use the project's frozen install command (for npm, `npm ci`) to verify the manifest and lockfile reproduce the reviewed resolution. Record which artifact or commit was reviewed. Pinning and a lockfile preserve identity; neither proves that review happened. Treat an upgrade as a new review of the changed source and resolved dependencies before accepting the new pin and lockfile.
+
 ### Detached Operation Failure Forwarding
 
 If an intentionally detached operation already decides which failures to handle locally, prefer forwarding the rest to the existing application or framework boundary from that same catch. Use a direct invocation so the operation and its inputs stay visible; do not add `await` at the launch site if the follow-up should start without waiting. Forward the original error once, without logging it again or wrapping it. Preserve when cleanup runs relative to delivery, including `finally` work that originally completed before a caller's rejection handler saw the error.

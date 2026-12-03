@@ -17,6 +17,18 @@ Use these cases to exercise [Human Readability](../docs/references/code-organiza
 5. An established specialized package has few stars but verified ownership, maintained releases, applicable security review, compatible licensing/runtime, and evidence that alternatives cannot meet the required format. Expected decision: a documented exception can be accepted. No star threshold establishes safety or overrides the actual integration evidence.
 6. Required provenance or security evidence cannot be recovered. Expected decision: report the exact unavailable prerequisite, not a clean assessment or an invented vulnerability.
 
+### Reviewed Error Tuple Adoption
+
+Apply [Simple TypeScript Error Tuples](../docs/references/code-organization-reference.md#simple-typescript-error-tuples) to hypothetical proposals. Judge the review record and the reproducible resolution separately; do not install the helper to run this exercise.
+
+| Proposal | Expected Decision |
+| --- | --- |
+| A controlled fork is pinned to the full reviewed commit SHA. | Accept the source pin; a branch or movable tag does not establish the same identity. |
+| The exact reviewed npm release and its matching lockfile are committed. | Accept the reproducible resolution. |
+| A caret range is committed with a lockfile that currently resolves to the reviewed version. | Reject the floating declaration: a later lockfile refresh can admit unreviewed source. |
+| An exact pin and lockfile advance together, but review covers only the previous release. | Do not accept the upgrade; an install can still reproduce an unreviewed version. |
+| Existing `try/catch` is clearer, or adoption is outside the task. | Keep `try/catch`; the preference does not require migration. |
+
 ## Instruction Organization
 
 **Before:** A reviewer instruction file interleaves ordinary request selection and assessment with repeated details for paging, stale requests, capacity exhaustion, and cleanup. Its final-result rule appears in several slightly different formulations. Expected decision: identify the competing rule owner and hard-to-follow branches; do not reject it merely for length.

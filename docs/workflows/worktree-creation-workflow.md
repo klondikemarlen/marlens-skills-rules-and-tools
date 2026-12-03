@@ -15,6 +15,26 @@ Do not synchronize a dirty primary checkout by relying on configured Git autosta
 
 Before creating or resuming an implementation worktree for a ticket, apply [Ticket Source Selection](feature-workflow.md#ticket-source-selection) and [Ticket Lifecycle](feature-workflow.md#ticket-lifecycle): verify the authoritative ticket, assign the intended person, and move it into the project's active-work state. Preserve its exact key in the project-approved branch format; never infer a Jira key from a GitHub issue number. A worktree or draft-PR request is a work-start event, not just Git setup. Read-only inspection does not claim the ticket.
 
+## Isolate a Temporary Git Index
+
+Use `GIT_INDEX_FILE` only inside the preview commands that need an alternate index. For example, to compare a candidate tree with `HEAD` without touching the checkout's real index or files:
+
+```bash
+(
+  preview_dir=$(mktemp -d) || exit 1
+  trap 'rm -f -- "$preview_dir/index"; rmdir -- "$preview_dir"' EXIT
+  export GIT_INDEX_FILE="$preview_dir/index"
+  git read-tree "$candidate_sha" &&
+    git diff --cached HEAD
+)
+```
+
+Do not export the override in the shell running real checkout operations. The preview's status is separate from synchronization; stop and inspect a failed preview rather than treating it as permission to sync.
+
+Before an authorized primary checkout synchronization, confirm the checkout and branch and that the **sync process** has no `GIT_INDEX_FILE` override (including an empty one). If it inherited one, stop before the cleanliness check or any write. Use a clean shell or clear the override in the scoped sync process and check again. Resolve the real per-worktree index with `git rev-parse --path-format=absolute --git-path index` in that process; do not assume `.git/index`. Check the real staging area and worktree for existing changes and keep the no-autostash safeguard above.
+
+After synchronization, check the intended branch and `HEAD`, confirm Git still selects that real index, and verify both `git diff --cached --exit-code HEAD` and `git status --porcelain` (expected empty for a clean sync). For example, after a fast-forward that adds a tracked file, the real index must contain it and the worktree copy must match. An inherited preview index can let `HEAD` and the file advance while the real index is left behind; neither a successful command nor a clean status through the alternate index proves the checkout is synchronized. If the checks disagree, stop and inspect the actual index and worktree before any retry or repair.
+
 ## Continue an Existing Pull Request
 
 Before implementation on an existing PR, resolve its live head repository, branch, and commit through the tracker. Match that repository to a verified Git remote; do not assume the base repository's `origin` owns a fork's head. A fork does not expand repository-write authority.
