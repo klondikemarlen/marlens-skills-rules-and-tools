@@ -2736,13 +2736,15 @@ Keep a `try` limited to the operation or cohesive steps whose failures its handl
 
 Return expected failure feedback from the operation that produces or translates it. Let the caller deliver that feedback to its presentation owner and coordinate any independent follow-up. Do not pass the message through an unrelated read just to get it displayed.
 
+In this example, `copiesApi` translates expected rejections into an application-owned `RetryRejectedError` whose `message` is safe to display.
+
 ```typescript
 async function retryCopy(copyId: string): Promise<string | null> {
   try {
     await copiesApi.retry(copyId)
   } catch (error) {
-    if (isRetryRejection(error)) {
-      return error.publicMessage
+    if (error instanceof RetryRejectedError) {
+      return error.message
     }
 
     throw error
@@ -2800,7 +2802,7 @@ Do not move validation, duplicate checks, or introduce a wrapper just to change 
 
 Keep the original cause and relevant diagnostic context available for authorized debugging through the existing error path. At the existing public boundary, select an informative, operation-specific message safe for the audience. Apply this both to immediate HTTP responses and to job status or other messages persisted for display. Expose only deliberately public fields; do not serialize the error or expose arbitrary exception messages, stacks, or causes. Preserve the existing classification, HTTP status, job failure and retry behavior, and disclosure restrictions. No new hierarchy or global handler is required.
 
-Once the boundary identifies a trusted error type with an explicit public message contract, use that message unchanged. Its type and construction contract establish what may be disclosed; a second registry of approved wording neither establishes provenance nor survives ordinary copy edits. This also applies when the type deliberately defines `message` itself as public. For unrecognized exceptions, select the boundary's existing safe fallback rather than exposing `Error.message`.
+Once the boundary identifies a trusted error type with an explicit public message contract, use that message unchanged. For an application-owned error designed for public display, put the approved text in `Error.message` instead of duplicating it in a parallel `publicMessage` property. The type and construction contract establish what may be disclosed; neither a property name nor a registry of approved wording establishes provenance. Preserve binding external error and response contracts. Unknown and third-party exceptions use the boundary's existing safe fallback unless explicitly translated to a recognized public error type.
 
 Establish the same distinction when writing a message for later display. Use an existing public-only field or another storage contract that distinguishes deliberately public text from diagnostics and legacy values of unknown provenance. Only writers that select public text may populate that public path. Readers use the proven public value unchanged and use the safe fallback for a failed record without one, even when its legacy text happens to equal current public wording. Do not promote mixed historical values by matching English strings. This does not prescribe a field name, schema, or migration strategy. See the [public error message exercise](../../examples/scoped-readability-review.md#public-error-message-provenance).
 
