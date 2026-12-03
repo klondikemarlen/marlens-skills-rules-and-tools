@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.37](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1932) - 2026-12-03
+
+### Changed
+
+- Deliver generated documents to a private task-specific temporary directory by default, honoring an explicit destination.
+
 ## [5.28.36](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1934) - 2026-12-03
 
 ### Changed

@@ -236,6 +236,8 @@ When relevant work is already owned by an independently running OMP session, use
 
 When the user must open, copy, or run a delivered file outside OMP, provide an ordinary accessible filesystem path, not only an internal `local://` URI. Copy only the intended deliverable to an appropriate accessible location (a scoped `/tmp` directory suits temporary diagnostics), verify the copy's contents and required permissions, and give the user that path and exact invocation. Keep internal session artifacts internal; this does not require exporting every artifact or using one mandatory directory.
 
+For a generated document, including the final PDF, use a private, task-specific directory under `/tmp` by default. Give the user the actual verified path (for example, `/tmp/report-7H2p/summary.pdf`) and leave saving a permanent copy to them. If they specify a destination, use it instead. Do not apply this document default to repository changes or exports of restricted data.
+
 These handoff fields adapt Tura's documented task-status and context-management practices: [task status](https://github.com/Tura-AI/tura/blob/main/docs/core/task-status.md) and [context management](https://github.com/Tura-AI/tura/blob/main/docs/core/context-management.md). They preserve actionable execution state without importing Tura's runtime architecture or claiming that any benchmark result is caused by one feature.
 
 ```text
