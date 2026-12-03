@@ -35,7 +35,7 @@ durable prefix patterns over one-off command strings.
 
 ### Workflow Guidance
 
-- Prioritize [real user needs over speculative edge cases](rules/solve-real-user-needs.md).
+- Inspect [intended user behavior](rules/solve-real-user-needs.md#design-inspection) before choosing or assessing a material design, and prioritize [real user needs over speculative edge cases](rules/solve-real-user-needs.md).
 - Choose rearchitecture, normal, or quick-tweak effort for the current request under [Work Levels](docs/workflows/hands-off-agentic-coding-workflow.md#work-levels); a small PR follow-up does not inherit the original task's ceremony.
 - For new implementation work, default to an appropriate separate worktree; reuse the registered checkout for continuation and honor explicit checkout/boundary instructions. Follow [Checkout Selection](docs/workflows/worktree-creation-workflow.md#checkout-selection) instead of duplicating its setup mechanics.
 - Prefer small, logically isolated commits.
