@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1947) - 2026-12-03
+
+### Changed
+
+- When adopting try-catch-tuple, pin the controlled source that was reviewed and preserve lockfile reproducibility.
+
 ## [5.28.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1940) - 2026-12-03
 
 ### Changed
