@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1990) - 2026-12-03
+
+### Fixed
+
+- On a verified PR blocked only by GitHub’s approving-review count, `review-and-merge … with override` attempts the administrative merge without asking again.
+
 ## [5.31.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1987) - 2026-12-03
 
 ### Changed
