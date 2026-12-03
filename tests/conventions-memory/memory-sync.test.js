@@ -53,8 +53,10 @@ function enabledSyncFixture(readRecallStatus = (status) => status) {
 
   let startSession
   let runMssrt
+  // Install validation registers the extension before session settings exist.
+  const runtime = {}
   registerMemorySync({
-    pi: { settings },
+    pi: runtime,
     on: (_event, handler) => {
       startSession = () => handler({}, context)
     },
@@ -62,6 +64,7 @@ function enabledSyncFixture(readRecallStatus = (status) => status) {
       runMssrt = (argumentsText) => handler(argumentsText, context)
     },
   })
+  runtime.settings = settings
 
   return { startSession, runMssrt, notices, database, statePath }
 }
