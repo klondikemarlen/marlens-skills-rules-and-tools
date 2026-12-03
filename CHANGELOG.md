@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.33](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1944) - 2026-12-03
+
+### Changed
+
+- Validate required serializer preloads from the actual root, one association at a time, while preserving loaded nulls and empty collections.
+
 ## [5.28.32](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1945) - 2026-12-03
 
 ### Changed
