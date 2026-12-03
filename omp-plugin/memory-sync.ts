@@ -343,8 +343,11 @@ function renderCompletion(completion: Completion | undefined): string {
   return `Last successful synchronization: ${completion.version} / ${completion.revision}\nReceipt: ${completion.id} at ${completion.completedAt}\nTarget: ${completion.target.database} (shared bank ${completion.target.bank})\nResult: ${result.sections} sections; ${result.inserted} inserted, ${result.updated} updated, ${result.retired} retired, ${result.unchanged} unchanged.`
 }
 
+function syncStatePath(agentDirectory: string): string {
+  return join(agentDirectory, "mssrt", "memory-sync", "state.json")
+}
+
 export function registerMemorySync(pi: ExtensionAPI): void {
-  const settings = pi.pi.settings
   const sourceAtLoad = (() => {
     try {
       return { captured: captureInstalledConventions(packageRoot) }
@@ -353,12 +356,14 @@ export function registerMemorySync(pi: ExtensionAPI): void {
     }
   })()
 
-  const stateDirectory = join(settings.getAgentDir(), "mssrt", "memory-sync")
-  const statePath = join(stateDirectory, "state.json")
-
-  async function run(action: "on" | "off" | "status" | "startup", ctx: ExtensionContext) {
+  async function run(
+    action: "on" | "off" | "status" | "startup",
+    ctx: ExtensionContext,
+    settings: Settings,
+    statePath: string
+  ) {
     try {
-      await mkdir(stateDirectory, { recursive: true, mode: 0o700 })
+      await mkdir(dirname(statePath), { recursive: true, mode: 0o700 })
       return await withFileLock(statePath, async () => {
         const state = await loadState(statePath)
         if (action === "off") {
@@ -491,7 +496,9 @@ export function registerMemorySync(pi: ExtensionAPI): void {
   }
 
   async function syncAndSchedule(action: "on" | "off" | "status" | "startup", ctx: ExtensionContext) {
-    const synced = await run(action, ctx)
+    const settings = pi.pi.settings
+    const statePath = syncStatePath(settings.getAgentDir())
+    const synced = await run(action, ctx, settings, statePath)
     if (!synced || ctx.agent?.kind !== "main") return
 
     runGlobalReconciliation({
@@ -560,7 +567,9 @@ export function registerMemorySync(pi: ExtensionAPI): void {
       }
       const action = match[2] as "on" | "off" | "status"
       if (match[1] === "reconcile") {
-        await globalReconciliationCommand(action, ctx, settings.getAgentDir(), statePath, async () =>
+        const agentDirectory = pi.pi.settings.getAgentDir()
+        const statePath = syncStatePath(agentDirectory)
+        await globalReconciliationCommand(action, ctx, agentDirectory, statePath, async () =>
           (await loadState(statePath)).completion
         )
       } else {

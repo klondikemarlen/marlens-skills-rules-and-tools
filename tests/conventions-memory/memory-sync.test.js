@@ -53,8 +53,16 @@ function enabledSyncFixture(readRecallStatus = (status) => status) {
 
   let startSession
   let runMssrt
+  // OMP exposes the same proxy during validation and after Settings.init().
+  let settingsInitialized = false
+  const settingsFacade = new Proxy(settings, {
+    get(target, key) {
+      if (!settingsInitialized) throw new Error("Settings not initialized. Call Settings.init() first.")
+      return Reflect.get(target, key)
+    },
+  })
   registerMemorySync({
-    pi: { settings },
+    pi: { settings: settingsFacade },
     on: (_event, handler) => {
       startSession = () => handler({}, context)
     },
@@ -62,6 +70,7 @@ function enabledSyncFixture(readRecallStatus = (status) => status) {
       runMssrt = (argumentsText) => handler(argumentsText, context)
     },
   })
+  settingsInitialized = true
 
   return { startSession, runMssrt, notices, database, statePath }
 }

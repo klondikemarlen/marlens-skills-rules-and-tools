@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.30.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1980) - 2026-12-03
+
+### Changed
+
+- Restore plugin installation when OMP validates commands before initializing session settings.
+
 ## [5.30.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1974) - 2026-12-03
 
 ### Changed
