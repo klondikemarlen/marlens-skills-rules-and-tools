@@ -170,6 +170,14 @@ Assume the intended head is unchanged unless noted; all comment-based completion
 
 Keep GitHub Actions matrix jobs fail-fast, using the default behavior. Do not set `fail-fast: false` as a routine diagnostic convenience: continuing sibling jobs after one matrix job fails consumes additional runner credits. Change this only when a specific, accepted requirement calls for the remaining matrix jobs to complete; do not treat that exception as a blanket policy change.
 
+## Routine Maintenance on Upstream Pull Requests
+
+When an existing upstream PR needs routine maintenance, such as a rebase to resolve conflicts, keep the work on that PR. Identify the owner, current target branch, and remote head. If public communication on that PR is authorized, ask its owner for the specific change there instead of opening a competing fork PR or editing the owner's branch. For private-only review or without authorization to post, report the suggested action privately and make no remote write. A replacement PR is a separate scope and authorization decision.
+
+An owner's reply saying the work is done is not proof of a change. Re-read the original PR's live state, target/base and head SHA. Resume review of the maintenance result only after the remote head has changed as intended, and assess the new revision against the current base rather than carrying forward the old verdict.
+
+**Example:** An open upstream PR conflicts with its current target. With posting authorized, ask the author on that PR to rebase onto the target and resolve the conflict. If they reply “Rebased” but the host still shows the old head, keep the maintenance result unconfirmed. If the head changes and the conflict is resolved, continue review on that revision. For the same conflict in private-only review, make no public request or duplicate PR.
+
 ## Upstream Issue Participation
 
 Read the main issue and current discussion before commenting. Keep upstream issue comments brief and human: add only new evidence or useful context, such as a distinct reproduction or an observed constraint, rather than restating the report. Link supporting detail when needed instead of repeating a long report.
@@ -189,6 +197,14 @@ For agreement without additional information, use a `+1` reaction on the main is
 Before publishing an upstream feature request or follow-up, draft for the receiving maintainer: lead with the user's problem, the requested behavior, and its benefit. Explain relevant plugin/integration behavior in ordinary language and retain technical details that help decide or implement the request. The request must stand on its own without internal project-issue links supplying the explanation; cite directly useful public API or reproduction evidence when needed.
 
 For an existing request, add the missing behavior or acceptance example rather than replaying its history. Remove process reports, defensive disclaimers, and unexplained jargon, not material uncertainty, reproduction details, or safety limits. Review the actual proposed text from the recipient's perspective under [Reader-Focused Publication](../../examples/reader-focused-publication.md#upstream-feature-requests), not just a checklist. This writing guidance does not authorize upstream publication or assert upstream defect ownership.
+
+### Refiling a Declined Upstream Feature
+
+Read the original issue and its closure rationale before proposing another issue. A new title or narrower restatement is not new evidence. Keep it unfiled unless a working plugin implementation or workaround provides material evidence that addresses the reason for declining. Explain what works today, what native support would replace, and the concrete benefit; cite the prior decision so the receiving maintainer can see what changed.
+
+If a shipped solution is useful to readers of the old issue, a brief link there may be enough instead of a new request. Post that link only when it adds useful information and the upstream write is authorized. Meeting the evidence threshold makes a proposal worth considering; it never authorizes filing or commenting.
+
+**Example:** If a request for built-in export routing was declined because no working use case was shown, renaming it “Add an Export Folder Option” does not justify refiling. A shipped plugin that reliably writes scheduled exports to a chosen directory, but requires a maintained command wrapper, supplies a concrete case: explain how native routing would replace that wrapper. If the original rationale still stands, keep the new issue unfiled even with a working plugin.
 
 ## Metadata Updates
 
