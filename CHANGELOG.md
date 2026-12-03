@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1991) - 2026-12-03
+
 ### Fixed
 
 - Review and merge continues a pending final verifier request without requiring the operator to repeat the merge instruction.
