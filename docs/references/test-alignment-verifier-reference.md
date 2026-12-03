@@ -23,14 +23,14 @@ Put supported directives in the nearest `README.md` or `README.mdx` at or above 
 <!-- marlens-test-alignment: describe-file-class-method -->
 ```
 
-- `no-mock-calls` — no bundled `.mock.calls` assertions.
+- `no-mock-calls` — prefer native call matchers. The check allows a raw `.mock.calls` access only as the direct target of `expect(...).toEqual(...)` or `.toStrictEqual(...)` with a nonempty inline list of argument arrays. It rejects merged, projected, and partial call histories. Whether the permitted shape proves one contract is a semantic decision.
 - `describe-file-class-method` — three nested `describe` scopes for file, class, and method.
 
 The naming, Arrange/Act/Assert, and `one-direct-expect` directives remain accepted in README files, but cannot disable or replace the shared baseline. The assertion-count rule recognizes `it` and `test` callbacks, including `.each`, `.only`, `.skip`, `.concurrent`, and `.fails` variants. Asymmetric matcher factories such as `expect.objectContaining(...)` are not additional direct `expect(...)` calls. Preserve the native `node:assert`, `assert`, or `assert/strict` framework rather than migrating those tests to Jest or Vitest for this rule: a test containing native assertions and no direct `expect` is exempt from the expect count, but other native tests in the file do not exempt an expect-based or assertion-free callback.
 
 ## Assertion Quality Requires Review
 
-The shared default is **exactly one `expect` per non-controller test**, proving one observable contract. It is not merely an at-most-one rule or a local opt-in. Independent persistence effects, saves, and other independently meaningful outcomes belong in separate focused tests. Do not hide assertions in Arrange, Act, hooks, or helpers, bundle `.mock.calls`, weaken expected payloads, or fabricate summary objects to meet the count.
+The shared default is **exactly one `expect` per non-controller test**, proving one observable contract. It is not merely an at-most-one rule or a local opt-in. Independent persistence effects, saves, and other independently meaningful outcomes belong in separate focused tests. Do not hide assertions in Arrange, Act, hooks, or helpers, combine unrelated effects in one expectation, weaken expected payloads, or fabricate summary objects to meet the count.
 
 Use [Meaningful Scenarios and Subject Ownership](#meaningful-scenarios-and-subject-ownership) below. It includes the applicable passage from the authoring standard, so the reviewer needs the consumer’s tests and material setup, not a separate copy of the provider’s guide.
 
@@ -141,6 +141,31 @@ await expect(updatedWorkflowStep).rejects.toThrow(
 Both error matchers prove failure as well as the expected message; do not replace them with an unguarded `catch` assertion that passes when nothing throws. Use the active framework's supported equivalent, retaining native `node:assert` rather than migrating it. Preserve additional error-contract checks where required and ordinary identity assertions for non-error contracts.
 
 Preserve transition, race, and rollback setup and scenario identities when reorganizing tests. A coupled invariant is not a general multi-expect exception for non-controller tests. Keep the complete causal sequence in each focused scenario that needs it; assert a real returned or persisted object/collection when it naturally represents the invariant, or use separate tests for distinct observations. Never discard an intervening failure, stale completion, or rollback operation merely to reach one expectation.
+
+### Direct Assertions for One Spy Delivery Sequence
+
+Prefer a supported native call matcher for a single call or absence. When count and order define one delivery contract, compare a single spy's actual `.mock.calls` directly with the complete expected nested argument list. Keep that list inline instead of mapping the recorded calls or manufacturing a summary. Assert only arguments the delivery contract specifies; if a framework adds incidental arguments, capture just the error through a one-argument adapter as in the next example.
+
+For one shipment operation whose handler contract delivers both statuses in order, this exact comparison catches missing, duplicate, extra, wrong, or out-of-order deliveries:
+
+```typescript
+const deliverySpy = vi.fn()
+processShipment({ onDelivery: deliverySpy })
+
+expect(deliverySpy.mock.calls).toEqual([["accepted"], ["dispatched"]])
+```
+
+Do not combine independently meaningful delivery and audit effects into one assertion:
+
+```typescript
+expect([...deliverySpy.mock.calls, ...auditSpy.mock.calls]).toEqual([
+  ["accepted"],
+  ["dispatched"],
+  ["shipment-recorded"],
+])
+```
+
+Test delivery and audit separately, even if they share the same action. The local structural directive rejects this merge and permits the first form; semantic review also rejects independent effects hidden in a syntactically valid single spy history, such as when the same spy is passed as both the delivery and audit callbacks. A common spy or a single Act does not establish a common contract.
 
 ### Errors Delivered Through Framework Handlers
 
@@ -316,7 +341,7 @@ For placement of persistence-observation queries beside Assert expectations, fol
 
 Use the [feature-test counterexample](../../examples/test-assertion-focus.md#scope-matched-findings-for-a-feature-test) to distinguish rule attribution, a measured count, and the judgment about which stale-edit and recovery outcomes can be tested separately.
 
-The review must cite the changed test and any governing local guidance. Enforce the shared exactly-one rule for non-controller tests and preserve the explicit controller exception; do not invent a general coupled-invariant exemption. Preserve native promise-error and web-first matchers, real-result object/array comparisons, and native `node:assert` tests. Inspect needed invoked helpers and relevant scenario context for hidden assertions, weakened payloads, bundled calls, and lost transition/race/rollback evidence. A structural `PASS` does not establish semantic quality. When the changed scope, applicable required guidance, or subject/helper context needed to judge a finding is unavailable, report `BLOCKED` with the missing evidence rather than guessing. Unnecessary caller or sibling context is not a prerequisite.
+The review must cite the changed test and any governing local guidance. Enforce the shared exactly-one rule for non-controller tests and preserve the explicit controller exception; do not invent a general coupled-invariant exemption. Preserve native promise-error and web-first matchers, real-result object/array comparisons, [direct assertions for one spy delivery sequence](#direct-assertions-for-one-spy-delivery-sequence), and native `node:assert` tests. Inspect needed invoked helpers and relevant scenario context for hidden assertions, weakened payloads, independent effects bundled in calls, and lost transition/race/rollback evidence. A structural `PASS` does not establish semantic quality. When the changed scope, applicable required guidance, or subject/helper context needed to judge a finding is unavailable, report `BLOCKED` with the missing evidence rather than guessing. Unnecessary caller or sibling context is not a prerequisite.
 
 The same check reviews [test dependency groups and direct subject imports](code-organization-reference.md#project-root-imports-and-paths). It applies explicit local dependency grouping even when the subject is reached indirectly through a router, without asking for an unused direct import. The structural `test-alignment` check does not enforce this grouping. See the [dependency-group fixture](../../examples/test-assertion-focus.md#local-dependency-groups-without-a-subject-import) for failing, corrected, and no-local-rule cases.
 
