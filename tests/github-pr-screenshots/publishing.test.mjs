@@ -180,12 +180,12 @@ test("when previewing two captures, prints them in order without browser state",
   })
 })
 
-test("when publish cannot prompt for consent, fails without starting a browser", async (t) => {
+test("when resuming without a receipt or terminal, refuses to upload the batch again", async (t) => {
   // Arrange
-  const directory = await mkdtemp(join(tmpdir(), "screenshot-consent-test-"))
+  const directory = await mkdtemp(join(tmpdir(), "screenshot-resume-test-"))
   t.after(() => rm(directory, { recursive: true, force: true }))
   const manifest = join(directory, "screenshots.json")
-  const profileRoot = join(directory, "unused-profile")
+  const profileRoot = join(directory, "private-state")
   await writeFile(join(directory, "capture.png"), "staged test capture")
   await writeFile(
     manifest,
@@ -196,9 +196,9 @@ test("when publish cannot prompt for consent, fails without starting a browser",
   )
 
   // Act
-  const publication = run(process.execPath, [
+  const resumption = run(process.execPath, [
     command,
-    "publish",
+    "resume",
     "--manifest",
     manifest,
     "--profile-root",
@@ -206,10 +206,7 @@ test("when publish cannot prompt for consent, fails without starting a browser",
   ])
 
   // Assert
-  await assert.rejects(publication, /interactive terminal to confirm/u)
-  await assert.rejects(access(profileRoot), {
-    code: "ENOENT",
-  })
+  await assert.rejects(resumption, /No receipt matches this manifest and capture contents/u)
 })
 
 test("when a peer appends text during Save, restores that text without uploading again", async (t) => {
