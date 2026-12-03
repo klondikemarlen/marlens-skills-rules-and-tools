@@ -6,6 +6,18 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.39](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1965) - 2026-12-03
+
+### Changed
+
+- Preserve server-authorized target scope through an ID-based provider mutation, including the write itself.
+
+## [5.28.38](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1956) - 2026-12-03
+
+### Changed
+
+- Publish or resume an authorized screenshot batch without a second terminal prompt. Manual Firefox sign-in and profile revocation still require consent.
+
 ## [5.28.37](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1932) - 2026-12-03
 
 ### Changed

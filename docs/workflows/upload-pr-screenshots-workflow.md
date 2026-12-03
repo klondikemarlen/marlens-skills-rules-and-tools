@@ -29,7 +29,9 @@ github-pr-screenshots preview --manifest screenshots.json
 github-pr-screenshots publish --manifest screenshots.json
 ```
 
-Preview reads local captures only. On Linux with `flock`, publish confirms the exact PR and file order, then uses [`gh pr edit --body-file … --attach …`](https://cli.github.com/manual/gh_pr_edit) with the existing GitHub.com user login. The installed CLI must list `--attach` in `gh pr edit --help`, and the account needs push access and permission to edit that open PR. GitHub App installation tokens, including the Actions token, are not supported. If a prerequisite is missing, stop: do not upgrade software, request broader credentials, or open a login window automatically.
+Preview reads local captures only. Once publication to the exact open PR is authorized and the captures have been vetted, `publish` and `resume` print the target, ordered files, captions, and routes; do not ask for another confirmation or TTY. The preview does not grant permission to publish a different batch or to another target.
+
+On Linux with `flock`, publish uses [`gh pr edit --body-file … --attach …`](https://cli.github.com/manual/gh_pr_edit) with the existing GitHub.com user login. The installed CLI must list `--attach` in `gh pr edit --help`, and the account needs push access and permission to edit that open PR. GitHub App installation tokens, including the Actions token, are not supported. If a prerequisite is missing, stop: do not upgrade software, request broader credentials, or open a login window automatically.
 
 An interrupted or nonzero edit may already have saved some images. Run `github-pr-screenshots resume --manifest screenshots.json` with the original files and receipt directory. Resume inspects the saved description; it does not resubmit the batch. For partial results or edit-history conflicts, inspect the indicated slots and PR revisions before making a separate, authorized correction. A fresh check immediately before the edit is not an atomic GitHub write.
 
@@ -71,7 +73,7 @@ github-pr-screenshots preview --manifest /path/to/private/run/screenshots.json
 github-pr-screenshots publish --transport firefox --manifest /path/to/private/run/screenshots.json
 ```
 
-`preview` does not access GitHub or launch Firefox. `publish` shows the target and ordered files, captions, and routes before asking for confirmation in the terminal. It appends the batch to the existing description; it never asks for a fragment, editor selector, pre-published placeholder, or drag-and-drop. If the default PR view has no classic body target, the command tries `?overview=false` on that same PR without changing a GitHub preference.
+`preview` does not access GitHub or launch Firefox. `publish` shows the target and ordered files, captions, and routes, then appends the authorized batch to the existing description. It never asks for a fragment, editor selector, pre-published placeholder, or drag-and-drop. If the default PR view has no classic body target, the command tries `?overview=false` on that same PR without changing a GitHub preference.
 
 ### Sign-In, Reuse, and Revocation
 
@@ -89,7 +91,7 @@ Concurrency protection is **best effort, not atomic**. The command hashes the cu
 
 Run `github-pr-screenshots resume --transport firefox --manifest /path/to/private/run/screenshots.json` using the same captures and profile root after interruption. The private receipt tracks each confirmed attachment and possible Save; resuming can finish known unstarted uploads or verify the already saved batch without re-uploading. If an upload began but no URL was recorded, or Save remains ambiguous, stop and inspect the PR/history. Do not delete the receipt or change the filename or contents to evade that stop. Delete private receipts only when no longer needed for recovery; they contain target/attachment references and hashes, not full PR text or browser credentials. Revoking a profile does not remove attachments already published to GitHub.
 
-Compared with calling the low-level uploader, first use needs one manifest, the preview confirmation, and manual sign-in only if needed. Repeat use needs a manifest and preview confirmation, with no new controller or selector setup. Existing low-level helper contracts for page-driven uploads remain available under [Browser Helper](#browser-helper).
+First use needs one manifest and manual sign-in only if needed. Repeat use with a valid login needs no new controller, selector setup, or publication prompt. Existing low-level helper contracts for page-driven uploads remain available under [Browser Helper](#browser-helper).
 
 ## Capture Preflight
 
