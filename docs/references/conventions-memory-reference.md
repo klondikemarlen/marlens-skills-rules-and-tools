@@ -27,7 +27,7 @@ Synchronization uses the native transaction and cross-process locks. Concurrent 
 
 ## Global Memory Reconciliation
 
-Convention sync by itself never retires authored memories. Separately enable reconciliation in **Settings → Plugins → Marlen’s Skills, Rules, and Tools**, or run `/mssrt memory reconcile on`. Agents and shell users can run `conventions-memory reconcile on|off|status` (or invoke the installed bin with Node 22.13+). All three change or read the same OMP plugin setting. Use the same OMP profile and working directory; a project override can disable the operation, but cannot authorize a global write on its own.
+Convention sync by itself never retires authored memories. Separately enable `reconcileAuthoredGlobalMemory` in **Settings → Installed → `marlens-skills-rules-and-tools`**, or run `/mssrt memory reconcile on`. Agents and shell users can run `conventions-memory reconcile on|off|status` (or invoke the installed bin with Node 22.13+). All three change or read the same OMP plugin setting. Use the same OMP profile and working directory; a project override can disable the operation, but cannot authorize a global write on its own.
 
 On the first eligible synchronization or fresh OMP start, and after the installed guidance revision changes, MSSRT checks existing authored `retain` and `learn` records in the live shared bank in the background. It needs successful enabled sync, a confirmed bank (use an absolute path if overriding `mnemopi.dbPath`), and a recallable replacement. It rechecks the exact record before soft invalidating it. It does not consult a model, publish memory content, or touch project banks, transcripts, generated facts, or imported guidance. Turning reconciliation off leaves historical retirements in place.
 

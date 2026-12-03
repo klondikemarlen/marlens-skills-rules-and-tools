@@ -494,7 +494,7 @@ export function registerMemorySync(pi: ExtensionAPI): void {
     const synced = await run(action, ctx)
     if (!synced || ctx.agent?.kind !== "main") return
 
-    void runGlobalReconciliation({
+    runGlobalReconciliation({
       ctx,
       agentDirectory: settings.getAgentDir(),
       packageRoot,
