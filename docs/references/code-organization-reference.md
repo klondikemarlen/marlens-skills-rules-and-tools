@@ -112,6 +112,14 @@ In Bash configuration, prefer the readable `source path` keyword over `. path` f
 
 Before explaining an initialization or import-order workaround with a comment, check whether a simpler supported arrangement can remove the workaround itself. For example, prefer a directly imported mock module over asynchronous hoisted helper initialization when it preserves the required registration order and isolation. Rebuild the arrangement and verify affected consumers rather than merely deleting its explanation. Retain rationale for genuine framework constraints and non-obvious invariants when no simpler correct arrangement exists; this is not a universal mocking pattern or permission to refactor unrelated tests.
 
+### Human-Facing Command Modes
+
+For new or changed human-facing commands, prefer a plain word for a distinct mode when its position makes the meaning clear. Keep flags for independent modifiers or value-bearing settings. Use a flag if a bare word would be ambiguous with a target or value; do not rename unrelated commands or change behavior just to adopt this default.
+
+For example, in an illustrative restart grammar, prefer `ompi control restart all now` to `ompi control restart all --now`: `now` selects the immediate mode after the `all` target instead of the default deferred mode. An independent modifier such as `--no-wait` controls whether the shell caller waits for completion, not when the restart happens. This is a design example, not a claim about supported restart syntax or permission to restart sessions.
+
+Make completion follow the grammar that accepts the command on each supported interactive surface. In this example, `ompi control restart all n` in the shell and `/ompi restart all n` in OMP should complete to `now`. Do not offer `now` where a target is still required, after selecting a mode, or where the current command or target does not allow it. Offer flags separately where valid, including value completions where supported. Exercise a real completion keystroke on each supported surface with both a valid prefix and an invalid position; a help entry or a suggestion on only one surface is not proof for the other.
+
 ### Mirrored Contract Comments
 
 When separately owned implementations intentionally mirror a contract, document synchronization reciprocally at both locations, identifying the counterpart file and function. For query encoders, name the operation when it provides a useful boundary and keep a test-only helper module-private:
