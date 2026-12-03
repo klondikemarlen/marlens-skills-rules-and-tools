@@ -331,6 +331,69 @@ test("when an options callback orders phases incorrectly, the CLI reports FAIL",
   assert.equal(standaloneResult(outOfOrderOptionPhasesCli).status, "FAIL")
 })
 
+test("when one handler's exact call sequence is compared directly, the local rule allows it", (t) => {
+  const project = createProject()
+  t.after(() => rmSync(project, { recursive: true, force: true }))
+  write(project, "README.md", "<!-- marlens-test-alignment: no-mock-calls -->\n")
+  write(
+    project,
+    "tests/delivery.test.ts",
+    `test("when processing a shipment, notifies the handler in delivery order", () => {
+  // Arrange
+  const deliverySpy = vi.fn()
+
+  // Act
+  processShipment(deliverySpy)
+
+  // Assert
+  expect(deliverySpy.mock.calls).toEqual([["accepted"], ["dispatched"]])
+})
+`
+  )
+
+  const result = runStandalone(project, {
+    OMP_VERIFIER_CHANGED_PATHS: JSON.stringify(["tests/delivery.test.ts"]),
+  })
+  assert.equal(standaloneResult(result).status, "PASS")
+})
+
+test("when call histories are bundled, projected or matched partially, the local rule rejects them", (t) => {
+  const project = createProject()
+  t.after(() => rmSync(project, { recursive: true, force: true }))
+  write(project, "README.md", "<!-- marlens-test-alignment: no-mock-calls -->\n")
+
+  const assertions = [
+    `expect([...deliverySpy.mock.calls, ...auditSpy.mock.calls]).toEqual([["sent"], ["recorded"]])`,
+    `expect(deliverySpy.mock.calls.map(([event]) => event)).toEqual(["sent"])`,
+    `expect(deliverySpy.mock.calls).toEqual(expect.arrayContaining([["sent"]]))`,
+    `expect(deliverySpy.mock.calls).not.toEqual([["sent"]])`,
+    `expect(deliverySpy.mock.calls).toEqual([[auditSpy["mock"]["calls"]]])`,
+  ]
+  for (const assertion of assertions) {
+    write(
+      project,
+      "tests/delivery.test.ts",
+      `test("when processing a shipment, reports the observed effects", () => {
+  // Arrange
+  const deliverySpy = vi.fn()
+  const auditSpy = vi.fn()
+
+  // Act
+  processShipment(deliverySpy, auditSpy)
+
+  // Assert
+  ${assertion}
+})
+`
+    )
+    const result = runVerification(project, {
+      OMP_VERIFIER_CHANGED_PATHS: JSON.stringify(["tests/delivery.test.ts"]),
+    })
+    assert.equal(result.status, "FAIL", assertion)
+    assert.match(result.evidence, /marlens-test-alignment: no-mock-calls/u, assertion)
+  }
+})
+
 test("when a branch test becomes misaligned, every rule and CLI failure is reported", (t) => {
   const project = createProject()
   t.after(() => rmSync(project, { recursive: true, force: true }))
