@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.44](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1962) - 2026-12-03
+
+### Changed
+
+- Name the outstanding work in wait captions and count completion only when the operation reports comparable work units.
+
 ## [5.28.43](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1961) - 2026-12-03
 
 ### Changed
