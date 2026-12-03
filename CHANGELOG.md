@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Fixed
+
+- A solo maintainer can use `review-and-merge` with `with override` when only GitHub’s approving-review count prevents an otherwise verified merge.
+
 ## [5.31.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1987) - 2026-12-03
 
 ### Changed

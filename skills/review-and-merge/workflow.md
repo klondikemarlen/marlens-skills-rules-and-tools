@@ -44,7 +44,9 @@ Use each applicable skill's project-local workflow before its packaged fallback.
 
 ## Administrative Override Boundary
 
-Consider administrative override only after establishing authority to merge on the applicable path and satisfying the shared gates. For an explicitly authorized GitHub administrative merge, use `gh pr merge <PR> --repo <OWNER/REPO> --admin --match-head-commit <SHA>` with the repository's required merge-method option. Use this only for the identified administrative restriction and PR. It does not authorize changing repository settings, bypassing a failed check, or substituting for an actual project- or host-required human approval. If the instruction does not clearly cover the restriction, request that specific decision. Preserve higher-priority and project-specific non-waivable requirements.
+For the identified GitHub PR, `with override` authorizes an administrative merge attempt without another prompt when the only remaining restriction is GitHub’s required approving-review count. Establish that the project does not independently require human sign-off and that all other gates pass; `REVIEW_REQUIRED` alone does not establish either fact. Never treat a missing approval as a review that passed.
+
+Reconfirm the live target, base and head, then use `gh pr merge <PR> --repo <OWNER/REPO> --admin --match-head-commit <SHA>` with the repository’s required merge method. If GitHub denies the bypass, report the denial and leave the PR open. Do not change the ruleset, credentials or repository settings, or retry without the head pin.
 
 Pending, failed, stale, or unavailable review or verification is not a pass. Administrative override does not turn any of these states into readiness, resolve an outstanding security finding, or remove the post-fix hold. A separately explicit waiver follows the existing feature policy and is reported as waived/unverified, never PASS.
 
@@ -54,7 +56,7 @@ Pending, failed, stale, or unavailable review or verification is not a pass. Adm
 - A review finding or a verifier failure required a fix: verify the affected behavior, push the correction, and obtain applicable current-head review and verification results. Hand the still-open PR back for manual re-review, not an immediate merge decision. If the PR is then rebased and a repeated “with override” invocation gets clean results, keep it open. Evidence-backed dismissal of an incorrect finding does not itself mean changes were required.
 - The maintainer explicitly says “fix those findings and merge this PR after fixes,” or later explicitly directs merging the corrected PR: merge only if that authority covers the corrections and all applicable gates pass on the current head. Administrative override still needs its own authority.
 - When Codex applies, a trusted terminal current-head summary can establish completion without a formal review. A stale, pending, unavailable, or conflicting result does not satisfy that gate, even with administrative override.
-- An otherwise authorized merge with all shared gates satisfied but a remaining administrative restriction: use an expressly authorized override only if that instruction covers the identified restriction and the ordinary path is unavailable. Without override authority, request that specific decision.
+- A solo maintainer’s verified PR lacks only the GitHub approval count: standard mode leaves it open; explicit `with override` attempts the pinned administrative merge. An independent required human review or a post-fix hold still stops both modes.
 - A local no-merge instruction or non-waivable security policy: retain it regardless of the generic skill or example invocation.
 
 ## Output Contract
