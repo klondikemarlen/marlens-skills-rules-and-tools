@@ -6,6 +6,96 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.35](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1933) - 2026-12-03
+
+### Changed
+
+- Compare a private forwarding helper with its inlined caller and the actual integration base, preserving meaningful domain names and completion behavior.
+
+## [5.28.34](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1946) - 2026-12-03
+
+### Changed
+
+- Resolve nullable display text at the Vue consumer without changing the producer contract or replacing an intentional blank string.
+
+## [5.28.33](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1944) - 2026-12-03
+
+### Changed
+
+- Validate required serializer preloads from the actual root, one association at a time, while preserving loaded nulls and empty collections.
+
+## [5.28.32](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1945) - 2026-12-03
+
+### Changed
+
+- Test errors on the path the framework actually delivers them, using an expected error supported independently of the assertion.
+
+## [5.28.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1947) - 2026-12-03
+
+### Changed
+
+- When adopting try-catch-tuple, pin the controlled source that was reviewed and preserve lockfile reproducibility.
+
+## [5.28.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1940) - 2026-12-03
+
+### Changed
+
+- Revisit a declined upstream feature only when new evidence addresses the recorded reason for declining it.
+
+## [5.28.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1941) - 2026-12-03
+
+### Changed
+
+- Request routine upstream maintenance on the existing pull request when public communication is authorized, then verify its actual head before resuming review.
+
+## [5.28.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1943) - 2026-12-03
+
+### Changed
+
+- Accept a clear affirmative answer to a specific merge question without treating a vague acknowledgment as authority or bypassing review gates.
+
+## [5.28.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1942) - 2026-12-03
+
+### Changed
+
+- Assign the owner and apply supported labels when creating a draft pull request, then verify the resulting metadata.
+
+## [5.28.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1939) - 2026-12-03
+
+### Changed
+
+- Distinguish selecting a TUI command from executing it, and verify the visible result and process shutdown separately.
+
+## [5.28.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1937) - 2026-12-02
+
+### Changed
+
+- Verify which daemon an alternate OMP client and its children reach, and clean up only an idle QA-owned daemon.
+
+## [5.28.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1931) - 2026-12-02
+
+### Changed
+
+- Keep privilege previews recognizable by separating the authorized privileged operation from unprivileged diagnostics.
+
+## [5.28.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1936) - 2026-12-02
+
+### Changed
+
+- Keep temporary preview indexes confined to a subprocess and verify the real index before primary checkout synchronization.
+
+## [5.28.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1935) - 2026-12-02
+
+### Changed
+
+- Retarget a stacked pull request before publishing a rewrite that would make its head reachable from its old base.
+
+## [5.28.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1930) - 2026-12-02
+
+### Changed
+
+- Inspect only the nonsecret production configuration fields needed for the task and keep recovery data inside its approved boundary.
+
 ## [5.28.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1900) - 2026-12-02
 
 ### Changed

@@ -269,9 +269,29 @@ const props = withDefaults(
 
 Omitting `message` or passing `:message="undefined"` renders “The copy failed. Try starting it again.” Passing `message="Copy was interrupted."` renders “Copy was interrupted.” unchanged. Use the same declaration pattern in equivalent sibling components in scope, keeping copy specific to each one: a stale-copy row might say “The copy is taking longer than expected.”
 
-Vue does not substitute the default for an explicit `false`, `""`, or `null`. Keep those values when the prop's contract accepts them and they mean something, such as an off switch, an intentionally blank message, or a nullable state. If callers already rely on `null` or `""` selecting the fallback, keep the existing normalization or check for those values explicitly; `withDefaults` alone cannot preserve that behavior. Do not make a genuinely required prop optional to give it a default.
+Vue does not substitute the default for an explicit `false`, `""`, or `null`. Keep values with their defined meanings, such as an off switch or an intentionally blank message. If `""` is supposed to select a fallback, check for it explicitly. Do not make a genuinely required prop optional to give it a default.
 
 If the fallback depends on changing state, such as a responsive breakpoint, derive it in setup as a [reactive presentation default](#reactive-presentation-defaults), not a fixed prop default.
+
+### Nullable Text as a Consumer Fallback
+
+When the producer's contract includes `null` but this component should display fallback text, pass the nullable value through unchanged, for example with `:message="copyFailure.message"`. Resolve the display text in the consuming component instead of rewriting `null` to `undefined`, omitting the prop at the call site, or changing the producer's API.
+
+```vue
+<template>
+  <p>{{ props.message ?? fallbackMessage }}</p>
+</template>
+
+<script setup lang="ts">
+const props = defineProps<{
+  message?: string | null
+}>()
+
+const fallbackMessage = "The copy failed. Try starting it again."
+</script>
+```
+
+Here omission and explicit `undefined` choose the same display fallback as explicit `null`, while `""` still renders blank and supplied text renders unchanged. `??` makes that display choice without collapsing the producer states. If omission and `null` have different display meanings, handle them separately; if the prop is required and nullable, keep it required.
 
 ## Multiline Emitted-Event Maps
 

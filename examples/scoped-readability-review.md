@@ -103,6 +103,22 @@ The maintainer chooses one loader for PATCH and DELETE so both paths load a reco
 - **Measured material regression:** `FAIL` when comparable traces tie repeated unnecessary queries from the loader to the endpoint exceeding its accepted latency budget. Cite the loader, query fan-out, and affected request; suggest removing the measured cost rather than mandating a specific control-flow shape.
 - **Missing required association:** `FAIL` if a proposed selective loader omits an association required by the PATCH response serializer. A readable optimization cannot waive the required preload.
 
+## Forwarding Helpers in a Workflow
+
+Accepted task: restore the base branch's completion flow after an unrelated tip change inlined its event call. Compare the base and reviewed implementations, including the preceding completion write and the result returned after event tracking. The base reads:
+
+```typescript
+const completedStep = await this.completeWorkflowStep()
+await this.trackWorkflowStepCompleteEvent(completedStep)
+return completedStep
+```
+
+The private method returns `Events.TrackService.perform("workflow_step_complete", completedStep.id)`. For the inline alternative, replace the middle line with the same awaited service call.
+
+- **Named effect:** `PASS` the restored helper when both versions await the same event on the same step, before returning it, and propagate the same rejection. The inline call shows the collaborator, but the named call puts the business event alongside the completion step without making the reader parse a service name and event argument. That clarity pays for the extra hop to the collaborator. The base shows this is a restoration, not a new owner.
+- **Vague alias:** `FAIL` a newly introduced `await this.runService(completedStep)` with the same body. The reader must follow another method to learn even that an event is recorded; inline the call or name the actual step.
+- **Lost awaiting:** `FAIL` if the helper invokes the service without returning or awaiting it and the caller now returns before the event finishes. The name and baseline do not excuse a change to completion and rejection behavior.
+
 ## Identity Across Awaits
 
 Author and review these cases with [Identity Across Awaits](../docs/references/code-organization-reference.md#identity-across-awaits) and [Named Helper Results](../docs/references/code-organization-reference.md#named-helper-results). Compare the path from the caller to the effect, not the number of locals or methods.
@@ -892,6 +908,15 @@ return {
 ```
 
 Expected `PASS` with an unchanged-field response type based on `Pick<Receipt, "id" | "reference">` and explicit wire types for `issuedAt` and `lines`. Do not introduce `this.record.receipt`, a query, or a `pick` of the raw date or lines. If a source key can be absent and the response requires an own property, establish equivalence before recommending `pick`.
+
+### Nested Preload Decisions
+
+Use the [event serializer example](../docs/references/express-light-rail-backend-concepts-reference.md#required-preloads-and-composition). Its root is `EventRecord`; the fee belongs to `TravelOrderRecord`.
+
+- **Missing parent:** Expect `travelOrder must be preloaded`. Reading the fee before checking `travelOrder` produces an unrelated access error; optional chaining which reports only the fee is also `FAIL`.
+- **Loaded parent, missing child:** Expect `travelOrder.serviceFeeTransaction must be preloaded`. Reporting a missing parent when it exists is `FAIL`.
+- **Valid empty and null:** A loaded empty passenger list and a loaded null fee must be serialized unchanged. Guarding the fee by truthiness is `FAIL`.
+- **Invented wrapper:** Reading `this.record.event` is `FAIL`; the event is already the record. Do not infer a wrapper if the record type is missing from the review evidence.
 
 ## Public Error Message Provenance
 
