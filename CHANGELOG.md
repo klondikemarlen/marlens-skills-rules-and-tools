@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1987) - 2026-12-03
+
+### Changed
+
+- Keep short, branch-specific Vue messages next to their display conditions while preserving shared formatting and localization.
+
 ## [5.31.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1986) - 2026-12-03
 
 ### Changed
