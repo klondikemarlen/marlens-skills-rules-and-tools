@@ -141,6 +141,7 @@ The IDs below omit the `marlens-rules:` prefix. File and project scopes describe
 | `barrel-only-indexes` | Parses whole library index modules with TypeScript, using configured roots and runtime entrypoint exceptions. | File and line of a disallowed construct or parse error; no claim about transitive import behavior. | **File:** selected matching indexes. **Project:** named manual check or policy configuration change. |
 | `typescript-runtime-entrypoints` | Discovers lazy compiler scripts, checks configured declarations and source imports, and runs finite entrypoint wrappers and, when needed, the configured full typecheck. Needs package/configuration, relevant source and declarations, and runnable commands. | A source import or declaration where evidenced; otherwise an entrypoint/command result, not a changed-line finding. | **Project:** commands and import discovery may reach unselected files. |
 | `test-alignment` | Parses whole selected JS/TS test files and applies the shared baseline and local README directives. Its location filtering and baseline attribution may also use the original test. | Test file, rule, and eligible source line; a changed replacement can be the anchor for an assertion removed from an otherwise unchanged callback. It does not judge assertion quality. | **File:** explicit selected tests or the provider's working-tree/base diff selection. Reading whole tests and filtering findings is not hunk execution. |
+| `vue-template-roots` | Compiles complete selected Vue SFC templates and identifies simultaneous roots using the project's declared page classification. | Each offending rendered root's original SFC path, line, and kind; unresolved page ownership is `BLOCKED`. | **File:** selected `.vue` files. **Project:** named manual check. Not a hunk check. |
 
 ### Agentic Providers
 
@@ -193,6 +194,25 @@ For a documented format that forbids a final newline, add an exact repository-re
 Exclusions are reported with their reasons; they are not permission to suppress an ordinary formatting defect. Append only the missing terminator using the file's established convention. For verbatim snapshots, follow [Final Newlines](../../rules/whitespace-matters.md#final-newlines): repository normalization must not silently change live configuration or misrepresent bootstrap parity.
 
 Run `omp-verifier verify marlens-rules:final-newlines` through the installed Verifier, or invoke the supplied script with Node from the target Git project. This package supplies the rule/check; Verifier owns automatic selection and advisor delivery. A check result does not itself establish a hard merge or completion veto.
+
+## Vue Template Root Verification
+
+`marlens-rules:vue-template-roots` applies [One Template Root and Existing Components](vue-component-authoring-reference.md#one-template-root-and-existing-components) to complete inline Vue 3 HTML templates. It counts the compiler's rendered root groups, not source tags: comments and whitespace do not count, and mutually exclusive `v-if` / `v-else-if` / `v-else` branches are evaluated separately. Separate siblings inside one transparent conditional branch can render together. A `v-for` group, slot outlet, or child component is one compiled root here; the check does not evaluate runtime list lengths, slot contents, or child render functions. It reports the original SFC lines for a set of roots that can render together. An external or preprocessed template or a compiler error is `BLOCKED`, not a single-root result. A file without rendered template roots is not applicable.
+
+Use the existing `.marlens-verifications.json` to declare page paths that are known from the project's router. Use exact registered files for explicit routing or a glob where the project actually uses file-based routing. `componentPaths` can confirm a reusable component whose name resembles a page:
+
+```json
+{
+  "vueTemplateRoots": {
+    "pagePaths": ["src/views/ReportPage.vue"],
+    "componentPaths": ["src/components/PreviewPage.vue"]
+  }
+}
+```
+
+An undeclared multi-root `*Page.vue` or a multi-root file matching both lists is ambiguous: resolve its routing classification instead of adding a wrapper to silence the check. Under the default convention, an unmatched SFC without the `Page` suffix is reusable; merely putting it in a `pages` directory does not exempt it. When a project uses another naming or routing convention, declare its actual page paths. Do not add reusable components to `pagePaths`.
+
+Run `omp-verifier automatic --worktree` to select changed working-tree SFCs, or `omp-verifier automatic src/components/AttachmentFilesList.vue` for an explicit file audit. For committed changes, a separate file-scope audit can use `omp-verifier automatic --base <actual-base> <changed-sfc-path>` to include the delivery's changed paths. `omp-verifier verify marlens-rules:vue-template-roots` audits all Git-tracked and nonignored untracked Vue files. These commands require the provider in the active Verifier generation. An ordinary commit or final PR hunk review does not run this provider: optional matches are `SUPPRESSED` and required matches without a suppression are `BLOCKED`. Use the separate file audit or a separately authorized project command; do not treat a skip as evidence.
 
 ## Library Index Verification
 
