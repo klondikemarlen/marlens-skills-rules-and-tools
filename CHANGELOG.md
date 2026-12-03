@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.30.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1970) - 2026-12-03
+
+### Changed
+
+- Name the single case left in a private test table without changing its input or expectation; keep useful shared and multi-case tables.
+
 ## [5.30.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1969) - 2026-12-03
 
 ### Changed
