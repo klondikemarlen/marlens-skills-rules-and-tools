@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1942) - 2026-12-03
+
+### Changed
+
+- Assign the owner and apply supported labels when creating a draft pull request, then verify the resulting metadata.
+
 ## [5.28.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1939) - 2026-12-03
 
 ### Changed

@@ -28,6 +28,8 @@ Use [Work Levels](../autopilot/workflow.md#work-levels) for the current request.
 
 Publish a draft PR linked to the authoritative ticket as soon as the first coherent, reviewable change can be pushed, then continue implementation in that same draft. Do not wait for all implementation, full self-review, passing QA, browser access, or finished screenshots. Include the source key and URL in the PR body; link a secondary ticket only when explicitly requested or required by project policy. Do not imply unfinished product work is complete: describe material product incompleteness and prerequisites that reviewers need. Keep operational reports and unrun QA details in the selected evidence location, not in the body merely because the PR is an initial draft.
 
+As soon as the host returns the new draft's PR number, apply [Repository Metadata](#repository-metadata) and read it back before continuing implementation. Do not defer this to QA, readiness, or handoff. If the metadata cannot be applied or confirmed, leave the draft open and report the specific gap.
+
 Push coherent progress and revise that existing description as implementation and QA change; preserve authoritative and explicitly required secondary ticket links, ownership/labels, intentional draft status, and all readiness, feedback-resolution, and merge gates. Honor explicit user or local-policy publication exceptions. If GitHub publication is unavailable, report its exact missing prerequisite; an unrelated browser-QA blocker does not itself prevent draft publication through GitHub's API.
 
 Reconcile linked implementation tickets through [Ticket Lifecycle](../feature/workflow.md#ticket-lifecycle) when starting a draft, requesting review, handling rework, or completing a merge. PR assignment does not assign its linked ticket, and merging a PR does not prove that Jira status or GitHub Project Status advanced. After merge, use the project's actual next state; retain QA/release requirements rather than marking incomplete delivery Done.
@@ -99,7 +101,7 @@ After a successful preflight, run the emitted `gh stack link` command only for a
 
 ### Repository Metadata
 
-Before every agent-created PR handoff, including drafts and documentation-only work, reconcile ownership and applicable existing labels unless an explicit user instruction or repository policy directs otherwise. Reviewer requests remain separately authorized.
+Reconcile ownership and applicable existing labels immediately after creating a draft PR, including for documentation-only work, and again before every agent-created PR handoff, unless an explicit user instruction or repository policy directs otherwise. Reviewer requests remain separately authorized.
 
 Set the repository and PR number once for these commands:
 
@@ -151,13 +153,15 @@ number=PULL_NUMBER
   `POST` adds the selected labels. Use `PUT` only when local policy explicitly owns the complete
   label set, because `PUT` replaces the entire label set.
 
-- **Confirmation:** After any metadata update, run the current PR state command again and confirm the intended owner, applicable labels, preserved unrelated metadata, and unchanged review requests before handoff:
+- **Confirmation:** After any metadata update, run the current PR state command again and confirm the intended owner, applicable labels, preserved unrelated metadata, and unchanged review requests without waiting for handoff:
 
   ```bash
   gh pr view "$number" --repo "$repo" --json assignees,labels,reviewRequests
   ```
 
 - **Review requests:** Do not request reviewers unless the user or repository-local policy explicitly directs it.
+
+**Example:** A new documentation draft already has a label added by automation. Add the intended assignee and the repository's existing documentation label if missing, then verify that both labels and the assignee are present while the PR is still a draft. Do not request reviewers or wait for QA. If local policy says to leave drafts unassigned, follow that exception and verify the applicable labels.
 
 4. Resolve [Description and Evidence Placement](#description-and-evidence-placement), then maintain one reviewer-focused canonical description in the top-level PR body. The selected repository template is authoritative: follow its sections and order, and link to it from local workflows rather than reproducing its full generic skeleton. Preserve focused examples that help authors fill a section. Only when no description contract exists, use these concise reviewer-facing sections when applicable:
    - Related links
