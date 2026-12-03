@@ -23,7 +23,9 @@ export function runVerification(projectDirectory = process.cwd(), environment = 
       throw new Error("Vue template compilation requires complete files, not changed lines.")
     }
 
-    const repositoryRoot = realpathSync(git(projectDirectory, ["rev-parse", "--show-toplevel"]).trim())
+    const repositoryRoot = realpathSync(
+      git(projectDirectory, ["rev-parse", "--show-toplevel"]).trim()
+    )
     const files = vuePaths(repositoryRoot, environment.OMP_VERIFIER_CHANGED_PATHS)
     const conventions = files.size === 0 ? {} : pageConventions(repositoryRoot)
     const violations = []
@@ -48,9 +50,10 @@ export function runVerification(projectDirectory = process.cwd(), environment = 
         if (classification === "component") {
           violations.push(`Multiple rendered roots: ${locations}.`)
         } else {
-          const reason = classification === "conflicting"
-            ? "matches both pagePaths and componentPaths"
-            : "no declared page or component match"
+          const reason =
+            classification === "conflicting"
+              ? "matches both pagePaths and componentPaths"
+              : "no declared page or component match"
           blockers.push(`Ambiguous page classification (${reason}): ${locations}.`)
         }
       } catch (error) {
@@ -121,10 +124,12 @@ function isProjectRelative(value) {
 }
 
 function vuePaths(repositoryRoot, selectedPaths) {
-  const paths = selectedPaths === undefined
-    ? git(repositoryRoot, ["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
-      .split("\0").filter(Boolean)
-    : JSON.parse(selectedPaths)
+  const paths =
+    selectedPaths === undefined
+      ? git(repositoryRoot, ["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
+          .split("\0")
+          .filter(Boolean)
+      : JSON.parse(selectedPaths)
   if (!Array.isArray(paths) || paths.some((file) => !isProjectRelative(file))) {
     throw new Error("Expected repository-relative paths in OMP_VERIFIER_CHANGED_PATHS.")
   }
@@ -167,7 +172,9 @@ function pageConventions(repositoryRoot) {
       !Array.isArray(patterns) ||
       patterns.some((pattern) => !isProjectRelative(pattern))
     ) {
-      throw new Error(`${CONFIGURATION_KEY} requires pagePaths or componentPaths with repository-relative glob patterns.`)
+      throw new Error(
+        `${CONFIGURATION_KEY} requires pagePaths or componentPaths with repository-relative glob patterns.`
+      )
     }
   }
 

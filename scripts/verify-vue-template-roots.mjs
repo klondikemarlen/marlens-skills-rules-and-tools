@@ -35,10 +35,15 @@ function projectFor(testContext) {
 
   return {
     write,
-    configure: (conventions) => write(".marlens-verifications.json", JSON.stringify({
-      vueTemplateRoots: conventions,
-    })),
-    audit: (...files) => runVerification(root, { OMP_VERIFIER_CHANGED_PATHS: JSON.stringify(files) }),
+    configure: (conventions) =>
+      write(
+        ".marlens-verifications.json",
+        JSON.stringify({
+          vueTemplateRoots: conventions,
+        })
+      ),
+    audit: (...files) =>
+      runVerification(root, { OMP_VERIFIER_CHANGED_PATHS: JSON.stringify(files) }),
   }
 }
 
@@ -49,7 +54,10 @@ test("when a refresh button is a sibling of the list, identifies both roots on t
   const result = audit(filesList)
 
   assert.equal(result.status, "FAIL")
-  assert.equal(result.evidence, `Multiple rendered roots: ${filesList}:4 <button>, ${filesList}:6 <AttachmentList>.`)
+  assert.equal(
+    result.evidence,
+    `Multiple rendered roots: ${filesList}:4 <button>, ${filesList}:6 <AttachmentList>.`
+  )
 })
 
 test("when the list contains the refresh action, accepts the component without checking unrelated unselected failures", (t) => {
@@ -64,14 +72,17 @@ test("when the list contains the refresh action, accepts the component without c
 
 test("when conditional branches are mutually exclusive, counts only one branch and ignores comments and whitespace", (t) => {
   const { write, audit } = projectFor(t)
-  write(filesList, `<template>
+  write(
+    filesList,
+    `<template>
   <!-- before the branches -->
   <p v-if="isLoading">Loading</p>
   <!-- between alternatives -->
   <p v-else-if="error">Cannot load the list</p>
   <AttachmentList v-else />
 </template>
-`)
+`
+  )
 
   const result = audit(filesList)
 
@@ -80,41 +91,56 @@ test("when conditional branches are mutually exclusive, counts only one branch a
 
 test("when a transparent if branch contains simultaneous siblings, reports the branch's nodes without counting its alternative", (t) => {
   const { write, audit } = projectFor(t)
-  write(filesList, `<template>
+  write(
+    filesList,
+    `<template>
   <template v-if="hasAttachments">
     <button>Refresh Attachments</button>
     <AttachmentList />
   </template>
   <p v-else>No attachments</p>
 </template>
-`)
+`
+  )
 
   const result = audit(filesList)
 
   assert.equal(result.status, "FAIL")
-  assert.equal(result.evidence, `Multiple rendered roots: ${filesList}:3 <button>, ${filesList}:4 <AttachmentList>.`)
+  assert.equal(
+    result.evidence,
+    `Multiple rendered roots: ${filesList}:3 <button>, ${filesList}:4 <AttachmentList>.`
+  )
 })
 
 test("when a text group starts with formatting whitespace, attributes it to its first substantive line", (t) => {
   const { write, audit } = projectFor(t)
-  write(filesList, `<template><AttachmentList />
+  write(
+    filesList,
+    `<template><AttachmentList />
   {{ statusMessage }}
 </template>
-`)
+`
+  )
 
   const result = audit(filesList)
 
   assert.equal(result.status, "FAIL")
-  assert.equal(result.evidence, `Multiple rendered roots: ${filesList}:1 <AttachmentList>, ${filesList}:2 interpolation.`)
+  assert.equal(
+    result.evidence,
+    `Multiple rendered roots: ${filesList}:1 <AttachmentList>, ${filesList}:2 interpolation.`
+  )
 })
 
 test("when the router registers a page, honors its declared exception while retaining the component convention", (t) => {
   const { write, configure, audit } = projectFor(t)
   const page = "src/views/AttachmentsPage.vue"
-  write("src/router.ts", `import { createRouter, createMemoryHistory } from "vue-router"
+  write(
+    "src/router.ts",
+    `import { createRouter, createMemoryHistory } from "vue-router"
 import AttachmentsPage from "./views/AttachmentsPage.vue"
 export default createRouter({ history: createMemoryHistory(), routes: [{ path: "/attachments", component: AttachmentsPage }] })
-`)
+`
+  )
   write(page, siblingRoots)
   write("src/pages/UnroutedWidget.vue", siblingRoots)
   configure({ pagePaths: [page] })
@@ -135,7 +161,10 @@ test("when a multi-root Page has no verified classification, reports ambiguity r
   const result = audit(page)
 
   assert.equal(result.status, "BLOCKED")
-  assert.equal(result.evidence, `Ambiguous page classification (no declared page or component match): ${page}:2 <button>, ${page}:4 <AttachmentList>.`)
+  assert.equal(
+    result.evidence,
+    `Ambiguous page classification (no declared page or component match): ${page}:2 <button>, ${page}:4 <AttachmentList>.`
+  )
 })
 
 test("when a component is misnamed like a page, still rejects its declared reusable roots", (t) => {
@@ -175,22 +204,31 @@ test("when a project declares file-based routing, accepts its multi-root route w
 
 test("when compilation cannot determine roots, reports a blocked template with its actual SFC line", (t) => {
   const { write, audit } = projectFor(t)
-  write(filesList, `<!-- an invalid orphaned else -->
+  write(
+    filesList,
+    `<!-- an invalid orphaned else -->
 
 <template>
   <AttachmentList v-else />
 </template>
-`)
+`
+  )
 
   const result = audit(filesList)
 
   assert.equal(result.status, "BLOCKED")
-  assert.match(result.evidence, /AttachmentFilesList\.vue: line 4: v-else\/v-else-if has no adjacent v-if/u)
+  assert.match(
+    result.evidence,
+    /AttachmentFilesList\.vue: line 4: v-else\/v-else-if has no adjacent v-if/u
+  )
 })
 
 test("when the template uses a preprocessor, does not guess its compiled roots", (t) => {
   const { write, audit } = projectFor(t)
-  write(filesList, '<template lang="pug">\nbutton Refresh Attachments\nAttachmentList\n</template>\n')
+  write(
+    filesList,
+    '<template lang="pug">\nbutton Refresh Attachments\nAttachmentList\n</template>\n'
+  )
 
   const result = audit(filesList)
 
