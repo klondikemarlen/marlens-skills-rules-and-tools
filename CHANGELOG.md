@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.40](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1958) - 2026-12-03
+
+### Changed
+
+- Re-register an existing GitHub stack in its authorized order without rewriting its branches or disturbing retained history.
+
 ## [5.28.39](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1965) - 2026-12-03
 
 ### Changed
