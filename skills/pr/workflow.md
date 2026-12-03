@@ -99,6 +99,8 @@ github-pr-stack \
 
 After a successful preflight, run the emitted `gh stack link` command only for a request that authorizes native registration, then re-verify membership, order, bases, heads, and draft state as above. Fix any base-chain error by retargeting the PR base, not by rewriting history, unless the user explicitly authorizes history changes.
 
+If the requested order inserts or moves an existing member rather than appending a new tip, use [Re-register an Existing GitHub Stack](../pr-stack/workflow.md#re-register-an-existing-github-stack) instead of retrying `link` against the existing stack.
+
 ### Repository Metadata
 
 Reconcile ownership and applicable existing labels immediately after creating a draft PR, including for documentation-only work, and again before every agent-created PR handoff, unless an explicit user instruction or repository policy directs otherwise. Reviewer requests remain separately authorized.
