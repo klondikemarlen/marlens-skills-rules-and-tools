@@ -45,7 +45,9 @@ try {
 }
 ```
 
-Here the existing request error middleware owns sanitized logging and the generic `500` response; it never sends the arbitrary exception or its technical context to the caller. Match a shared contract only when disclosure and response behavior agree. Keep distinct mappings for outcomes such as missing permission, a hidden resource, or a retryable outage. The example's statuses are not project defaults.
+Here the existing request error middleware owns sanitized logging and the generic `500` response; it never sends the arbitrary exception or its technical context to the caller. Follow functionally comparable sibling endpoints for equivalent failures, including status, response shape, and disclosure. Differ when the accepted task, a concrete bug, or a binding security or API requirement calls for it. Keep outcomes distinct when they require different handling, such as missing permission, a hidden resource, or a retryable outage. The example's statuses are not project defaults.
+
+For example, if comparable invoice actions delegate an unexpected storage failure to middleware, do not add a one-off catch or pin the middleware's incidental `500` as the new action's own contract. Test the deliberate conflict response and retain required checks and their established denial or concealment responses. If the API explicitly promises a failure response, test that promise rather than treating it as incidental.
 
 ### Delegated Policy Construction
 

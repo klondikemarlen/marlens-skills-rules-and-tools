@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.30.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1968) - 2026-12-03
+
+### Changed
+
+- Match comparable endpoints for equivalent failures while preserving required differences in status, response shape, and disclosure.
+
 ## [5.30.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1970) - 2026-12-03
 
 ### Changed
