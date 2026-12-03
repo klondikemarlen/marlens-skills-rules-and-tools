@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.30.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1969) - 2026-12-03
+
+### Changed
+
+- Allow a direct assertion on one spy’s complete delivery sequence while still rejecting bundles of unrelated effects.
+
 ## [5.30.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1980) - 2026-12-03
 
 ### Changed

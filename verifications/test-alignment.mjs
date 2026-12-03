@@ -25,9 +25,10 @@ const DIRECTIVES = {
       "Use exactly one direct expect per non-controller test; split independent outcomes without hiding or weakening assertions.",
   },
   "no-mock-calls": {
-    summary: "Tests do not assert against bundled `.mock.calls` objects.",
+    summary: "Tests do not bundle or transform mock call histories.",
     check: checkMockCalls,
-    remediation: "Assert the relevant mocked call directly instead of `.mock.calls`.",
+    remediation:
+      "Use a native call matcher or compare one spy's raw call history directly with an exact nonempty list of expected calls.",
   },
   "describe-file-class-method": {
     summary: "Tests are nested under file, class, and method `describe` blocks.",
@@ -593,6 +594,8 @@ function testBlocks(source, testPath) {
           body,
           bodyOffset,
           callbackBodySpan: callbackBody && [bodyStart, callbackBody.end - 1],
+          callbackBody,
+          sourceFile,
           offset,
           expectationOffsets,
           nativeAssertionOffsets,
@@ -656,14 +659,52 @@ function checkExpectationCount(block, source, testPath) {
   }
 }
 
-function checkMockCalls(block) {
-  const matches = [...block.body.matchAll(/\.mock\s*\.calls\b/gu)]
-  if (!matches.length) {
-    return null
+function checkMockCalls({ callbackBody, sourceFile }) {
+  const directHistories = new Set()
+  const spans = []
+
+  function visit(node) {
+    const history = directCallHistoryComparison(node)
+    if (history) directHistories.add(history)
+
+    if (isMockCallHistory(node) && !directHistories.has(node)) {
+      spans.push([node.getStart(sourceFile), node.end - 1])
+    }
+    ts.forEachChild(node, visit)
   }
 
-  const spans = matches.map((match) => bodyMatchSpan(block.bodyOffset, match))
-  return { reason: "asserts against `.mock.calls`", spans }
+  if (callbackBody) visit(callbackBody)
+  return spans.length ? { reason: "uses `.mock.calls` outside a direct exact comparison", spans } : null
+}
+
+function isMockCallHistory(node) {
+  return accessName(node) === "calls" && accessName(node.expression) === "mock"
+}
+
+function accessName(node) {
+  if (ts.isPropertyAccessExpression(node)) return node.name.text
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
+    return node.argumentExpression.text
+  }
+  return undefined
+}
+
+function directCallHistoryComparison(node) {
+  if (!ts.isCallExpression(node) || !["toEqual", "toStrictEqual"].includes(accessName(node.expression))) {
+    return
+  }
+
+  const expectation = node.expression.expression
+  if (!ts.isCallExpression(expectation)) return
+  if (!ts.isIdentifier(expectation.expression) || expectation.expression.text !== "expect") return
+  if (expectation.arguments.length !== 1 || node.arguments.length !== 1) return
+
+  const [history] = expectation.arguments
+  const [expectedCalls] = node.arguments
+  if (!isMockCallHistory(history) || !ts.isArrayLiteralExpression(expectedCalls)) return
+  if (!expectedCalls.elements.length || !expectedCalls.elements.every(ts.isArrayLiteralExpression)) return
+
+  return history
 }
 
 function bodyMatchSpan(bodyOffset, match) {
