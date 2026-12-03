@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.29.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1971) - 2026-12-03
+
+### Changed
+
+- Index reviewed Git sources in the owning project memory bank and reconcile a separately authorized wrong-bank record without changing unrelated memories.
+
 ## [5.28.44](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1962) - 2026-12-03
 
 ### Changed

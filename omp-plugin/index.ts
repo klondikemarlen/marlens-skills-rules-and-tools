@@ -1,5 +1,6 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent"
 import { registerMemorySync } from "./memory-sync.ts"
+import { registerProjectMemory } from "./project-memory.ts"
 import { registerReminders } from "./reminders.ts"
 declare const process: {
   env: { PATH?: string }
@@ -21,6 +22,7 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
     process.env.PATH = [process.env.PATH, packageBinPath].filter(Boolean).join(pathDelimiter)
   }
 
+  registerProjectMemory(pi)
   registerMemorySync(pi)
   registerReminders(pi)
 

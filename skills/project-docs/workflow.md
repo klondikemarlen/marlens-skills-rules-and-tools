@@ -53,6 +53,8 @@ Keep the overlay small; [the shared-standards overlay template](../../docs/templ
 9. Verify links, implementation claims, authority boundaries, and the selected publication boundary.
    Assess the changed passages under [Documentation Purpose and Placement](../code-review/workflow.md#documentation-purpose-and-placement): identify the reader question and existing owner, and verify that the content serves its intended purpose rather than merely describing the implementation. Keep this semantic result separate from link and formatting checks.
 
+For repository enrichment without a memory write, optional indexing of reviewed Git sources, or separately authorized wrong-bank reconciliation, use the packaged [Project Knowledge Base workflow](../../docs/workflows/project-knowledge-base-workflow.md#enrich-reviewed-project-knowledge).
+
 ## Output Contract
 
 ```text
