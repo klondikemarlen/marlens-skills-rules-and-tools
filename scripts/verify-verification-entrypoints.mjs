@@ -67,7 +67,10 @@ try {
     symlinkSync(entry, fileLink)
 
     const projectStatus = verification.id === "marlens-rules:vue-template-roots" ? "N/A" : "PASS"
-    for (const [cwd, expectedStatus] of [[projectDirectory, projectStatus], [nonGitDirectory, "BLOCKED"]]) {
+    for (const [cwd, expectedStatus] of [
+      [projectDirectory, projectStatus],
+      [nonGitDirectory, "BLOCKED"],
+    ]) {
       const direct = run(entry, cwd, [], ["--full"])
       assert.equal(direct.result.status, expectedStatus, verification.id)
       const expectedExit = verification.id === "marlens-rules:test-alignment" && expectedStatus !== "PASS" ? 1 : 0
