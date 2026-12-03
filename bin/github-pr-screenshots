@@ -14,8 +14,8 @@ Manifest: {"prUrl":"https://github.com/OWNER/REPO/pull/123",
 
 Publish uses GitHub CLI attachments; it verifies saved Markdown, not rendering.
 Choose --transport firefox explicitly for manual sign-in and live placement checks.
-Publish and resume preview the target and files before confirmation. Revoke removes
-only the managed Firefox login profile.
+Publish and resume print the exact target and ordered captures without another prompt.
+Manual sign-in and revoking the managed Firefox login profile require separate consent.
 `
 
 try {
@@ -71,7 +71,7 @@ try {
 async function confirm(message) {
   if (!process.stdin.isTTY || !process.stderr.isTTY) {
     throw new Error(
-      "Run this action in an interactive terminal to confirm the exact GitHub target and any manual sign-in."
+      `This action requires confirmation in an interactive terminal: ${message}`
     )
   }
 
