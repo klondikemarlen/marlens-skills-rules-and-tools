@@ -62,6 +62,68 @@ For a changed source-directory README, read the actual proposed paragraphs along
 8. **Verify the result.** Check every docs link, verify implementation claims against code, ensure no sensitive material crosses the chosen publication boundary, and confirm the discovery entry point leads readers to the actual authoritative document.
    Assess the changed passages under [Documentation Purpose and Placement](code-review-workflow.md#documentation-purpose-and-placement): identify the reader question and existing owner, and verify that the content serves its intended purpose rather than merely describing the implementation. Keep this semantic result separate from link and formatting checks.
 
+## Enrich Reviewed Project Knowledge
+
+Use [Data Mine](session-insight-mining-workflow.md) to find a specific decision or operational fact in explicitly selected evidence. Keep the fact at its existing durable owner: code or config for current behavior, tests for the verified boundary, a project decision for product intent, and a release record for history. Add rationale only when that source cannot explain it. Keep a local exception local; never turn a tested dialect, provider contract, design choice, or superseded release into a universal default.
+
+Review and deliver changes through the project's normal contribution process. You can do this without enabling memory, selecting files, or writing any bank. The index below is independently optional.
+
+## Opt In to Project Memory
+
+At the project root, commit a `.mssrt/project-memory.json` selection through normal review. Use exact repository-relative files, not globs. This example selects a decision and the test that proves it:
+
+```json
+{
+  "sources": ["docs/decisions/search-panel.md", "tests/search-panel.test.ts"]
+}
+```
+
+Select small files (up to 32 KiB each) whose entire committed contents may be indexed in the project. Never select credentials, personal records, private transcripts, or other restricted text; a Git commit alone does not establish visibility. Markdown is split at headings; other selected UTF-8 text is indexed as one file. The index does not discover or follow links and symlinks.
+
+1. Start OMP at the repository root you normally use for recall, with an active Mnemopi project bank (`per-project` or `per-project-tagged`). OMP scopes by working directory; a different checkout or worktree can get a different bank. The command cannot enable memory, change settings, or fall back to a shared bank.
+2. Run `/project-memory preview <full-reviewed-SHA>` to confirm the repository, exact `HEAD` revision, selected paths, and OMP-reported destination. A preview does not write memory. A staged selection or file edit is not imported.
+3. Run `/project-memory sync <full-reviewed-SHA>` only after you approve that source and destination. The result reports inserted, updated, retired, and unchanged entries. In a fresh OMP process at that project root, use `recall` and read the full result with `memory://<id>`; open the cited Git path, revision and line before relying on the fact.
+4. After a reviewed update, rerun `sync` on the new revision. The same snapshot is idempotent; edits update the derived entries and removed files or selections retire theirs. To empty the derived index, review and sync `{"sources":[]}` rather than just removing the manifest. Other memory, including authored entries and the MSSRT conventions import, is not part of this sync.
+
+Agents can use `mssrt_project_memory` with `action: "preview"` or `"sync"` and the same `revision`. Do not sync because a manifest happens to exist; an explicit user request for the reviewed revision is required. The tested host is OMP 19.4.1, with MSSRT's pinned Mnemopi 18.16.0 import API. If OMP can't report the bank or the API is incompatible, stop: don't infer a database path or use the global bank.
+
+## Reconcile a Wrong-Bank Memory
+
+Reconciliation is separate from ordinary indexing and requires explicit authorization for the selected banks and exact source record. For a purely global preference with no project fact, use the selected-bank mining workflow; do not create project coverage for it.
+
+1. **Find new or changed authored entries.** For each selected source, run `/project-memory scan <exact-bank-name>` in an OMP session where that bank is the active retain target. For a shared or `default` bank intentionally selected as a source, use an invocation-only OMP configuration selecting the runtime-reported shared database in `global` scope; do not change persistent routing. Confirm the name and database with `/memory stats`. Each scan returns private IDs, stores and version fingerprints for supported native authored entries, without memory content. Compare to the previous private run if available; rescan every run so late arrivals and edits are not missed. Consolidated summaries without explicit authored provenance, transcripts, fact projections and importer rows are not candidates.
+2. **Separate the facts before editing anything.** Read the full source row privately with `read memory://<id>`; match the returned bank and store to the scan. Establish project ownership and the permitted audience from evidence, not bank name alone. Decompose every material clause. For shared guidance, read the actual installed MSSRT source: reuse a full match, propose a missing rule or clause, or propose an amendment to the governing standard for a conflict. A proposal or topic match is not coverage. Keep local exceptions and unresolved mixed entries active. Never paste raw memory, transcripts, secrets, or the scan receipt into tickets or PRs.
+3. **Verify the complete replacement.** For the project fact, use the authoritative committed file, or deliver the minimum missing material through that repository's separately authorized review process. A draft, rejection, or ambiguous ownership or visibility leaves the original untouched. Include the canonical file in the reviewed project selection. Verify the project bank with `preview` and independently record the shared and project dispositions. A covered shared clause needs its installed source path, section's starting line, and exact installed source revision from `/mssrt memory sync status`. Review semantic coverage yourself; the tool can verify locators but cannot decide equivalence.
+4. **Retire exactly one reviewed row.** In the owning project's normal OMP session, run `/project-memory retire <reviewed JSON receipt>` with the shape below, or call `mssrt_reconcile_project_memory` with `action: "retire"` and the object as `receipt`. Agents use `action: "scan", bank: "<exact-bank-name>"` for the read-only scan. Use the bank identity and `id`, `store`, `version` exactly as returned, and the selected replacement section's starting line (line 1 for a non-Markdown file). Only submit an affirmative receipt after the maintainer authorizes this exact retirement. The write rechecks the row, store, and source database and uses native invalidation in the same SQLite transaction. A changed or moved source is retained; rescan and review it again.
+5. **Index and verify.** Run `sync` on the reviewed Git replacement after retirement. If interrupted, resume from that durable Git revision, not the retired text. If `HEAD` has advanced, verify the current reviewed successor still covers the fact before syncing it. Repeating retirement with the same receipt does not re-retire a linked source; repeating sync does not duplicate rows. Fresh recall in the wrong bank must no longer return the authored ID, and the owning project must find the Git-backed replacement with the cited path and revision. The original is still retained in native history; no hard deletion is implied. Report retirement and indexing separately, including any pending index or unreadable bank.
+
+Example receipt for a wholly project-specific fact (identifiers below are illustrative):
+
+```json
+{
+  "source": { "bank": "default", "database": "/path/to/selected.db", "fileIdentity": "101:202" },
+  "record": {
+    "id": "<authored ID>",
+    "store": "working",
+    "version": "<64-character scan fingerprint>"
+  },
+  "replacement": {
+    "repository": "github.com/example/project",
+    "revision": "<full-reviewed-SHA>",
+    "path": "docs/decisions/search-panel.md",
+    "line": 1
+  },
+  "review": {
+    "ownership": "verified",
+    "visibility": "authorized",
+    "externalization": "reviewed",
+    "shared": "project-only"
+  }
+}
+```
+
+For a mixed entry, use `shared: "covered"` and `sharedSources: [{"revision":"<installed fingerprint>","path":"<MSSRT source path>","line":1}]` with every covering passage. Use neither value to bypass `missing` or `conflict`; an unresolved clause keeps the whole authored record active. This command doesn't create issues, edit repositories, install rules, or claim that an open proposal shipped. Keep the receipt in the existing private task evidence, not in Git.
+
 ## Output Contract
 
 ```text
