@@ -24,9 +24,23 @@ A release tag may be useful when the project explicitly asks for that release, b
 
 Within an authorized plugin release/install task, verify the released remote artifact, discover the installed plugin's exact identifier and installed CLI's uninstall syntax, uninstall only that selected package, then install the released artifact through the project's documented route. Record its observed installed version/source. Do not remove unrelated packages or alter model/provider configuration. Installation alone is not identity or behavioral proof.
 
-Start a new OMP process: existing processes retain extension modules loaded at startup. Exercise the changed behavior and real command/argument autocomplete where that surface exists; distinguish successful discovery from completed execution. For guidance-only changes, use bounded contrasting decisions against the installed guidance rather than claim a runtime feature was exercised. Record missing prerequisites or a process that returns no answer as missing evidence, not PASS, and do not repeat unchanged successful checks.
+Start a new OMP process: existing processes retain extension modules loaded at startup. Exercise the changed behavior and real command/argument autocomplete where that surface exists. For interactive command QA, record three distinct observations using the tested OMP version's actual behavior:
+
+1. **Selection:** Use real keys, observe the rendered suggestions, and confirm the intended completion in the editor. A menu, inserted command, or prompt echo proves neither submission nor execution.
+2. **Execution:** Submit a safe command in the owned test session. Wait for the command-specific result or observable effect and, for asynchronous work, the matching settlement before advancing. Use the version's supported result or settlement signal rather than a fixed delay, a generic redraw, or a prompt acknowledgment.
+3. **Shutdown:** Use the version's normal exit path and observe the owned process exit. If it needs forced cleanup, record that separately; it neither proves graceful shutdown nor invalidates an already observed execution result.
+
+For example, in a disposable session, select a fixture command without submitting it and check that its result is absent; then submit it and observe its distinct output or state change after completion before checking exit. Guidance-only releases use bounded contrasting decisions against installed guidance, not downstream runtime feature certification. Keep missing prerequisites or missing results unproven rather than reporting PASS, and do not repeat unchanged successful checks.
 
 When changing Simplify's implicit trigger or investigating related misrouting, use the [matched and near-miss Simplify replay](../../examples/outcome-skills.md#implicit-simplify-selection). Score observed selection separately from the work performed; explicit invocation and command discovery only prove other contracts. Do not add this model replay to routine PR checks.
+
+### Daemon Isolation for Alternate OMP Versions
+
+When a released-plugin test exercises a daemon-backed path on an alternate OMP version, give the run its own daemon endpoint and state. A fresh CLI or separate profile may still share the ordinary daemon. Pass the intended executable and daemon settings through the harness to every process that can connect, including helpers and nested OMP launches; check wrappers that replace the environment or resolve `omp` on `PATH`. Use the selected version's supported isolation controls and check for inherited endpoint overrides.
+
+Verify which live daemon served the tested request. Record its endpoint and build or process identity and match them to the daemon owned by the run; a version banner, environment variable, or separate health check does not prove where the child request went. For example, on OMP 19.4.1, `OMP_DAEMON_DIR` selects the daemon directory, but `OMP_DAEMON_TCP` can override the transport. With a private directory and no TCP override, an `omp ps --all --json` child probe can report the serving daemon's PID and build. For a different test command, observe that command's connection or request on the isolated daemon rather than substituting the probe's result.
+
+Before cleanup, recheck the exact daemon's identity, live connections, and active work. Stop and remove only resources owned by this run and no longer in use. An empty unit list does not rule out a connected client. Leave an ordinary, shared, still-in-use, or uncertain daemon running and report what was retained. For guidance-only QA, compare a child that reaches the intended daemon with one that reaches the wrong daemon, and contrast an unused owned daemon with one that still has a live consumer. Keep both controls isolated from the ordinary daemon.
 
 ### User and Agent Feature Access
 
