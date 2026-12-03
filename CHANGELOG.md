@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.42](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1960) - 2026-12-03
+
+### Changed
+
+- Use native approval for an authorized Ubuntu workstation upgrade, separately from disposable release QA.
+
 ## [5.28.41](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1959) - 2026-12-03
 
 ### Changed
