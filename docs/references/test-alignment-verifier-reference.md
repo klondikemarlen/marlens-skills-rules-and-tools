@@ -138,9 +138,42 @@ await expect(updatedWorkflowStep).rejects.toThrow(
 )
 ```
 
-Both error matchers prove failure as well as the expected message; do not replace them with an unguarded `catch` assertion that passes when nothing throws. Use the active framework's supported equivalent, retaining native `node:assert` rather than migrating it. Preserve additional error-contract checks where required and ordinary identity assertions for non-error contracts. This is authoring/review guidance, not a new automatic syntax check.
+Both error matchers prove failure as well as the expected message; do not replace them with an unguarded `catch` assertion that passes when nothing throws. Use the active framework's supported equivalent, retaining native `node:assert` rather than migrating it. Preserve additional error-contract checks where required and ordinary identity assertions for non-error contracts.
 
 Preserve transition, race, and rollback setup and scenario identities when reorganizing tests. A coupled invariant is not a general multi-expect exception for non-controller tests. Keep the complete causal sequence in each focused scenario that needs it; assert a real returned or persisted object/collection when it naturally represents the invariant, or use separate tests for distinct observations. Never discard an intervening failure, stale completion, or rollback operation merely to reach one expectation.
+
+### Errors Delivered Through Framework Handlers
+
+When the framework consumes an action's failure and delivers it through a registered handler, exercise the real action through the framework and capture the delivered errors. Wait for the action's relevant work, then assert the independently expected message or pattern. For a framework-delivered error, use the exercised action or an independent governing contract to establish which error is expected. The test’s own expected literal is not evidence of that contract. If neither source is supplied, identify the missing action or contract rather than passing or failing the test on a guess. Do not manufacture a rejected promise from the captured error, assert only a broad error class, or pin incidental callback arguments such as a component instance or diagnostic label.
+
+For example, this Vue Test Utils and Vitest excerpt assumes `SaveButton` calls a provided `saveBooking` function. Its action turns an upstream failure into the application's save error; Vue delivers that error to `config.errorHandler`:
+
+```typescript
+const deliveredErrors: unknown[] = []
+const wrapper = mount(SaveButton, {
+  global: {
+    provide: {
+      saveBooking: vi.fn().mockRejectedValue(new Error("Storage unavailable")),
+    },
+    config: {
+      errorHandler(error) {
+        deliveredErrors.push(error)
+      },
+    },
+  },
+})
+
+await wrapper.get("button").trigger("click")
+await flushPromises()
+
+expect(deliveredErrors).toEqual([
+  expect.objectContaining({
+    message: "Could not save booking.",
+  }),
+])
+```
+
+The assertion expects one delivery, so missing delivery and an unexpected message both fail. Assert the delivery count that the actual contract requires. When the API itself throws or rejects to its caller, keep the native throw or rejection assertion instead. This is authoring and semantic review guidance, not a new automatic syntax check.
 
 ### Fixture Creation Order and Application Order
 

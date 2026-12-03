@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.32](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1945) - 2026-12-03
+
+### Changed
+
+- Test errors on the path the framework actually delivers them, using an expected error supported independently of the assertion.
+
 ## [5.28.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1947) - 2026-12-03
 
 ### Changed
