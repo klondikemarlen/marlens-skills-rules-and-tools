@@ -1,9 +1,19 @@
 ---
 name: solve-real-user-needs
-description: "Ship the requested happy path with required safeguards; address other edge cases when a concrete bug or requirement calls for them."
+description: "Inspect intended user behavior before choosing a design; ship the smallest complete outcome with required safeguards."
 ---
 
 Solve real user needs with the smallest complete requested feature set, not the most technically capable implementation. Use the request, existing product context, usage, or reported failures to identify the useful outcome. Do not invent demand or require new user research for an already-clear request.
+
+## Design Inspection
+
+Before proposing, implementing, or judging a material user-facing design, name what the user is trying to do and what they should see and be able to do in the relevant states. Start with the accepted need and binding constraints. Inspect the actual surface and workflow: existing screens, markup, code, and tests show what happens today, not what must happen. Preserve accepted behavior and safeguards; do not treat incidental implementation choices as requirements.
+
+Decide which views, feedback, and actions should coexist, what usable work stays available, and where the person can recover. For example, if an initial search fails with no results to show, display the failure and leave a way to retry or change the search; do not present it as a successful empty result. If loading the next page fails after results are shown, keep those results and their still-valid actions available alongside a paging-specific error and a way to retry. One failed request does not make the whole view unusable.
+
+Use this inspection in shaping, planning, implementation, refinement, and review whenever the user-facing decision matters. Carry the chosen behavior into the existing acceptance or verification evidence, including the state transitions that could disprove it. Reuse settled decisions and keep the effort proportional: a mechanical edit that preserves behavior needs no separate design pass, and a clear decision needs no mandatory prototype, interview, or new artifact.
+
+## Smallest Complete Outcome
 
 **Ship the happy path first.** For an initial feature, name the ordinary user action and what the user should see when it succeeds. Build and verify that path end to end. Once it meets the agreed requirements, including required failure behavior and safeguards, stop expanding the feature and ship it through the normal checks.
 

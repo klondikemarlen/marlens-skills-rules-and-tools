@@ -27,6 +27,8 @@ Before authoring or reviewing code, load the applicable conventions without wait
 
 Use the task's language, framework, changed responsibility, and accepted corrections to select the relevant skill/workflow and reference sections. Read those sections before the first affected edit or review judgment; follow a link when its detail is needed to decide the change. For example, a controller-test edit needs the controller-test convention, while an import correction needs the project's import convention—not every backend or testing standard. Use package discovery or a bounded source search; explicit memory recall is an optional discovery aid, not the required transport. Read the cited source when a memory preview is incomplete or its version/applicability is uncertain. An absent recall hit does not establish that no standard exists.
 
+When the task includes a material user-facing decision, load [Design Inspection](../../rules/solve-real-user-needs.md#design-inspection) at the first affected decision, including shaping and discovery before any code work.
+
 Reuse guidance already loaded for the same scope and source version. Refresh only the affected sections when the task changes, a new responsibility enters scope, the selected source changes, or a correction reveals a gap. Do not reread the library each turn, create a recurring checklist/report, or widen a quick tweak into an audit. If a required source is unreachable, name the missing source and affected decision rather than inventing a convention or claiming standards compliance; continue independent work. This retrieval step neither changes memory settings nor adds model calls, advisor cycles, or verification beyond the task's existing work level and delivery gates.
 
 ## Contextual Defaults

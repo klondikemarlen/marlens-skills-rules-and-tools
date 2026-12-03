@@ -27,6 +27,8 @@ Use when a user wants an agent to complete a feature or bug fix with minimal act
 
 Choose the level for the **current request**, not the size or age of the original PR. The user can say “rearchitecture,” “normal work,” or “quick tweak”; equivalent plain-language requests work too. Default ordinary implementation to normal and recognize an obviously mechanical tweak without asking for a mode. An initial request is not automatically architectural. Keep normal code-quality and style standards at every level.
 
+For material user-facing decisions at the selected level, use [Design Inspection](../../rules/solve-real-user-needs.md#design-inspection).
+
 | Level | Use It For | Work and Stop Condition |
 | --- | --- | --- |
 | **Rearchitecture** | The current design no longer fits; accepted changes to ownership, boundaries, or core contracts. | Use bounded outcome-first design, inspect affected callers and invariants, implement the coherent change, and exercise relevant integration and failure paths. Complete review of the affected design and applicable delivery gates, then stop. “Full effort” does not mean unrelated audits or exhaustive hypothetical cases. |

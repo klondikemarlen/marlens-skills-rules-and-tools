@@ -70,6 +70,8 @@
 
 Before authoring or reviewing code, load the relevant installed or explicitly selected MSSRT conventions under [Task-Relevant Standards Retrieval](docs/references/guidance-precedence-reference.md#task-relevant-standards-retrieval), with project-local overrides. Do not wait for a user reminder or rely on automatic memory injection. Reuse still-valid sections; refresh only when scope or source changes.
 
+For a material user-facing decision in any workflow, apply [Design Inspection](rules/solve-real-user-needs.md#design-inspection) before choosing or assessing the design.
+
 ## Branch Continuation
 
 - When resuming ongoing branch work, inspect the repository state instead of relying on chat memory
