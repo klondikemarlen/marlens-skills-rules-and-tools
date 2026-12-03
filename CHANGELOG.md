@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1940) - 2026-12-03
+
+### Changed
+
+- Revisit a declined upstream feature only when new evidence addresses the recorded reason for declining it.
+
 ## [5.28.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1941) - 2026-12-03
 
 ### Changed
