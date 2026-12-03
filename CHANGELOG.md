@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1975) - 2026-12-03
+
+### Changed
+
+- Find multiple compiled root groups in changed Vue components, with source locations and declared page exceptions.
+
 ## [5.30.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1966) - 2026-12-03
 
 ### Changed
