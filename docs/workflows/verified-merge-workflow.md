@@ -4,6 +4,19 @@
 
 Shared procedure for [Autonomous Merge](autonomous-merge-workflow.md) and operator [Review and Merge](review-and-merge-workflow.md). The caller owns selection, authority, and the decision to hand back or proceed; this procedure defines the evidence and pinned merge operation. It is not a command or a grant of authority.
 
+## Contextual Merge Authorization
+
+Read a maintainer's reply in light of the immediately preceding question. An unqualified “yes” to a single, unambiguous question about merging one identified PR authorizes that merge; do not ask again. If that question unambiguously covers the corrected PR, the reply can supply post-fix merge authority. This does not change when it is appropriate to ask: preserve any required manual handoff without soliciting approval there.
+
+A status acknowledgment, a reply to a compound question, or a reply whose PR or action is unclear does not authorize a merge. Leave the PR open; clarify only a genuinely unresolved decision when the workflow permits it. A contextual yes grants no administrative override, waiver, or standing authority, and does not replace any current review, CI, required approval, or host gate.
+
+| Exchange or State                                                                          | Decision                                                                                    |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| “Merge the corrected PR #42 now?” → “Yes.”                                                 | Accept authority for that merge only. Merge the pinned head only if all current gates pass. |
+| “PR #42 checks passed.” → “Yes, thanks.”                                                   | Status acknowledgment; do not merge.                                                        |
+| “Merge #42 or wait for #43?” → “Yes.”                                                      | No unambiguous action and target; do not merge either PR.                                   |
+| The maintainer clearly approves merging #42, but its required review covers an older head. | Keep it open and obtain current evidence; approval is not a waiver.                         |
+
 ## Process
 
 1. **Identify the open target.** Resolve the host, target repository, PR number, base branch and SHA, and head repository, branch, and SHA. Confirm draft state, accepted scope, the applicable project and host requirements, and authority for the intended operation. A closed, retargeted, ambiguous, or unavailable PR is not eligible. Before starting, retrying, or resuming automatic review, confirm live eligibility for those revisions and use the owning checkout. Review-only work needs no checkout mutation. Before fixes, reuse the registered PR-head worktree and apply the [PR workflow](../../skills/pr/SKILL.md) draft-state gate.
