@@ -63,6 +63,8 @@ Apply the same standard to [end-user validation and conflict messages](docs/refe
 
 Keep user responses and GitHub comments brief, natural, and human. Lead with the useful outcome, question, or blocker; preserve necessary links, limitations, and explicitly requested detail. Workflow output fields are execution requirements, not automatic public headings or permission to post. Use [Workflow Outputs and Publication](docs/references/guidance-precedence-reference.md#workflow-outputs-and-publication) to select the reader and destination; publish nothing when there is no new reader-needed information.
 
+Before a potentially long wait, tell the user what is still running, what will end the wait if known, and whether their request depends on it. For example: “The documentation change is complete. A separate release check is waiting for approval from the signing team; it doesn't hold up the docs.” Skip narration for short routine calls, and don't repeat the update unless something changes.
+
 Operational handoffs must use the recipient's available tools and artifacts, or explain how to obtain them. Follow [Actionable Operational Handoffs](docs/references/guidance-precedence-reference.md#actionable-operational-handoffs); developer-local files are not recipient prerequisites by assumption.
 
 ### Guarded Computations
