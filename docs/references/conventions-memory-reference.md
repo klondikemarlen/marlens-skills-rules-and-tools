@@ -25,6 +25,16 @@ The command respects configured shared bank/database destinations. It does not b
 
 Synchronization uses the native transaction and cross-process locks. Concurrent sessions sharing a profile serialize opt-in and completion state; profiles pointing at the same physical database serialize their imports. Only importer-owned records are updated or retired. No scheduler, daemon, model call, embedding service, or automatic dependency installation is involved.
 
+## Opt In To Retiring Superseded Global Memories
+
+Convention sync by itself never retires authored memories. Separately enable reconciliation in **Settings → Plugins → Marlen’s Skills, Rules, and Tools**, or run `/mssrt memory reconcile on`. Agents and shell users can run `conventions-memory reconcile on|off|status` (or invoke the installed bin with Node 22.13+). All three change or read the same OMP plugin setting. Use the same OMP profile and working directory; a project override can disable the operation, but cannot authorize a global write on its own.
+
+On the first eligible synchronization or fresh OMP start, and after the installed guidance revision changes, MSSRT checks existing authored `retain` and `learn` records in the live shared bank in the background. It needs successful enabled sync and a recallable replacement, and rechecks the exact record before soft invalidating it. It does not consult a model, publish memory content, or touch project banks, transcripts, generated facts, or imported guidance. Turning reconciliation off leaves historical retirements in place.
+
+Reconciliation only retires records whose full wording and context match a reviewed replacement. The first supported policy is publication of vetted screenshots to the exact authorized PR without another publication prompt, while preserving privacy checks and separate login or revocation consent. Partial, mixed, conflicting, and unrecognized formulations stay active. If a reviewed covering section changes, retirement for that policy pauses until coverage is reviewed again.
+
+Use `/mssrt memory reconcile status` for the local report path. Receipts record the installed revision, source passages and per-record reasons without copying private memory text. Native `memory://<id>` still shows a retired record. A stopped run retries on the next eligible start; successful repetitions for the same revision and bank do not retire again. Reconciliation requires the OMP 19.4 plugin settings and native memory status interfaces.
+
 ## Prerequisites and Boundaries
 
 - The native command is verified on OMP 18.18.5 and uses the installed package, not a clone's working changes. Restart OMP after installing MSSRT to load its command.
