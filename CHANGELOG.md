@@ -6,6 +6,48 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1942) - 2026-12-03
+
+### Changed
+
+- Assign the owner and apply supported labels when creating a draft pull request, then verify the resulting metadata.
+
+## [5.28.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1939) - 2026-12-03
+
+### Changed
+
+- Distinguish selecting a TUI command from executing it, and verify the visible result and process shutdown separately.
+
+## [5.28.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1937) - 2026-12-02
+
+### Changed
+
+- Verify which daemon an alternate OMP client and its children reach, and clean up only an idle QA-owned daemon.
+
+## [5.28.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1931) - 2026-12-02
+
+### Changed
+
+- Keep privilege previews recognizable by separating the authorized privileged operation from unprivileged diagnostics.
+
+## [5.28.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1936) - 2026-12-02
+
+### Changed
+
+- Keep temporary preview indexes confined to a subprocess and verify the real index before primary checkout synchronization.
+
+## [5.28.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1935) - 2026-12-02
+
+### Changed
+
+- Retarget a stacked pull request before publishing a rewrite that would make its head reachable from its old base.
+
+## [5.28.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1930) - 2026-12-02
+
+### Changed
+
+- Inspect only the nonsecret production configuration fields needed for the task and keep recovery data inside its approved boundary.
+
 ## [5.28.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1900) - 2026-12-02
 
 ### Changed
