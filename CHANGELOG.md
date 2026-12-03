@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.41](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1959) - 2026-12-03
+
+### Changed
+
+- Prefer rebasing a topic onto its actual base without disturbing a dirty primary checkout or rewriting shared history without authority.
+
 ## [5.28.40](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1958) - 2026-12-03
 
 ### Changed
