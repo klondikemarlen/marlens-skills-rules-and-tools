@@ -582,20 +582,22 @@ Here the accepted wire contract has a numeric identifier and nullable text; do n
 
 ### Required Preloads and Composition
 
-Check required preloads at the beginning of `perform()`, before normalization or projection. In a loading contract where `undefined` means unloaded, reject it without conflating it with a loaded nullable association (`null`) or loaded empty collection (`[]`). Keep helpers focused on narrowed, already-validated inputs. Do not query/reload here, repeat guarantees already established by the actual input contract, or move unrelated business validation into serialization.
+Check required preloads at the beginning of `perform()`, before normalization or projection. Start from the actual root record type. For a nested path, narrow each required association before reading its children and name the exact missing path in the error. In a loading contract where `undefined` means unloaded, reject it without conflating it with a loaded nullable association (`null`) or loaded empty collection (`[]`). If a parent is allowed to be `null`, preserve it and only check its children when it exists. Keep helpers focused on narrowed, already-validated inputs. Do not query/reload here, repeat guarantees already established by the actual input contract, or move unrelated business validation into serialization.
 
-For example, these illustrative types distinguish the loading states and use the existing synchronous `BaseSerializer.perform(recordOrRecords)` contract:
+In this illustrative model, the root is an event. The event owns `passengers` and `travelOrder`; the travel order owns `serviceFeeTransaction`. The serializer keeps the flat response and uses the existing synchronous `BaseSerializer.perform(recordOrRecords)` contract:
 
 ```typescript
 type PassengerRecord = { id: number; name: string }
 type FeeRecord = { id: number; amount: number }
+type TravelOrderRecord = {
+  serviceFeeTransaction?: FeeRecord | null
+}
 type EventRecord = {
   externalTravelPortIdentifier: string
   passengers?: PassengerRecord[]
-  serviceFeeTransaction?: FeeRecord | null
+  travelOrder?: TravelOrderRecord
 }
-type EventJson = {
-  externalTravelPortIdentifier: string
+type EventJson = Pick<EventRecord, "externalTravelPortIdentifier"> & {
   passengers: PassengerRecord[]
   serviceFeeTransaction: FeeRecord | null
 }
@@ -614,10 +616,14 @@ class ServiceFeeTransactionSerializer extends BaseSerializer<FeeRecord, FeeRecor
 
 class EventSerializer extends BaseSerializer<EventRecord, EventJson> {
   perform() {
-    const { passengers, serviceFeeTransaction } = this.record
+    const { passengers, travelOrder } = this.record
     if (passengers === undefined) throw new Error("passengers must be preloaded")
-    if (serviceFeeTransaction === undefined)
-      throw new Error("serviceFeeTransaction must be preloaded")
+    if (travelOrder === undefined) throw new Error("travelOrder must be preloaded")
+
+    const { serviceFeeTransaction } = travelOrder
+    if (serviceFeeTransaction === undefined) {
+      throw new Error("travelOrder.serviceFeeTransaction must be preloaded")
+    }
 
     const serializedPassengers = PassengerSerializer.perform(passengers)
     const serializedServiceFeeTransaction =
@@ -634,7 +640,9 @@ class EventSerializer extends BaseSerializer<EventRecord, EventJson> {
 }
 ```
 
-Use the actual model/output types, imports, established preload errors, and dedicated serializer names; the example's identical record/output field sets only keep the composition small. Preserve all fields, normalization, ordering, context forwarding, sync/async behavior, and accepted null/empty outputs. The collection call returns `[]` for a loaded empty passenger list; null fees remain null. Keep meaningful sorting/transformation in a parent private composition helper under [Service Orchestration Readability](code-organization-reference.md#service-orchestration-readability), not the associated model's field mapping.
+Omitting `travelOrder` reports that missing preload; supplying `travelOrder: {}` reports the missing fee preload instead. A loaded `passengers: []` still serializes as `[]`, and a loaded `serviceFeeTransaction: null` still serializes as `null`.
+
+Use the actual model/output types, imports, established preload errors, and dedicated serializer names. Do not invent a wrapper such as `this.record.event` when the record is already the event. Preserve all fields, normalization, ordering, context forwarding, sync/async behavior, and accepted null/empty outputs. Keep meaningful sorting/transformation in a parent private composition helper under [Service Orchestration Readability](code-organization-reference.md#service-orchestration-readability), not the associated model's field mapping.
 
 ## Existing Class-Based Serializer Dispatch
 
