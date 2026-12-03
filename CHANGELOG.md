@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.35](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1933) - 2026-12-03
+
+### Changed
+
+- Compare a private forwarding helper with its inlined caller and the actual integration base, preserving meaningful domain names and completion behavior.
+
 ## [5.28.34](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1946) - 2026-12-03
 
 ### Changed
