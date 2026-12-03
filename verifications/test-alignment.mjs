@@ -683,7 +683,7 @@ function isMockCallHistory(node) {
 
 function accessName(node) {
   if (ts.isPropertyAccessExpression(node)) return node.name.text
-  if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression)) {
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
     return node.argumentExpression.text
   }
   return undefined

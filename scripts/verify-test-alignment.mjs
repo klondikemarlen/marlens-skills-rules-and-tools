@@ -368,6 +368,7 @@ test("when call histories are bundled, projected or matched partially, the local
     `expect(deliverySpy.mock.calls).toEqual(expect.arrayContaining([["sent"]]))`,
     `expect(deliverySpy.mock.calls).not.toEqual([["sent"]])`,
     `expect(deliverySpy.mock.calls).toEqual([[auditSpy["mock"]["calls"]]])`,
+    'expect(deliverySpy.mock.calls).toEqual([[auditSpy.mock[`calls`]]])',
   ]
   for (const assertion of assertions) {
     write(
