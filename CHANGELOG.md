@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1977) - 2026-12-03
+
+### Changed
+
+- Base material design decisions on what users should see and be able to do, not just what the current screen does.
+
 ## [5.31.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1981) - 2026-12-03
 
 ### Changed
