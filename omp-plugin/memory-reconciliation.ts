@@ -1,6 +1,7 @@
+import { dirname } from "node:path"
+
 import type { ExtensionContext } from "@oh-my-pi/pi-coding-agent"
 import { withFileLock } from "@oh-my-pi/pi-utils/file-lock"
-import { dirname } from "node:path"
 
 import {
   readReconciliationReceipt,

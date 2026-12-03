@@ -5,7 +5,7 @@ import { withFileLock } from "@oh-my-pi/pi-utils/file-lock"
 import { randomUUID } from "node:crypto"
 import { lstat, mkdir, readFile, realpath, rename, unlink, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { dirname, isAbsolute, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { captureInstalledConventions } from "../lib/conventions-memory/source.js"
 import { synchronizeConventions } from "../lib/conventions-memory/sync.js"
@@ -372,6 +372,9 @@ export function registerMemorySync(pi: ExtensionAPI): void {
         }
         if (action === "startup" && !state.enabled) return
         try {
+          // Keep the bank selected before reload: different shared database files
+          // can use the same project-bank path reported by native status.
+          const targetAtEntry = syncTarget(settings)
           await settings.reloadFromDisk({ includeParents: true })
           let sourceNow
           let sourceFailure
@@ -456,7 +459,7 @@ export function registerMemorySync(pi: ExtensionAPI): void {
                 `MSSRT ${captured.version} guidance is up to date`
               )
             }
-            return { captured, completion: prior }
+            return { captured, completion: prior, targetAtEntry }
           }
           const completion: Completion = {
             id: randomUUID(),
@@ -470,7 +473,7 @@ export function registerMemorySync(pi: ExtensionAPI): void {
           delete state.failure
           await saveState(statePath, state)
           await notifySync(ctx, settings, target, `MSSRT ${captured.version} guidance updated`)
-          return { captured, completion }
+          return { captured, completion, targetAtEntry }
         } catch (error) {
           if (action !== "status") {
             state.failure = { at: new Date().toISOString(), message: errorMessage(error) }
@@ -489,7 +492,7 @@ export function registerMemorySync(pi: ExtensionAPI): void {
 
   async function syncAndSchedule(action: "on" | "off" | "status" | "startup", ctx: ExtensionContext) {
     const synced = await run(action, ctx)
-    if (!synced) return
+    if (!synced || ctx.agent?.kind !== "main") return
 
     void runGlobalReconciliation({
       ctx,
@@ -511,7 +514,13 @@ export function registerMemorySync(pi: ExtensionAPI): void {
         }
 
         const target = await canonicalTarget(settings)
+        const configuredDatabase = setting("mnemopi.dbPath").get(settings) as string | undefined
+        const rawPath = configuredDatabase?.trim().replace(/^~(?=$|[/\\])/u, homedir())
+        const resolvedLivePath = rawPath && isAbsolute(rawPath) ? await realpath(rawPath) : undefined
         if (
+          synced.targetAtEntry.database !== syncTarget(settings).database ||
+          synced.targetAtEntry.bank !== target.bank ||
+          (rawPath && resolvedLivePath !== target.database) ||
           target.database !== synced.completion.target.database ||
           target.bank !== synced.completion.target.bank ||
           (await recallReadiness(ctx, settings, target)).state !== "ready"

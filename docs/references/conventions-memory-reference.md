@@ -25,7 +25,7 @@ The command respects configured shared bank/database destinations. It does not b
 
 Synchronization uses the native transaction and cross-process locks. Concurrent sessions sharing a profile serialize opt-in and completion state; profiles pointing at the same physical database serialize their imports. Only importer-owned records are updated or retired. No scheduler, daemon, model call, embedding service, or automatic dependency installation is involved.
 
-## Opt In To Retiring Superseded Global Memories
+## Global Memory Reconciliation
 
 Convention sync by itself never retires authored memories. Separately enable reconciliation in **Settings → Plugins → Marlen’s Skills, Rules, and Tools**, or run `/mssrt memory reconcile on`. Agents and shell users can run `conventions-memory reconcile on|off|status` (or invoke the installed bin with Node 22.13+). All three change or read the same OMP plugin setting. Use the same OMP profile and working directory; a project override can disable the operation, but cannot authorize a global write on its own.
 

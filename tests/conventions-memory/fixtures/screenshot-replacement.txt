@@ -1,0 +1,58 @@
+# Upload Pull Request Screenshots Workflow
+
+## Publish With GitHub CLI
+
+Keep the manifest and vetted captures in the private run directory. Use this shape; relative file paths are resolved next to the manifest. Supply a one-line caption and a relative app route starting with `/`, without credentials, secrets, or private customer data:
+
+```json
+{
+  "prUrl": "https://github.com/owner/repository/pull/123",
+  "screenshots": [
+    { "filePath": "./overview.png", "caption": "Billing Overview", "route": "/billing" },
+    { "filePath": "./settings.png", "caption": "Billing Settings", "route": "/billing/settings" }
+  ]
+}
+```
+
+```bash
+github-pr-screenshots preview --manifest screenshots.json
+github-pr-screenshots publish --manifest screenshots.json
+```
+
+Preview reads local captures only. Once publication to the exact open PR is authorized and the captures have been vetted, `publish` and `resume` print the target, ordered files, captions, and routes; do not ask for another confirmation or TTY. The preview does not grant permission to publish a different batch or to another target.
+
+On Linux with `flock`, publish uses [`gh pr edit --body-file … --attach …`](https://cli.github.com/manual/gh_pr_edit) with the existing GitHub.com user login. The installed CLI must list `--attach` in `gh pr edit --help`, and the account needs push access and permission to edit that open PR. GitHub App installation tokens, including the Actions token, are not supported. If a prerequisite is missing, stop: do not upgrade software, request broader credentials, or open a login window automatically.
+
+An interrupted or nonzero edit may already have saved some images. Run `github-pr-screenshots resume --manifest screenshots.json` with the original files and receipt directory. Resume inspects the saved description; it does not resubmit the batch. For partial results or edit-history conflicts, inspect the indicated slots and PR revisions before making a separate, authorized correction. A fresh check immediately before the edit is not an atomic GitHub write.
+
+A saved result verifies distinct durable URLs under the approved captions and routes, not image loading. For a rendered claim, inspect the actual PR page with authorized access and verify each image loaded under its own caption and route. On a private PR, rendering GitHub's API-returned HTML in isolation can check the fragment, not access to or placement on the signed-in page. If page access is unavailable, report saved-body verification only.
+
+## Firefox GitHub Login and Upload
+
+Run `command -v github-pr-screenshots` and `github-pr-screenshots --help` to discover the command installed with MSSRT; update it through the same package installation. Use Linux with `flock`, GitHub CLI (`gh` signed in as the same authorized GitHub account), an installed Firefox and a compatible installed Node/Puppeteer WebDriver BiDi binding. The command discovers `puppeteer-core` or `puppeteer` from the current project or the installed package; use `--binding /absolute/path/to/puppeteer-core/package.json` if installed elsewhere, and `--firefox /absolute/path/to/firefox` if it is not on `PATH`. See [Installed Puppeteer Firefox Probe](../references/browser-qa-techniques-reference.md#installed-puppeteer-firefox-probe) for binding and engine compatibility. No binding or browser downloads, Chromium fallback, tokens passed as browser credentials, or personal-profile attachment.
+
+```bash
+github-pr-screenshots preview --manifest /path/to/private/run/screenshots.json
+github-pr-screenshots publish --transport firefox --manifest /path/to/private/run/screenshots.json
+```
+
+`preview` does not access GitHub or launch Firefox. `publish` shows the target and ordered files, captions, and routes, then appends the authorized batch to the existing description. It never asks for a fragment, editor selector, pre-published placeholder, or drag-and-drop. If the default PR view has no classic body target, the command tries `?overview=false` on that same PR without changing a GitHub preference.
+
+### Sign-In, Reuse, and Revocation
+
+The managed headless Firefox profile is private and scoped to the repository named in the manifest. It is stored outside the checkout at `mssrt-pr-screenshots` under `$XDG_STATE_HOME` (default `~/.local/state`). If the installed browser is sandboxed, supply `--profile-root /absolute/path/to/private/browser-visible/state` outside the repository, such as a dedicated subdirectory of the user's Firefox Snap common directory. Use the same root for every action on that profile. The root must be owned by the current user with mode `0700`. This applies to login state, not [capture files](#screenshot-staging).
+
+On first use or when signed out, confirm separately before the command opens a visible owned window, switch to it yourself, and complete GitHub login/MFA before confirming continuation. Decline either prompt or cancel to stop; if the browser cannot prove sign-in in the reopened headless profile, publication stops. Routine runs check the account but do not ask for login while it remains valid. Application QA login is separate. The profile does not grant or reduce GitHub permissions; use an authorized account with only the needed access and publish private captures only to the approved target.
+
+Run `github-pr-screenshots revoke --manifest /path/to/private/run/screenshots.json` with the same profile root to confirm removal of only the managed login profile. This neither signs out a different browser nor revokes the GitHub account's other sessions; use GitHub's own session controls for server-side revocation. It leaves captures and recovery receipts separate. If the owned process might still be running, do not delete the profile or terminate other browsers.
+
+## Rules
+
+- Keep captures, cropped/redacted variants, and upload inputs in the owned run directories described in **Screenshot Staging**. Do not scatter images in the checkout, current working directory, Desktop, or loose `~/Downloads` files. Do not commit temporary screenshots by default.
+- Redact secrets, credentials, personal data, and tokens.
+- Do not save the PR/comment until the helper returns a generated `user-attachments/assets/...` URL and you have reviewed the body.
+- Keep QA logs and internal verification evidence out of GitHub content.
+- Keep personal usernames, absolute home paths, local browser profile/session paths, credentials/tokens, and workstation-specific locations out of every published GitHub record, including PR bodies and issue/review/QA comments, as well as screenshot contents, filenames, and metadata. Keep operational local paths in local notes only; legitimate repository-relative source/test paths and reviewer-facing app routes are useful and may remain.
+- Before uploading a new screenshot, inspect its contents and use a neutral filename and reviewer-facing caption. When correcting metadata on an existing GitHub record, preserve its generated attachment URLs, captions, surrounding text, and existing/user-uploaded images; change only the affected metadata.
+- If screenshot upload is blocked, replace the hidden editor placeholder with visible reviewer-facing text that uses a neutral filename and caption and states the exact blocker and what remains unverified; never put a local path in the public text.
+
