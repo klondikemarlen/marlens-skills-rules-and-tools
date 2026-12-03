@@ -1,12 +1,12 @@
 # Git Rebase Workflow
 
-Use when the user asks to fix up, amend, reword, squash, or reorder commits that are not `HEAD`, or to resolve a stacked child PR's conflicts against its parent.
+Use when synchronizing a topic with its actual base, or when the user asks to fix up, amend, reword, squash, or reorder commits that are not `HEAD`.
 
 ## Intent
 
 **WHY this workflow exists:** `git commit --amend` is fine for `HEAD`; rewriting the second-last commit or anything further back is where agents get brittle. The safe path is an explicit helper mode or fixup/autosquash flow.
 
-**WHAT this workflow produces:** The requested older-commit change or a child-only replay onto the current stack parent, with verified history and authorized remote updates, or a clear blocker when the rewrite is unsafe.
+**WHAT this workflow produces:** The requested older-commit change or a topic-only replay onto the current base, with verified history and authorized remote updates, or a clear blocker when the rewrite is unsafe.
 
 **Decision Rules:**
 
@@ -18,6 +18,13 @@ Use when the user asks to fix up, amend, reword, squash, or reorder commits that
 - For an authorized published rewrite, use an exact expected-remote-SHA lease; never plain force or an implicit remote-tracking-ref lease.
 
 For an authorized dependency-conflict resolution, reconcile the intended manifest changes first, then regenerate the lockfile through the project's documented package-manager workflow rather than hand-merging generated resolution data. Preserve unrelated dependency intent, use the required package-manager version, and inspect resulting resolution changes before accepting them. Regeneration is not permission to discard a dependency, upgrade everything, or rewrite a published branch without its separate authorization.
+
+## Synchronize a Topic With Its Actual Base
+
+- Synchronize only when needed for the accepted work and authorized. If the topic already contains the required base or no update is needed, leave it alone. Prefer rebase to merging trunk into an ordinary topic, unless the project intentionally preserves merge history.
+- Use the clean, verified topic worktree. Leave a dirty primary checkout untouched; do not pull, autostash, or reconcile its unrelated changes. Resolve the actual base from the live PR or documented target for an unpublished topic; fetch the exact base from its verified remote. For a stacked child, use the freshly fetched immediate parent and the [child-only replay procedure](#stacked-pull-request-conflicts), not trunk.
+- Inspect the topic-only range and save the original tip before replay. Stop if the boundary is unclear or the replay would discard or flatten meaningful history you cannot account for. After replay, verify base ancestry, compare the old and new topic-only ranges and final diff, and check affected behavior.
+- A need to synchronize does not authorize rewriting an exact published or shared branch. Check that any observed remote work is included locally. Without rewrite authorization, leave published history intact; do not silently switch to a merge. For an authorized published rewrite, retain PR draft/fixup gates, project [each affected PR's ancestry before publishing](../pr-stack/workflow.md#retarget-before-publishing-conflicting-ancestry), use the exact expected-remote-SHA lease, and read back the resulting refs and PR states. A lease alone does not keep dependent PRs open.
 
 ## Stacked Pull Request Conflicts
 
