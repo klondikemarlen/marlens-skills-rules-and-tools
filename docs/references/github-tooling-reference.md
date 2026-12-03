@@ -170,6 +170,14 @@ Assume the intended head is unchanged unless noted; all comment-based completion
 
 Keep GitHub Actions matrix jobs fail-fast, using the default behavior. Do not set `fail-fast: false` as a routine diagnostic convenience: continuing sibling jobs after one matrix job fails consumes additional runner credits. Change this only when a specific, accepted requirement calls for the remaining matrix jobs to complete; do not treat that exception as a blanket policy change.
 
+## Routine Maintenance on Upstream Pull Requests
+
+When an existing upstream PR needs routine maintenance, such as a rebase to resolve conflicts, keep the work on that PR. Identify the owner, current target branch, and remote head. If public communication on that PR is authorized, ask its owner for the specific change there instead of opening a competing fork PR or editing the owner's branch. For private-only review or without authorization to post, report the suggested action privately and make no remote write. A replacement PR is a separate scope and authorization decision.
+
+An owner's reply saying the work is done is not proof of a change. Re-read the original PR's live state, target/base and head SHA. Resume review of the maintenance result only after the remote head has changed as intended, and assess the new revision against the current base rather than carrying forward the old verdict.
+
+**Example:** An open upstream PR conflicts with its current target. With posting authorized, ask the author on that PR to rebase onto the target and resolve the conflict. If they reply “Rebased” but the host still shows the old head, keep the maintenance result unconfirmed. If the head changes and the conflict is resolved, continue review on that revision. For the same conflict in private-only review, make no public request or duplicate PR.
+
 ## Upstream Issue Participation
 
 Read the main issue and current discussion before commenting. Keep upstream issue comments brief and human: add only new evidence or useful context, such as a distinct reproduction or an observed constraint, rather than restating the report. Link supporting detail when needed instead of repeating a long report.

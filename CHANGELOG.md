@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1941) - 2026-12-03
+
+### Changed
+
+- Request routine upstream maintenance on the existing pull request when public communication is authorized, then verify its actual head before resuming review.
+
 ## [5.28.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1943) - 2026-12-03
 
 ### Changed
