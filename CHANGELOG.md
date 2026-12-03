@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1964) - 2026-12-03
+
+### Changed
+
+- Use plain words for unambiguous command modes and offer completion only where the command accepts them.
+
 ## [5.31.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1967) - 2026-12-03
 
 ### Changed
