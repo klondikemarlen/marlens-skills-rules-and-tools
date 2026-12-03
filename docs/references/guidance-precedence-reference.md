@@ -102,6 +102,12 @@ Show elapsed time with explicit units: write “Restart took 9m 53s” rather th
 
 In human-facing reports, tables, and command output, prefer milliseconds over decimal seconds for subsecond response times. Keep whole-second values in seconds when they read naturally, and preserve the measurement’s precision: show “about 300 ms” rather than “about 0.3 s” alongside “1 s.”
 
+#### Wait Captions and Completion Counts
+
+Name the actual outstanding job or reviewer and include a useful target when available. Show completed/total only when the underlying operation reports comparable work units, with both counts observed for the current target. For example, “Waiting for checks · 3/5 complete” means three of five checks finished, not that they passed. Polling the same state, waiting longer, or fetching another results page does not complete a check.
+
+If the total or completed count is unknown or not meaningful, use a specific count-free caption, such as “Waiting for external review · PR #123”. Do not label an external reviewer as Verifier, or imply that a prepared but unclaimed Verifier request is active review. Report completion, failure, or a blocker when observed rather than leaving a stale waiting caption.
+
 For the presentation and retention of small OMP plugin status results, see [Persistent Plugin Status Reports](omp-plugin-install-reference.md#persistent-plugin-status-reports).
 
 ### Actionable Operational Handoffs
