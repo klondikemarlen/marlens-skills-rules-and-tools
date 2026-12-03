@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1963) - 2026-12-03
+
+### Changed
+
+- Default public OMP plugin commands to shell and in-OMP entry points with equivalent outcomes and the same consent boundary.
+
 ## [5.31.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1964) - 2026-12-03
 
 ### Changed
