@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1973) - 2026-12-03
+
+### Changed
+
+- Name Vue event handlers for actions delegated through optional component refs, preserving behavior while the child is absent or replaced.
+
 ## [5.31.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1972) - 2026-12-03
 
 ### Changed
