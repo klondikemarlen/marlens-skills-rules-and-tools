@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1943) - 2026-12-03
+
+### Changed
+
+- Accept a clear affirmative answer to a specific merge question without treating a vague acknowledgment as authority or bypassing review gates.
+
 ## [5.28.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1942) - 2026-12-03
 
 ### Changed
