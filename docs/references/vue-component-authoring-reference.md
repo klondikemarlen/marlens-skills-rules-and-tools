@@ -1407,6 +1407,47 @@ Respect Vue's [exposure lifecycle](https://vuejs.org/guide/essentials/template-r
 
 Prefer a plain exposed verb when the component ref already identifies its subject. Use `filesList.value?.refresh()`, not `filesList.value?.refreshFiles()`; the child can expose its existing `refreshFiles` implementation as `refresh`. Keep a qualifier that tells the caller which narrower effect to expect: `form.value?.resetValidation()` clears validation state, not the form's values, so `reset()` would misdescribe that operation. Preserve established public method names and stronger project-local API conventions outside the requested change.
 
+#### Name Events That Delegate to an Optional Component Ref
+
+When a template event delegates through an optional component ref, bind a script handler named for the user's action. Keep the ref lookup and availability check in that handler so the template shows what the action does. A direct binding to an existing purpose-named handler is sufficient; do not insert another wrapper just to rename it.
+
+For an input that already exposes `focus()`, replace a binding such as `@click="searchInput?.focus()"` with:
+
+```vue
+<template>
+  <section>
+    <button
+      type="button"
+      @click="focusAttachmentSearch"
+    >
+      Focus Attachment Search
+    </button>
+    <AttachmentSearchInput
+      v-if="props.isSearchAvailable"
+      ref="searchInput"
+    />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { useTemplateRef } from "vue"
+
+import AttachmentSearchInput from "./AttachmentSearchInput.vue"
+
+const props = defineProps<{
+  isSearchAvailable: boolean
+}>()
+
+const searchInput = useTemplateRef("searchInput")
+
+function focusAttachmentSearch() {
+  return searchInput.value?.focus()
+}
+</script>
+```
+
+The action still does nothing when the input is not mounted and calls the same public method otherwise. Preserve any existing arguments, receiver, modifiers, and async behavior when naming an event. This is not a ban on template refs, independently owned child actions, or simple inline expressions that already communicate their purpose, such as `@click="isOpen = false"`.
+
 ### Accepted Form Guards
 
 In loading-controlled create/edit form handlers under this convention, use `if (isNil(form.value)) return` for the template-ref availability guard and remove redundant `isCreating`/`isSaving` early returns. Reuse the project's supported `isNil` import and narrowing for both `null` and `undefined`; do not substitute a null-only or truthiness check. Apply an accepted correction to the relevant sibling create/edit handlers in the PR, including their guards and imports, rather than fixing only the reported line.
