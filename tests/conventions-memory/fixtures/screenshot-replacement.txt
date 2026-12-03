@@ -56,3 +56,6 @@ Run `github-pr-screenshots revoke --manifest /path/to/private/run/screenshots.js
 - Before uploading a new screenshot, inspect its contents and use a neutral filename and reviewer-facing caption. When correcting metadata on an existing GitHub record, preserve its generated attachment URLs, captions, surrounding text, and existing/user-uploaded images; change only the affected metadata.
 - If screenshot upload is blocked, replace the hidden editor placeholder with visible reviewer-facing text that uses a neutral filename and caption and states the exact blocker and what remains unverified; never put a local path in the public text.
 
+## PR Body Pattern
+
+Use this shape for each screenshot:

@@ -513,14 +513,23 @@ export function registerMemorySync(pi: ExtensionAPI): void {
           throw new Error("The installed guidance changed; restart OMP before reconciling.")
         }
 
-        const target = await canonicalTarget(settings)
+        const selectedTarget = syncTarget(settings)
+        if (
+          selectedTarget.database !== synced.targetAtEntry.database ||
+          selectedTarget.bank !== synced.targetAtEntry.bank
+        ) {
+          throw new Error("The shared bank selection changed; restart OMP before reconciling.")
+        }
+
         const configuredDatabase = setting("mnemopi.dbPath").get(settings) as string | undefined
         const rawPath = configuredDatabase?.trim().replace(/^~(?=$|[/\\])/u, homedir())
-        const resolvedLivePath = rawPath && isAbsolute(rawPath) ? await realpath(rawPath) : undefined
+        if (rawPath && !isAbsolute(rawPath)) {
+          throw new Error("Set mnemopi.dbPath to an absolute path and restart OMP before reconciling.")
+        }
+
+        const database = await realpath(rawPath || selectedTarget.database)
+        const target = { database, bank: selectedTarget.bank }
         if (
-          synced.targetAtEntry.database !== syncTarget(settings).database ||
-          synced.targetAtEntry.bank !== target.bank ||
-          (rawPath && resolvedLivePath !== target.database) ||
           target.database !== synced.completion.target.database ||
           target.bank !== synced.completion.target.bank ||
           (await recallReadiness(ctx, settings, target)).state !== "ready"
