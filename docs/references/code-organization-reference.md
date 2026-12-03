@@ -3378,6 +3378,8 @@ private publishAtomically(retainedMatches: Match[], progress: Progress) {
 }
 ```
 
+Name a step that only returns a derived value for what it computes: `rankRetainedMatches` returns a ranked selection without changing the input or publishing results. Use `extract` for a simple extraction or a more precise domain verb such as `rank` here. Reserve `capture` for taking an actual snapshot or recording observations for later use. `publishAtomically` names the step that does write; the distinction does not require another method or a fixed method count.
+
 Precharged work remains outside both lock and publication transaction; the awaited lock callback retains its lease through consumer reads, matching, progress and publication. Preserve cancellation checkpoints, comparator behavior, error propagation/translation, evaluation order, lazy work, concurrency, and returned promise/result. Do not move precharging into a transaction, release the lease before consumers finish, or add error wrapping merely to extract methods. Use actual local types/APIs and retain existing error translation where present.
 
 Counterexample: `perform() { return this.sessions.expire(this.session.id) }` already expresses one effect. Leave it intact; an `expireSession()` forwarding wrapper adds navigation without meaning. Review whether readers can explain the workflow without mentally executing its mechanics, not method length.
