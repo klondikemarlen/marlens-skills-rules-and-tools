@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.28.36](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1934) - 2026-12-03
+
+### Changed
+
+- Treat reusable maintainer engineering preferences as candidates for shared defaults while keeping project-specific decisions scoped.
+
 ## [5.28.35](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1933) - 2026-12-03
 
 ### Changed
