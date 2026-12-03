@@ -144,7 +144,7 @@ Preserve transition, race, and rollback setup and scenario identities when reorg
 
 ### Errors Delivered Through Framework Handlers
 
-When the framework consumes an action's failure and delivers it through a registered handler, exercise the real action through the framework and capture the delivered errors. Wait for the action's relevant work, then assert the independently expected message or pattern. Do not manufacture a rejected promise from the captured error, assert only a broad error class, or pin incidental callback arguments such as a component instance or diagnostic label.
+When the framework consumes an action's failure and delivers it through a registered handler, exercise the real action through the framework and capture the delivered errors. Wait for the action's relevant work, then assert the independently expected message or pattern. For a framework-delivered error, use the exercised action or an independent governing contract to establish which error is expected. The test’s own expected literal is not evidence of that contract. If neither source is supplied, identify the missing action or contract rather than passing or failing the test on a guess. Do not manufacture a rejected promise from the captured error, assert only a broad error class, or pin incidental callback arguments such as a component instance or diagnostic label.
 
 For example, this Vue Test Utils and Vitest excerpt assumes `SaveButton` calls a provided `saveBooking` function. Its action turns an upstream failure into the application's save error; Vue delivers that error to `config.errorHandler`:
 
