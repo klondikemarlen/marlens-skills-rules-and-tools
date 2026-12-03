@@ -123,6 +123,76 @@ These excerpts assume existing records, headers, and formatter. Preserve all oth
 
 Editable drafts, input normalization, dirty comparisons, and reusable or complex derivations are not presentation-only copies. For example, retain a normalized editable draft used by both inputs and saved-value comparison; do not replace it with per-keystroke decimal formatting or alter accepted editing behavior. Keep justified computed derivations and cached object bindings with their existing owners, including [Loaded-Resource Projections](#loaded-resource-projections); this preference is not a ban on computed values.
 
+## Branch-Specific Display Copy
+
+Prefer explicit template branches when short, distinct messages are only used by that template. Put the fixed wording next to its markup and interpolate only the dynamic values. A little repeated markup can make each alternative easier to read than one block driven by a computed label.
+
+In this workflow-step summary, the template shows the performer when available on a finished step, a progress summary for a current multi-user step, and the assignees otherwise. The computed label hides which wording goes with each progress variant:
+
+```vue
+<template>
+  <div>
+    <slot v-if="props.isFinished && props.performerId != null" name="performer" />
+    <template v-else-if="hasPlayerChecklist">
+      <span>{{ completionRequirement }}</span>
+      <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
+    </template>
+    <slot v-else name="assignees" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue"
+
+const props = defineProps<{
+  isFinished: boolean
+  isCurrentStep: boolean
+  requireAllPlayers: boolean
+  assigneeCount: number
+  completedPlayerCount: number
+  performerId?: number | null
+  minimumCompletionCount?: number | null
+}>()
+
+const requiredCompletionCount = computed(() => {
+  if (props.requireAllPlayers) return props.assigneeCount
+
+  return props.minimumCompletionCount ?? 1
+})
+
+const hasPlayerChecklist = computed(
+  () => props.isCurrentStep && (props.requireAllPlayers || requiredCompletionCount.value > 1)
+)
+
+const completionRequirement = computed(() => {
+  if (props.requireAllPlayers) return "All assignees must complete"
+
+  return `Any ${requiredCompletionCount.value} must complete`
+})
+</script>
+```
+
+Use the template below and remove only `completionRequirement` from setup. Keep the performer branch first, the checklist condition on both progress branches, and the assignee fallback:
+
+```vue
+<template>
+  <div>
+    <slot v-if="props.isFinished && props.performerId != null" name="performer" />
+    <template v-else-if="hasPlayerChecklist && props.requireAllPlayers">
+      <span>All assignees must complete</span>
+      <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
+    </template>
+    <template v-else-if="hasPlayerChecklist">
+      <span>Any {{ requiredCompletionCount }} must complete</span>
+      <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
+    </template>
+    <slot v-else name="assignees" />
+  </div>
+</template>
+```
+
+Keep meaningful derived data such as `requiredCompletionCount` with its existing owner: here it drives both checklist eligibility and displayed progress. Call existing shared formatters where their formatted values are displayed, and keep localized messages (including interpolation and plural rules) in the project's translation system rather than splitting them into literal fragments. Retain shared markup when duplicating it would obscure the alternatives or remount stateful descendants that must stay mounted.
+
 ## Computed Result Type Boundaries
 
 When a computed result needs an explicit type contract, prefer `computed<QueryOptions>(() => ...)` using the existing domain query type rather than suffix checks on returned objects or nested fields. For example, replace a nested `order: [["name", "ASC"]] satisfies ModelOrder[]` check with the enclosing contract:
