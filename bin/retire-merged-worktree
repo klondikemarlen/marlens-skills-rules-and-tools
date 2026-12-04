@@ -5,8 +5,6 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } fr
 import { basename, dirname, isAbsolute, join, normalize } from "node:path"
 import process from "node:process"
 
-import { runPreview } from "../lib/privilege-preview/run-preview.js"
-
 const usage = `Usage: retire-merged-worktree <absolute-worktree-path>
 
 Run from the surviving primary checkout. Use only for a merged, disposable
@@ -137,7 +135,40 @@ function sameDirectory(first, second) {
   return second?.isDirectory() && first.dev === second.dev && first.ino === second.ino
 }
 
-async function retireMergedWorktree(target, signal) {
+function containsMatch(target, expression) {
+  const found = spawnSync("/usr/bin/find", ["-P", target, "-xdev", ...expression, "-printf", "1", "-quit"], { encoding: "utf8" })
+  if (found.error) throw found.error
+  if (found.status !== 0) throw new Error(found.stderr.trim() || "Cannot inspect worktree permissions.")
+  return found.stdout === "1"
+}
+
+function needsOwnershipRepair(target) {
+  return containsMatch(target, ["-type", "d", "(", "!", "-writable", "-o", "!", "-executable", ")"])
+}
+
+function repairOwnership(primary, target) {
+  if (readGit(target, ["status", "--porcelain", "--untracked-files=all"])) {
+    throw new Error("Refusing ownership repair on a worktree with local changes.")
+  }
+  if (containsMatch(target, ["!", "-type", "d", "-links", "+1"])) {
+    throw new Error("Refusing recursive ownership repair on hard-linked files.")
+  }
+
+  console.error(`Ownership repair needed: ownit ${JSON.stringify(target)}`)
+  if (!process.stdin.isTTY) throw new Error("Retry from a terminal; Git removal has not started.")
+  const repair = spawnSync("/bin/bash", ["-ic", [
+    'type ownit >/dev/null || exit 1',
+    'read -r -p "Run ownit on this worktree before removing it? [y/N] " answer || exit 1',
+    '[[ $answer == [yY] ]] || exit 1',
+    'ownit "$1"',
+  ].join("\n"), "retire-merged-worktree", target], { cwd: primary, stdio: ["inherit", 2, 2] })
+  if (repair.error) throw repair.error
+  if (repair.status !== 0 || needsOwnershipRepair(target)) {
+    throw new Error("Ownership repair did not complete; Git removal has not started.")
+  }
+}
+
+function retireMergedWorktree(target) {
   const primary = readGit(process.cwd(), ["rev-parse", "--show-toplevel"]).slice(0, -1)
   const worktreeRoot = join(dirname(primary), `${basename(primary)}-worktrees`)
   if (!isExactPath(primary) || dirname(target) !== worktreeRoot) {
@@ -168,6 +199,15 @@ async function retireMergedWorktree(target, signal) {
     }
 
     assertNoMounts(target)
+    if (needsOwnershipRepair(target)) {
+      if (directoryChain(target, true) !== targetChain) throw new Error("Worktree identity changed before repair.")
+      repairOwnership(primary, target)
+      assertNoMounts(target)
+      if (directoryChain(target, true) !== targetChain || matchingRegistration(primary, target)?.raw !== registration.raw ||
+          !sameDirectory(originalGitDir, statIfPresent(gitDir))) {
+        throw new Error("Worktree identity changed during ownership repair.")
+      }
+    }
     const removal = runGit(primary, [
       "-c",
       "status.showUntrackedFiles=all",
@@ -192,84 +232,7 @@ async function retireMergedWorktree(target, signal) {
       return removedResult("git", disposition())
     }
 
-    const permissionErrors = ["Permission denied", "Operation not permitted"].map(
-      (reason) => `error: failed to delete '${target}': ${reason}\n`
-    )
-    if (removal.signal || removal.stdout || !permissionErrors.includes(removal.stderr)) {
-      return {
-        result: "git-remove-failed",
-        ...disposition(),
-        exitCode: removal.status,
-        signal: removal.signal,
-      }
-    }
-
-    function recheckFallback() {
-      if (readGit(primary, commonDirArgs).slice(0, -1) !== commonDir) {
-        throw new Error("The surviving checkout's Git directory changed after ordinary removal.")
-      }
-
-      const current = matchingRegistration(primary, target)
-      const currentGitDir = statIfPresent(gitDir)
-      // Ordinary Git may remove the registration even after partial directory deletion.
-      if (current) {
-        assertUnlocked(current)
-        if (current.raw !== registration.raw || !sameDirectory(originalGitDir, currentGitDir)) {
-          throw new Error("The target registration changed after ordinary removal.")
-        }
-      } else if (currentGitDir) {
-        throw new Error("The old registration's metadata remains in an uncertain state.")
-      }
-
-      assertNoMounts(target)
-      if (directoryChain(target, true) !== targetChain) {
-        throw new Error("Target directory or ancestor identity changed after ordinary removal.")
-      }
-
-      return Boolean(current)
-    }
-
-    const hadRegistrationAfterGit = recheckFallback()
-    const preview = await runPreview(
-      {
-        execution: "administrator",
-        target: [
-          {
-            label: "Worktree",
-            value: target,
-          },
-        ],
-        reason:
-          "Continue requests administrator access to remove only this disposable directory. Ordinary Git removal reported a filesystem permission failure.",
-        context: {
-          agent: "Wrap-up worktree retirement",
-          task: "Remove the exact worktree already verified as merged and disposable by the caller.",
-          whatHappened:
-            "Ordinary Git removal was attempted without force and reported a permission failure. Git may already have removed some files or its registration.",
-          completionEffect:
-            "Delete the named directory and its remaining contents, not Git refs or registration metadata.",
-        },
-        command: {
-          executable: "/usr/bin/rm",
-          arguments: ["--recursive", "--one-file-system", "--preserve-root=all", "--", target],
-          cwd: "/",
-        },
-      },
-      {
-        signal,
-        beforeExecution() {
-          if (recheckFallback() !== hadRegistrationAfterGit) {
-            throw new Error("The target registration changed during the administrator preview.")
-          }
-        },
-      }
-    )
-
-    if (preview.result === "command-completed") {
-      return removedResult("administrator", disposition())
-    }
-
-    return { ...preview, ...disposition() }
+    return { result: "git-remove-failed", ...disposition(), exitCode: removal.status, signal: removal.signal }
   } finally {
     closeSync(targetFd)
   }
@@ -286,7 +249,7 @@ function removedResult(method, disposition) {
   return { result, method, ...disposition }
 }
 
-async function main(args) {
+function main(args) {
   if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
     console.log(usage)
     return
@@ -300,31 +263,13 @@ async function main(args) {
     throw new Error("Run as an ordinary user on Linux; Git must never run as administrator.")
   }
 
-  const controller = new AbortController()
-  const interrupt = () => controller.abort()
-  process.once("SIGINT", interrupt)
-  process.once("SIGTERM", interrupt)
-  try {
-    const outcome = await retireMergedWorktree(args[0], controller.signal)
-    console.log(JSON.stringify(outcome))
-    if (outcome.result === "removed") return
-
-    if (!outcome.targetPresent && outcome.registrationPresent) {
-      console.error(
-        "The directory is absent but Git retained its registration. Reconcile only this exact worktree as the ordinary user."
-      )
-    }
-
-    const exitCodes = { cancelled: 3, expired: 4, interrupted: 130 }
-    process.exitCode = exitCodes[outcome.result] ?? 1
-  } finally {
-    process.removeListener("SIGINT", interrupt)
-    process.removeListener("SIGTERM", interrupt)
-  }
+  const outcome = retireMergedWorktree(args[0])
+  console.log(JSON.stringify(outcome))
+  if (outcome.result !== "removed") process.exitCode = 1
 }
 
 try {
-  await main(process.argv.slice(2))
+  main(process.argv.slice(2))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

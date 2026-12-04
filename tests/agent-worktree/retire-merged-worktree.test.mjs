@@ -50,7 +50,16 @@ function createRepository(t) {
     return spawnSync(process.execPath, [command, target], options)
   }
 
-  return { primary, worktreeRoot, git, retire }
+  function retireInTerminal(target, answer) {
+    return spawnSync("/usr/bin/script", ["-qec", 'exec "$NODE" "$RETIRE" "$TARGET"', "/dev/null"], {
+      ...options,
+      env: { ...env, NODE: process.execPath, RETIRE: command, TARGET: target },
+      input: `${answer}\n`,
+      timeout: 5000,
+    })
+  }
+
+  return { primary, worktreeRoot, git, retire, retireInTerminal, sandbox }
 }
 
 test("removes only the named linked worktree and unregisters it through Git", { skip }, (t) => {
@@ -118,8 +127,8 @@ test("refuses to retire the primary checkout itself", { skip }, (t) => {
   assert.equal(readFileSync(path.join(primary, "README.md"), "utf8"), "Primary checkout\n")
 })
 
-test("a permission failure without a display retains the leftover and reports its disposition", { skip }, (t) => {
-  const { primary, worktreeRoot, git, retire } = createRepository(t)
+test("blocked ownership repair keeps the worktree registered for a later retry", { skip }, (t) => {
+  const { primary, worktreeRoot, git, retire, retireInTerminal, sandbox } = createRepository(t)
   const target = path.join(worktreeRoot, "merged-topic")
   const cache = path.join(target, "cache")
   const payload = path.join(cache, "build-output")
@@ -138,12 +147,21 @@ test("a permission failure without a display retains the leftover and reports it
 
     assert.ifError(result.error)
     assert.equal(result.status, 1, result.stderr)
-    const outcome = JSON.parse(result.stdout)
-    assert.equal(outcome.result, "error")
-    assert.equal(outcome.targetPresent, true)
-    const registrations = git("worktree", "list", "--porcelain", "-z").split("\0")
-    assert.equal(outcome.registrationPresent, registrations.includes(`worktree ${target}`))
+    assert.match(result.stderr, /retry from a terminal/i)
+    assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
     assert.equal(readFileSync(payload, "utf8"), "build output")
+    assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
+
+    writeFileSync(path.join(sandbox, ".bashrc"), 'ownit() { chmod u+w -- "$1/cache"; }\n')
+    const declined = retireInTerminal(target, "n")
+    assert.equal(declined.status, 1, declined.stdout)
+    assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
+    assert.equal(readFileSync(payload, "utf8"), "build output")
+
+    const accepted = retireInTerminal(target, "y")
+    assert.equal(accepted.status, 0, accepted.stdout)
+    assert.equal(existsSync(target), false)
+    assert.ok(!git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
     assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
   } finally {
     if (existsSync(cache)) chmodSync(cache, 0o700)
