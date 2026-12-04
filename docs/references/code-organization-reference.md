@@ -4161,6 +4161,35 @@ afterEach(() => {
 
 This setup-then-cleanup order aids reading; moving declarations does not change the runner's separate setup/test/teardown phases. Respect meaningful ordering among hooks in the same phase and the installed utility's behavior.
 
+Prefer paired setup and teardown hooks for a fake clock in the smallest suite that needs it. If only one scenario needs fake time, a nested group can own the clock without changing its siblings. Preserve which APIs are faked: this expiry check needs a controlled date, not simulated timeouts or intervals. Keep the chosen instant and fixture in the test that explains them.
+
+```ts
+describe("token expiry", () => {
+  describe("at the expiry boundary", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it("rejects a token at its exact expiry time", () => {
+      const expiresAt = new Date("2030-06-01T12:00:00Z")
+      vi.setSystemTime(expiresAt)
+
+      expect(isExpired({ expiresAt })).toBe(true)
+    })
+  })
+
+  it("accepts a token with no expiry", () => {
+    expect(isExpired({ expiresAt: null })).toBe(false)
+  })
+})
+```
+
+The no-expiry sibling runs with real time. This preference concerns test-environment setup; when a test acquires a resource and only then has its disposal handle, register cleanup there instead.
+
 Before retaining or relocating test cleanup, name the resource, isolation requirement, or observable invariant that requires it. An intentionally pending in-memory mock promise with no I/O or timer does not need to be settled merely to make the test body look complete, especially when existing scope teardown disposes it. Remove unnecessary settlement and its unused fixtures; do not move it to `finally` or a test hook. Keep assertions of pending state pending—do not resolve early, manufacture a snapshot, or weaken coverage.
 
 ```tsx

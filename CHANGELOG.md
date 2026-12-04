@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2011) - 2026-12-04
+
+### Changed
+
+- Test lifecycle guidance pairs fake-clock setup and restoration inside the smallest affected suite, leaving sibling tests on real time.
+
 ## [5.31.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2009) - 2026-12-04
 
 ### Changed
