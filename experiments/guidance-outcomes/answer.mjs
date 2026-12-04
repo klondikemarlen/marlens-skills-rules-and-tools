@@ -2,6 +2,9 @@ import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const authorConfig = fileURLToPath(new URL("./author-config.yml", import.meta.url))
 
 export const systemPrompt = "Answer the supplied task. Use relevant reference material when provided. Follow the requested output format."
 
@@ -24,14 +27,15 @@ export function extractAnswer(stdout, model) {
   return message.content.filter(block => block.type === "text").map(block => block.text).join("")
 }
 
-export function collectAnswer(model, prompt) {
+export function collectAnswer({ model, thinking }, prompt) {
   const cwd = mkdtempSync(join(tmpdir(), "guidance-outcome-"))
   const started = performance.now()
   try {
     const process = spawnSync("omp", [
       "--print", "--mode=json", "--no-session", "--no-tools", "--no-skills", "--no-rules",
       "--no-extensions", "--no-context-files", "--no-title", "--no-prewalk", "--offline",
-      "--model", model, "--thinking=low", "--max-time=120", "--system-prompt", systemPrompt, prompt,
+      "--config", authorConfig,
+      "--model", model, "--thinking", thinking, "--max-time=120", "--system-prompt", systemPrompt, prompt,
     ], { cwd, encoding: "utf8", timeout: 130_000, killSignal: "SIGKILL", maxBuffer: 8 * 1024 * 1024 })
     if (process.error) throw process.error
     if (process.status !== 0) throw new Error(`OMP exited ${process.status ?? process.signal}: ${process.stderr.trim().slice(-500)}`)
