@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- The APT adoption guidance shows a refresh and an exact-version install as one approval, with no install after a failed refresh.
+
 ## [5.31.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2005) - 2026-12-04
 
 ### Fixed
