@@ -67,7 +67,7 @@ Use [`review-and-merge`](skills/review-and-merge/SKILL.md) for an explicit opera
 - **Standard:** `/skill:review-and-merge <PR URL>` never implies administrative override.
 - **With Override:** `/skill:review-and-merge <PR URL> with override` follows the same workflow. It can bypass only an authorized administrative restriction for that PR, and only if needed; it does not waive review or verification.
 
-If corrections are required, the agent fixes, verifies, and pushes them, then leaves the PR open for manual re-review without asking to merge it. A rebase, a clean rerun, or `with override` does not clear that hold. Explicitly say “fix findings and merge after fixes” to authorize merging the corrected PR. See the [decision examples](examples/outcome-skills.md#review-and-merge).
+If corrections are required, the agent fixes, verifies, and pushes them, then leaves the PR open for manual re-review without asking to merge it. After reviewing the corrected head, run review and merge again for that PR. That command authorizes the merge attempt; no special phrase is required. Viewed files, passing checks, or the original override request alone are not merge instructions. See the [decision examples](examples/outcome-skills.md#review-and-merge).
 
 In OMP, type `/skill:` to browse the full catalog. Specialist entrypoints include [`feature`](skills/feature/SKILL.md), [`code-review`](skills/code-review/SKILL.md), [`test-guide`](skills/test-guide/SKILL.md), and [`jira-report`](skills/jira-report/SKILL.md). Agents can also discover the relevant skill from its task description.
 
