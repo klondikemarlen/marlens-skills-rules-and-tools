@@ -12,6 +12,8 @@ The window leads with the affected resource, meaningful progress, why the operat
 
 For an administrator preview, show the ordinary command the user is authorizing. For example, if installing a reviewed local package is the approved change, preview `apt install ./reviewed-package.deb` rather than a root shell script that also discovers packages, verifies their provenance, and prints a final inventory. Check provenance before requesting elevation and read back the installed version afterward as the current user when possible. If another step genuinely needs elevation, identify that operation explicitly; do not hide it in diagnostic shell logic.
 
+For one authorized upgrade from an already-configured APT repository, a single administrator preview may show `apt update && apt install PACKAGE=VERSION`: both operations use the same identity, and installation depends on a successful refresh. Use the [bounded request below](#refresh-and-install-an-exact-apt-version), not a general-purpose script.
+
 | Execution                          | Operation After Continue                                                         | Credential UI                                                                          |
 | ---------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `administrator` (existing default) | Pass the exact command to `pkexec` as root.                                      | The system's polkit agent, when policy requires authentication.                        |
@@ -77,6 +79,42 @@ Supply one UTF-8 JSON object on stdin, then close stdin. Keep actual private tas
 ```
 
 Save the request privately and invoke `privilege-preview < request.json` from an OMP shell tool, or use the explicit installed path shown above in an external terminal. The example's progress statement must match your actual checks; it does not itself authorize execution. Review the displayed context and exact operation before choosing Continue. Never send a password to this command or through chat.
+
+### Refresh and Install an Exact APT Version
+
+Use this form only when the authorized change is to refresh the configured APT repositories and install one verified binary package at its full version. Follow the [workstation upgrade preflight](../workflows/feature-workflow.md#adopting-a-signed-ubuntu-release-on-a-workstation) outside elevation. If you cannot establish the expected origin and acceptable package changes before approval, do not use the combined form. Do not add or remove sources, change trust settings, or substitute a downloaded `.deb` for this upgrade.
+
+A refresh can change dependency candidates as well as indexes. If that can invalidate the reviewed transaction, use separate refresh and install approvals with a new preflight between them. This form also requires a host that supports the preview’s polkit handoff. If the tracked shell prevents elevation ([#1984](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/issues/1984)), report that restriction; do not bypass tracking or retry with a different executor.
+
+Put the readable operation with the real package and version in `reason` so it is visible before **Continue**. **Details** still shows the actual executable and quoted arguments, including both APT options. The helper passes those arguments directly to the selected executable; in this request `/bin/sh` interprets the fixed program. Submit the request through the same private stdin invocation shown above. This example uses illustrative package and release information; it does not authorize execution:
+
+```json
+{
+  "execution": "administrator",
+  "target": [{ "label": "Package", "value": "example-package 1:2.3-1" }],
+  "reason": "Continue runs apt update && apt install example-package=1:2.3-1 as administrator. The install is skipped if the refresh fails. APT's usual install confirmation is answered by this approval.",
+  "context": {
+    "agent": "Release assistant",
+    "task": "Upgrade example-package from its configured APT repository",
+    "whatHappened": "This release adds CSV export. Its exact version, signed origin, and proposed package changes have been checked.",
+    "completionEffect": "Refresh the configured APT indexes and, only if that succeeds, install example-package at 1:2.3-1."
+  },
+  "command": {
+    "executable": "/bin/sh",
+    "arguments": [
+      "-c",
+      "apt -o APT::Update::Error-Mode=any update && apt install --yes -- \"$1\"",
+      "apt-upgrade",
+      "example-package=1:2.3-1"
+    ],
+    "cwd": "/"
+  }
+}
+```
+
+Keep the shell program fixed. Pass the verified binary package name and full version as a single `PACKAGE=VERSION` argument, separate from the program (`apt-upgrade` is the shell's `$0`, and the operand is `$1`). Do not interpolate input into the shell program or add options, package patterns, or other operands. The refresh option makes APT return failure even on transient update errors; plain `apt update` can otherwise warn and continue with old indexes. The executor does not forward stdin, so `--yes` covers only APT's usual install confirmation for the reviewed transaction. It does not replace polkit, permit normally refused changes, or make interactive package configuration safe to run here. Do not use this form if a separate credential or interactive step is needed.
+
+Keep diagnostics and independently authorized tasks out of this request, including separate credential steps. On cancellation or expiry, neither APT operation starts; do not retry or switch to a different prompt. On failure, report the failing stage if the observed output identifies it, the actionable error, and what is known about installation; do not dump logs or guess whether authorization or execution failed. If interrupted, check the actual system state before any further action. After reported completion, read back the package status and version without elevation, for example with `dpkg-query -W -f='${Status}\t${Version}\n' example-package`, and confirm the package is installed at the exact requested version. A zero exit alone is not proof of the requested upgrade.
 
 ### Application and Key Unlocks Without Elevation
 
