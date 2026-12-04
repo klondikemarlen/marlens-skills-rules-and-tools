@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1996) - 2026-12-04
+
 ### Changed
 
 - Factories no longer infer companion rule fields or mask invalid combinations when the model owns defaults and validation.
