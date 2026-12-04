@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1999) - 2026-12-04
+
 ### Changed
 
 - Trace one affected path and one sibling before passing variant-specific policy through a shared interface.
