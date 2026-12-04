@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2013) - 2026-12-04
+
 ### Changed
 
 - Readable-code guidance distinguishes an application integration from its underlying SDK client when naming a service dependency.
