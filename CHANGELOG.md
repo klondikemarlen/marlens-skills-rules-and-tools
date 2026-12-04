@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1996) - 2026-12-04
+
+### Changed
+
+- Factory guidance now shows when to inherit model defaults and how to test invalid combinations without repairing them in setup.
+
 ## [5.31.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1991) - 2026-12-03
 
 ### Fixed

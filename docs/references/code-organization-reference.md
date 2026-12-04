@@ -2110,6 +2110,16 @@ Then run the consumer in the project's existing DOM test environment and separat
 
 Prefer realistic randomized defaults for ordinary factory attributes over repeatedly returning one example. Reuse the project's existing generator and domain catalogues; generate related fields together rather than independently. Keep scenario-defining values explicit, and retain intentional constants and nulls. Deterministic cycling is not a substitute for this preference.
 
+When the model supplies a valid ordinary configuration, omit those attributes from the factory. For example, suppose a rule defaults to single approval with no quorum, and its validator requires at least two approvals for quorum mode. The same factory should support all three cases:
+
+```ts
+await ruleFactory.create() // Uses the model's single-approval defaults.
+await ruleFactory.create({ mode: "quorum", minimumApprovals: 3 })
+await expect(ruleFactory.create({ mode: "quorum", minimumApprovals: 1 })).rejects.toThrow(ValidationError)
+```
+
+Do not switch modes because a count was supplied or fill in a count because a mode was supplied. The test chooses the scenario; the model decides whether it is valid. A named opt-in trait can provide a complete nondefault combination. Generating missing sample data or deriving a child’s foreign key from its actual parent serves a different purpose.
+
 Declare fixed factory seed catalogues at module scope with CONSTANT_CASE names, such as `CITIES`. Select or derive each build's values inside the callback. Keep generated values, parameter-dependent choices, scenario overrides, and mutable fixture state local to their owning build or test; do not mutate the shared catalogue. Copy selected nested data when a build needs independent mutation.
 
 For a project already using Fishery and Faker, with `Airport` and `Other` location types and a description required only for `Other`, a factory can choose a valid city/location pair:
