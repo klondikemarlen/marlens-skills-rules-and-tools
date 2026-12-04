@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- The retry example separates the recovery mode from its private polling deadline instead of encoding modes as timestamps.
+
 ## [5.31.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1996) - 2026-12-04
 
 ### Changed
