@@ -717,6 +717,15 @@ The example uses Ruby's standard thread result; reuse the project's actual paral
 
 A [lazy memoized reader](#lazy-memoized-readers) exposes the value it names; it is not an unrelated command storing a result for a later step. Do not hide side-effectful authorization acquisition behind a reader. Preserve legitimate object-owned lifecycle state and caches; apply this distinction within requested authoring and review, not a repository-wide instance-variable rewrite.
 
+When a caller prints several required values from a small, known hash, bind the keys once before formatting. For example, `WriteExport.call` returns `{ report_path: report_path, manifest_path: manifest_path }`. On Ruby versions that support hash pattern assignment:
+
+```ruby
+WriteExport.call => { report_path:, manifest_path: }
+puts "Report: #{report_path}"
+puts "Manifest: #{manifest_path}"
+```
+The pattern requires both keys and binds their values to same-name locals; a missing key fails before either line prints. Keep ordinary lookups for optional or dynamic keys and keep the hash when the next caller needs the whole result.
+
 ### Lazy Memoized Readers
 
 Compute the named value on first access, store it on the object that owns it, and reuse it on later reads. This pays off when setup is nontrivial, some instances never need the value, and the inputs and result stay valid for the owner's lifetime. Prefer plain calculation for cheap work or when each read must be fresh. The pattern is lazy reuse, not a particular operator.
