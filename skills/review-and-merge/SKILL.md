@@ -14,6 +14,6 @@ Use this only for an explicit operator request. For an authorized Feature or Evo
 - Neither mode requests GitHub Codex review by itself. Apply the [Codex review policy](../../docs/references/github-tooling-reference.md#decide-whether-codex-applies) separately from the normal review and merge gates.
 
 - If no corrections were required, merge only when review and all applicable checks pass for the same head. Pending, failed, stale, or unavailable verification is not a pass.
-- If review or verification requires a correction, fix, verify, and push it, then leave the PR open for the maintainer's manual re-review without asking to merge now. A rebase, clean rerun, or repeat invocation does not lift this hold; only explicit merge-after-fixes authority for that PR can authorize the corrected path.
+- If corrections are required, fix, verify, and push them, then leave the PR open for manual re-review without soliciting approval. After that review, a new merge invocation for the same unchanged corrected head authorizes the pinned merge if all gates pass. Viewed files or a clean rerun alone do not.
 
 The override mode does not lift the post-fix hold or waive review or verification. See the [decision examples](../../examples/outcome-skills.md#review-and-merge).
