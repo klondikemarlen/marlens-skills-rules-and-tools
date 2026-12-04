@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2009) - 2026-12-04
+
 ### Changed
 
 - The Ruby action example binds required result keys together and prints each named value directly.
