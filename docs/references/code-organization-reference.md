@@ -2240,43 +2240,31 @@ function renderLoadState(state: LoadState<string[]>): string {
 
 The `status` tag narrows each branch to the fields valid for that state, so no value can simultaneously be loading and failed or claim success without data. Use an exhaustive check when it improves safety as the union grows. This is a small type-modeling technique, not a framework or class requirement, and it does not replace runtime validation of untrusted input. See the [TypeScript narrowing handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions).
 
-Prefer the direct scalar when it already distinguishes every state. Name any reserved values and keep them outside the valid data range. For example, a retry can be inactive, require manual recovery, or be active with a start time. A nullable object with one nullable field makes the reader decode two levels of absence:
+A private polling deadline is not a recovery mode. When one owner decides whether recovery is needed and schedules automatic retries, keep a named mode and a separate optional deadline. Read the mode to choose a recovery action; read the deadline only to decide how long polling can continue.
 
 ```ts
-let retry: { startedAt: number | null } | null = null
+type RetryMode = "none" | "manual" | "automatic"
 
-retry = { startedAt: null } // Manual recovery required.
-retry = { startedAt: Date.now() } // Automatic retry started.
+let retryMode: RetryMode = "none"
+let pollingDeadline: number | null = null
 
-if (retry !== null && retry.startedAt === null) {
-  showManualRecoveryAction()
-} else if (retry !== null && retry.startedAt !== null) {
-  showRetryElapsedSince(retry.startedAt)
+function startAutomaticRetry(now: number, windowMs: number) {
+  retryMode = "automatic"
+  pollingDeadline ??= now + windowMs
 }
 
-retry = null // Reset to normal.
-```
-
-When the retry clock is guaranteed to return nonnegative Unix milliseconds, keep the start time directly:
-
-```ts
-const NO_RETRY = -1
-const MANUAL_RECOVERY_REQUIRED = -2
-let retryStartedAt: number = NO_RETRY
-
-retryStartedAt = MANUAL_RECOVERY_REQUIRED
-retryStartedAt = Date.now()
-
-if (retryStartedAt === MANUAL_RECOVERY_REQUIRED) {
-  showManualRecoveryAction()
-} else if (retryStartedAt !== NO_RETRY) {
-  showRetryElapsedSince(retryStartedAt)
+function requireManualRecovery() {
+  retryMode = "manual"
+  pollingDeadline = null
 }
 
-retryStartedAt = NO_RETRY
+function finishRecovery() {
+  retryMode = "none"
+  pollingDeadline = null
+}
 ```
 
-These assignments illustrate separate transitions. The negative constants cannot collide with the clock's nonnegative timestamps, including `0`. Don't reserve a value that valid input can contain. If absence is the only other state, `number | null` directly expresses “no start time.” If manual recovery also had to carry a reason, keep a tagged state such as `{ status: "manual"; reason: RecoveryReason }` so consumers can rely on that payload. The [retry refresh example](#explanatory-comments) shows a separate concern: a timestamp represents retry state, not the identity of a view across an `await`.
+Repeated automatic retries share the original window. Manual recovery and success both clear the deadline, but only manual recovery still needs attention. Keep these writes together at the owner. If other consumers need a guarantee that a particular mode carries required data, expose a tagged union instead; for example, a manual-recovery variant can require a reason. The [retry refresh example](#explanatory-comments) shows why a clock value is not the identity of a view across an `await`.
 
 When a read-only view only branches on status and optionally displays explanatory text, prefer a scalar status and a read-only message derived by the status owner. There is no second writable value for callers to reconcile. For example, an archive index composable can expose `status` and a computed `failureMessage` together:
 
