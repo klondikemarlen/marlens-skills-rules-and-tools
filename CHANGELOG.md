@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2015) - 2026-12-04
+
 ### Added
 
 - Maintainers can compare model answers with no guidance, one item, and retrieval across the guidance collection using the [paired outcome experiment](experiments/guidance-outcomes/README.md).
