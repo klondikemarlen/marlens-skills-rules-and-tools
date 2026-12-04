@@ -1,11 +1,12 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "5.31.23",
+  "version": "5.32.0",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
     "lint": "eslint . --no-fix --max-warnings 0",
     "lint:python": ".venv/bin/ruff check --no-fix lib/privilege-preview",
+    "test:outcomes": "node --test experiments/guidance-outcomes/*.test.mjs",
     "test:memory": "node --test tests/conventions-memory/*.test.mjs && bun test tests/conventions-memory/*.test.js",
     "test:reminders": "node --experimental-strip-types --test tests/reminders/*.test.mjs",
     "test:reviewed-files": "node --check bin/github-reviewed-files && node --test tests/github-reviewed-files/*.test.mjs",

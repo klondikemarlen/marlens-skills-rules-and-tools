@@ -43,6 +43,8 @@ jobs:
         run: npm run lint:python
       - name: Run package checks
         run: npm test
+      - name: Verify guidance outcome measurements without model calls
+        run: npm run test:outcomes
       - name: Verify native convention imports
         run: npm run test:memory
       - name: Verify persistent reminder boundaries
