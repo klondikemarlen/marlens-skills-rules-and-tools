@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2000) - 2026-12-04
+
+### Changed
+
+- The service placement guidance contrasts a parent-scoped line-item audit with an independent line-item operation.
+
 ## [5.31.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/1999) - 2026-12-04
 
 ### Changed
