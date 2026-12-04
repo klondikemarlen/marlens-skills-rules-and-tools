@@ -45,3 +45,25 @@ test("scores only final answer text from a single author on the pinned route", (
   assert.throws(() => extractAnswer([message(), message()].join("\n"), model), /one completed/)
   assert.throws(() => extractAnswer(message({ role: "toolResult" }), model), /non-author/)
 })
+
+test("route effects give each case equal weight and bound missing answers without treating repeats as new tasks", () => {
+  const primary = { role: "primary", model: "openai/a", thinking: "auto" }
+  const scout = { role: "scout", model: "openai/b", thinking: "medium" }
+  const block = (caseId, route, kind = "capability") => ({ caseId, target: caseId, role: route.role, kind, order })
+  const plan = { itemCount: 4, routes: { primary, scout }, blocks: [
+    block("a", primary), block("a", primary), block("b", primary), block("c", scout), block("d", primary, "regression"),
+  ] }
+  const rows = [0, 1, 2].flatMap(i => [
+    { block: i, arm: "item", pass: i < 2 }, { block: i, arm: "none", pass: i === 2 },
+  ])
+  rows.push({ block: 3, arm: "item", pass: true }, { block: 4, arm: "none", pass: true })
+  const [integration, evidence, regression] = summarize(plan, rows).strata
+  assert.equal(integration.distinctCases, 2)
+  assert.equal(integration.effects[0].meanCaseDifference, 0)
+  assert.deepEqual(integration.effects[0].missingBounds, [0, 0])
+  assert.equal(evidence.model, scout.model)
+  assert.equal(evidence.effects[0].meanCaseDifference, null)
+  assert.deepEqual(evidence.effects[0].missingBounds, [0, 1])
+  assert.equal(regression.kind, "regression")
+  assert.deepEqual(regression.effects[0].missingBounds, [-1, 0])
+})

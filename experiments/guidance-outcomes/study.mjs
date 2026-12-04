@@ -2,14 +2,16 @@ import { execFileSync } from "node:child_process"
 import { randomInt } from "node:crypto"
 import { closeSync, openSync, readFileSync, writeSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { parseArgs } from "node:util"
 import { cases } from "./cases.mjs"
 import { loadCorpus, selectContext } from "./corpus.mjs"
 import { collectAnswer, systemPrompt } from "./answer.mjs"
 import { summarize } from "./report.mjs"
+import { loadRoutes } from "./routes.mjs"
 
 const budget = 8000
 const root = fileURLToPath(new URL("../../", import.meta.url))
-const usage = "study.mjs inventory | run PROVIDER/MODEL NEW-RESULTS.jsonl [REPETITIONS] | report RESULTS.jsonl"
+const usage = "study.mjs inventory | plan [--observed-efforts FILE] | run RESULTS.jsonl [REPETITIONS] [--observed-efforts FILE] | report RESULTS.jsonl"
 const [command, ...args] = process.argv.slice(2)
 
 function prepareCases(items) {
@@ -35,20 +37,35 @@ function shuffledArms() {
   return order
 }
 
-function run(model, output, repetitions = "1") {
-  if (!/^[\w.-]+\/[\w.-]+$/.test(model) || !/^[1-9]\d*$/.test(repetitions) || !Number.isSafeInteger(Number(repetitions))) {
-    throw new Error(usage)
-  }
+function configuredPlan(tasks) {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true,
+    options: { "observed-efforts": { type: "string" } } })
+  if (command === "plan" ? positionals.length !== 0 : ![1, 2].includes(positionals.length)) throw new Error(usage)
+
+  const [output, repetitions = "1"] = positionals
+  if (!/^[1-9]\d*$/.test(repetitions) || !Number.isSafeInteger(Number(repetitions))) throw new Error(usage)
+  const receiptFile = values["observed-efforts"]
+  const observedEfforts = receiptFile ? JSON.parse(readFileSync(receiptFile, "utf8")) : {}
+  const roles = new Set(tasks.map(task => task.role))
+  const routes = Object.fromEntries(loadRoutes([...roles], { observedEfforts }))
+  return { routes, output, repetitions: Number(repetitions) }
+}
+
+function run() {
   const dirty = execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--", "experiments/guidance-outcomes"], { cwd: root, encoding: "utf8" })
   if (dirty) throw new Error("Commit experiment sources before running live attempts")
   const { revision, items } = loadCorpus()
   const tasks = prepareCases(items)
+  const { routes, output, repetitions } = configuredPlan(tasks)
   const blocks = []
-  for (let repeat = 0; repeat < Number(repetitions); repeat++) {
-    for (const task of tasks) blocks.push({ repeat, caseId: task.id, target: task.target, order: shuffledArms() })
+  for (let repeat = 0; repeat < repetitions; repeat++) {
+    for (const { id: caseId, target, kind, role, routingReason } of tasks) {
+      blocks.push({ repeat, caseId, target, kind, role, routingReason, order: shuffledArms() })
+    }
   }
-  const plan = { revision, model, omp: execFileSync("omp", ["--version"], { encoding: "utf8" }).trim(),
+  const plan = { revision, routes, omp: execFileSync("omp", ["--version"], { encoding: "utf8" }).trim(),
     itemCount: items.length, budget, systemPrompt, blocks }
+  if (command === "plan") return plan
   const byId = new Map(tasks.map(task => [task.id, task]))
   const file = openSync(output, "wx", 0o600)
   const rows = []
@@ -59,7 +76,7 @@ function run(model, output, repetitions = "1") {
       for (const arm of order) {
         const context = task.contexts[arm]
         const prompt = `References: ${JSON.stringify(context)}\n\nTask: ${task.prompt}`
-        const result = collectAnswer(model, prompt)
+        const result = collectAnswer(routes[task.role], prompt)
         const row = { block, arm, contextIds: context.map(item => item.id), ...result }
         if (!Object.hasOwn(result, "error")) row.pass = task.score(result.answer)
         writeSync(file, JSON.stringify(row) + "\n")
@@ -79,8 +96,8 @@ if (command === "inventory" && !args.length) {
   const { revision, items } = loadCorpus()
   const tasks = prepareCases(items)
   result = { revision, items: items.map(({ id }) => ({ id, cases: tasks.filter(task => task.target === id).map(task => task.id) })) }
-} else if (command === "run" && [2, 3].includes(args.length)) {
-  result = run(...args)
+} else if (command === "run" || command === "plan") {
+  result = run()
 } else if (command === "report" && args.length === 1) {
   const [plan, ...rows] = readFileSync(args[0], "utf8").trimEnd().split("\n").map(line => JSON.parse(line))
   result = summarize(plan, rows)

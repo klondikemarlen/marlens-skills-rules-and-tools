@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2017) - 2026-12-04
+
+### Changed
+
+- Guidance studies resolve model and effort by task owner and distinguish incident-derived capability tasks from regression checks.
+
 ## [5.32.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2015) - 2026-12-04
 
 ### Added
