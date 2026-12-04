@@ -10,6 +10,10 @@ The shared wrapper should own behavior that is consistent across repositories: c
 
 On the documented path, required prerequisites should be present. If a required editor, configuration value, executable, or integration prerequisite is absent, fail with a direct actionable error; do not add fallback startup branches merely to make an unsupported setup appear to work. Keep the check at the boundary that owns the prerequisite.
 
+### Choosing a Language for a CLI
+
+Keep shell for command glue: a launcher that ends in `exec dev --config dev.config.rb "$@"` hands the work and the arguments to another program. A generator that validates a destination, chooses file permissions, and writes several files owns those decisions itself. For that tool, prefer a language the project already runs and tests, such as Ruby or JavaScript, so its validation, writes, and failure paths read together. Choose by responsibility, not by line count; do not introduce a runtime or rewrite unrelated scripts to satisfy this preference.
+
 ### Thin Entry Points and Values
 
 Forward caller options verbatim and let the underlying command own its option semantics. For example, `bin/dev up -d --wait` should reach Compose as supplied; do not parse a local `--wait` or `--wait=true` and synthesize `-d`. A documented upstream limitation is not by itself reason to build a project-specific compatibility parser.
