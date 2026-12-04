@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2008) - 2026-12-04
+
 ### Changed
 
 - CLI guidance distinguishes thin shell launchers from tools whose validation and file handling belong in a project-supported language.
