@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.31.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2005) - 2026-12-04
+
 ### Fixed
 
 - The operator merge workflow accepts a new merge command after manual review of the same corrected PR head; viewed files alone do not grant permission.
