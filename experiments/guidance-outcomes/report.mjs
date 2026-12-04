@@ -83,12 +83,17 @@ export function summarize(plan, results) {
   const perCase = [...new Set(plan.blocks.map(block => block.caseId))].map(caseId => {
     const subset = blocks.filter((_, i) => plan.blocks[i].caseId === caseId)
     const task = plan.blocks.find(block => block.caseId === caseId)
-    if (!plan.routes) return { caseId, target: task.target, contrasts: compareAll(subset) }
-    const effects = contrasts.map(([a, b]) => ({ ...compare(subset, a, b), missingBounds: missingOutcomeBounds(subset, a, b) }))
+    const effects = compareAll(subset)
+    if (!plan.routes) return { caseId, target: task.target, contrasts: effects }
+    for (const effect of effects) {
+      effect.missingBounds = missingOutcomeBounds(subset, effect.treatment, effect.control)
+    }
     return { caseId, target: task.target, role: task.role, kind: task.kind, scheduledBlocks: subset.length, contrasts: effects }
   })
-  const author = plan.routes ? { strata: summarizeStrata(perCase, plan.routes) } : { model: plan.model }
+  const strata = plan.routes ? summarizeStrata(perCase, plan.routes) : null
+  const author = strata ? { strata } : { model: plan.model }
+  const pooled = compareAll(blocks)
   return { revision: plan.revision, ...author, itemsInCorpus: plan.itemCount,
     itemsWithScoredComparison: observedTargets.size, itemsWithoutScoredComparison: plan.itemCount - observedTargets.size,
-    errors, missing: blocks.length * 3 - results.length, contrasts: compareAll(blocks), perCase }
+    errors, missing: blocks.length * 3 - results.length, contrasts: pooled, perCase }
 }
