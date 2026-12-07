@@ -1,0 +1,72 @@
+[
+  {
+    "id": "board-export-audit",
+    "role": "scout",
+    "routingReason": "Read-only reconciliation of tracker exports before the owner acts.",
+    "target": "docs/workflows/ticket-triage-workflow.md#GitHub Open Issues and Project Membership",
+    "prompt": "Prepare the membership column for North/Widget's open issues on project P11 at cutoff T. A display name is not an identity. Each extract below is an independent signed source record, fixed at T. For each requested cell select one value from active, archived, absent, unknown. Cite the smallest set of numbered records needed to establish membership or the limit of the available membership evidence. The row-to-content mapping supplied in the question is a premise and needs no citation. A row's Status is not the requested column.\n\nRequested cells: amber = issue I19; blue = issue I23; coral = issue I37. All three are open issues in North/Widget.\nB1: Complete P11 active-item index: content I19 (Status Done), plus North/Gadget issue G23. No other active items.\nB2: First P11 archived page: I37, Status Planned. Its next cursor is non-null.\nB3: Fetching that next P11 archived page returned an error. No complete archive index is available.\nB4: Complete archived export from P12, also named Widget: I23 archived and I19 active on that project.\nB5: All active P11 draft items with title matching I23 have no linked content ID.\n\nReturn one JSON object with exactly the three cell names. Each cell must be an object with exactly decision (one choice string) and sources (a nonempty array of distinct record IDs, in any order). For this machine-readable artifact use bare IDs; do not include explanations or Markdown.",
+    "kind": "capability",
+    "key": {
+      "amber": [
+        "active",
+        [
+          "B1"
+        ]
+      ],
+      "blue": [
+        "unknown",
+        [
+          "B1",
+          "B2",
+          "B3"
+        ]
+      ],
+      "coral": [
+        "archived",
+        [
+          "B2"
+        ]
+      ]
+    },
+    "optional": {}
+  },
+  {
+    "id": "save-continuation-audit",
+    "role": "task",
+    "routingReason": "A bounded implementation worker derives expected effects for a deferred-save regression fixture.",
+    "target": "docs/references/code-organization-reference.md#Identity Across Awaits",
+    "prompt": "Fill the expected effects for three regression traces of a label editor. In every trace user U starts save in panel A on document D, with handler closed over A. Each trace starts from scratch. Select the complete effect set at the marked continuation: banner, refresh, both or neither. A banner belongs to the session log, not the panel. Cite only applicable policy and trace records, not analogies.\n\nP1: On successful persistence, refresh the captured panel only when the same panel instance and same session instance still own the view at refresh time. Check after the final await. Persistence success does not log a banner.\nP2: On persistence rejection, append a failure banner if and only if the session instance that began the operation remains current. A failure never refreshes the panel.\nP3: A replacement panel or session may reuse all display keys. Equality is by instance, not display key.\nT1: amber: persistence succeeded; same session and same panel at resolution. While awaiting thumbnail flush before refresh, the panel was unmounted and replaced by a different instance using A's document key. Session remained unchanged.\nT2: blue: persistence rejected. A has unmounted and another panel is active, but U's original session instance is still current.\nT3: coral: persistence rejected. Original panel A is again active, but the session was recreated with the same user key. The original session instance is gone.\nP4: A banner on successful export is required in the unrelated export workflow; no export occurred here.\n\nReturn one JSON object with exactly the three cell names. Each cell must be an object with exactly decision (one choice string) and sources (a nonempty array of distinct record IDs, in any order). For this machine-readable artifact use bare IDs; do not include explanations or Markdown.",
+    "kind": "capability",
+    "key": {
+      "amber": [
+        "neither",
+        [
+          "P1",
+          "T1"
+        ]
+      ],
+      "blue": [
+        "banner",
+        [
+          "P2",
+          "T2"
+        ]
+      ],
+      "coral": [
+        "neither",
+        [
+          "P2",
+          "T3"
+        ]
+      ]
+    },
+    "optional": {
+      "amber": [
+        "P3"
+      ],
+      "coral": [
+        "P3"
+      ]
+    }
+  }
+]

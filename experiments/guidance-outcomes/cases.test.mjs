@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
-import { cases } from "./cases.mjs"
+import { cases, evaluateAnswer } from "./cases.mjs"
 
 describe("refund container QA", () => {
   const { score } = cases.find(({ id }) => id === "refund-container-qa")
@@ -138,9 +138,9 @@ test("when answers are malformed or have the wrong shape, every scorer returns f
   const answers = ["", "{", "```json\n{}\n```", "null", "[]", "{}", '{"test":null,"image":{}}', '{"pallets":null,"timeline":[]}']
 
   // Act / Assert
-  for (const { id, score } of cases) {
+  for (const task of cases) {
     for (const answer of answers) {
-      assert.equal(score(answer), false, `${id}: ${JSON.stringify(answer)}`)
+      assert.equal(evaluateAnswer(task, answer).pass, false, `${task.id}: ${JSON.stringify(answer)}`)
     }
   }
 })

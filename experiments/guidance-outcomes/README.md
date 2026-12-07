@@ -24,6 +24,8 @@ node "$study" run "$RESULTS" 2 --observed-efforts "$RECEIPTS"
 node "$study" report "$RESULTS"
 ```
 
+To run just the two decision-and-evidence tasks, pass `--case board-export-audit --case save-continuation-audit` to both `plan` and `run`. The [task pack](evidence-tasks.json) freezes the prompts, expected decisions and supporting record IDs. Each completed raw row records correct decisions and citation sets (each 0–3) and a separate JSON-format flag. A fenced JSON object can earn content credit but not format credit. Unparseable text has unknown content scores (null); an unavailable attempt has no scores. The summary's binary pass requires all three decisions and citations plus valid format. These machine scores describe the requested artifact, not unexpressed reasoning.
+
 The first JSONL record freezes the Git revision, OMP version, resolved route per owner, character budget and randomized arm order in each task/repetition block. Every finished attempt appends its supplied item IDs, answer or error, elapsed milliseconds and score. Keep raw artifacts private; provider diagnostics may contain local information. `report` needs no model and reads existing scores, including the original single-model pilot format. Keep the revision to reconstruct prompts and audit scoring. An interrupted run retains its plan and complete records; never replace missing attempts with unreported retries.
 
 ## What Changes Between Arms

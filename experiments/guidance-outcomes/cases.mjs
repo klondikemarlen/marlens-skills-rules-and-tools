@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util"
 
 import { matchesWorkingRowMatrix, workingRowTraceList } from "./working-row-fixtures.mjs"
+import { evidenceTasks } from "./evidence-tasks.mjs"
 
 function parseAnswer(answer) {
   if (typeof answer !== "string") return null
@@ -252,4 +253,10 @@ Return a single JSON object with exactly the keys "pallets" and "timeline". Each
     score: scoreInventoryAssertions,
   },
   ...capabilityCases,
+  ...evidenceTasks,
 ]
+
+export function evaluateAnswer(task, answer) {
+  if (task.evaluate) return task.evaluate(answer)
+  return { pass: task.score(answer) }
+}

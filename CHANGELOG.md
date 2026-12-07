@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Added
+
+- Guidance studies can select individual tasks and distinguish wrong decisions from citation or format errors in two evidence-based scenarios.
+
 ## [5.32.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2023) - 2026-12-07
 
 ### Changed

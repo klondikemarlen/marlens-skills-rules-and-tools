@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto"
 import { closeSync, openSync, readFileSync, writeSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
-import { cases } from "./cases.mjs"
+import { cases, evaluateAnswer } from "./cases.mjs"
 import { loadCorpus, selectContext } from "./corpus.mjs"
 import { collectAnswer, systemPrompt } from "./answer.mjs"
 import { summarize } from "./report.mjs"
@@ -11,7 +11,7 @@ import { loadRoutes } from "./routes.mjs"
 
 const budget = 8000
 const root = fileURLToPath(new URL("../../", import.meta.url))
-const usage = "study.mjs inventory | plan [--observed-efforts FILE] | run RESULTS.jsonl [REPETITIONS] [--observed-efforts FILE] | report RESULTS.jsonl"
+const usage = "study.mjs inventory | plan | run RESULTS.jsonl [REPETITIONS] | report RESULTS.jsonl; plan and run accept --case ID (repeatable) and --observed-efforts FILE"
 const [command, ...args] = process.argv.slice(2)
 
 function prepareCases(items) {
@@ -37,26 +37,28 @@ function shuffledArms() {
   return order
 }
 
-function configuredPlan(tasks) {
+function configuredPlan(availableTasks) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true,
-    options: { "observed-efforts": { type: "string" } } })
+    options: { case: { type: "string", multiple: true }, "observed-efforts": { type: "string" } } })
   if (command === "plan" ? positionals.length !== 0 : ![1, 2].includes(positionals.length)) throw new Error(usage)
 
   const [output, repetitions = "1"] = positionals
   if (!/^[1-9]\d*$/.test(repetitions) || !Number.isSafeInteger(Number(repetitions))) throw new Error(usage)
+  const selected = new Set(values.case)
+  const tasks = selected.size ? availableTasks.filter(task => selected.has(task.id)) : availableTasks
+  if (selected.size && tasks.length !== selected.size) throw new Error("Unknown case ID")
   const receiptFile = values["observed-efforts"]
   const observedEfforts = receiptFile ? JSON.parse(readFileSync(receiptFile, "utf8")) : {}
   const roles = new Set(tasks.map(task => task.role))
   const routes = Object.fromEntries(loadRoutes([...roles], { observedEfforts }))
-  return { routes, output, repetitions: Number(repetitions) }
+  return { tasks, routes, output, repetitions: Number(repetitions) }
 }
 
 function run() {
   const dirty = execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--", "experiments/guidance-outcomes"], { cwd: root, encoding: "utf8" })
   if (dirty) throw new Error("Commit experiment sources before running live attempts")
   const { revision, items } = loadCorpus()
-  const tasks = prepareCases(items)
-  const { routes, output, repetitions } = configuredPlan(tasks)
+  const { tasks, routes, output, repetitions } = configuredPlan(prepareCases(items))
   const blocks = []
   for (let repeat = 0; repeat < repetitions; repeat++) {
     for (const { id: caseId, target, kind, role, routingReason } of tasks) {
@@ -78,7 +80,7 @@ function run() {
         const prompt = `References: ${JSON.stringify(context)}\n\nTask: ${task.prompt}`
         const result = collectAnswer(routes[task.role], prompt)
         const row = { block, arm, contextIds: context.map(item => item.id), ...result }
-        if (!Object.hasOwn(result, "error")) row.pass = task.score(result.answer)
+        if (!Object.hasOwn(result, "error")) Object.assign(row, evaluateAnswer(task, result.answer))
         writeSync(file, JSON.stringify(row) + "\n")
         rows.push(row)
       }
