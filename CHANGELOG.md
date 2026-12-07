@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2031) - 2026-12-07
+
+### Fixed
+
+- Guidance trials no longer inherit the operator’s session advisors.
+
 ## [5.32.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2024) - 2026-12-07
 
 ### Added
