@@ -8,23 +8,42 @@ const authorConfig = fileURLToPath(new URL("./author-config.yml", import.meta.ur
 
 export const systemPrompt = "Answer the supplied task. Use relevant reference material when provided. Follow the requested output format."
 
-export function extractAnswer(stdout, model) {
-  const messages = []
-  for (const line of stdout.trim().split("\n")) {
-    const event = JSON.parse(line)
-    if (event.type !== "message_end") continue
+const diagnosticRoles = new Set(["developer", "custom", "toolResult"])
 
-    if (event.message.role === "user") continue
-    if (event.message.role !== "assistant") throw new Error("Unexpected non-author message")
-    messages.push(event.message)
+export function extractAnswer(stdout, model) {
+  let assistant
+  let assistantCount = 0
+  let completedCount = 0
+  let firstNonAuthor
+  for (const line of stdout.trim().split("\n")) {
+    let event
+    try {
+      event = JSON.parse(line)
+    } catch {
+      throw new Error("Invalid JSON in author stream")
+    }
+    if (event?.type !== "message_end") continue
+    completedCount++
+
+    const role = event.message?.role
+    if (role === "user") continue
+    if (role === "assistant") {
+      assistantCount++
+      assistant = event.message
+    } else if (!firstNonAuthor) {
+      firstNonAuthor = diagnosticRoles.has(role) ? role : "unknown"
+    }
   }
 
-  if (messages.length !== 1) throw new Error(`Expected one completed assistant message, got ${messages.length}`)
-  const [message] = messages
-  const observed = `${message.provider}/${message.model}`
+  if (firstNonAuthor) {
+    throw new Error(`Unexpected non-author message_end: role=${firstNonAuthor}, completed=${completedCount}, assistants=${assistantCount}`)
+  }
+  if (assistantCount !== 1) throw new Error(`Expected one completed assistant message, got ${assistantCount}`)
+
+  const observed = `${assistant.provider}/${assistant.model}`
   if (observed !== model) throw new Error(`Expected ${model}, got ${observed}`)
-  if (message.stopReason !== "stop") throw new Error(`Assistant stopped with ${message.stopReason}`)
-  return message.content.filter(block => block.type === "text").map(block => block.text).join("")
+  if (assistant.stopReason !== "stop") throw new Error(`Assistant stopped with ${assistant.stopReason}`)
+  return assistant.content.filter(block => block.type === "text").map(block => block.text).join("")
 }
 
 export function collectAnswer({ model, thinking }, prompt) {
