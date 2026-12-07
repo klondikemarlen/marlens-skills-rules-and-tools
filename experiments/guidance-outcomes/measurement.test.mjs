@@ -43,7 +43,20 @@ test("scores only final answer text from a single author on the pinned route", (
   assert.throws(() => extractAnswer(message({ model: "other" }), model), /Expected test\/author/)
   assert.throws(() => extractAnswer(message({ stopReason: "aborted" }), model), /aborted/)
   assert.throws(() => extractAnswer([message(), message()].join("\n"), model), /one completed/)
-  assert.throws(() => extractAnswer(message({ role: "toolResult" }), model), /non-author/)
+})
+
+test("counts completed messages on both sides of a rejected role without exposing its content", () => {
+  const stream = [message({ role: "user" }), message({ role: "toolResult" }), message()].join("\n")
+  assert.throws(() => extractAnswer(stream, model), {
+    message: "Unexpected non-author message_end: role=toolResult, completed=3, assistants=1",
+  })
+})
+
+test("does not copy unknown role values or invalid JSON into unavailable-attempt records", () => {
+  assert.throws(() => extractAnswer(message({ role: "private value" }), model), {
+    message: "Unexpected non-author message_end: role=unknown, completed=1, assistants=0",
+  })
+  assert.throws(() => extractAnswer("private malformed record", model), { message: "Invalid JSON in author stream" })
 })
 
 test("route effects give each case equal weight and bound missing answers without treating repeats as new tasks", () => {
