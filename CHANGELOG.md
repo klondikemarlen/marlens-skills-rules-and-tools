@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2035) - 2026-12-07
+
+### Fixed
+
+- Publishing PR screenshots keeps them in the existing Screenshots or QA Screenshots section instead of placing them below testing instructions.
+
 ## [5.32.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2031) - 2026-12-07
 
 ### Fixed

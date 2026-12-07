@@ -73,7 +73,7 @@ github-pr-screenshots preview --manifest /path/to/private/run/screenshots.json
 github-pr-screenshots publish --transport firefox --manifest /path/to/private/run/screenshots.json
 ```
 
-`preview` does not access GitHub or launch Firefox. `publish` shows the target and ordered files, captions, and routes, then appends the authorized batch to the existing description. It never asks for a fragment, editor selector, pre-published placeholder, or drag-and-drop. If the default PR view has no classic body target, the command tries `?overview=false` on that same PR without changing a GitHub preference.
+`preview` does not access GitHub or launch Firefox. `publish` shows the target and ordered files, captions, and routes, then places the authorized batch at the end of the first Screenshots or QA Screenshots section, before the next heading at the same or a higher level. If neither section exists, it appends a QA Screenshots section. It never asks for a fragment, editor selector, pre-published placeholder, or drag-and-drop. If the default PR view has no classic body target, the command tries `?overview=false` on that same PR without changing a GitHub preference.
 
 ### Sign-In, Reuse, and Revocation
 
