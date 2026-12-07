@@ -1,2 +1,4 @@
 retry:
   modelFallback: false
+advisor:
+  enabled: false
