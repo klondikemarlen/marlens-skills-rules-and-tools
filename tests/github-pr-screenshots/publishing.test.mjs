@@ -14,6 +14,7 @@ import {
   requireFreshScreenshotBody,
   screenshotBodyVersion,
 } from "../../lib/github-pr-screenshot-history.mjs"
+
 import { publishScreenshotBatch } from "../../lib/github-pr-screenshots.mjs"
 
 const BASELINE = "## Context\nExisting ![old](https://github.com/user-attachments/assets/old-id)\n"
@@ -220,6 +221,21 @@ test("when a peer appends text during Save, restores that text without uploading
   await writeFile(firstPath, firstCapture)
   await writeFile(secondPath, secondCapture)
   const url = "https://github.com/example/project/pull/173"
+  const beforeSectionEnd = [
+    BASELINE,
+    "### sCrEeNsHoTs",
+    "",
+    "<!-- mssrt-pr-screenshots:prior -->",
+    "",
+    "#### Earlier Capture",
+    "",
+    "`/earlier`",
+    "",
+    "![Old QA](https://github.com/user-attachments/assets/earlier-id)",
+    "",
+  ].join("\n")
+  const followingSection = "## Notes\nKeep this section after the screenshots.\n"
+  const baseline = `${beforeSectionEnd}\n${followingSection}`
   const batch = {
     id: "test",
     marker: MARKER,
@@ -247,8 +263,8 @@ test("when a peer appends text during Save, restores that text without uploading
   }
   const uploadedFiles = []
   const savedBodies = []
-  const history = [edit("baseline", BASELINE)]
-  let renderedBody
+  const history = [edit("baseline", baseline)]
+  let rendered
   const github = {
     async readPullRequest() {
       return {
@@ -272,15 +288,15 @@ test("when a peer appends text during Save, restores that text without uploading
         },
         async save() {
           if (savedBodies.length === 0) {
-            history.unshift(edit("peer-append", `${BASELINE}\nExtra reviewer note.\n`, "reviewer"))
+            history.unshift(edit("peer-append", `${baseline}\nExtra reviewer note.\n`, "reviewer"))
           }
           savedBodies.push(markdown)
           history.unshift(edit(`save-${savedBodies.length}`, markdown))
         },
       }
     },
-    async verifyPlacement() {
-      renderedBody = history[0].diff
+    async verifyPlacement(_url, section) {
+      rendered = { body: history[0].diff, section }
     },
   }
   const receiptPath = join(directory, "receipt.json")
@@ -293,24 +309,29 @@ test("when a peer appends text during Save, restores that text without uploading
   const savedSlots = [
     "<!-- mssrt-pr-screenshots:test -->",
     "",
-    "## QA Screenshots",
-    "",
-    "### Before",
+    "#### Before",
     "",
     "`/before`",
     "",
     "![QA Screenshot 1](https://github.com/user-attachments/assets/upload-1)",
     "",
-    "### After",
+    "#### After",
     "",
     "`/after`",
     "",
     "![QA Screenshot 2](https://github.com/user-attachments/assets/upload-2)",
     "",
   ].join("\n")
-  const repairedBody = `${BASELINE}\nExtra reviewer note.\n\n${savedSlots}`
-  assert.deepEqual(savedBodies, [`${BASELINE}\n${savedSlots}`, repairedBody])
-  assert.equal(renderedBody, repairedBody)
+  const originallySavedBody = `${beforeSectionEnd}\n${savedSlots}\n${followingSection}`
+  const repairedBody = `${originallySavedBody}\nExtra reviewer note.\n`
+  assert.deepEqual(savedBodies, [originallySavedBody, repairedBody])
+  assert.deepEqual(rendered, {
+    body: repairedBody,
+    section: {
+      title: "sCrEeNsHoTs",
+      depth: 3,
+    },
+  })
   assert.deepEqual(uploadedFiles, [firstPath, secondPath])
   assert.deepEqual(result, {
     status: "published",

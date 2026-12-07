@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { markdownHash } from "../../lib/github-pr-screenshot-history.mjs"
+
 import { publishNativeScreenshots } from "../../lib/github-pr-screenshot-native.mjs"
 
 const PR_URL = "https://github.com/example/project/pull/173"
@@ -50,6 +51,39 @@ const SAVED_BODY = `${BASELINE}\n${[
   `![QA Screenshot 2](${DETAIL_URL})`,
   "",
 ].join("\n")}`
+
+// The heading layout from WRAP #957, including existing evidence and following QA instructions.
+const WRAP_SCREENSHOT_SECTION = [
+  "# Context",
+  "",
+  "Opening a forbidden or missing workflow could leave a skeleton and snackbar.  ",
+  "",
+  "# Implementation",
+  "",
+  "Show the correct error page without overwriting unsaved changes.",
+  "",
+  "# Screenshots",
+  "",
+  "The editor uses the same error pages as a direct link.",
+  "",
+  "<!-- mssrt-pr-screenshots:earlier-batch -->",
+  "",
+  '<img src="https://github.com/user-attachments/assets/old" alt="Access Forbidden" />',
+  "",
+  "",
+].join("\n")
+const WRAP_TESTING_INSTRUCTIONS = [
+  "# Testing Instructions",
+  "",
+  "## Quality Assurance Team Checks",
+  "",
+  "1. Open the restricted workflow link.",
+  "",
+  "## Developer Setup (Local Only)",
+  "",
+  "Start WRAP with `./bin/dev up`.",
+].join("\n")
+const WRAP_BASELINE = WRAP_SCREENSHOT_SECTION + WRAP_TESTING_INSTRUCTIONS
 
 test("when gh exits nonzero after saving both captures, reports saved placement but not rendering", async () => {
   // Arrange
@@ -221,10 +255,123 @@ test("when the first edit reveals the creation snapshot, verifies the saved imag
   assert.deepEqual(result.attachments.map(({ attachmentUrl }) => attachmentUrl), [OVERVIEW_URL, DETAIL_URL])
 })
 
-function fakeGitHub(onEdit = (body, files, addRevision) => addRevision(attachFiles(body, files))) {
+test("when a WRAP PR has a Screenshots section, saves the batch before Testing Instructions", async () => {
+  // Arrange
+  const { githubFake } = fakeGitHub(undefined, WRAP_BASELINE)
+  const { state, checkpoint } = fakeReceipt()
+
+  // Act
+  const result = await publishNativeScreenshots(BATCH, state, checkpoint(state), githubFake)
+
+  // Assert
+  assert.equal(result.status, "saved")
+  assert.equal(
+    (await githubFake.readPullRequest()).markdown,
+    `${WRAP_SCREENSHOT_SECTION}${[
+      "<!-- mssrt-pr-screenshots:test -->",
+      "",
+      "## Overview",
+      "",
+      "`/reports`",
+      "",
+      `![QA Screenshot 1](${OVERVIEW_URL})`,
+      "",
+      "## Detail",
+      "",
+      "`/reports/4?tab=history`",
+      "",
+      `![QA Screenshot 2](${DETAIL_URL})`,
+      "",
+      "",
+    ].join("\n")}${WRAP_TESTING_INSTRUCTIONS}`
+  )
+})
+
+test("when an interior Save writes one attachment, resume recovers it without publishing again", async () => {
+  // Arrange
+  const { githubFake, uploadAttempts } = fakeGitHub((body, files, addRevision) => {
+    addRevision(attachFiles(body, files.slice(0, 1)))
+    throw Object.assign(new Error("gh failed to attach the second capture"), { code: 1 })
+  }, WRAP_BASELINE)
+  const { state, checkpoint, readReceipt } = fakeReceipt()
+
+  // Act / Assert
+  await assert.rejects(
+    publishNativeScreenshots(BATCH, state, checkpoint(state), githubFake),
+    /Recovered 1 of 2 screenshot slots.*do not upload again/u
+  )
+
+  const resumedState = readReceipt()
+  await assert.rejects(
+    publishNativeScreenshots(BATCH, resumedState, checkpoint(resumedState), githubFake),
+    /Recovered 1 of 2 screenshot slots.*do not upload again/u
+  )
+  assert.deepEqual(readReceipt().native.recoveredSlots, [
+    { slot: 1, attachmentUrl: OVERVIEW_URL },
+  ])
+  assert.equal(uploadAttempts.length, 1)
+})
+
+test("when the saved interior batch reuses an attachment from Testing Instructions, rejects that attachment", async () => {
+  // Arrange
+  const baseline = `${WRAP_BASELINE}\n\n![Existing testing example](${DETAIL_URL})\n`
+  const { githubFake } = fakeGitHub(undefined, baseline)
+  const { state, checkpoint, readReceipt } = fakeReceipt()
+
+  // Act / Assert
+  await assert.rejects(
+    publishNativeScreenshots(BATCH, state, checkpoint(state), githubFake),
+    /Recovered 1 of 2 screenshot slots.*do not upload again/u
+  )
+  assert.deepEqual(readReceipt().native.recoveredSlots, [
+    { slot: 1, attachmentUrl: OVERVIEW_URL },
+  ])
+})
+
+test("when Save changes Testing Instructions along with an interior batch, does not certify the save", async () => {
+  // Arrange
+  const { githubFake } = fakeGitHub((body, files, addRevision) => {
+    addRevision(attachFiles(body, files).replace("restricted workflow link", "permitted workflow link "))
+  }, WRAP_BASELINE)
+  const { state, checkpoint } = fakeReceipt()
+
+  // Act / Assert
+  await assert.rejects(
+    publishNativeScreenshots(BATCH, state, checkpoint(state), githubFake),
+    /Recovered 0 of 2 screenshot slots.*do not upload again/u
+  )
+})
+
+test("when an older receipt has a Screenshots section, resume still verifies the original append-only save", async () => {
+  // Arrange
+  const { githubFake, addRevision } = fakeGitHub(undefined, WRAP_BASELINE)
+  const before = await githubFake.readPullRequest()
+  const { state, checkpoint } = fakeReceipt()
+  state.native = {
+    before: {
+      id: before.id,
+      actor: before.actor,
+      hash: before.hash,
+      editId: before.history.nodes[0].id,
+    },
+    baselineHash: markdownHash(WRAP_BASELINE),
+    recoveredSlots: [],
+  }
+  addRevision(`${WRAP_BASELINE}\n${SAVED_BODY.slice(BASELINE.length)}`)
+
+  // Act
+  const result = await publishNativeScreenshots(BATCH, state, checkpoint(state), {
+    readPullRequest: githubFake.readPullRequest,
+  })
+
+  // Assert
+  assert.equal(result.status, "saved")
+})
+
+function fakeGitHub(onEdit = (body, files, addRevision) => addRevision(attachFiles(body, files)), baseline = BASELINE) {
   const history = []
   const uploadAttempts = []
-  addRevision(BASELINE)
+  addRevision(baseline)
 
   function addRevision(markdown, actor = "maintainer") {
     history.unshift({
