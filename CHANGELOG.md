@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2039) - 2026-12-07
+
+### Fixed
+
+- Routine PR corrections now point to the same named-verifier handoff as final reviews, without requesting a merge.
+
 ## [5.32.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2035) - 2026-12-07
 
 ### Fixed
