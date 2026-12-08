@@ -19,6 +19,8 @@ Use the smallest structure that makes ownership, change axes, data handoffs, and
 
 Human readability is an ordinary engineering standard, not an optional cleanup phase. Optimize for the next maintainer's effort to understand, change, and trust the code while preserving correctness and the project's conventions.
 
+When choosing a design, prefer the simpler correct flow over concurrency added only for presumed speed. For two independent reads, `const account = await readAccount()` followed by `const orders = await readOrders()` makes the steps explicit. Start them together when overlap is required behavior or representative measurements show that waiting in sequence causes a meaningful delay for users. A behavior-preserving refactor is different: do not serialize existing concurrent starts or change which work runs on rejection.
+
 **Goal:** Make each meaningful operation readable in execution order. Prefer one statement per line, descriptive names, and visible logical steps over semicolon-packed statements, compressed callbacks, or expressions that hide effects. Human comprehension takes precedence over token savings.
 
 **Caveat:** This is not one function call per line or a ban on an idiomatic expression, fluent query, or simple projection. Preserve meaningful expressions and the specific exceptions below; do not manufacture one-use variables, trivial helpers, or unrelated formatting to satisfy a visual quota.

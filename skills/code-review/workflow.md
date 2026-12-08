@@ -251,6 +251,8 @@ List findings first, ordered by severity.
 
 For a finding about an edge case, trace the supported actions and state transitions in the order required. Say what the user sees or loses, whether normal use restores it, and what harm persists. Estimate frequency among the operations or users that can actually encounter it: distinguish observed counts, denominator and time window from qualitative reasoning. If incidence is unknown, say so; a test that forces the sequence establishes possibility, not prevalence. Use both exposure and consequence to explain severity and whether to block delivery. A rare irreversible loss can block; a plausible transient inconvenience need not. This is not a telemetry prerequisite or a waiver of a binding safeguard.
 
+When timing determines whether an optional guard is useful, identify the two events that open and close the window. For a late refresh error, compare the time from navigation becoming available to error publication with the time an ordinary navigation takes, not the duration of the whole save. Use representative observations or a focused experiment; an artificially delayed response proves the ordering, not how often a user can reach it. Without representative timings, leave that likelihood unknown.
+
 For example, reopening a card alone does not hide copied attachments. Two status reads must overlap, the folder must change from copying to completed, and the older response must arrive last. The card can then hide attachments or offer a needless retry; that is not evidence that files were deleted. Distinguish affected status transitions from all card opens. Without counts or evidence of recovery, report those limits rather than inventing a rate or promising that refresh fixes it.
 
 ```text
