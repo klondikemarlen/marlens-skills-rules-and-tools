@@ -525,6 +525,19 @@ const amount = ref<number | null>(null)
 
 The wrapper lets a test observe the parent model after interaction with the real input. Adapt imports and the model type to the actual input contract. When realigning an existing helper, move/rename it and update its imports and test consumers together; do not promote test-only rendering into production components. Follow the project's existing ownership and directory conventions rather than mandating this example's path. Actual fixture data remains valid, inline test wrappers need not be extracted, and unrelated support files need not move.
 
+## Disclosures at the Ends of an Ordered List
+
+Keep the earlier-rows control above its group and the later-rows control below its group, whether expanded or collapsed. For example, suppose you are designing a list of 15 steps and want to show steps 5–11 by default. Use these four layouts as design targets:
+
+| Earlier Steps | Later Steps | Intended Reading Order |
+| --- | --- | --- |
+| Collapsed | Collapsed | Show earlier steps · 5–11 · Show later steps |
+| Expanded | Collapsed | Hide earlier steps · 1–11 · Show later steps |
+| Collapsed | Expanded | Show earlier steps · 5–15 · Hide later steps |
+| Expanded | Expanded | Hide earlier steps · 1–15 · Hide later steps |
+
+Wire each button to its own group so a reader can expand both ends without interrupting the sequence. Keep actions for an individual row, including its own disclosure, with that row.
+
 ## Controls in Existing Action Slots
 
 When an existing actions slot already hosts the controls, render them directly in that slot rather than extracting a component or adding a DOM wrapper solely to apply flex/gap spacing. Reuse the slot's supported layout contract or appropriate spacing on the controls themselves; a spacing-only shell is not a new component responsibility.
