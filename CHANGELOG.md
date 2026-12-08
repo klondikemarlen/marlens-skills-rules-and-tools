@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2072) - 2026-12-08
+
+### Changed
+
+- Test authoring and review now share a component regression that separates independently changing rendering behavior while accepting a value-only table.
+
 ## [5.32.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2071) - 2026-12-08
 
 ### Changed
