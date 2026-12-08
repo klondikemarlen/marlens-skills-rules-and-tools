@@ -1437,6 +1437,21 @@ Use the project's supported imports, ref inference, validation result, save/erro
 
 Use past-tense notifications such as `saved`, `created`, or `deleted` only after the action completes successfully. A `save` or `submit` event may instead be a command asking another owner to perform work; do not rename that command to `saved` before persistence occurs. Keep existing completion payloads and update affected emitters and listeners together when changing an event contract.
 
+For a record-specific create or update, include the saved record's ID when the successful operation returns it. For example, an editor whose `saveWorkflow()` returns the persisted `Workflow` can declare and emit:
+
+```typescript
+const emit = defineEmits<{
+  updated: [workflowId: Workflow["id"]]
+}>()
+
+async function updateWorkflow() {
+  const savedWorkflow = await saveWorkflow()
+  emit("updated", savedWorkflow.id)
+}
+```
+
+A parent that simply refreshes its list can ignore the argument. Use the save result, not a selection that might have changed during the request. Do not manufacture an ID, send the whole model, or add a second event. A signal such as `dismissed` needs no payload when it does not identify a record.
+
 For ordinary post-save notification, reuse that completion event rather than exposing an optional `afterSave` prop and calling `await props.afterSave?.()` inside submission. Awaiting parent refresh or navigation in the child's persistence `try` block can misreport a parent follow-up failure as a failed save. The example emits after the save error boundary and loading cleanup; the parent owns its separate follow-up and error feedback:
 
 ```vue
@@ -1458,6 +1473,20 @@ async function onSaved() {
 These parent bindings represent an existing refresh and its feedback owner. Vue component `emit` does not await async listeners; neither `emit("saved")` nor `await emit("saved")` makes parent work part of the save promise or the child's saving state. The record remains saved if refresh or navigation fails; report and retry that follow-up with its parent owner, not by resubmitting persistence. During authoring and review, check that validation and persistence failures cannot emit completion and that parent follow-up failures cannot enter save-failure feedback.
 
 This is not a ban on function-valued props. Preserve genuinely required function inputs, such as an established value resolver, and explicit asynchronous operation contracts whose result or ordering the child must await. An independently required awaited operation is not a completion notification; do not replace it with a fire-and-forget event or discard its rejection/ordering contract.
+
+Choose the public interface by who can change the value. Use a named `v-model` for an intentionally shared mutable value, such as a filter both the parent and child edit. If only the child owns request status, keep the ref private. Notify a parent that needs to react to loading transitions; expose the *action* the parent can invoke. For a list with an existing reactive `isLoading` ref and `refresh` operation:
+
+```typescript
+const emit = defineEmits<{
+  loadingChanged: [isLoading: boolean]
+}>()
+
+watch(isLoading, (loading) => emit("loadingChanged", loading))
+
+defineExpose({ refresh })
+```
+
+The parent may invoke `refresh()` and react to both `true` and `false`; it neither sets loading nor reads the child's ref through the component instance. A transition back to idle is not proof that a save succeeded. Use the successful operation's completion event for that.
 
 Decide whether a public API is needed separately from its placement. Preserve legitimate component APIs, such as an input's imperative focus operation. Place a necessary `defineExpose` last in `<script setup>`, after the definitions it exposes, except that existing page [breadcrumb setup](#setup-priority-and-breadcrumbs) follows it when dependencies and lifecycle permit. For an existing native input with `ref="input"`:
 
