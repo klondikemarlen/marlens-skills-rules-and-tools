@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2071) - 2026-12-08
+
+### Changed
+
+- The frontend API template distinguishes routine CRUD from named lifecycle transitions in existing mixed clients without changing endpoint ownership.
+
 ## [5.32.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2070) - 2026-12-08
 
 ### Changed
