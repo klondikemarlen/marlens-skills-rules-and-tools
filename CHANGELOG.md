@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2058) - 2026-12-08
+
+### Changed
+
+- Vue component guidance distinguishes shared edits, child-owned loading transitions, successful saves with record IDs, and imperative refresh.
+
 ## [5.32.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2056) - 2026-12-08
 
 ### Changed
