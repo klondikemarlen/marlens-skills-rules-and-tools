@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2069) - 2026-12-08
+
+### Changed
+
+- Collection guidance distinguishes owner-defined empty metadata from meaningful absence. Formatting guidance shows when an event branch needs its own method.
+
 ## [5.32.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2068) - 2026-12-08
 
 ### Changed

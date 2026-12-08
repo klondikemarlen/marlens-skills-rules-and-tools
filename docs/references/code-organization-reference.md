@@ -201,6 +201,8 @@ class OutcomeInput {
 
 `allowedOutcomes` remains the named source used by both the validator and the message. Only the display join is inline; the validator still checks the same values and the message still reads `Outcome must be one of: approved, rejected.` This exception does not cover validation, lookups, or effects. Preserve evaluation scope, timing, count, and order, as well as error behavior and exact rendered text. Keep the local if moving the call would cross a guard, a lazy boundary, or an order-sensitive operation.
 
+When rendering history events, separate **which event happened** from the steps needed to render that event. A rejection might read `event.data.reason`, choose the missing-reason message when absent, and otherwise escape the reason for the output context. Delegate that branch to `renderRejectedStep(event)`. If completion owns a different combination of fields and fallback wording, give it its own `renderCompletedStep(event)`. Share the existing escaping primitive, not a helper that takes a label and switches between the two policies. A branch that only returns `"Submitted"` and a simple default can stay inline; one method per case is not the goal.
+
 #### Linear Test Expectations
 
 Prefer linear top-to-bottom code wherever it reduces reconstruction, not only in assertions. Retain meaningful domain boundaries, necessary branches, lazy work, and reusable abstractions. In tests, keep a simple actual-value query and its expected shape together; inline one-use asymmetric matchers rather than aliases without domain meaning. This is an explicit exception to the construction default, including matcher calls inside expected arrays and objects:
@@ -614,6 +616,10 @@ await Itinerary.create({
 The source `id` is absent, while legitimate association identifiers remain. Use the actual primary key, including composite identity where applicable, and inspect subsequent assignments/spreads for reintroduced identity. Do not strip every field ending in `Id`. Identity-preserving editor snapshots and ordinary deep copies are not new-record creation; preserve their identity and independent-copy contracts.
 
 ### Optional Collections Before Transformations
+
+Distinguish defining a collection from consuming one that is already optional. When defining a metadata object you own, use `{}` at its owner if omitted input means exactly “no entries.” Match the type and the value that is stored or serialized to that choice. Keep a meaningful `null` (unknown, unloaded, or explicitly cleared); a reader’s convenience does not change an existing contract.
+
+For example, suppose a new record’s optional `data` input has that empty meaning. Creating it without `data` produces `{ data: {} }`. A reader can check `record.data.reason` directly: the dictionary exists, but the entry need not.
 
 When absence already means an empty collection, bind optional properties with defaults before transforming them. Replace:
 
