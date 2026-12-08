@@ -114,6 +114,19 @@ For an established `7`-then-`9` result order, this accepts additional fields on 
 
 Reserve subset matching for a contract that genuinely permits additional elements. Unspecified ordering alone is not that permission. A reviewer should distinguish complete-result membership/cardinality from partial record-field matching, preserve legitimate subset contracts, and avoid exact matching of unrelated object fields.
 
+In a persistence test, scope the read by **whose rows these are**, not by the outcome the write should have produced. Suppose activating one step should leave its sibling inactive. Even an exact assertion on `where: { workflowId, actionable: true }` passes if the inactive sibling was deleted or another inactive step was inserted. Read the workflow's steps, order them by ID for comparison, and check identity and state together. For fixture IDs 7 and 9:
+
+```typescript
+const steps = await WorkflowStep.findAll({ where: { workflowId }, order: [["id", "ASC"]] })
+
+expect(steps.map(({ id, actionable }) => ({ id, actionable }))).toEqual([
+  { id: 7, actionable: true },
+  { id: 9, actionable: false },
+])
+```
+
+This does not assert timestamps, inspect other workflows, or prescribe an application sort order. Keep the filter when the filtered query itself is under test or the contract promises only that subset.
+
 Keep native promise-error assertions such as `await expect(operation()).rejects.toThrow("Not authorized")` and web-first browser assertions such as `await expect(page.getByRole("alert")).toHaveText("Saved")`. This is not a mandate to replace every matcher with `toEqual`.
 
 For synchronous exceptions and promise rejections, prefer an independently specified string or regex message matcher over arranged error-object identity or `arrangedError.message`. With Vitest, these are separate scenario assertions:
