@@ -114,14 +114,20 @@ For an established `7`-then-`9` result order, this accepts additional fields on 
 
 Reserve subset matching for a contract that genuinely permits additional elements. Unspecified ordering alone is not that permission. A reviewer should distinguish complete-result membership/cardinality from partial record-field matching, preserve legitimate subset contracts, and avoid exact matching of unrelated object fields.
 
-In a persistence test, scope the read by **whose rows these are**, not by the outcome the write should have produced. Suppose activating one step should leave its sibling inactive. Even an exact assertion on `where: { workflowId, actionable: true }` passes if the inactive sibling was deleted or another inactive step was inserted. Read the workflow's steps, order them by ID for comparison, and check identity and state together. For fixture IDs 7 and 9:
+In a persistence test, scope the read by **whose rows these are**, not by the outcome the write should have produced. Suppose activating one step should leave its sibling inactive. Even an exact assertion on `where: { workflowId, actionable: true }` passes if the inactive sibling was deleted or another inactive step was inserted. Use the existing persistence read for all steps in that workflow. Here it returns fixture IDs 7 then 9 in its established order:
 
 ```typescript
-const steps = await WorkflowStep.findAll({ where: { workflowId }, order: [["id", "ASC"]] })
+const steps = await readWorkflowSteps(workflowId)
 
-expect(steps.map(({ id, actionable }) => ({ id, actionable }))).toEqual([
-  { id: 7, actionable: true },
-  { id: 9, actionable: false },
+expect(steps).toEqual([
+  expect.objectContaining({
+    id: 7,
+    actionable: true,
+  }),
+  expect.objectContaining({
+    id: 9,
+    actionable: false,
+  }),
 ])
 ```
 
