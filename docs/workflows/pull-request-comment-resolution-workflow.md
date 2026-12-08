@@ -49,6 +49,7 @@ Use when addressing pull request review comments, especially line-level review t
    ```
 8. Re-check GitHub: the expected reaction exists and `reviewThread.isResolved` is `true`.
 9. After a fixup, reconcile affected comments through the assessment, reaction, resolution, and remote verification protocol before authorized readiness. Apply the current work level separately to code review and QA.
+   If an applicable tip review is pending, follow [Named Verifier Review](verified-merge-workflow.md#named-verifier-review) for the existing request before reporting its disposition.
 10. After feedback/thread resolution and applicable work-level proof are complete, restore ready-for-review only for an agent-temporary conversion from ready or an explicit user request to return to review. Follow [CI Run Budget and Readiness](pull-request-management-workflow.md#ci-run-budget-and-readiness): let readiness provision configured CI once, then require its applicable current-head result before merge. Preserve intentional draft status and independently required pre-readiness checks; verify the remote state.
 
 ## Output Contract
