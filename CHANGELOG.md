@@ -10,7 +10,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Changed
 
-- Test authoring and review now share a component regression that separates independently changing rendering behavior while accepting a value-only table.
+- Component test review follows table labels into their consumers. It distinguishes rows hiding separate rendering behaviors from titles displaying real inputs to a single rule.
 
 ## [5.32.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2071) - 2026-12-08
 

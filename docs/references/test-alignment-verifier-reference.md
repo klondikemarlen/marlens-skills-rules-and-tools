@@ -259,6 +259,8 @@ For example, a final-destination service file with only missing-departure and mi
 
 Name the file and `describe` scopes for the subject whose behavior is asserted. Keep concrete setup and literal expectations in each scenario. Share mechanics and genuine invariants, not flag-driven dispatch between workflows. Use the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) to decide when a table is appropriate.
 
+In a component test table, trace each title substitution into the test body. A label read only by the runner can conceal separate rendering contracts: a file name, a folder path, and a legacy message can all reach the same text matcher by different branches. Identify the label and the separate behaviors, and keep each in its own named test. A retry count used in the title **and** passed to one formatter is an input, not a scenario label. See the [component table regression](../../examples/test-assertion-focus.md#title-only-labels-in-component-test-tables).
+
 ### Scenario Inputs in Arrange
 
 Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. Share the harness and other repeated infrastructure where useful. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
