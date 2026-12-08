@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2066) - 2026-12-08
+
+### Changed
+
+- Resource-bound Vue lists load by identifier unless a measured slowdown justifies passing records. UI-only counts use complete data already available to the view; authorized totals across pages remain server-owned.
+
 ## [5.32.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2065) - 2026-12-08
 
 ### Changed
