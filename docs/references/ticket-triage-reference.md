@@ -13,6 +13,12 @@ Honor project severity definitions, safety and security obligations, and the mai
 | P2 | A defect affects an otherwise usable workflow without either consequence above. |
 | P3 | An enhancement has no demonstrated blocker or material delay. |
 
+For a cross-repository blocker, identify who controls the prerequisite, the downstream ticket it blocks, and any viable workaround. If the maintainer controls the upstream repository, prioritize the upstream fix ahead of otherwise comparable work so the downstream project can proceed. A related link alone does not establish a blocker, and ownership does not grant permission to make changes.
+
+If the prerequisite is in a repository outside the maintainer’s control, lower the waiting ticket’s scheduling priority. Link the external issue and name what would make local work actionable again. For example, fix an owned library that blocks an application release; if only an external vendor can ship the fix, move on to actionable work. A safe local workaround can be ranked on its own merits. The release impact does not shrink because the fix is external.
+
+Prefer fixing a confirmed bug or a material wait in a supported workflow to adding an optional feature or pursuing an unmeasured speedup. For example, a repeated ten-minute wait on a required check matters even when the check eventually passes. Rank the observed consequence, not the `bug` or `performance` label.
+
 Rank impact separately from readiness. A required check that never finishes on supported input can remain P0 while its upstream owner fixes it. Name the prerequisite and advance the highest-ranked independently actionable ticket. A check that correctly stops because a required dependency is missing is not the same defect. When the user impact is unknown, say so rather than inferring a priority from the ticket type.
 
 For a speed claim, compare equivalent work from the user’s start to a usable outcome. Report abandoned runs and runs requiring intervention separately from unaided completions. Fewer tool calls or fewer bytes can explain a result; neither measures how long the user waited.
