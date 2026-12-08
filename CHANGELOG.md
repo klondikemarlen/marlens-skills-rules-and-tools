@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2052) - 2026-12-08
+
+### Fixed
+
+- Merge decisions distinguish supplementary CI from required checks and stop the session’s local watcher when it is no longer needed.
+
 ## [5.32.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2049) - 2026-12-08
 
 ### Changed
