@@ -12,6 +12,30 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 - Vue guidance reuses labels for equivalent actions and keeps transient search cues separate from persistent field instructions.
 
+## [5.32.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2059) - 2026-12-08
+
+### Fixed
+
+- Wrap-up checks whether the linked ticket needs an authorized status update based on observed delivery.
+
+## [5.32.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2058) - 2026-12-08
+
+### Changed
+
+- Vue component guidance distinguishes shared edits, child-owned loading transitions, successful saves with record IDs, and imperative refresh.
+
+## [5.32.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2056) - 2026-12-08
+
+### Changed
+
+- Integration preview instructions now distinguish opening a real sandbox resource from displaying simulated results.
+
+## [5.32.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2054) - 2026-12-08
+
+### Fixed
+
+- Review and merge now tells operators how to confirm an explicitly requested Verifier waiver without waiving CI or host review.
+
 ## [5.32.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2052) - 2026-12-08
 
 ### Fixed
