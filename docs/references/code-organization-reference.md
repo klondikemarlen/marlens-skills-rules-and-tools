@@ -617,7 +617,9 @@ The source `id` is absent, while legitimate association identifiers remain. Use 
 
 ### Optional Collections Before Transformations
 
-For a **new, owned** metadata container, decide at the write boundary what absence means. If an event with no metadata is indistinguishable from one with no entries, store and serialize `{}` for omitted input. Make the container non-null in its type and persistence contract; its entries remain optional. For example, an event created without `data` reaches the renderer as `{ data: {} }`. The renderer reads `event.data.reason` and handles a missing reason, not a missing dictionary. Do not collapse `null` into `{}` when it means unknown, not loaded, or explicitly cleared, and do not silently reinterpret an existing nullable wire contract.
+Distinguish defining a collection from consuming one that is already optional. When defining a metadata object you own, use `{}` at its owner if omitted input means exactly “no entries.” Match the type and the value that is stored or serialized to that choice. Keep a meaningful `null` (unknown, unloaded, or explicitly cleared); a reader’s convenience does not change an existing contract.
+
+For example, suppose a new record’s optional `data` input has that empty meaning. Creating it without `data` produces `{ data: {} }`. A reader can check `record.data.reason` directly: the dictionary exists, but the entry need not.
 
 When absence already means an empty collection, bind optional properties with defaults before transforming them. Replace:
 
