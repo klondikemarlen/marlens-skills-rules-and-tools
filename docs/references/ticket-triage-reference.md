@@ -13,6 +13,10 @@ Honor project severity definitions, safety and security obligations, and the mai
 | P2 | A defect affects an otherwise usable workflow without either consequence above. |
 | P3 | An enhancement has no demonstrated blocker or material delay. |
 
+Give an upstream fix or feature more weight when another repository needs it to proceed. Name the downstream ticket, the work it cannot finish, and any viable workaround. For comparable user impact, take the prerequisite that unblocks that work first. A related link alone is not a dependency, and a blocked enhancement is not a stopped release.
+
+Prefer fixing a confirmed bug or a material wait in a supported workflow to adding an optional feature or pursuing an unmeasured speedup. For example, a repeated ten-minute wait on a required check matters even when the check eventually passes. Rank the observed consequence, not the `bug` or `performance` label.
+
 Rank impact separately from readiness. A required check that never finishes on supported input can remain P0 while its upstream owner fixes it. Name the prerequisite and advance the highest-ranked independently actionable ticket. A check that correctly stops because a required dependency is missing is not the same defect. When the user impact is unknown, say so rather than inferring a priority from the ticket type.
 
 For a speed claim, compare equivalent work from the user’s start to a usable outcome. Report abandoned runs and runs requiring intervention separately from unaided completions. Fewer tool calls or fewer bytes can explain a result; neither measures how long the user waited.
