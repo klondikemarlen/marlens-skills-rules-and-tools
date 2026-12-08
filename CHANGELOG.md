@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2068) - 2026-12-08
+
+### Changed
+
+- Naming guidance keeps adequate variables and names guards for the condition they enforce, even when they return the confirmed resource.
+
 ## [5.32.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2067) - 2026-12-08
 
 ### Changed
