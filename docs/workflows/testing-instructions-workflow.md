@@ -40,6 +40,12 @@ Say which setup is already done and what the tester still needs to do. Put any v
 
 **Example:** A candidate is already installed and enabled on a separate desktop test account that cannot access the original chat or clipboard. Tell the tester to switch users and find the named PR via the repository's **Pull requests** tab. Its Testing Instructions say the candidate is ready, then tell the tester to open a terminal, copy `omp` from the PR, and run it before following the shortcut checks below it. The tester can launch OMP and perform the remaining checks without repeating installation. If the launch instead requires a workstation-only path, put the exact command and remaining steps in the authorized private handoff rather than posting the path to the PR.
 
+## Provider Resources in Integration Previews
+
+When an operator preview or end-to-end check crosses a provider boundary, use an approved development or sandbox identity and a resource issued by that provider. Exercise the action the operator will take. For example, after restoring a folder, use **Open folder** and verify that the provider opens that folder. A populated list, a successful sign-in, or a plausible URL does not prove it opens.
+
+Keep simulated behavior in explicitly labeled demos or isolated tests. Do not pass invented IDs or placeholder links into a live action, or patch provider methods and call the result end-to-end evidence. If a required resource or permission is missing, name it and mark that check blocked; do not switch to production. If a real action was attempted and failed, report its actual result rather than diagnosing an authorization failure from a missing item.
+
 ## Real-Authentication E2E Preflight
 
 This applies only when a suite claims real-authenticated coverage; it does not require every suite to use real credentials.
