@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2064) - 2026-12-08
+
+### Changed
+
+- Readability and review guidance use representative timings to justify speed-only concurrency and optional safeguards.
+
 ## [5.32.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2062) - 2026-12-08
 
 ### Changed
