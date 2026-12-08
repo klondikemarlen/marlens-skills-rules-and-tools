@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2067) - 2026-12-08
+
+### Changed
+
+- The complete-collection example checks persisted records directly in the established read order rather than sorting or reshaping them for the assertion.
+
 ## [5.32.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2066) - 2026-12-08
 
 ### Changed
