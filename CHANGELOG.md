@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2065) - 2026-12-08
+
+### Changed
+
+- Data-repair guidance covers both invalid records and the writes that produce them. Persistence-test guidance explains how filtering on the expected outcome can hide a missing or unexpected row.
+
 ## [5.32.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2064) - 2026-12-08
 
 ### Changed
