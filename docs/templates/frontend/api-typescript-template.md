@@ -101,6 +101,8 @@ export default resourcesApi
 5. `WhereOptions`, `FiltersOptions`, `QueryOptions`.
 6. API methods.
 
+If an existing client owns both CRUD and lifecycle actions, group its methods by the operation the caller requests. For example, keep `list`, `get`, `create`, `update`, and `delete(itemId)` together; deleting the item is ordinary CRUD even though it changes state. Then use the project’s existing section label (for example, `// Actions`) for transitions such as `approve(itemId)` and `reject(itemId)`. Two methods using POST can belong to different groups. This ordering does not move endpoints between clients or change where a new [resource-owned POST action](#resource-owned-post-actions) belongs.
+
 ## Resource-Owned POST Actions
 
 Keep collection and item CRUD methods on the parent resource client. Put a POST action that operates on one resource in a separate client module under that resource's API directory, exposing it as `create(resourceId)` rather than adding a custom action verb to the parent CRUD client. Re-export the named client from the existing resource barrel and use the application's existing API bundle. The action client owns its HTTP request; its caller owns workflow coordination, sequencing, refreshes, and user-facing error handling.
