@@ -13,7 +13,9 @@ Honor project severity definitions, safety and security obligations, and the mai
 | P2 | A defect affects an otherwise usable workflow without either consequence above. |
 | P3 | An enhancement has no demonstrated blocker or material delay. |
 
-Give an upstream fix or feature more weight when another repository needs it to proceed. Name the downstream ticket, the work it cannot finish, and any viable workaround. For comparable user impact, take the prerequisite that unblocks that work first. A related link alone is not a dependency, and a blocked enhancement is not a stopped release.
+For a cross-repository blocker, identify who controls the prerequisite, the downstream ticket it blocks, and any viable workaround. If the maintainer controls the upstream repository, prioritize the upstream fix ahead of otherwise comparable work so the downstream project can proceed. A related link alone does not establish a blocker, and ownership does not grant permission to make changes.
+
+If the prerequisite is in a repository outside the maintainer’s control, lower the waiting ticket’s scheduling priority. Link the external issue and name what would make local work actionable again. For example, fix an owned library that blocks an application release; if only an external vendor can ship the fix, move on to actionable work. A safe local workaround can be ranked on its own merits. The release impact does not shrink because the fix is external.
 
 Prefer fixing a confirmed bug or a material wait in a supported workflow to adding an optional feature or pursuing an unmeasured speedup. For example, a repeated ten-minute wait on a required check matters even when the check eventually passes. Rank the observed consequence, not the `bug` or `performance` label.
 

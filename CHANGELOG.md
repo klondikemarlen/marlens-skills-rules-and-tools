@@ -10,7 +10,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Changed
 
-- Triage now weighs the work a dependency unlocks in other repositories and favors confirmed bugs and observed user delays over optional improvements.
+- Triage prioritizes fixes in maintainer-controlled repositories that unblock other projects, puts external waits lower in the work queue, and favors confirmed bugs and observed delays over speculative improvements.
 
 ## [5.32.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2045) - 2026-12-08
 
