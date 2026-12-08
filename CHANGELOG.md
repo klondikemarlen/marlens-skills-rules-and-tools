@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2070) - 2026-12-08
+
+### Changed
+
+- Service signature guidance places the actor after required operation data and before optional options, in both constructors and calls.
+
 ## [5.32.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2069) - 2026-12-08
 
 ### Changed
