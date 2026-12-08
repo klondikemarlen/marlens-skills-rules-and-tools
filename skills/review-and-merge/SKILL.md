@@ -15,5 +15,6 @@ Use this only for an explicit operator request. For an authorized Feature or Evo
 
 - If no corrections were required, merge only when review and all applicable checks pass for the same head. Pending, failed, stale, or unavailable verification is not a pass.
 - If corrections are required, fix, verify, and push them, then leave the PR open for manual re-review without soliciting approval. After that review, a new merge invocation for the same unchanged corrected head authorizes the pinned merge if all gates pass. Viewed files or a clean rerun alone do not.
+- For a corrected GitHub PR, all current files marked viewed by the reviewing maintainer can establish manual re-review, including after a rebase. Follow the workflow’s read-only identity, pagination and revision checks; the marks are not merge authority.
 
 The override mode does not lift the post-fix hold or waive review or verification. See the [decision examples](../../examples/outcome-skills.md#review-and-merge).
