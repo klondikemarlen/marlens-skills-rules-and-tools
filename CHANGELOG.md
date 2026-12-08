@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2056) - 2026-12-08
+
+### Changed
+
+- Integration preview instructions now distinguish opening a real sandbox resource from displaying simulated results.
+
 ## [5.32.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2054) - 2026-12-08
 
 ### Fixed
