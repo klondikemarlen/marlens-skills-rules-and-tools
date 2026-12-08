@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2078) - 2026-12-08
+
+### Changed
+
+- Error-handling guidance distinguishes a failed operation from the specific recovery its view presents, without treating an empty result or cancellation as a failure.
+
 ## [5.32.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2076) - 2026-12-08
 
 ### Changed
