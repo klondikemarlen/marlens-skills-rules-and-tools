@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2076) - 2026-12-08
+
+### Changed
+
+- A reviewer that needs an explicit model receives the already-authorized selector on an in-scope retry. A changed comparison still requires its own verdict.
+
 ## [5.32.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2072) - 2026-12-08
 
 ### Changed
