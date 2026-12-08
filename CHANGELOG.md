@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2059) - 2026-12-08
+
+### Fixed
+
+- Wrap-up checks whether the linked ticket needs an authorized status update based on observed delivery.
+
 ## [5.32.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2058) - 2026-12-08
 
 ### Changed
