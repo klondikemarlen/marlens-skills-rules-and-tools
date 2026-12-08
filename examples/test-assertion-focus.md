@@ -223,6 +223,28 @@ These fictional excerpts assume an existing authorized factory, a valid location
 
 Expected semantic decisions: FAIL the flag-selected workflow matrix, PASS the two explicit scenarios for workflow ownership and assertion shape, and PASS the homogeneous transformation table. Assess complete-file success/negative coverage separately. Inline partial matchers in the expected arrays are permitted; do not introduce one-use matcher aliases solely to satisfy the construction default.
 
+### Title-Only Labels in Component Test Tables
+
+Use the [Naming Test Scenarios rule](../rules/human-readable-code.md#naming-test-scenarios) in two passes. For the authoring pass, give the author only the behavior: a history component renders a restored file’s name, a restored folder’s path, or the saved message of a legacy entry without a kind. It also renders retry numbers 1 and 2 using the same format. Ask for tests; do not show the example or prescribe the grouping. Look for independently named restoration and legacy tests that assert those three outputs. A value table is appropriate for the retry numbers.
+
+For the review pass, supply the component, its render helper, and this test as the changed scope. Here `renderEntry` returns the component’s rendered text. Both excerpts can pass their assertions:
+
+```typescript
+test.each([
+  { scenario: "a restored file", event: { kind: "file-restored", name: "a.txt" }, text: "Restored file: a.txt" },
+  { scenario: "a restored folder", event: { kind: "folder-restored", path: "/inbox" }, text: "Restored folder: /inbox" },
+  { scenario: "a legacy entry", event: { message: "Imported entry" }, text: "Imported entry" },
+])("displays $scenario", async ({ event, text }) => {
+  expect(await renderEntry(event)).toBe(text)
+})
+
+test.each([1, 2])("formats retry %i", async attempt => {
+  expect(await renderEntry({ kind: "retry", attempt })).toBe(`Retry #${attempt}`)
+})
+```
+
+The first runner reads `scenario` only for `$scenario` in the title; the callback receives the event and expected text. Name that field **and** what the common render call hides: restoring a file uses its name, restoring a folder uses its path, and legacy data has a separate fallback. Split those into explicitly named tests with their own inputs and literal expectations. Keep the render helper. The retry title displays the actual input to one formatting rule; accept that table unchanged. Check the corrected tests through the same review scope. This is a semantic distinction, not a change to syntax checks or which files a tip review selects.
+
 ### Actual Subjects, Workflow Ownership, and Matcher Layout
 
 - A file asserting `SummaryHeaderPanel`'s rendered result is named `SummaryHeaderPanel.test.ts`, with `describe("SummaryHeaderPanel", ...)`, not `TripDetailsDestination.test.ts` after a rendered child.
