@@ -938,6 +938,8 @@ Use only [deliberately public text](code-organization-reference.md#internal-erro
 
 Name the control, visibly and accessibly, for the action it performs in the current state. **Check copy status** reads the existing result (`GET`); **Retry copy** submits another copy request (`POST`) and may then reconcile it with a read. A change in loading or appearance alone does not change the action name. Verify the accessible name and handler against the resulting request: the check must send the status read and no retry submission; retry must send the restart request, not just refresh. The two branches illustrate distinct actions, not a requirement for two components or two buttons.
 
+Before labeling another entry point, compare its scope and effect with existing controls. If a row menu and a detail page both let the user withdraw their own response, reuse the established **Revert** label in both. If a separate action reopens the entire workflow for everyone, label it **Reopen workflow**. Match equivalent actions, not merely similar verbs; this does not require centralizing every string.
+
 ## Task-Focused Help and Supplemental Table Information
 
 Before adding or polishing explanatory UI, identify the end-user task or decision it supports. Keep QA-only ranking mechanics, count explanations, and verification notes in testing instructions or reviewer evidence, not the product. When feedback questions a panel's value or existence, reconsider removing it before improving its layout. Preserve administrative counts and help that serve an evidenced user need.

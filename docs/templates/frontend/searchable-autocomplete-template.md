@@ -4,6 +4,8 @@ Use this when a Vue 3 + Vuetify form or filter needs a remote reference lookup w
 
 Use [Loading and Disabled State](../../references/vue-component-authoring-reference.md#loading-and-disabled-state) to distinguish pending presentation from genuine idle unavailability while preserving the input's supported availability contract.
 
+Keep a meaningful label before and after selection. Omit an obvious search instruction; if people need an initial cue such as “Search for a position, team, or user”, use a placeholder, not the field’s accessible name or its only essential instruction. Prefer `hide-details="auto"` where idle space is unnecessary: validation and intentional hints can still appear. A rule that matters after selection belongs in persistent help, for example `hint="Workflows must have every selected tag"` with `persistent-hint`. Preserve intentional project layout.
+
 ## Placeholders
 
 - `{ResourceName}` / `{ResourceNames}`: PascalCase singular/plural.
@@ -26,6 +28,7 @@ Use [Loading and Disabled State](../../references/vue-component-authoring-refere
     item-title="{labelField}"
     item-value="id"
     label="Select {ResourceName}"
+    hide-details="auto"
     clearable
     return-object
     :no-data-text="isLoading ? 'Loading...' : 'No {resourceNames} found'"

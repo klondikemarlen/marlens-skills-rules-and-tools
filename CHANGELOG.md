@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.32.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2060) - 2026-12-08
+
+### Changed
+
+- Vue guidance reuses labels for equivalent actions and keeps transient search cues separate from persistent field instructions.
+
 ## [5.32.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2059) - 2026-12-08
 
 ### Fixed
