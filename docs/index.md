@@ -4,6 +4,9 @@ This directory contains reusable, agent-readable workflows, templates, reference
 
 ## Important
 
+Start design decisions with the short [Choose Well](choose-well.md) lens; the references below carry the detailed rationale.
+
+
 Directory READMEs under `docs/` are discovery documents. Use them to find relevant workflows, templates, or plans, then read the underlying files directly. The individual workflow/template/plan files are the source of truth for task-specific instructions.
 
 Top-level `skills/` are compatibility entry points. Keep authoritative procedures in `workflows/`, copyable end-state templates in `templates/`, durable background in `references/`, and evidence cases in top-level [`examples/`](../examples/); each skill selects project-local guidance first, then uses its behavior-preserving packaged fallback.

@@ -3,9 +3,9 @@ import { spawnSync } from "node:child_process"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
-import { validateRequest } from "../../lib/privilege-preview/validate-request.js"
+import { validateRequest } from "../../lib/command-preview/validate-request.js"
 
-const CLI = fileURLToPath(new URL("../../bin/privilege-preview", import.meta.url))
+const CLI = fileURLToPath(new URL("../../bin/command-preview", import.meta.url))
 
 function request() {
   return {
@@ -150,7 +150,7 @@ const invalidMutations = [
     value.command.cwd = "/usr/bin/python3"
   },
   (value) => {
-    value.command.cwd = "/does-not-exist-privilege-preview-test"
+    value.command.cwd = "/does-not-exist-command-preview-test"
   },
   (value) => {
     value.command.arguments = "--not-an-array"

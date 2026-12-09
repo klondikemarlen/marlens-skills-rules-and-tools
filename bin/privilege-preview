@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-import process from "node:process"
 
-import { runCli } from "../lib/privilege-preview/run-cli.js"
+import { runCli } from "../lib/command-preview/run-cli.js"
 
 process.exitCode = await runCli(process.argv.slice(2))

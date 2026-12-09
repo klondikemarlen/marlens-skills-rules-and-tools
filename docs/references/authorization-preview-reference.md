@@ -45,7 +45,7 @@ The decision context is independent of npm, HTTPS, and the UI toolkit: goal, aff
 
 For example, a hypothetical installation handoff could say: “Install Snapshot so you can schedule backups of your files.” The requested step is “Approve installation”; the native prompt identifies the exact command and system changes. This illustrates the context questions, not a verified installation. Follow each surface's own required-field contract.
 
-Share the explanation contract, not permission handling. `destinationUrl`, loopback serving, browser opening, and navigation-only Continue belong to this browser helper. The separate [Privilege Preview](privilege-preview-reference.md) identifies one explicit system command and enforces native confirmation, cancellation, and execution boundaries. Do not invent an HTTPS destination for a native action or treat browser continuation as operating-system authorization.
+Share the explanation contract, not permission handling. `destinationUrl`, loopback serving, browser opening, and navigation-only Continue belong to this browser helper. The separate [Command Preview](command-preview-reference.md) identifies one explicit system command and enforces native confirmation, cancellation, and execution boundaries. Do not invent an HTTPS destination for a native action or treat browser continuation as operating-system authorization.
 
 ## Try the Demo
 

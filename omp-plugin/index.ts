@@ -26,7 +26,7 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
   registerMemorySync(pi)
   registerReminders(pi)
 
-  pi.registerCommand("privilege-preview", {
+  pi.registerCommand("command-preview", {
     description: "Open the safe native GNOME operation-preview demo",
     getArgumentCompletions(prefix) {
       if (!"demo".startsWith(prefix)) return null
@@ -35,12 +35,12 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
     },
     async handler(args, ctx) {
       if (args.trim() !== "demo") {
-        ctx.ui.notify("Usage: /privilege-preview demo", "info")
+        ctx.ui.notify("Usage: /command-preview demo", "info")
         return
       }
 
       if (process.platform !== "linux") {
-        ctx.ui.notify("Privilege preview requires a Linux desktop with GTK4/libadwaita.", "error")
+        ctx.ui.notify("Command preview requires a Linux desktop with GTK4/libadwaita.", "error")
         return
       }
 
@@ -48,24 +48,24 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
       try {
         const { stdout, stderr, code } = await pi.exec(
           "node",
-          [`${packageBinPath}/privilege-preview`, "--demo"],
+          [`${packageBinPath}/command-preview`, "--demo"],
           { cwd: ctx.cwd }
         )
         if (code === 0) {
-          ctx.ui.notify("Privilege preview demo completed. Nothing was executed.", "info")
+          ctx.ui.notify("Command preview demo completed. Nothing was executed.", "info")
         } else if (code === 3) {
-          ctx.ui.notify("Privilege preview demo cancelled.", "info")
+          ctx.ui.notify("Command preview demo cancelled.", "info")
         } else if (code === 4) {
-          ctx.ui.notify("Privilege preview demo expired.", "info")
+          ctx.ui.notify("Command preview demo expired.", "info")
         } else {
           ctx.ui.notify(
-            `Privilege preview failed: ${stdout.trim() || stderr.trim() || `exit ${code}`}`,
+            `Command preview failed: ${stdout.trim() || stderr.trim() || `exit ${code}`}`,
             "error"
           )
         }
       } catch (error) {
         ctx.ui.notify(
-          `Cannot open privilege preview: ${error instanceof Error ? error.message : String(error)}`,
+          `Cannot open command preview: ${error instanceof Error ? error.message : String(error)}`,
           "error"
         )
       }
