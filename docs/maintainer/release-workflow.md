@@ -1,17 +1,11 @@
 # Maintainer Release Workflow
 
-The detailed [feature workflow](../workflows/feature-workflow.md) and [contribution policy](../../.github/CONTRIBUTING.md) remain authoritative. Extra proposal approval applies only to external contributions with concrete security implications; maintainer requests and routine low-risk contributions follow normal scoped delivery and review.
+Follow the [feature workflow](../workflows/feature-workflow.md), [contribution policy](../../.github/CONTRIBUTING.md), and [checkout rules](../../AGENTS.md#same-origin-github-delivery). This page records what is specific to releasing this repository. See [maintainer checks](../deployment/maintainer-checks.md) for local setup and verification commands.
 
-In this repo only, an explicit request to follow the GitHub issue or feature request workflow authorizes staging and committing the scoped files for that workflow. Keep the broader global Git safety rules in place for other repositories.
-
-1. Create or identify an issue with the user story and acceptance criteria.
-2. Branch from current `main` using the issue number and a concise outcome slug before editing when possible; create the issue-named branch before committing existing scoped work.
-3. Make the smallest change that resolves the request, including affected docs and skill mirrors.
-4. Bump `package.json` for every change, keeping the lockfile and Claude manifest aligned. Curate the outcome under `Unreleased` in [CHANGELOG.md](../../CHANGELOG.md), following the [release-notes workflow](../workflows/release-notes-workflow.md).
-5. Open an issue-linked draft PR as soon as the first coherent change can be pushed. Continue implementation and QA in that draft; mark it ready only after verification.
-6. At release preparation, move the changelog outcome into the selected version heading with a UTC date and real PR/release or immutable comparison link. Merge to `main`: **that merge is this package's release**. Verify the date against GitHub's `mergedAt`; correct a mismatch through the normal issue/PR flow. Do not claim a separate npm or marketplace publish.
-7. Close the issue via the fixing PR. If a fix already landed directly on `main`, cite its commit and close the issue rather than creating a misleading closing PR.
-8. Reinstall from this repository after merge, verify the installed artifact, and reload the plugin if supported or restart OMP before retesting.
+1. Bump `package.json` for every change and keep the lockfile and Claude manifest aligned. Curate the outcome under `Unreleased` in [CHANGELOG.md](../../CHANGELOG.md) using the [release-notes workflow](../workflows/release-notes-workflow.md).
+2. At release preparation, move the changelog outcome into the selected version heading with a UTC date and a real PR, release, or immutable comparison link.
+3. Merge the reviewed PR to `main`: **that merge is the release**, not a separate npm or marketplace publish. Verify the changelog date against GitHub's `mergedAt`; correct a mismatch through the normal issue and PR workflow. If the fix already landed on `main`, cite the commit when closing the issue instead of creating a misleading closing PR.
+4. Reinstall from this repository after merge. Follow the [checkout's reinstall instructions](../../AGENTS.md#repo-release-rules) and [released-plugin QA](../references/omp-plugin-install-reference.md#released-plugin-qa) to verify the installed artifact and test changed behavior in a fresh OMP process.
 
 ## Release Versioning
 

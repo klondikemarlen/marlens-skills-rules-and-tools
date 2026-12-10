@@ -8,9 +8,5 @@
   },
   "homepage": "https://github.com/klondikemarlen/marlens-skills-rules-and-tools",
   "repository": "https://github.com/klondikemarlen/marlens-skills-rules-and-tools",
-  "keywords": [
-    "agent-rules",
-    "skills",
-    "workflows"
-  ]
+  "keywords": ["agent-rules", "skills", "workflows"]
 }

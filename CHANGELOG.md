@@ -6,11 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2083) - 2026-12-10
+
 ### Changed
 
-- Renames Privilege Preview to **Command Preview**: the OMP slash command is now `/command-preview demo`, the canonical executable and reference use `command-preview`, and `privilege-preview` remains a working compatibility alias.
-- Rebuilds the README as a human-facing entry point, moving maintainer release/check procedures into `docs/maintainer/` and `docs/deployment/`, and adds [Choose Well](docs/choose-well.md), a short reusable lens for design decisions.
-
+- Try `/command-preview demo` in OMP or `command-preview --demo` in a terminal with the package commands on `PATH`. The existing `privilege-preview` spellings still work in both places.
+- Start with the shorter README for installation and first use, or open [Choose Well](docs/choose-well.md) when making a code design decision.
 
 ## [5.32.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2079) - 2026-12-08
 

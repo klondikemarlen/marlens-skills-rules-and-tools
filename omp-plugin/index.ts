@@ -26,8 +26,46 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
   registerMemorySync(pi)
   registerReminders(pi)
 
-  pi.registerCommand("command-preview", {
-    description: "Open the safe native GNOME operation-preview demo",
+  registerCommandPreview(pi, "command-preview", "Open the safe native GNOME operation-preview demo")
+  registerCommandPreview(pi, "privilege-preview", "Compatibility alias for /command-preview")
+
+  pi.registerTool({
+    name: "github_markdown_image_upload_helper_path",
+    label: "GitHub Markdown Image Upload Helper Path",
+    description: "Returns the installed helper URL for OMP Browser screenshot uploads.",
+    parameters: z.object({}),
+    async execute() {
+      const helperUrl = new URL("../lib/github-markdown-image-upload-helper.mjs", import.meta.url)
+        .href
+
+      return {
+        content: [{ type: "text", text: helperUrl }],
+        details: { helperUrl },
+      }
+    },
+  })
+
+  pi.registerTool({
+    name: "github_pr_screenshot_upload_path",
+    label: "GitHub PR Screenshot Upload Path",
+    description: "Returns the installed uploader URL for OMP Browser PR-body screenshot uploads.",
+    parameters: z.object({}),
+    async execute() {
+      const uploaderUrl = new URL("../lib/github-pr-screenshot-upload.mjs", import.meta.url).href
+
+      return {
+        content: [{ type: "text", text: uploaderUrl }],
+        details: { uploaderUrl },
+      }
+    },
+  })
+
+  pi.setLabel("Marlen's Skills, Rules, and Tools")
+}
+
+function registerCommandPreview(pi: ExtensionAPI, name: string, description: string) {
+  pi.registerCommand(name, {
+    description,
     getArgumentCompletions(prefix) {
       if (!"demo".startsWith(prefix)) return null
 
@@ -35,7 +73,7 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
     },
     async handler(args, ctx) {
       if (args.trim() !== "demo") {
-        ctx.ui.notify("Usage: /command-preview demo", "info")
+        ctx.ui.notify(`Usage: /${name} demo`, "info")
         return
       }
 
@@ -71,39 +109,6 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
       }
     },
   })
-
-  pi.registerTool({
-    name: "github_markdown_image_upload_helper_path",
-    label: "GitHub Markdown Image Upload Helper Path",
-    description: "Returns the installed helper URL for OMP Browser screenshot uploads.",
-    parameters: z.object({}),
-    async execute() {
-      const helperUrl = new URL("../lib/github-markdown-image-upload-helper.mjs", import.meta.url)
-        .href
-
-      return {
-        content: [{ type: "text", text: helperUrl }],
-        details: { helperUrl },
-      }
-    },
-  })
-
-  pi.registerTool({
-    name: "github_pr_screenshot_upload_path",
-    label: "GitHub PR Screenshot Upload Path",
-    description: "Returns the installed uploader URL for OMP Browser PR-body screenshot uploads.",
-    parameters: z.object({}),
-    async execute() {
-      const uploaderUrl = new URL("../lib/github-pr-screenshot-upload.mjs", import.meta.url).href
-
-      return {
-        content: [{ type: "text", text: uploaderUrl }],
-        details: { uploaderUrl },
-      }
-    },
-  })
-
-  pi.setLabel("Marlen's Skills, Rules, and Tools")
 }
 
 export default marlensSkillsRulesAndTools

@@ -2,10 +2,9 @@
 
 This directory contains reusable, agent-readable workflows, templates, references, and plans. Top-level [`examples/`](../examples/) contains concise before/after outcome cases.
 
+For a short human guide to code and design tradeoffs, see [Choose Well](choose-well.md).
+
 ## Important
-
-Start design decisions with the short [Choose Well](choose-well.md) lens; the references below carry the detailed rationale.
-
 
 Directory READMEs under `docs/` are discovery documents. Use them to find relevant workflows, templates, or plans, then read the underlying files directly. The individual workflow/template/plan files are the source of truth for task-specific instructions.
 
@@ -46,7 +45,7 @@ Top-level [`examples/`](../examples/) demonstrates the smallest observable diffe
 ## Workflow Entry Points
 
 - One ordered project-improvement cycle: [Evolve](workflows/evolve-workflow.md) composes advance → improve → simplify → wrap-up once, reusing evidence and preserving each stage's delivery boundaries.
-- Memorable outcome skills: [Advance](workflows/advance-workflow.md), [Simplify](workflows/simplify-workflow.md), [Improve](workflows/improve-workflow.md), and [Wrap-Up](workflows/wrap-up-workflow.md); see [invocation examples](../README.md#four-verbs-to-remember).
+- Choose a focused outcome: [Advance](workflows/advance-workflow.md), [Simplify](workflows/simplify-workflow.md), [Improve](workflows/improve-workflow.md), and [Wrap-Up](workflows/wrap-up-workflow.md); see the [README's workflow guide](../README.md#choose-a-workflow).
 - [Autonomous Merge](workflows/autonomous-merge-workflow.md): complete an already-authorized Feature or Evolve merge, including a corrected head after fresh verification. Required approvals, protection, and merge authority still apply. See [decision examples](../examples/outcome-skills.md#autonomous-merge).
 - [Review and Merge](workflows/review-and-merge-workflow.md): explicit operator review and merge. If corrections are needed, fix, verify, push, and hand back the PR for manual re-review. Append `with override` to explicitly authorize a needed administrative override, not to waive checks or the post-fix hold. See [decision examples](../examples/outcome-skills.md#review-and-merge).
 - Shape a rough idea into a feature spec through guided conversation: [Shape](workflows/shape-workflow.md); use it before implementation planning when the desired behavior or scope is still unclear.
@@ -56,6 +55,41 @@ Top-level [`examples/`](../examples/) demonstrates the smallest observable diffe
 - Worktree creation: [`workflows/worktree-creation-workflow.md`](workflows/worktree-creation-workflow.md)
 - Project knowledge base: [`workflows/project-knowledge-base-workflow.md`](workflows/project-knowledge-base-workflow.md), [`references/project-knowledge-base-reference.md`](references/project-knowledge-base-reference.md), and [`templates/project-knowledge-base-template.md`](templates/project-knowledge-base-template.md)
 - Evidence-backed ticket and portfolio triage: [`workflows/ticket-triage-workflow.md`](workflows/ticket-triage-workflow.md) and the [read-only CLI contract](references/ticket-triage-reference.md).
+- Deliver an issue or feature: [Feature Workflow](workflows/feature-workflow.md). Choose the right depth for the task with [Work Levels](workflows/hands-off-agentic-coding-workflow.md#work-levels).
+- Create or update a PR: [PR Management](workflows/pull-request-management-workflow.md); for review feedback see [PR Comment Resolution](workflows/pull-request-comment-resolution-workflow.md).
+- Clone a repository with the right transport: [GitHub Clone Guidance](references/github-tooling-reference.md#new-local-clones).
+- Commit changes or edit older commits: [Commit Conventions](../COMMITTING.md) and [Git Rebase Workflow](workflows/git-rebase-workflow.md).
+- Start from an existing code or document shape: [Templates](templates/).
+
+## Practical Tools
+
+See the [package command catalog](../bin/README.md) for CLI helpers. OMP adds package commands to its own process `PATH`, not the parent shell's. The references show external-terminal setup when applicable.
+
+| If You Need To… | Start Here |
+| --- | --- |
+| Understand a command before approving it | [Command Preview](references/command-preview-reference.md) |
+| Understand a browser sign-in or authorization handoff | [Authorization Preview](references/authorization-preview-reference.md) |
+| Opt in to keeping installed conventions in native memory | [`/mssrt memory sync on`](references/conventions-memory-reference.md) |
+| Preview or index reviewed project decisions into native memory | [`/project-memory`](workflows/project-knowledge-base-workflow.md#opt-in-to-project-memory) |
+| Schedule a desktop reminder, not an agent task | [`/remind`](references/persistent-reminders-reference.md) |
+| Track your own reviewed PR files or act on review comments | [Reviewed files](references/github-tooling-reference.md#opt-in-reviewed-files-helper) and [review comment actions](references/github-tooling-reference.md#review-comment-thread-actions) |
+| Assert HTTP status and body together in Jest or Vitest | [Standalone HTTP response matcher](references/http-response-matcher-reference.md) |
+
+## Companion Runtime Plugins
+
+These OMP plugins are optional, separately installed, and released independently. Follow each project's setup guide.
+
+| Companion | Use It For |
+| --- | --- |
+| [Verifier](https://github.com/klondikemarlen/omp-verifier) | Running declared checks and delivering advisor correction. |
+| [Learner](https://github.com/klondikemarlen/omp-learner) | Turning corrections and workflow gaps into proposals, not implementation approval. |
+| [Soft Boundary Guard](https://github.com/klondikemarlen/omp-soft-boundary-guard) | Approval for recognized external GitHub writes and warnings for other supported boundary crossings; not a sandbox. |
+| [Send Context](https://github.com/klondikemarlen/omp-send-context) | Sending selected editor or Firefox content into an OMP prompt. |
+| [Instance Control](https://github.com/klondikemarlen/omp-instance-control) | Linux managed-terminal discovery, addressed peer messaging, and restart/resume. |
+| [Project Time](https://github.com/klondikemarlen/omp-project-time) | Recording local human-active and agent-turn intervals, not billable totals. |
+| [Worklog](https://github.com/klondikemarlen/omp-worklog) | Preparing work-log drafts and filing explicitly approved Harvest batches. |
+| [Auto Retitle](https://github.com/klondikemarlen/omp-auto-retitle) | Cleaning up session titles automatically. |
+| [Exit Command](https://github.com/klondikemarlen/omp-exit-command) | Ending OMP sessions intentionally. |
 
 ## Agent-Specific Documents
 
@@ -63,5 +97,6 @@ Top-level [`examples/`](../examples/) demonstrates the smallest observable diffe
 
 ## Maintainer Tools
 
+- This checkout's [maintainer checks](deployment/maintainer-checks.md) and [release workflow](maintainer/release-workflow.md).
 - Downstream agent guidance audit: [`references/downstream-agent-guidance-audit-reference.md`](./references/downstream-agent-guidance-audit-reference.md)
 - Cross-project quality ownership, integration contracts, and evidence limits: [`references/quality-ownership-reference.md`](references/quality-ownership-reference.md)

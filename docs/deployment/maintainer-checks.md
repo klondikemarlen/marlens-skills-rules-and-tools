@@ -1,4 +1,4 @@
-# Maintainer Deployment Checks
+# Maintainer Development and Deployment Checks
 
 Use Node.js 22.13 or newer on the 22.x line, or Node.js 24+, with npm, Bun 1.4.4, and Python 3.10+ with `venv` support. Run these commands natively from this checkout:
 
@@ -18,4 +18,13 @@ JavaScript/TypeScript lint runs without fixes or warnings; TypeScript lint is no
 
 The [Verifier bindings](../../.omp-verifier.json) are checkout-specific, not installed rules for consuming projects. The packaged `bin/dev` is a downstream Docker Compose helper, **not this repository's test wrapper**; these checks need no Docker service. CI runs both lint commands, the package checks, and the native-memory and reviewed-files suites.
 
-To develop the OMP plugin from this checkout, run `omp plugin link /path/to/marlens-skills-rules-and-tools`, then restart OMP after changes before testing installed behavior.
+## Develop a Plugin From This Checkout
+
+Use the absolute path of your local checkout in the applicable command:
+
+```bash
+omp plugin link /path/to/marlens-skills-rules-and-tools
+claude --plugin-dir /path/to/marlens-skills-rules-and-tools
+```
+
+Restart OMP after changes before testing locally loaded behavior. A local link does not verify the remote release; see [release verification](../maintainer/release-workflow.md).

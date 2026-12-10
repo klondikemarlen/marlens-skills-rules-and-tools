@@ -2,6 +2,8 @@
 
 `command-preview` explains what is about to happen in a GNOME window before running a caller-selected command. GPG signing, administrator checks, and application/key unlocks are examples, not an allowlist. Use it only for an already-authorized task. The helper does not intercept arbitrary popups, collect passwords, change system policy, or install a root daemon.
 
+`privilege-preview` and `/privilege-preview demo` remain aliases for existing callers. Use `command-preview` for new invocations.
+
 ## When to Use a Preview
 
 Run an already-authorized command directly by default when it needs neither local elevation nor user interaction. For example, run an authorized, already-authenticated OBS staging command without a preview if it can complete unattended. Direct execution does not bypass any independent approval or authorization requirement.
