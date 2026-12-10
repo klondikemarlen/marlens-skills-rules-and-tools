@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2095) - 2026-12-10
+
+### Changed
+
+- A server-rendered report example keeps variants, locale-backed labels, and formatting with the producer, and escaping with the template.
+
 ## [5.33.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2094) - 2026-12-10
 
 ### Changed
