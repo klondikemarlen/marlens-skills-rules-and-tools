@@ -967,6 +967,8 @@ For example, when both conflict choices only update the draft, use "Merge with m
 
 During authoring and review, verify that the user can distinguish the chosen content and draft-only versus persisted effects before acting. Reuse the project's actual labels and controls; the example is not mandatory wording across products. Ordinary self-explanatory controls do not need redundant explanatory text.
 
+At the narrowest supported width, can someone tell which item they are about to open or change? `quarterly-report-final.csv` and `quarterly-report-final.pdf` are indistinguishable if both render as `quarterly-report…`. Wrap identifying names, or provide a keyboard- and touch-accessible way to reveal the full name before acting. Keep the distinguishing suffix and extension readable; a tooltip available only on hover is not enough. Other text can stay compact when it isn't needed to identify the item.
+
 Review nearby page-level help before adding another blurb. Consolidate overlapping explanations for the same reader need into one coherent guide using the existing informational component, preserving necessary assignment, saving, and other task instructions. Keep distinct contextual help separate when it serves different tasks; this is not a one-card quota.
 
 Place useful supplemental table explanations below the complete table, including pagination, following stronger project-local conventions. Match nearby pages' vertical gaps, edge alignment, and surrounding padding, not only their component choice. Warnings, required controls, and task-critical instructions may need a different position.
