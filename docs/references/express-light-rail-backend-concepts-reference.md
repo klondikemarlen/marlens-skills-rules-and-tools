@@ -545,6 +545,105 @@ Adapt to the existing report contract rather than imposing these example default
 
 Presentation does not transfer business ownership: totals, eligibility, rates, and other domain computations stay in their existing domain/service owners; the report serializer formats their results. Ordinary machine-facing API serializers retain their transport types and contracts rather than adopting human-facing display strings. Review every report serializer added or meaningfully changed within the accepted scope, not unrelated existing serializers. Consumers should reference this shared owner rather than copy the pattern into local READMEs, and claim adoption only after the published guidance is actually available in their resolved shared source.
 
+### Server-Rendered Approval Report
+
+Keep executable helpers in the existing rendering service or data-preparation owner, not in a server-side markup template. Pass prepared labels, formatted values, and collections as data, not preassembled HTML or pre-escaped strings. The template owns markup, escaping for the output context, flat variant branches, simple presence checks, and direct iteration without callbacks. This does not require a new service or apply to component script blocks.
+
+In this report, the producer receives already-decided `mode` and `outcome` values, an approved row's decision timestamp as a valid `Date` or `null`, and the text and collections the report can display. The caller passes the report's resolved supported locale and time zone. The English catalog needs no renderer and uses stable outcome keys as described in [Machine Enum Values and UI Labels](code-organization-reference.md#machine-enum-values-and-ui-labels). The example report rejects unsupported mode/outcome pairs rather than displaying a misleading status.
+
+```javascript
+const messages = {
+  en: {
+    approvalReport: {
+      outcomes: {
+        approved: "Approved",
+        pending: "Pending",
+      },
+    },
+  },
+}
+
+function formatDecisionTime(decidedAt, decisionTimeFormat) {
+  if (decidedAt === null) return null
+
+  return decisionTimeFormat.format(decidedAt)
+}
+
+function prepareApprovalRows(steps, locale, timeZone) {
+  const outcomeLabels = messages[locale].approvalReport.outcomes
+  const decisionTimeFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone,
+  })
+
+  return steps.map(({ mode, outcome, decidedAt, ruleName, reviewerNames }) => {
+    if (mode === "automatic" && outcome === "approved") {
+      const decisionTime = formatDecisionTime(decidedAt, decisionTimeFormat)
+
+      return {
+        variant: "automatic_approval",
+        outcomeLabel: outcomeLabels[outcome],
+        decisionTime,
+        ruleName,
+      }
+    } else if (mode === "manual" && outcome === "approved") {
+      const decisionTime = formatDecisionTime(decidedAt, decisionTimeFormat)
+
+      return {
+        variant: "manual_approval",
+        outcomeLabel: outcomeLabels[outcome],
+        decisionTime,
+        reviewerNames,
+      }
+    } else if ((mode === "automatic" || mode === "manual") && outcome === "pending") {
+      return {
+        variant: "pending",
+        outcomeLabel: outcomeLabels[outcome],
+      }
+    }
+
+    throw new RangeError(`Unsupported approval report case: ${mode}/${outcome}`)
+  })
+}
+```
+
+Pass the resulting `rows` to the template. In this EJS example, `<%=` escapes dynamic values at their HTML text output sites. Use the project's renderer and its escaping for the actual output context; do not substitute raw interpolation for display text.
+
+```ejs
+<% for (const row of rows) { %>
+  <% if (row.variant === "automatic_approval") { %>
+    <article class="automatic-approval">
+      <h2><%= row.outcomeLabel %></h2>
+      <p class="approval-rule"><%= row.ruleName %></p>
+      <% if (row.decisionTime !== null) { %>
+        <p class="decision-time"><%= row.decisionTime %></p>
+      <% } %>
+    </article>
+  <% } else if (row.variant === "manual_approval") { %>
+    <article class="manual-approval">
+      <h2><%= row.outcomeLabel %></h2>
+      <% if (row.reviewerNames.length > 0) { %>
+        <ul class="reviewers">
+          <% for (const reviewerName of row.reviewerNames) { %>
+            <li><%= reviewerName %></li>
+          <% } %>
+        </ul>
+      <% } %>
+      <% if (row.decisionTime !== null) { %>
+        <p class="decision-time"><%= row.decisionTime %></p>
+      <% } %>
+    </article>
+  <% } else if (row.variant === "pending") { %>
+    <article class="pending-approval">
+      <h2><%= row.outcomeLabel %></h2>
+    </article>
+  <% } %>
+<% } %>
+```
+
+Each producer case maps to one template branch. Both modes share the pending branch because it renders identically, not because fields happen to be empty. A manual approval with no reviewer names or decision timestamp still displays “Approved” in the manual branch: it omits the list and timestamp rather than showing an empty list, placeholder, or different status. Preserve the report's actual absence contract and keep eligibility and outcome decisions out of the template.
+
 ## Serializer Model Ownership
 
 A serializer normally standardizes the representation of its input model. Keep local-model output recognizable as that model's data: a `TravelDeskBookingEvent` response retains `externalTravelPortIdentifier`, rather than renaming it to the remote model's `travelOrderIdentifier` merely to resemble that model. Ordinary formatting, computed response fields, and intentional presentation aliases remain valid; they do not require a new service.
