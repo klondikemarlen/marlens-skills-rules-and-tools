@@ -1498,12 +1498,12 @@ const emit = defineEmits<{
   loadingChanged: [isLoading: boolean]
 }>()
 
-watch(isLoading, (loading) => emit("loadingChanged", loading))
+watch(isLoading, (loading) => emit("loadingChanged", loading), { flush: "sync" })
 
 defineExpose({ refresh })
 ```
 
-The parent may invoke `refresh()` and react to both `true` and `false`; it neither sets loading nor reads the child's ref through the component instance. A transition back to idle is not proof that a save succeeded. Use the successful operation's completion event for that.
+The parent may invoke `refresh()` but cannot set loading. Here it needs both transitions, even if `refresh()` fails and clears the flag in the same tick. A synchronous watcher on this single boolean emits each change; the default batched watcher could miss both. Returning to idle does not mean a save succeeded. Use the successful operation's completion event for that.
 
 Decide whether a public API is needed separately from its placement. Preserve legitimate component APIs, such as an input's imperative focus operation. Place a necessary `defineExpose` last in `<script setup>`, after the definitions it exposes, except that existing page [breadcrumb setup](#setup-priority-and-breadcrumbs) follows it when dependencies and lifecycle permit. For an existing native input with `ref="input"`:
 

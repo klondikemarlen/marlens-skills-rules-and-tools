@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2086) - 2026-12-10
+
+### Fixed
+
+- The Vue loading example notifies the parent even when a refresh starts and finishes within the same tick.
+
 ## [5.33.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2087) - 2026-12-10
 
 ### Fixed
