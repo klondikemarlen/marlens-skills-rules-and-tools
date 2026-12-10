@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2093) - 2026-12-10
+
+### Changed
+
+- Clients can inherit first-party API defaults rather than repeating settings such as page size.
+
 ## [5.33.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2092) - 2026-12-10
 
 ### Added
