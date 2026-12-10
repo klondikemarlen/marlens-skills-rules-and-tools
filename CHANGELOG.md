@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2094) - 2026-12-10
+
+### Changed
+
+- Guidance for narrow lists keeps identifying filename suffixes and extensions available before selection.
+
 ## [5.33.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2093) - 2026-12-10
 
 ### Changed
