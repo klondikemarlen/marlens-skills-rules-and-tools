@@ -49,6 +49,8 @@ When the active delivery authorizes merge, Feature selects [Autonomous Merge](..
 | Verify and ship         | Once the outcome is coherent and complete, finish the feature workflow's final review, focused QA, feedback resolution, and required current-head checks before merge. Complete the project's actual release, reinstall, and fresh-process verification where applicable. These are one delivery lifecycle, not a new release for each skill.                                                                                            |
 | Wrap up                 | [Wrap-Up](../wrap-up/SKILL.md) reconciles acceptance and delivery evidence, handles owned-resource disposition safely, and routes warranted insights. Preserve review sources before cleanup and honor explicit exit intent. It does not start another improvement campaign.                                                                                                                                                             |
 
+Carry the [merge-and-retire checkpoint](../wrap-up/workflow.md#retiring-a-merged-worktree) dispositions into Evolve closeout for supported deliveries. Surface earlier merged candidates as inventory; another outcome's worktree needs its own ownership and disposal decision.
+
 Prototype acceptance does not authorize implementation, and a design-only or assessment-only request stops at its authorized handoff. Do not add an interview, prototype, or approval ceremony when requirements are already clear. A required project-local gate or separately authorized action cannot be deferred merely to fit this flow.
 
 ### UI Design Review and Implementation

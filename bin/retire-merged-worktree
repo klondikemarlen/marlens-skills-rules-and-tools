@@ -1,271 +1,114 @@
 #!/usr/bin/env node
 
-import { spawnSync } from "node:child_process"
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } from "node:fs"
-import { basename, dirname, isAbsolute, join, normalize } from "node:path"
 import process from "node:process"
+import { parseArgs } from "node:util"
+import { isObjectId, runDeliveryRetirement } from "../lib/worktree-retirement-delivery.mjs"
+import { createGitHubRetirementTransport } from "../lib/worktree-retirement-github.mjs"
+import { isExactPath, primaryCheckout, retireMergedWorktree } from "../lib/worktree-retirement-removal.mjs"
+import { isGeneratedPath, isTaskRelativePath } from "../lib/worktree-retirement-safety.mjs"
 
-const usage = `Usage: retire-merged-worktree <absolute-worktree-path>
+const usage = `Usage:
+  retire-merged-worktree merge <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [--method merge|squash|rebase|queue] [disposition options]
+  retire-merged-worktree closeout <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [disposition options]
+  retire-merged-worktree <absolute-worktree-path>
 
-Run from the surviving primary checkout. Use only for a merged, disposable
-worktree after verifying its contents (including ignored files) and stopping
-all users, services, and writers. Keep the tree and its ancestors trusted and
-quiescent through approval, administrator authentication, and deletion. The
-path checks cannot protect against hostile concurrent changes or mounts hidden
-in another mount namespace.`
+Run from the surviving primary checkout as an ordinary Linux user.
+  merge     Runs the already-authorized, head-pinned same-origin GitHub merge,
+            then runs closeout only if the exact merge is confirmed.
+  closeout  Runs the same bounded checkpoint after a queued or prior merge.
 
-const STAT_OPTIONS = { bigint: true }
+Disposition options:
+  --disposable       Confirm the exact task ownership and that external users,
+                     dependents, and writers no longer need these resources.
+  --source-reviewed  Confirm no outstanding Verifier review needs this checkout.
+  --handoff PATH     Instead, name the prepared Verifier handoff outside the tree.
+  --compose-clean    Confirm scoped Compose cleanup and protected data checks.
+  --generated PATH   Repeat for each exact verified disposable ignored artifact.
+  --copied PATH      Repeat for verified task-local copies of other regular files.
+  --retain REASON    Preserve task resources with a recorded reason.
 
-const gitEnv = { ...process.env, LC_ALL: "C" }
-for (const key of Object.keys(gitEnv)) {
-  if (key.startsWith("GIT_")) delete gitEnv[key]
-}
+A verified byte-identical .envrc copy does not require --copied. Earlier
+merged worktrees are reported but never removed by another task's closeout.
+Keep the checkout and its ancestors trusted and quiescent until the checkpoint
+finishes. Path checks cannot detect mounts hidden in another mount namespace.
 
-function runGit(cwd, args) {
-  return spawnSync("/usr/bin/git", ["--no-optional-locks", ...args], {
-    cwd,
-    env: gitEnv,
-    encoding: "utf8",
-    maxBuffer: 16 * 1024 * 1024,
-  })
-}
-
-function readGit(cwd, args) {
-  const result = runGit(cwd, args)
-  if (result.error) throw result.error
-  if (result.status !== 0 || result.stderr) {
-    throw new Error(result.stderr.trim() || `git ${args[0]} failed (${result.signal ?? result.status}).`)
-  }
-
-  return result.stdout
-}
-
-function isExactPath(path) {
-  // Reject ambiguous spellings and characters that can spoof command diagnostics.
-  // eslint-disable-next-line no-control-regex
-  const unsafeCharacters = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ufffd]/u
-  return isAbsolute(path) && !path.endsWith("/") && normalize(path) === path && !unsafeCharacters.test(path)
-}
-
-function readWorktrees(primary) {
-  const output = readGit(primary, ["worktree", "list", "--porcelain", "-z"])
-  const records = output.split("\0\0")
-  if (records.pop() !== "" || records.length === 0) {
-    throw new Error("Git did not report a complete worktree registry.")
-  }
-
-  return records.map((raw) => {
-    const [worktree, ...fields] = raw.split("\0")
-    if (!worktree.startsWith("worktree /") || fields.length === 0) {
-      throw new Error("Git reported an unexpected worktree registry entry.")
-    }
-
-    return { path: worktree.slice(9), fields, raw }
-  })
-}
-
-function matchingRegistration(primary, target) {
-  const [main, ...linked] = readWorktrees(primary)
-  if (main.path !== primary || main.fields.includes("bare")) {
-    throw new Error("Run this command from the surviving primary Git checkout.")
-  }
-
-  const matches = linked.filter(({ path }) => path === target || path.startsWith(`${target}/`))
-  if (matches.length > 1 || (matches.length === 1 && matches[0].path !== target)) {
-    throw new Error("There are duplicate or nested registrations at the target.")
-  }
-
-  return matches[0]
-}
-
-function assertUnlocked(registration) {
-  if (registration.fields.some((field) => /^(bare|locked|prunable)( |$)/u.test(field))) {
-    throw new Error("The target is bare, locked, or prunable; it cannot be retired.")
-  }
-}
-
-function statIfPresent(path) {
-  return lstatSync(path, { ...STAT_OPTIONS, throwIfNoEntry: false })
-}
-
-function directoryChain(path, requireTrustedAncestors = false) {
-  const uid = BigInt(process.geteuid())
-  const gid = BigInt(process.getegid())
-  const chain = []
-  let current = "/"
-  for (const component of ["", ...path.slice(1).split("/")]) {
-    current = join(current, component)
-    const stat = lstatSync(current, STAT_OPTIONS)
-    if (!stat.isDirectory()) {
-      throw new Error(`Not a non-symlink directory: ${current}`)
-    }
-
-    if (requireTrustedAncestors && (
-      (stat.uid !== uid && stat.uid !== 0n) ||
-      (stat.mode & 0o002n) ||
-      ((stat.mode & 0o020n) && (stat.uid !== uid || stat.gid !== gid))
-    )) {
-      throw new Error(`Not a trusted directory for administrator deletion: ${current}`)
-    }
-
-    chain.push(`${stat.dev}:${stat.ino}`)
-  }
-
-  return chain.join("/")
-}
-
-function assertNoMounts(target) {
-  // mountinfo sees same-device bind mounts that a device-number check misses.
-  const escapes = { "040": " ", "011": "\t", "012": "\n", "134": "\\" }
-  const mountInfo = readFileSync("/proc/self/mountinfo", "utf8").trimEnd()
-  for (const line of mountInfo.split("\n")) {
-    const fields = line.split(" ")
-    if (!fields[4]?.startsWith("/") || !fields.includes("-")) {
-      throw new Error("Cannot determine mount boundaries from /proc/self/mountinfo.")
-    }
-
-    const mountPoint = fields[4].replace(/\\(040|011|012|134)/gu, (_, code) => escapes[code])
-    if (mountPoint === target || mountPoint.startsWith(`${target}/`)) {
-      throw new Error(`Mounted filesystem at or below target: ${JSON.stringify(mountPoint)}`)
-    }
-  }
-}
-
-function sameDirectory(first, second) {
-  return second?.isDirectory() && first.dev === second.dev && first.ino === second.ino
-}
-
-function containsMatch(target, expression) {
-  const found = spawnSync("/usr/bin/find", ["-P", target, "-xdev", ...expression, "-printf", "1", "-quit"], { encoding: "utf8" })
-  if (found.error) throw found.error
-  if (found.status !== 0) throw new Error(found.stderr.trim() || "Cannot inspect worktree permissions.")
-  return found.stdout === "1"
-}
-
-function needsOwnershipRepair(target) {
-  return containsMatch(target, ["-type", "d", "(", "!", "-writable", "-o", "!", "-executable", ")"])
-}
-
-function repairOwnership(primary, target) {
-  if (readGit(target, ["status", "--porcelain", "--untracked-files=all"])) {
-    throw new Error("Refusing ownership repair on a worktree with local changes.")
-  }
-  if (containsMatch(target, ["!", "-type", "d", "-links", "+1"])) {
-    throw new Error("Refusing recursive ownership repair on hard-linked files.")
-  }
-
-  console.error(`Ownership repair needed: ownit ${JSON.stringify(target)}`)
-  if (!process.stdin.isTTY) throw new Error("Retry from a terminal; Git removal has not started.")
-  const repair = spawnSync("/bin/bash", ["-ic", [
-    'type ownit >/dev/null || exit 1',
-    'read -r -p "Run ownit on this worktree before removing it? [y/N] " answer || exit 1',
-    '[[ $answer == [yY] ]] || exit 1',
-    'ownit "$1"',
-  ].join("\n"), "retire-merged-worktree", target], { cwd: primary, stdio: ["inherit", 2, 2] })
-  if (repair.error) throw repair.error
-  if (repair.status !== 0 || needsOwnershipRepair(target)) {
-    throw new Error("Ownership repair did not complete; Git removal has not started.")
-  }
-}
-
-function retireMergedWorktree(target) {
-  const primary = readGit(process.cwd(), ["rev-parse", "--show-toplevel"]).slice(0, -1)
-  const worktreeRoot = join(dirname(primary), `${basename(primary)}-worktrees`)
-  if (!isExactPath(primary) || dirname(target) !== worktreeRoot) {
-    throw new Error("Target must be a direct child of the primary checkout's sibling worktree root.")
-  }
-
-  const registration = matchingRegistration(primary, target)
-  if (!registration) {
-    throw new Error("Target is not an exactly registered linked worktree.")
-  }
-
-  assertUnlocked(registration)
-  const targetChain = directoryChain(target)
-  const commonDirArgs = ["rev-parse", "--path-format=absolute", "--git-common-dir"]
-  const commonDir = readGit(primary, commonDirArgs).slice(0, -1)
-  const gitDir = readGit(target, ["rev-parse", "--absolute-git-dir"]).slice(0, -1)
-  if (!isExactPath(gitDir) || dirname(gitDir) !== join(commonDir, "worktrees")) {
-    throw new Error("Target's Git metadata does not belong to the surviving checkout.")
-  }
-
-  const originalGitDir = lstatSync(gitDir, STAT_OPTIONS)
-  // Holding the directory open prevents its inode from being recycled before approval.
-  const targetFd = openSync(target, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
-  try {
-    const originalTarget = fstatSync(targetFd, STAT_OPTIONS)
-    if (!sameDirectory(originalTarget, statIfPresent(target)) || directoryChain(target) !== targetChain) {
-      throw new Error("Target directory identity changed before removal.")
-    }
-
-    assertNoMounts(target)
-    if (needsOwnershipRepair(target)) {
-      if (directoryChain(target, true) !== targetChain) throw new Error("Worktree identity changed before repair.")
-      repairOwnership(primary, target)
-      assertNoMounts(target)
-      if (directoryChain(target, true) !== targetChain || matchingRegistration(primary, target)?.raw !== registration.raw ||
-          !sameDirectory(originalGitDir, statIfPresent(gitDir))) {
-        throw new Error("Worktree identity changed during ownership repair.")
-      }
-    }
-    const removal = runGit(primary, [
-      "-c",
-      "status.showUntrackedFiles=all",
-      "-c",
-      "core.fsmonitor=false",
-      "worktree",
-      "remove",
-      "--",
-      target,
-    ])
-    if (removal.stdout) process.stderr.write(removal.stdout)
-    if (removal.stderr) process.stderr.write(removal.stderr)
-    if (removal.error) throw removal.error
-
-    function disposition() {
-      const targetPresent = Boolean(statIfPresent(target))
-      const registrationPresent = Boolean(matchingRegistration(primary, target))
-      return { target, targetPresent, registrationPresent }
-    }
-
-    if (removal.status === 0) {
-      return removedResult("git", disposition())
-    }
-
-    return { result: "git-remove-failed", ...disposition(), exitCode: removal.status, signal: removal.signal }
-  } finally {
-    closeSync(targetFd)
-  }
-}
-
-function removedResult(method, disposition) {
-  let result = "removed"
-  if (disposition.targetPresent) {
-    result = "target-retained"
-  } else if (disposition.registrationPresent) {
-    result = "registration-retained"
-  }
-
-  return { result, method, ...disposition }
-}
+The standalone path form handles permissions and Git removal only. Use it
+only after independently completing all ownership, delivery, and data checks.`
 
 function main(args) {
   if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
     console.log(usage)
     return
   }
-
-  if (args.length !== 1 || !isExactPath(args[0])) {
-    throw new Error(usage)
-  }
-
   if (process.platform !== "linux" || process.getuid() === 0) {
     throw new Error("Run as an ordinary user on Linux; Git must never run as administrator.")
   }
 
-  const outcome = retireMergedWorktree(args[0])
-  console.log(JSON.stringify(outcome))
-  if (outcome.result !== "removed") process.exitCode = 1
+  const [mode, ...rest] = args
+  if (rest.length === 0 && mode && isExactPath(mode)) {
+    const result = retireMergedWorktree(mode)
+    console.log(JSON.stringify(result))
+    if (result.result !== "removed") process.exitCode = 1
+    return
+  }
+  if (mode !== "merge" && mode !== "closeout") throw new Error(usage)
+
+  const options = parseDeliveryOptions(mode, rest)
+  const primary = primaryCheckout()
+  const result = runDeliveryRetirement(primary, options, createGitHubRetirementTransport(primary))
+  console.log(JSON.stringify(result))
+  if (result.merge.state !== "merged") process.exitCode = 1
+}
+
+function parseDeliveryOptions(mode, args) {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      pr: { type: "string" },
+      branch: { type: "string" },
+      base: { type: "string" },
+      head: { type: "string" },
+      method: { type: "string" },
+      disposable: { type: "boolean" },
+      "source-reviewed": { type: "boolean" },
+      handoff: { type: "string" },
+      "compose-clean": { type: "boolean" },
+      generated: { type: "string", multiple: true },
+      copied: { type: "string", multiple: true },
+      retain: { type: "string" },
+    },
+  })
+  const { pr, branch, base, head, method, disposable, handoff, retain } = values
+  const target = positionals[0]
+  const sourceReviewed = Boolean(values["source-reviewed"])
+  const composeClean = Boolean(values["compose-clean"])
+  const generated = new Set(values.generated)
+  const copied = new Set(values.copied)
+  if (positionals.length !== 1 || !isExactPath(target) || !/^[1-9]\d*$/u.test(pr ?? "") ||
+      !Number.isSafeInteger(Number(pr)) || !branch || !base || !isObjectId(head)) {
+    throw new Error(usage)
+  }
+  if (method !== undefined && (mode !== "merge" || !["merge", "squash", "rebase", "queue"].includes(method))) {
+    throw new Error("--method is only for merge; choose merge, squash, rebase, or queue.")
+  }
+  if (handoff !== undefined && (sourceReviewed || !isExactPath(handoff))) {
+    throw new Error("Use either --source-reviewed or --handoff with one exact absolute path.")
+  }
+  if (retain !== undefined && (!retain.trim() || disposable)) {
+    throw new Error("Use --retain with a nonempty reason instead of --disposable.")
+  }
+  if ([...generated].some((path) => !isGeneratedPath(path))) {
+    throw new Error("--generated requires exact worktree-relative dependency, cache, or build artifact directories.")
+  }
+  if ([...copied].some((path) => !isTaskRelativePath(path))) {
+    throw new Error("--copied requires exact worktree-relative file paths.")
+  }
+
+  return {
+    mode, target, pr: Number(pr), branch, base, head, method: method ?? "merge", disposable,
+    sourceReviewed, handoff, composeClean, generated, copied, retain,
+  }
 }
 
 try {

@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.34.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2097) - 2026-12-10
+
+### Changed
+
+- Eligible GitHub deliveries check the exact merged task worktree and report which resources were retired or retained and why.
+
 ## [5.33.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2096) - 2026-12-10
 
 ### Changed
