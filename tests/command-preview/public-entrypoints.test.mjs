@@ -27,6 +27,17 @@ for (const name of ["command-preview", "privilege-preview"]) {
     assert.match(result.stdout, /^Usage: command-preview \[--demo\] \[--expires-in SECONDS\]/u)
   })
 
+  test(`when ${name} receives an unknown option, the executable reports a usage error`, () => {
+    const executable = fileURLToPath(new URL(`../../bin/${name}`, import.meta.url))
+    const result = spawnSync(executable, ["--unknown"], {
+      cwd: tmpdir(),
+      encoding: "utf8",
+      timeout: 5_000,
+    })
+
+    assert.deepEqual([result.status, JSON.parse(result.stdout).result], [2, "error"])
+  })
+
   test(`when ${name} is packaged, npm can link the same executable from both manifests`, () => {
     // Arrange
     const lockRoot = packageLock.packages[""]
