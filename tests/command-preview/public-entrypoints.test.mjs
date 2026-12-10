@@ -35,7 +35,8 @@ for (const name of ["command-preview", "privilege-preview"]) {
       timeout: 5_000,
     })
 
-    assert.deepEqual([result.status, JSON.parse(result.stdout).result], [2, "error"])
+    assert.equal(result.status, 2, result.stderr)
+    assert.equal(JSON.parse(result.stdout).result, "error")
   })
 
   test(`when ${name} is packaged, npm can link the same executable from both manifests`, () => {
