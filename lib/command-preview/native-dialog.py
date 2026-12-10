@@ -41,7 +41,7 @@ def read_initial_message():
 
 def main():
     if os.geteuid() == 0:
-        print("privilege-preview: the native dialog must not run as root", file=sys.stderr)
+        print("command-preview: the native dialog must not run as root", file=sys.stderr)
         return 1
 
     try:
@@ -55,7 +55,7 @@ def main():
             raise RuntimeError("A working graphical display is required")
         envelope, pending = read_initial_message()
     except (ImportError, TypeError, ValueError, RuntimeError, OSError) as error:
-        print(f"privilege-preview: native dialog startup failed: {error}", file=sys.stderr)
+        print(f"command-preview: native dialog startup failed: {error}", file=sys.stderr)
         return 1
 
     class PrivilegeDialog:
@@ -86,7 +86,7 @@ def main():
             self.application.quit()
 
         def fail(self, message):
-            print(f"privilege-preview: {message}", file=sys.stderr)
+            print(f"command-preview: {message}", file=sys.stderr)
             self.exit_code = 1
             self.quit()
 

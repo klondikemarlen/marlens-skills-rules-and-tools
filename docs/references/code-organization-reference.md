@@ -2,6 +2,8 @@
 
 Use this when a change needs clearer names, files, modules, service boundaries, data handoffs, or dependency direction. This reference is intentionally stack-neutral: project-local architecture and naming conventions still win. Apply its preferences as [contextual defaults](guidance-precedence-reference.md#contextual-defaults), not universal rewrites.
 
+For a one-page introduction to these tradeoffs, see [Choose Well](../choose-well.md).
+
 ## Core Idea
 
 Code organization is not more folders, more layers, or more pattern names. It is arranging names, files, modules, boundaries, and dependencies so the next maintainer can answer locally and quickly:

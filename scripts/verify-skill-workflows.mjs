@@ -160,10 +160,12 @@ if (existsSync(path.join(root, ".omp-plugin", "marketplace.json"))) {
 
 verifyWorkflowContracts({ root, read, fail })
 
-const packageCommands = read("bin/README.md")
-for (const command of Object.keys(packageJson.bin)) {
-  if (!packageCommands.includes(`\`${command}\``)) {
-    fail(`bin/README.md must document ${command}`)
+const packageCommandRows = read("bin/README.md").split("\n")
+for (const [command, entrypoint] of Object.entries(packageJson.bin)) {
+  const commandRow = packageCommandRows.find((line) => line.startsWith(`| \`${command}\``))
+  const sourceLink = `./${path.posix.relative("bin", entrypoint)}`
+  if (!commandRow?.includes(`](${sourceLink})`)) {
+    fail(`bin/README.md must list ${command} with its packaged entrypoint ${sourceLink}`)
   }
 }
 
@@ -233,12 +235,13 @@ if (!backendTemplatesIndex.includes("notification-event-service-template.md")) {
 
 const guidancePrecedenceReference = read("docs/references/guidance-precedence-reference.md")
 const docsIndex = read("docs/index.md")
-const readme = read("README.md")
+const maintainerReleaseWorkflowPath = "docs/maintainer/release-workflow.md"
+const maintainerReleaseWorkflow = read(maintainerReleaseWorkflowPath)
 const agentRules = read("AGENT_RULES.md")
 const globalAgents = read("AGENTS.md")
 for (const [name, text] of [
   ["docs index", docsIndex],
-  ["README", readme],
+  ["README", rootReadme],
   ["agent rules", agentRules],
   ["global agent rules", globalAgents],
 ]) {
@@ -373,14 +376,23 @@ for (const requiredText of [
     fail(`guidance precedence reference must distinguish ${requiredText}`)
   }
 }
-for (const requiredText of [
-  "Task-Oriented Documentation Map",
+for (const target of [
   "docs/index.md",
-  "pull-request-management-workflow.md",
-  "git-rebase-workflow.md",
+  "bin/README.md",
+  "docs/choose-well.md",
+  "docs/deployment/maintainer-checks.md",
+  maintainerReleaseWorkflowPath,
 ]) {
-  if (!readme.includes(requiredText)) {
-    fail(`README task map must include ${requiredText}`)
+  if (!rootReadme.includes(`](${target})`)) {
+    fail(`README must link readers to ${target}`)
+  }
+}
+for (const target of [
+  "workflows/pull-request-management-workflow.md",
+  "workflows/git-rebase-workflow.md",
+]) {
+  if (!docsIndex.includes(`](${target})`)) {
+    fail(`Documentation map must link to ${target}`)
   }
 }
 
@@ -402,8 +414,8 @@ for (const requiredText of [
   "There is no numeric patch threshold",
   "size and public significance of the accumulated work",
 ]) {
-  if (!readme.includes(requiredText)) {
-    fail(`README must document cumulative release versioning: ${requiredText}`)
+  if (!maintainerReleaseWorkflow.includes(requiredText)) {
+    fail(`Maintainer release workflow must document cumulative release versioning: ${requiredText}`)
   }
 }
 
@@ -432,7 +444,7 @@ for (const requiredText of [
   }
 }
 for (const [name, text] of [
-  ["README", readme],
+  ["README", rootReadme],
   ["docs index", docsIndex],
   ["templates README", read("docs/templates/README.md")],
   ["downstream audit reference", downstreamAuditReference],

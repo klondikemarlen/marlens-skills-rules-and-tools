@@ -2,6 +2,8 @@
 
 Use this as the canonical placement and precedence rule for this package.
 
+[Choose Well](../choose-well.md) is a short reader's guide to design tradeoffs, not another source of instructions.
+
 ## Precedence
 
 1. System/developer instructions in the active agent session win over repository files.

@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events"
 import { PassThrough } from "node:stream"
 import test from "node:test"
 
-import { runPreview } from "../../lib/privilege-preview/run-preview.js"
+import { runPreview } from "../../lib/command-preview/run-preview.js"
 
 function request() {
   return {

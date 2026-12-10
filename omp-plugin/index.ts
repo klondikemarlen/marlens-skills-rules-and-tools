@@ -26,51 +26,8 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
   registerMemorySync(pi)
   registerReminders(pi)
 
-  pi.registerCommand("privilege-preview", {
-    description: "Open the safe native GNOME operation-preview demo",
-    getArgumentCompletions(prefix) {
-      if (!"demo".startsWith(prefix)) return null
-
-      return [{ value: "demo", label: "demo", description: "No authentication or execution" }]
-    },
-    async handler(args, ctx) {
-      if (args.trim() !== "demo") {
-        ctx.ui.notify("Usage: /privilege-preview demo", "info")
-        return
-      }
-
-      if (process.platform !== "linux") {
-        ctx.ui.notify("Privilege preview requires a Linux desktop with GTK4/libadwaita.", "error")
-        return
-      }
-
-      ctx.ui.notify("Opening the safe GNOME demo. No authentication or execution.", "info")
-      try {
-        const { stdout, stderr, code } = await pi.exec(
-          "node",
-          [`${packageBinPath}/privilege-preview`, "--demo"],
-          { cwd: ctx.cwd }
-        )
-        if (code === 0) {
-          ctx.ui.notify("Privilege preview demo completed. Nothing was executed.", "info")
-        } else if (code === 3) {
-          ctx.ui.notify("Privilege preview demo cancelled.", "info")
-        } else if (code === 4) {
-          ctx.ui.notify("Privilege preview demo expired.", "info")
-        } else {
-          ctx.ui.notify(
-            `Privilege preview failed: ${stdout.trim() || stderr.trim() || `exit ${code}`}`,
-            "error"
-          )
-        }
-      } catch (error) {
-        ctx.ui.notify(
-          `Cannot open privilege preview: ${error instanceof Error ? error.message : String(error)}`,
-          "error"
-        )
-      }
-    },
-  })
+  registerCommandPreview(pi, "command-preview", "Open the safe native GNOME operation-preview demo")
+  registerCommandPreview(pi, "privilege-preview", "Compatibility alias for /command-preview")
 
   pi.registerTool({
     name: "github_markdown_image_upload_helper_path",
@@ -104,6 +61,54 @@ export function marlensSkillsRulesAndTools(pi: ExtensionAPI) {
   })
 
   pi.setLabel("Marlen's Skills, Rules, and Tools")
+}
+
+function registerCommandPreview(pi: ExtensionAPI, name: string, description: string) {
+  pi.registerCommand(name, {
+    description,
+    getArgumentCompletions(prefix) {
+      if (!"demo".startsWith(prefix)) return null
+
+      return [{ value: "demo", label: "demo", description: "No authentication or execution" }]
+    },
+    async handler(args, ctx) {
+      if (args.trim() !== "demo") {
+        ctx.ui.notify(`Usage: /${name} demo`, "info")
+        return
+      }
+
+      if (process.platform !== "linux") {
+        ctx.ui.notify("Command preview requires a Linux desktop with GTK4/libadwaita.", "error")
+        return
+      }
+
+      ctx.ui.notify("Opening the safe GNOME demo. No authentication or execution.", "info")
+      try {
+        const { stdout, stderr, code } = await pi.exec(
+          "node",
+          [`${packageBinPath}/command-preview`, "--demo"],
+          { cwd: ctx.cwd }
+        )
+        if (code === 0) {
+          ctx.ui.notify("Command preview demo completed. Nothing was executed.", "info")
+        } else if (code === 3) {
+          ctx.ui.notify("Command preview demo cancelled.", "info")
+        } else if (code === 4) {
+          ctx.ui.notify("Command preview demo expired.", "info")
+        } else {
+          ctx.ui.notify(
+            `Command preview failed: ${stdout.trim() || stderr.trim() || `exit ${code}`}`,
+            "error"
+          )
+        }
+      } catch (error) {
+        ctx.ui.notify(
+          `Cannot open command preview: ${error instanceof Error ? error.message : String(error)}`,
+          "error"
+        )
+      }
+    },
+  })
 }
 
 export default marlensSkillsRulesAndTools
