@@ -8,6 +8,18 @@ Use this reference for durable implementation background that is too specific fo
 - **Upstream limitation:** a source-verified absence of a safe public capability. It documents the current boundary; it does not require a workaround.
 - **Speculative extension:** a new API, helper, or policy not supported by the cited evidence. Do not present it as established guidance until its contract and verification exist.
 
+## Long-Lived Local History
+
+For local histories that accumulate across runs, including analytics, prefer a suitable store the project already manages, or SQLite when the history belongs on the local machine. Avoid indefinitely accumulating JSON files. A managed store can support indexed reads and transactional updates without scanning a directory or rewriting an entire history. JSON is still a good fit for settings, interchange, snapshots, and small histories with an enforced bound when a database would add more work than it saves.
+
+Choose and document what to keep and for how long or how many records, based on actual consumers and applicable data policies. Name the owner and the normal lifecycle path that prunes automatically, such as writes, startup, or a scheduled cleanup. Storage choice alone does not enforce retention. Use deterministic tests that trigger the real cleanup path with a controlled clock or record count. Check that expired or excess records disappear, records at the documented boundary behave as promised, and records that should survive are still readable.
+
+When you encounter an indefinitely growing JSON history in another project, proactively recommend a migration even if it is outside the current change. Cite the writer, readers, and missing or ineffective retention; report measured growth or query cost only if observed. Explain what an existing managed store or SQLite would improve and what it would cost in dependencies, schema maintenance, or preserving existing records. Suggest a separate scoped upgrade rather than changing the store, moving or deleting data, or filing downstream work without authorization.
+
+For example, a timing history that writes a JSON file per run and scans all records to answer “last 30 days” with no pruning is a migration candidate. A small last-run snapshot that is replaced on each run is not.
+
+Follow binding project-local requirements and preserve any required history or export format. The storage recommendation does not authorize changing retention promises or data handling.
+
 ## Safe Worktree Cleanup in Dockerized Projects
 
 Before cleanup, verify the target branch, pull request, worktree owner, and local changes. Preserve the primary checkout and untracked files outside the authorized disposal scope.

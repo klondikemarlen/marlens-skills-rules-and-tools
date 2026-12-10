@@ -10,6 +10,8 @@ Start with what someone should be able to do. A new command name is useful if re
 
 Share a rule when a change for one caller should also affect the others. If two callers happen to use the same fields today but answer different questions, keep their choices separate. Give effects and durable facts one owner, and use names that say what changes: `submitInvoice` tells a caller more than `process`. See [Human Readability](references/code-organization-reference.md#human-readability).
 
+For analytics and other data that accumulates across runs, decide what should expire and who removes it before choosing how to store it. See [Long-Lived Local History](references/engineering-techniques-reference.md#long-lived-local-history).
+
 ## What Happens When It Fails?
 
 Keep the ordinary path direct, and leave recovery where the relevant state is known. If loading another page fails, keep the rows already shown and let the user retry that page. Don't turn a failure into an empty success or add retries without knowing whether the effect already happened. See [Error Ownership and Local Recovery](references/code-organization-reference.md#error-ownership-and-local-recovery).
