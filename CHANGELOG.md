@@ -12,6 +12,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 - Try `/command-preview demo` in OMP or `command-preview --demo` in a terminal with the package commands on `PATH`. The existing `privilege-preview` spellings still work in both places.
 - Start with the shorter README for installation and first use, or open [Choose Well](docs/choose-well.md) when making a code design decision.
+- Maintainers can explicitly waive Verifier for a named PR without enabling the plugin. Other merge gates still apply.
 
 ## [5.32.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2079) - 2026-12-08
 
