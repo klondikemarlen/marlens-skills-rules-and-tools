@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2092) - 2026-12-10
+
+### Added
+
+- Use the engineering and review guidance to choose storage and test automatic retention for long-lived local histories, including analytics, and recommend upgrades for unbounded JSON histories.
+
 ## [5.33.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2086) - 2026-12-10
 
 ### Fixed
