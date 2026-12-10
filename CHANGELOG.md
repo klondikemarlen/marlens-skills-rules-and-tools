@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2096) - 2026-12-10
+
+### Changed
+
+- Lock guidance separates periodic skips from interactive retries and preserves callback results and unrelated failures.
+
 ## [5.33.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2095) - 2026-12-10
 
 ### Changed

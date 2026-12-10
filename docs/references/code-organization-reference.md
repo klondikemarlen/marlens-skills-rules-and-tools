@@ -2810,6 +2810,14 @@ When the orchestration owns propagation and a shared helper only does bookkeepin
 
 Independent follow-up is not cleanup, rollback, or intentional local recovery. Keep those at the boundary that owns the resource or recovery, with an explicit contract for any secondary failure. Preserve `finally` cleanup on all applicable paths; do not let fallible cleanup replace an earlier failure by accident. The [worked remote copy flow](../../examples/scoped-readability-review.md#remote-copy-failure-ownership) contrasts a broad `try` and a hidden throw with a narrow remote handler, explicit propagation after status recording, real local recovery, and cleanup.
 
+### Lock Contention Policy at the Caller
+
+When callers have different policies for the same lock, let the existing lock owner manage acquisition and release, but let each caller decide what to do about contention. Prefer a callback-last wrapper that returns the callback's result with its type intact. Hold the lock until the callback settles, including on rejection, and clean up on both paths.
+
+Distinguish contention at acquisition using the lock provider's actual outcome, such as a documented contention code or a typed failure. Do not infer it from arbitrary exceptions, error text, or failures after acquisition. A periodic scheduler can skip a tick on that specific condition; an interactive action can surface it at its existing public boundary. Keep other acquisition, operation, and cleanup failures on their existing error paths. Do not add a skip/throw flag to the wrapper or supply a fake success result for contention. This applies when callers need different policies, not to every lock API.
+
+Verify propagation with the real lock already held before calling the affected operation; racing two callers does not establish that contention occurred. Verify the scheduler's skip separately, including that an unrelated failure is not skipped. Also verify the typed success result and lock ownership across asynchronous completion. See the [maintenance lock exercise](../../examples/scoped-readability-review.md#maintenance-lock-contention).
+
 ### Expected Absence and Unexpected Failures
 
 A successful lookup with no match can return the agreed empty result. For example, an initial lookup for a workflow step can return `null`, and the controller can report not found. If a reload of a previously loaded step rejects, use the original error and the facts already available. A connection failure is not a missing step. Do not query again in the `catch` just to infer why it failed: a later read sees later state and can itself fail, hiding the original error.
@@ -2852,6 +2860,8 @@ Establish the same distinction when writing a message for later display. Use an 
 For validation and conflicts shown to end users, explain what happened in terms of their action or the product rule. Name the state when it changes the outcome or next step, and tell users how to recover when the product offers a way forward.
 
 For example, when backend validation rejects a second response to the same workflow step, say “You have already responded to this step,” not “Only one active response is allowed.” Here, “active” merely distinguishes records that have not been soft-deleted; it is not a product state the user needs to interpret. Keep the uniqueness rule unchanged. If the product lets users edit their existing response, tell them how to do that; otherwise, do not suggest editing or retrying the same submission.
+
+For known temporary contention, say what prevented the action and give a useful retry interval when one is supported. Use an exact interval when the system supplies it. Otherwise, prefer a reasonable approximation over either “later” or a made-up precise wait: “Maintenance is already running. Please try again in a few minutes.” The approximation is guidance, not a promise about when a lock will be released. Do not recommend retrying an unexplained internal failure by default, and preserve existing safety rules for retrying writes.
 
 For example, when SharePoint rejects an attachment copy:
 
@@ -3562,6 +3572,8 @@ Extraction is warranted when the helper name captures a cohesive domain decision
 Extraction is not warranted for a trivial one-line transform, direct delegation that adds no meaningful domain-step clarity, a short branch that is clearer inline, or a helper that hides unrelated database queries, aggregate boundaries, transactions, or permissions.
 
 Keep operation-specific decisions and short writes in the service that owns the use case. Matching lines or the same resulting state do not establish a shared operation. Reuse capabilities with an independent contract, such as looking up access, holding a lock, or recording an audit event. The use case decides when to invoke them, what to do with their results, and which effects belong in the protected scope.
+
+When callers need different recovery behavior for a shared lock, apply [Lock Contention Policy at the Caller](#lock-contention-policy-at-the-caller).
 
 For example, two support-ticket operations can both set `status` to `open`:
 
