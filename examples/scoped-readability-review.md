@@ -991,6 +991,170 @@ test("ignores legacy wording and diagnostics when no public message was written"
 - **String matching, exposing arbitrary `Error.message`, or reading mixed legacy/diagnostic values as public:** `FAIL`; distinguish the producers and storage paths instead.
 - **Unknown writers or unclear trust contract:** `BLOCKED` for the proposed exposure; missing provenance is not evidence that stored text is public.
 
+## Maintenance Lock Contention
+
+Apply [Lock Contention Policy at the Caller](../docs/references/code-organization-reference.md#lock-contention-policy-at-the-caller) and [Internal Errors, Public Messages, and Logs](../docs/references/code-organization-reference.md#internal-errors-public-messages-and-logs). A scheduler can skip a pruning tick when another run owns the maintenance lock. An interactive request must tell the operator why it did not run. Reject a wrapper that takes `skipIfLocked`, discards the pruning summary, or treats every failure as if another run held the lock.
+
+Run the corrected example as a `.mts` file with `node --experimental-strip-types --test` on Linux with util-linux `flock`. This standalone exercise uses a synchronous lock probe on an inherited file descriptor to make ownership observable. Keep the application's established locking mechanism in production.
+
+```typescript
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import { closeSync, mkdtempSync, openSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import test, { type TestContext } from "node:test"
+
+class MaintenanceLockContendedError extends Error {}
+
+type PruningSummary = { removedEntries: number }
+type PruneHistory = () => Promise<PruningSummary>
+
+async function withMaintenanceLock<T>(lockPath: string, operate: () => T | Promise<T>): Promise<T> {
+  const lock = openSync(lockPath, "a")
+  try {
+    const lockAttempt = spawnSync("flock", ["-n", "-E", "75", "3"], {
+      encoding: "utf8",
+      stdio: ["ignore", "ignore", "pipe", lock],
+    })
+    if (lockAttempt.error) throw lockAttempt.error
+    if (lockAttempt.status === 75) throw new MaintenanceLockContendedError()
+
+    if (lockAttempt.status !== 0) {
+      throw new Error(`Could not acquire maintenance lock (${lockAttempt.signal ?? lockAttempt.status})`, {
+        cause: lockAttempt.stderr,
+      })
+    }
+
+    return await operate()
+  } finally {
+    closeSync(lock)
+  }
+}
+
+async function runScheduledPruning(lockPath: string, pruneHistory: PruneHistory) {
+  try {
+    await withMaintenanceLock(lockPath, pruneHistory)
+  } catch (error) {
+    if (error instanceof MaintenanceLockContendedError) return
+
+    throw error
+  }
+}
+
+async function runInteractivePruning(lockPath: string, pruneHistory: PruneHistory) {
+  try {
+    const summary = await withMaintenanceLock(lockPath, pruneHistory)
+    return { summary }
+  } catch (error) {
+    if (!(error instanceof MaintenanceLockContendedError)) throw error
+
+    return { message: "Maintenance is already running. Please try again in a few minutes." }
+  }
+}
+
+function temporaryLockPath(t: TestContext) {
+  const directory = mkdtempSync(join(tmpdir(), "maintenance-lock-"))
+  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  return join(directory, "maintenance.lock")
+}
+
+function holdLock(t: TestContext, lockPath: string) {
+  const lock = openSync(lockPath, "a")
+  t.after(() => closeSync(lock))
+  execFileSync("flock", ["-n", "3"], { stdio: ["ignore", "ignore", "pipe", lock] })
+}
+
+test("returns the pruning summary to the interactive caller", async (t) => {
+  const lockPath = temporaryLockPath(t)
+
+  const result = await runInteractivePruning(lockPath, async () => ({ removedEntries: 4 }))
+
+  assert.deepEqual(result, { summary: { removedEntries: 4 } })
+})
+
+test("still owns the lock after the callback suspends", async (t) => {
+  const lockPath = temporaryLockPath(t)
+  const probe = openSync(lockPath, "a")
+  t.after(() => closeSync(probe))
+
+  await withMaintenanceLock(lockPath, async () => {
+    await Promise.resolve()
+
+    assert.throws(
+      () => execFileSync("flock", ["-n", "-E", "75", "3"], {
+        stdio: ["ignore", "ignore", "pipe", probe],
+      }),
+      { status: 75 }
+    )
+  })
+})
+
+test("reports acquisition contention without running protected work", async (t) => {
+  const lockPath = temporaryLockPath(t)
+  holdLock(t, lockPath)
+
+  await assert.rejects(
+    withMaintenanceLock(lockPath, () => assert.fail("Pruning must not start")),
+    MaintenanceLockContendedError
+  )
+})
+
+test("tells the interactive caller why pruning did not run and when to retry", async (t) => {
+  const lockPath = temporaryLockPath(t)
+  holdLock(t, lockPath)
+
+  const result = await runInteractivePruning(lockPath, async () => assert.fail("Pruning must not start"))
+
+  assert.deepEqual(result, { message: "Maintenance is already running. Please try again in a few minutes." })
+})
+
+test("skips a scheduled tick when the lock is held", async (t) => {
+  const lockPath = temporaryLockPath(t)
+  holdLock(t, lockPath)
+
+  await runScheduledPruning(lockPath, async () => assert.fail("Pruning must not start"))
+})
+
+test("does not skip a scheduled tick when opening the lock fails", async (t) => {
+  const lockPath = join(temporaryLockPath(t), "maintenance.lock")
+
+  await assert.rejects(
+    runScheduledPruning(lockPath, async () => assert.fail("Pruning must not start")),
+    { code: "ENOENT" }
+  )
+})
+
+test("surfaces an unexpected pruning failure and releases the lock", async (t) => {
+  const lockPath = temporaryLockPath(t)
+  const failure = new Error("Pruning could not read history")
+
+  await assert.rejects(
+    runScheduledPruning(lockPath, async () => {
+      throw failure
+    }),
+    (error) => error === failure
+  )
+
+  holdLock(t, lockPath)
+})
+
+test("leaves an unexplained interactive failure on the existing error path", async (t) => {
+  const lockPath = temporaryLockPath(t)
+  const failure = new Error("Pruning could not read history")
+
+  await assert.rejects(
+    runInteractivePruning(lockPath, async () => {
+      throw failure
+    }),
+    (error) => error === failure
+  )
+})
+```
+
+- **Caller-owned handling:** `PASS` when the wrapper reports only acquisition contention as such, preserves the callback result and lock lifetime, and the scheduler does not suppress unrelated failures. `FAIL` if the wrapper selects skip/throw policy, ignores a successful result, or releases the lock before async work completes.
+- **Accurate retry guidance:** `PASS` for “Please try again in a few minutes” when no precise interval is known. If the system specifies a 120-second retry delay, say “Please try again in 2 minutes” instead. `FAIL` for “later” when a useful interval is available, a fabricated “in one minute,” or default retry advice on an unexplained failure. Keep the latter on the existing error path, which can present a safe message such as “Could not prune history.”
+
 ## Evidence Boundary
 
 For each case obtain a cited, current-scope `PASS`, `FAIL`, or `BLOCKED` through the supported semantic review path. Preserve concrete findings even when another criterion lacks context. Formatter/typecheck success and the disposable behavioral exercises protect different contracts; none substitutes for semantic review. Supplied policy and installation do not establish automatic selection, native advisor delivery, or a hard completion gate. Fresh-process discovery and corrective re-review remain release QA responsibilities owned by Verifier.
