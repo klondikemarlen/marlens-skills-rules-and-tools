@@ -330,6 +330,8 @@ test("when a peer appends text during Save, restores that text without uploading
     section: {
       title: "sCrEeNsHoTs",
       depth: 3,
+      occurrence: 0,
+      count: 1,
     },
   })
   assert.deepEqual(uploadedFiles, [firstPath, secondPath])
@@ -354,6 +356,52 @@ test("when a peer appends text during Save, restores that text without uploading
       },
     ],
   })
+})
+
+test("when a saved batch's Markdown contains a different attachment, refuses to verify it", async () => {
+  // Arrange
+  const url = "https://github.com/example/project/pull/173"
+  const savedBody = `${BASELINE}
+${MARKER}
+
+## QA Screenshots
+
+### Capture
+
+\`/app\`
+
+![QA Screenshot 1](https://github.com/user-attachments/assets/different-id)
+`
+  const baselineEdit = edit("baseline", BASELINE)
+  const observed = {
+    ...observation(savedBody, [edit("saved", savedBody), baselineEdit]),
+    markdown: savedBody,
+    url,
+  }
+  const batch = {
+    marker: MARKER,
+    screenshots: [{ caption: "Capture", route: "/app", alt: "QA Screenshot 1" }],
+  }
+  const receipt = {
+    attachments: ["https://github.com/user-attachments/assets/receipt-id"],
+    submission: {
+      before: screenshotBodyVersion(observation(BASELINE, [baselineEdit])),
+      hash: markdownHash(savedBody),
+      repair: false,
+    },
+  }
+  const unexpectedOperation = () => assert.fail("An unmatched saved batch must not be rendered or rewritten")
+  const github = {
+    readPullRequest: async () => observed,
+    openEditor: unexpectedOperation,
+    verifyPlacement: unexpectedOperation,
+  }
+
+  // Act / Assert
+  await assert.rejects(
+    publishScreenshotBatch(batch, receipt, unexpectedOperation, github),
+    /does not contain the exact screenshot batch in one verifiable section/u
+  )
 })
 
 function edit(id, diff, actor = "maintainer") {

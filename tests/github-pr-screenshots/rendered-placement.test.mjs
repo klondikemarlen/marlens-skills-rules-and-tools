@@ -2,12 +2,16 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { runInNewContext } from "node:vm"
 
+import { markdownHash, screenshotBodyVersion } from "../../lib/github-pr-screenshot-history.mjs"
 import { verifyPullRequestScreenshotPlacement } from "../../lib/github-pr-screenshot-upload.mjs"
+import { publishScreenshotBatch } from "../../lib/github-pr-screenshots.mjs"
 
 const PR_URL = "https://github.com/example/project/pull/173"
 const SECTION = {
   title: "sCrEeNsHoTs",
   depth: 3,
+  occurrence: 0,
+  count: 1,
 }
 const BEFORE = {
   caption: "Before",
@@ -20,7 +24,8 @@ const AFTER = {
   alt: "QA Screenshot 2",
 }
 
-test("verifies a batch after older screenshots and before a following section", async () => {
+test("when screenshots follow older evidence and precede the next section, verifies the batch", async () => {
+  // Arrange
   const page = renderedPage([
     element("h3", [element("strong", "sCrEeNsHoTs")]),
     element("div", [element("h3", "sCrEeNsHoTs")], "markdown-heading"),
@@ -34,10 +39,12 @@ test("verifies a batch after older screenshots and before a following section", 
     element("p", "Keep this section after the screenshots."),
   ])
 
-  await verifyPullRequestScreenshotPlacement(page, PR_URL, SECTION, [BEFORE, AFTER])
+  // Act / Assert
+  await assert.doesNotReject(verifyPullRequestScreenshotPlacement(page, PR_URL, SECTION, [BEFORE, AFTER]))
 })
 
-test("verifies a bold caption under a sixth-level screenshot heading", async () => {
+test("when the screenshots section heading is sixth-level, verifies a bold caption", async () => {
+  // Arrange
   const page = renderedPage([
     element("h6", "QA Screenshots"),
     element("p", [element("strong", "Before")]),
@@ -46,10 +53,19 @@ test("verifies a bold caption under a sixth-level screenshot heading", async () 
     element("h6", "Notes"),
   ])
 
-  await verifyPullRequestScreenshotPlacement(page, PR_URL, { title: "QA Screenshots", depth: 6 }, [BEFORE])
+  // Act / Assert
+  await assert.doesNotReject(
+    verifyPullRequestScreenshotPlacement(
+      page,
+      PR_URL,
+      { title: "QA Screenshots", depth: 6, occurrence: 0, count: 1 },
+      [BEFORE]
+    )
+  )
 })
 
-test("rejects matching screenshots rendered in a later section with the same title", async () => {
+test("when the first section is intended, rejects matching screenshots in a later section", async () => {
+  // Arrange
   const page = renderedPage([
     element("h3", "sCrEeNsHoTs"),
     element("p", "Older notes"),
@@ -57,13 +73,134 @@ test("rejects matching screenshots rendered in a later section with the same tit
     ...renderedSlot(BEFORE),
   ])
 
+  // Act / Assert
+  await assert.rejects(
+    verifyPullRequestScreenshotPlacement(page, PR_URL, { ...SECTION, count: 2 }, [BEFORE]),
+    /rendered screenshot evidence did not match/u
+  )
+})
+
+test("when the later section is intended, rejects matching screenshots in an earlier section", async () => {
+  // Arrange
+  const page = renderedPage([
+    element("h3", "sCrEeNsHoTs"),
+    ...renderedSlot(BEFORE),
+    element("h3", "sCrEeNsHoTs"),
+    ...renderedSlot(BEFORE, loadedImage("Older Screenshot")),
+  ])
+
+  // Act / Assert
+  await assert.rejects(
+    verifyPullRequestScreenshotPlacement(page, PR_URL, { ...SECTION, occurrence: 1, count: 2 }, [BEFORE]),
+    /rendered screenshot evidence did not match/u
+  )
+})
+
+test("when the rendered heading count differs from the saved body, rejects the placement", async () => {
+  // Arrange
+  const page = renderedPage([
+    element("h3", "sCrEeNsHoTs"),
+    ...renderedSlot(BEFORE),
+    element("h3", "sCrEeNsHoTs"),
+  ])
+
+  // Act / Assert
   await assert.rejects(
     verifyPullRequestScreenshotPlacement(page, PR_URL, SECTION, [BEFORE]),
     /rendered screenshot evidence did not match/u
   )
 })
 
-test("rejects matching screenshots followed by other content in the same section", async () => {
+test("when resuming a legacy receipt, verifies its exact batch under the repeated heading without editing", async () => {
+  // Arrange
+  const marker = "<!-- mssrt-pr-screenshots:legacy -->"
+  const attachmentUrl = "https://github.com/user-attachments/assets/legacy"
+  const before = `## QA Screenshots
+
+### Prior Capture
+
+\`/earlier\`
+
+![QA Screenshot 1](https://github.com/user-attachments/assets/prior)
+`
+  const savedBody = `${before}
+${marker}
+
+## QA Screenshots
+
+### Before
+
+\`/before\`
+
+![QA Screenshot 1](${attachmentUrl})
+`
+  const baselineEdit = { id: "baseline", deletedAt: null, editor: { login: "maintainer" }, diff: before }
+  const baseline = {
+    id: "legacy-pr",
+    actor: "maintainer",
+    hash: markdownHash(before),
+    history: { nodes: [baselineEdit] },
+  }
+  const savedEdit = { ...baselineEdit, id: "saved", diff: savedBody }
+  const observed = {
+    ...baseline,
+    hash: markdownHash(savedBody),
+    history: { nodes: [savedEdit, baselineEdit] },
+    markdown: savedBody,
+    url: PR_URL,
+  }
+  const receipt = {
+    attachments: [attachmentUrl],
+    submission: {
+      before: screenshotBodyVersion(baseline),
+      hash: observed.hash,
+      repair: false,
+    },
+  }
+  const page = renderedPage([
+    element("h2", "QA Screenshots"),
+    element("h3", "Prior Capture"),
+    element("p", [element("code", "/earlier")]),
+    loadedImage(BEFORE.alt),
+    element("h2", "QA Screenshots"),
+    element("h3", BEFORE.caption),
+    element("p", [element("code", BEFORE.route)]),
+    loadedImage(BEFORE.alt),
+  ])
+  const unexpectedWrite = () => assert.fail("A verified saved batch must not open an editor or update the receipt")
+  const github = {
+    readPullRequest: async () => observed,
+    openEditor: unexpectedWrite,
+    verifyPlacement: (url, section, slots) => verifyPullRequestScreenshotPlacement(page, url, section, slots),
+  }
+
+  // Act
+  const result = await publishScreenshotBatch(
+    { marker, screenshots: [BEFORE] },
+    receipt,
+    unexpectedWrite,
+    github
+  )
+
+  // Assert
+  assert.deepEqual(result, {
+    status: "published",
+    prUrl: PR_URL,
+    repairedConcurrentAppend: false,
+    attachments: [
+      {
+        caption: "Before",
+        route: "/before",
+        attachmentUrl,
+        saved: true,
+        rendered: true,
+      },
+    ],
+  })
+})
+
+test("when matching screenshots are followed by content in the same section, rejects the placement", async () => {
+  // Arrange
   const page = renderedPage([
     element("h3", "sCrEeNsHoTs"),
     ...renderedSlot(BEFORE),
@@ -71,26 +208,30 @@ test("rejects matching screenshots followed by other content in the same section
     element("h3", "Notes"),
   ])
 
+  // Act / Assert
   await assert.rejects(
     verifyPullRequestScreenshotPlacement(page, PR_URL, SECTION, [BEFORE]),
     /rendered screenshot evidence did not match/u
   )
 })
 
-test("rejects swapped images even when both captions and routes are in order", async () => {
+test("when images are swapped despite ordered captions and routes, rejects the placement", async () => {
+  // Arrange
   const page = renderedPage([
     element("h3", "sCrEeNsHoTs"),
     ...renderedSlot(BEFORE, loadedImage("QA Screenshot 2")),
     ...renderedSlot(AFTER, loadedImage("QA Screenshot 1")),
   ])
 
+  // Act / Assert
   await assert.rejects(
     verifyPullRequestScreenshotPlacement(page, PR_URL, SECTION, [BEFORE, AFTER]),
     /rendered screenshot evidence did not match/u
   )
 })
 
-test("rejects a matching image that failed to load", async () => {
+test("when a matching image fails to load, rejects the placement", async () => {
+  // Arrange
   const brokenImage = loadedImage("QA Screenshot 1")
   brokenImage.naturalWidth = 0
   const page = renderedPage([
@@ -98,6 +239,7 @@ test("rejects a matching image that failed to load", async () => {
     ...renderedSlot(BEFORE, brokenImage),
   ])
 
+  // Act / Assert
   await assert.rejects(
     verifyPullRequestScreenshotPlacement(page, PR_URL, SECTION, [BEFORE]),
     /rendered screenshot evidence did not match/u
