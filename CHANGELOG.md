@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.33.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2087) - 2026-12-10
+
 ### Fixed
 
 - Screenshot publishing preserves the original PR prose around duplicate link definitions. Firefox can verify an already-saved batch in a later screenshot section without repeating the uploads.
