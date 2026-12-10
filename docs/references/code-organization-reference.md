@@ -203,7 +203,7 @@ class OutcomeInput {
 
 `allowedOutcomes` remains the named source used by both the validator and the message. Only the display join is inline; the validator still checks the same values and the message still reads `Outcome must be one of: approved, rejected.` This exception does not cover validation, lookups, or effects. Preserve evaluation scope, timing, count, and order, as well as error behavior and exact rendered text. Keep the local if moving the call would cross a guard, a lazy boundary, or an order-sensitive operation.
 
-When rendering history events, separate **which event happened** from the steps needed to render that event. A rejection might read `event.data.reason`, choose the missing-reason message when absent, and otherwise escape the reason for the output context. Delegate that branch to `renderRejectedStep(event)`. If completion owns a different combination of fields and fallback wording, give it its own `renderCompletedStep(event)`. Share the existing escaping primitive, not a helper that takes a label and switches between the two policies. A branch that only returns `"Submitted"` and a simple default can stay inline; one method per case is not the goal.
+When rendering history events in application code, separate **which event happened** from the steps needed to render that event. A rejection might read `event.data.reason`, choose the missing-reason message when absent, and otherwise escape the reason for the output context. Delegate that branch to `renderRejectedStep(event)`. If completion owns a different combination of fields and fallback wording, give it its own `renderCompletedStep(event)`. Share the existing escaping primitive, not a helper that takes a label and switches between the two policies. A branch that only returns `"Submitted"` and a simple default can stay inline; one method per case is not the goal. For server-side markup templates, [prepare display data outside the template and escape it at output](express-light-rail-backend-concepts-reference.md#server-rendered-approval-report).
 
 #### Linear Test Expectations
 
@@ -425,6 +425,8 @@ for (const transaction of transactions) {
 ```
 
 This groups the decision without changing bigint arithmetic or the no-op Void behavior. Preserve the actual sign convention and handling of unsupported types; this is not a blanket ban on early returns or `continue`.
+
+When a producer already selects distinct presentation cases using domain selectors such as mode and outcome, keep the template's cases aligned in one flat branch structure. The template can use the same selectors or consume a variant key assigned by the producer instead of repeating the selection logic. Neither the presence of a label nor the length of a list determines the variant; check optional content inside the case that displays it. Cases with identical presentation can share a branch. Keep domain policy with its existing owner and share formatting in the data-preparation owner or markup through the renderer's existing partials, not functions declared in the template. See the [producer and template example](express-light-rail-backend-concepts-reference.md#server-rendered-approval-report).
 
 ### Diff-Friendly Configuration Layouts
 
@@ -977,6 +979,8 @@ const invoiceSaleTypeFromProvider = {
 ```
 
 Multiword machine values follow snake_case too. Inspect affected producers, stored data/migrations, validators, API consumers, UI labels, and integration conversion together. Preserve unknown-value handling and map only supported provider values at the application boundary. Do not rename upstream contracts or raw snapshots, silently change persisted/public values without migration, or initiate a repository-wide enum rewrite.
+
+For backend-rendered documents, use the project's existing translation owner when it already serves that output; do not create a parallel catalog. Otherwise, when in-scope labels need to be localization-ready, group their wording by locale and message namespace and look it up by stable keys at the presentation boundary. Keep the catalog independent of renderer syntax. A layout-only change preserves stored and transmitted machine values, emitted wording, and unsupported-value behavior. It does not require a translation library, more locales, or a rewrite of unrelated strings. See the [approval report's English catalog](express-light-rail-backend-concepts-reference.md#server-rendered-approval-report).
 
 ### Serialized Transport Type Names
 
