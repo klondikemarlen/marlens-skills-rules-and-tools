@@ -21,9 +21,25 @@ Use when closing a requested unit of work, including when asked to wrap up, fini
 
 ## Retiring a Merged Worktree
 
-[Worktree and Branch Cleanup](../feature/workflow.md#worktree-and-branch-cleanup) owns the disposal decision, branch cleanup, and final checks. Confirm the PR is merged and the exact linked worktree is disposable. For Dockerized worktrees, complete scoped service cleanup with the owning project's wrapper first. Confirm there are no active users or mounts before removal. This step does not start PR verification or require a Verifier receipt.
+[Worktree and Branch Cleanup](../feature/workflow.md#worktree-and-branch-cleanup) owns disposal authority and safety. For normal same-origin GitHub Feature/Evolve delivery on Linux, use the combined checkpoint for a task checkout directly in the primary checkout's sibling `<repo>-worktrees` directory. Run from the surviving primary, after establishing authorization and all gates for the exact PR base and head:
 
-On Linux, for a registered worktree directly under the primary checkout’s sibling `<repo>-worktrees` directory, run `retire-merged-worktree <absolute-worktree-path>` from the surviving primary checkout. Pass the normalized absolute path to the helper **instead of** running `git worktree remove` separately: the helper records the registration before trying Git and cannot adopt an already-unregistered orphan. If the package command is not on `PATH`, invoke `/path/to/package/bin/retire-merged-worktree` with the same argument from the primary checkout. For other platforms or worktree layouts, use ordinary cleanup under Worktree and Branch Cleanup.
+```bash
+retire-merged-worktree merge "$task_worktree" \
+  --pr "$pr" --branch "$topic" --base "$delivery_base" --head "$reviewed_head" \
+  --disposable --source-reviewed
+```
+
+Use `--disposable` only after verifying exact ownership, local data, dependent PRs, and absence of active consumers, including external users and services. Use `--source-reviewed` only if no outstanding Verifier review needs the checkout. Otherwise prepare the native handoff as specified in Worktree and Branch Cleanup and pass `--handoff <absolute-path>` with the retained source identity. If the source or any task resource must stay, use `--retain '<reason>'` instead of authorizing disposal.
+
+For Docker-backed worktrees, first finish the project's scoped wrapper cleanup, check protected resources, and supply `--compose-clean`; the checkpoint itself never touches Docker. Repeat `--generated <relative-path>` only for exact ignored artifact directories whose task provenance and contents were checked. Use `--copied <relative-path>` for other verified task-local file copies; the standard `.envrc` copy is recognized automatically. Copies must be byte-identical regular files and are compared without printing them. Other uncertain data is retained.
+
+Follow the project's merge method with `--method squash`, `rebase`, or `queue` when applicable; the default is `merge`.
+
+The command confirms GitHub's actual merged state, checks freshly fetched delivery history and checkout state, and reports the worktree, local and remote topic, and checkout container as removed, already absent, or retained with a reason. It never removes an unregistered orphan, deletes another task's resources, or switches the primary to a different branch. Merge success and retention can coexist: read the dispositions even when the command exits successfully. Use the same arguments with `closeout` (without `--method`) to reconcile a queued or separately merged PR once merged, or retry one retained checkout after resolving its blocker.
+
+The checkpoint reports missed candidates among standard sibling worktrees using up to 100 recent same-origin merged PRs. This inventory is read-only and bounded, so absence from it is not proof of disposal or ownership. For a candidate from an earlier cycle, carry its exact path and PR into the existing closeout evidence. Use exact `closeout` only under that candidate's own disposal authority and after verifying its ownership, data, dependents, and review needs; never clean an entire inventory by default.
+
+For a verified disposable checkout when the combined path does not apply, use the one-path form `retire-merged-worktree <absolute-worktree-path>` instead of a separate `git worktree remove` on Linux in the standard layout. It does not verify delivery or clean refs; complete the ordinary policy checks independently. Use the installed package's `bin/retire-merged-worktree` when it is not on `PATH`. For other platforms, hosts, or worktree layouts, use ordinary cleanup under Worktree and Branch Cleanup.
 
 The helper checks directory permissions before asking Git to remove anything. If repair is needed, run it in a terminal with your trusted `ownit` command or function configured in interactive Bash. Confirm the displayed worktree; `ownit` may prompt via sudo. Missing, declined or ineffective repair stops before Git removal, leaving the registration available for retry. Writable worktrees need no ownership change. Git always runs as your normal user. Keep the tree quiescent and check both the path and registration after removal.
 
