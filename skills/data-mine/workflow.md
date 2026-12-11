@@ -19,7 +19,7 @@ Use through `data-mine` to extract insights from a selected OMP chat session or 
 - Keep user code-review corrections separate from product behavior findings so each has an explicit owner and persistence path.
 - Classify code-style clusters as a Project-local convention, Cross-project agent guidance, or One-off preference before proposing any guidance.
 - Repeated feedback in one pull request is evidence to inspect, not enough to promote a project convention into shared guidance.
-- Treat repeated prompt or workflow failures as shared guidance candidates; route command, runtime, or automation gaps to the verifier/runtime owner.
+- Trace repeated failures to the decision that needs to change. A project prompt or wrapper may own the fix. Propose shared guidance only for an uncovered cross-project decision; route a missing runtime capability to the component that would provide it.
 - Store personal preferences and durable project facts in memory only when they are specific and likely to help future work.
 - File issues only when issue filing is authorized by the current task or repository workflow.
 
