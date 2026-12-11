@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.34.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2105) - 2026-12-11
+
+### Changed
+
+- Turning Verifier off removes its merge gate. No waiver is needed; independent checks and approvals still apply.
+
 ## [5.34.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2103) - 2026-12-11
 
 ### Changed
