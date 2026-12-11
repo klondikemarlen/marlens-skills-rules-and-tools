@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.34.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2100) - 2026-12-11
+
 ### Changed
 
 - Vue guidance links component-extraction decisions to state-specific content ownership and shows how async handlers preserve the clicked item's identity.
