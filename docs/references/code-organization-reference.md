@@ -3963,6 +3963,10 @@ Review and verify the behavior the contract requires, not the number of guards. 
 
 ## Guard Clauses and Exceptional Responses
 
+Name the question the caller needs answered, not every comparison. A file recovery may need two answers: “Is this the expected empty file?” and “Can this version be replaced conditionally?” Give each question a predicate if that lets the caller act on the answers without interpreting file metadata. One caller is enough. If a missing candidate cannot qualify, reject it before inspecting its fields.
+
+Keep the comparisons inline when the enclosing function already names and owns the question. A function that extracts a valid HTTP status can check its numeric range directly; two comparisons are not a reason to create another helper.
+
 In generated or touched JavaScript and TypeScript, a guard may use one line when both the condition and the exit are easy to scan: `if (!input) return null` and `if (!isRetryable(error)) throw error` are simple exits. Prefer multiline braces for a complex condition, a return or throw expression that takes explanation, or a body with several operations. Readability, not a line-count limit, determines the layout. Follow the project's formatter, linter, and explicit style rules.
 
 When consecutive one-line guards serve the same purpose, keep them adjacent, one guard per line. Leave one blank line after the group (or a standalone guard) before the next distinct step. Here, all three guards decide whether to fetch the document:
