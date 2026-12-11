@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.34.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2103) - 2026-12-11
+
+### Changed
+
+- The readability rule points to one guide for guard clauses, including when a named predicate helps a caller and when an inline check is clearer.
+
 ## [5.34.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2100) - 2026-12-11
 
 ### Changed
