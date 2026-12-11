@@ -16,6 +16,8 @@ Describe the real workflow, who needs the change, and the result they need.
 
 Describe the smallest useful change and any existing mechanism or workaround considered.
 
+For shared guidance requests, what decision would another project face, and what does the closest existing guidance leave unanswered? If it already answers the question, use it rather than filing for another example.
+
 ## Acceptance Criteria
 
 - Observable result that would demonstrate the requested outcome.
