@@ -1683,6 +1683,17 @@ await categoriesApi.update(staticCategoryId, attributes)
 
 This is an operation-start snapshot for narrowing, not a class static member or live input. Match the captured domain: `state.workflowId` becomes `staticWorkflowId`, not `staticWorkflowStepId`. Preserve the capture point, nil guard, and operation behavior; do not add unnecessary snapshots, replace live inputs, rename meaningful request objects, or introduce coordination mechanisms solely for naming.
 
+In a component handler, read scalar props as `props.field` rather than destructuring several IDs just to shorten their names. Destructuring a nested object for a cohesive operation is a separate choice. When a completion event identifies the item acted on, carry that identity across the wait. For example, pass the clicked step's ID to the handler:
+
+```typescript
+async function completeStep(stepId: number) {
+  await stepsApi.complete(props.responseId, stepId)
+  emit("completed", stepId)
+}
+```
+
+The request reads the current response ID when it starts. If the selection changes while it is pending, the event still names the clicked step. If the event also needs the original response ID, capture it before awaiting rather than rereading the prop afterward.
+
 ## Watch Handler Definition and Registration
 
 Define each Vue `watch` handler outside the call, in the scope that owns the reaction, and pass it by reference. Keep the observed sources, handler reference, and options visible in the registration. A handler used by only one watcher still belongs in that owning scope, not in a new module.
