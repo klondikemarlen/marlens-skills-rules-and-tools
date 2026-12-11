@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.34.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2108) - 2026-12-11
+
+### Changed
+
+- Shared guidance requests now ask which decision another project faces and what the existing guidance leaves unanswered. A local implementation choice or an already-covered example does not need a shared ticket.
+
 ## [5.34.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2105) - 2026-12-11
 
 ### Changed
