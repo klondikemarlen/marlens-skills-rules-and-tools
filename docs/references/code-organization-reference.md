@@ -188,7 +188,17 @@ This replaces `passengerName: item.passengerName ?? null`, not a direct property
 
 #### Simple Message Formatting
 
-A short, pure formatting call on an already-available value may stay in a readable message interpolation when its result is used only there. This includes messages in object properties and decorator options. Keep shared inputs named, and keep formatting results named when reused or clearer as a separate step.
+Prefer interpolating named values or direct property reads, such as in `` `Downloaded ${artifact.name}.` ``; do not introduce an alias for a direct read. If an expression chooses a fallback or prepares a value for a protocol, name its result before building the string. Keep that preparation in the branch that needs it, preserving fallback laziness and the original evaluation order and count. For example, encode a key only in the branch that builds the download URL:
+
+```typescript
+if (artifact.isDownloadable) {
+  const encodedArtifactKey = encodeURIComponent(artifact.key)
+
+  return `/downloads?key=${encodedArtifactKey}`
+}
+```
+
+In contrast, a short, pure formatting call on an already-available value may stay in a readable message interpolation when its result is used only there. This includes messages in object properties and decorator options. Keep shared inputs named, and keep formatting results named when reused or clearer as a separate step.
 
 ```typescript
 const allowedOutcomes = ["approved", "rejected"]
@@ -278,7 +288,11 @@ For the ownership decision behind those field lists, compare [Shared and Indepen
 
 ### Simple Construction and Values
 
-Keep self-explanatory one-use option literals inline when the property already explains their meaning: use `{ arrayLimit: 1000, parameterLimit: 1500 }` rather than one-use `MAX_QUERY_ARRAY_LENGTH` and `MAX_QUERY_PARAMETER_COUNT` aliases. These values illustrate preserved inputs, not parser limits to adopt elsewhere. Retain named constants that express an additional domain rule or are genuinely shared, and retain meaningful computed intermediates; this is not a ban on constants or debugger-friendly locals.
+Keep straightforward, call-specific option literals inline when their fields already explain their meaning: use `{ arrayLimit: 1000, parameterLimit: 1500 }` rather than one-use `MAX_QUERY_ARRAY_LENGTH` and `MAX_QUERY_PARAMETER_COUNT` aliases. These values illustrate preserved inputs, not parser limits to adopt elsewhere.
+
+Matching literals at two call sites are not, by themselves, a reason to extract a binding. Mutually exclusive archive and restore branches can each pass `where: { collectionId, recordId }` when it simply identifies the target of that write; a generic `where` binding would hide the target without naming a separate decision. Name options or predicates when the name explains a domain rule or when callers are meant to change together. For example, keep one named retry policy when scheduled and manual deliveries must obey the same limits.
+
+Retain meaningful computed intermediates and deliberate snapshots. When inlining options or predicates, preserve spread precedence, property-read timing, and evaluation order and count.
 
 For a simple value constructed from already-available fields solely to assign it to state and return it, prefer direct construction at the owning property rather than a staging local:
 
@@ -4383,6 +4397,8 @@ Keep overloads when callers require distinct call forms or input-dependent resul
 For a private functional helper, accept each value it uses as an explicit parameter when practical. A helper that accepts one model but reaches through `this` for another hidden dependency obscures its inputs and makes behavior harder to reason about or test.
 
 Pass values explicitly when the caller already has them or the helper's result can be described from its arguments. Keep reads through `this` when the helper is inherently bound to object state, such as coordinating the instance lifecycle, mutating owned state, or using a cache whose identity belongs to the object. Do not add artificial parameters that merely restate that bound identity. For service-class conventions, see [Service Orchestration Readability](#service-orchestration-readability).
+
+Prefer explicit operation inputs even when every current caller passes the same instance fields. If every caller uses `this.listFolderChildren(this.path, this.signal)`, keep `listFolderChildren(path, signal)`: the path and signal describe the request, while the helper can use `this.client` because the integration owns the client. This makes the request boundary visible without extracting the helper or inventing another use case.
 
 See [downloads](../workflows/express-light-rail-backend-workflow.md#download-delivery).
 
