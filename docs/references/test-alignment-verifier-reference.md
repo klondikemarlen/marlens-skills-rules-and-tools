@@ -4,6 +4,8 @@
 
 ## Test Assertion Preflight
 
+Before moving, splitting, or consolidating JavaScript or TypeScript test suites, use [Domain-Oriented Modules and Tests](code-organization-reference.md#domain-oriented-modules-and-tests) to identify which implementation owns the protected behavior and which scenarios belong at a public boundary. Do this before editing or judging the move, even if all assertions stay unchanged.
+
 For the JavaScript or TypeScript assertion you're about to write or review:
 
 - Name the observable contract. Keep distinct effects in separate focused scenarios; don't bundle them to meet an assertion count. See [Assertion Quality Requires Review](#assertion-quality-requires-review) for the shared default and controller exception.
