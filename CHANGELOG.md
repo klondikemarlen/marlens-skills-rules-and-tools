@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2147) - 2026-12-14
+
+### Changed
+
+- Lifecycle examples distinguish flexible callback slots from call-specific recovery and subtype-wide policy.
+
 ## [5.35.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2151) - 2026-12-14
 
 ### Changed
