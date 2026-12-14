@@ -2750,6 +2750,8 @@ Prefer `assert<Condition>` when the operation enforces a required condition and 
 
 Keep boolean predicate names and model/framework validation names. For example, Sequelize's `validate()` may reject; validation is not required to return a boolean. Name an operation that loads or derives a result for what it provides, even when it can throw. See the [invoice fee selection review](#worked-review-invoice-fee-selection) for the distinctions at one call site.
 
+When a callee accepts an ineligible input and intentionally skips an effect the caller would otherwise expect, name the actual condition: `deleteCachedEntryIfExpired(entry)` makes clear that a fresh entry is left alone. If the caller already says `if (isExpired(entry))`, an ordinary `deleteCachedEntry(entry)` inside the guard is clear. Avoid a vague `maybe` prefix, and do not add a condition to the name merely because the implementation branches or the operation is idempotent. Apply an accepted rename to all affected callers without changing eligibility, effects, or errors; do not extract a helper just to name the guard.
+
 Name conversion helpers for the concrete operation and both source and destination, such as `convertPlacementToReorderRequest`, rather than a destination-only `toReorderRequest`. Apply accepted names to the affected helper and every caller while preserving framework-required names and behavior.
 
 When helpers perform inverse conversion directions, name them as a recognizable symmetric pair using the same directional vocabulary and explicit source/destination names. For example, prefer `convertBackgroundJobIdToRedisJobId` and `convertRedisJobIdToBackgroundJobId` over an unrelated `buildRedisJobId` / `extractBackgroundJobId` pair when those are the actual conversions. Align affected filenames, named/default exports, callers, and mirrored tests together under the existing module-naming convention.
@@ -3392,6 +3394,10 @@ For example, the scheduling declaration should make this distinction inspectable
 The values illustrate two different cadences, not a required interval, framework, or callback signature. Extract discovery and due-time mechanics behind a small explicit interface while retaining the business action and schedule at the declaration, rather than relocating all schedules into an opaque background dispatcher. Preserve existing time-zone, timing, and delivery contracts; apply this within the requested authoring or review scope.
 
 ## Service Orchestration Readability
+
+When an action's return value reads like success or failure but actually tells the caller whether to take a separate action, check who owns that decision before wrapping the value. For example, `if (await repairIndex())` looks like a test of whether repair succeeded, not whether to schedule a refresh. Let the scheduling code decide from the relevant index status after repair. If no caller needs a repair outcome, `repairIndex()` need not return one. Moving the decision must preserve its prerequisites, the order of effects, any lock or transaction covering the decision, and existing error propagation or translation. In particular, do not move a status check out of the lock or schedule a refresh after a repair failure.
+
+Keep useful outcomes of the action itself: `const { repairedCount } = await repairIndex()` tells a caller how many entries the repair changed. A boolean can also report the action's own outcome when its meaning is clear. `needsIndexRefresh(status)` is a genuine predicate and `readIndexStatus()` is a status query; neither claims to repair the index. A result object is useful for a real outcome, but wrapping `shouldScheduleRefresh` does not make a separate scheduling decision belong to repair. See [Function Action Names](#function-action-names) for the related case where the callee owns the condition for its own effect.
 
 ### Effect-Oriented Method Slices
 
