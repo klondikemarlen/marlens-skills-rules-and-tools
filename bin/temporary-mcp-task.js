@@ -245,11 +245,18 @@ export async function runTemporaryMcpTask({
   const { lockPath, originalText, originalMode } = acquireLease(resolvedConfigPath)
   let child
   let interrupted
+  let shutdownTimer
   const signalHandlers = new Map()
   for (const signal of ["SIGHUP", "SIGINT", "SIGQUIT", "SIGTERM"]) {
     const handler = () => {
       interrupted ??= signal
-      child?.kill(signal)
+      if (!child) return
+
+      child.kill(signal)
+      // Give OMP time to flush observed usage, but never leave the MCP lease
+      // active indefinitely when the explicitly cancelled child ignores a signal.
+      shutdownTimer ??= setTimeout(() => child.kill("SIGKILL"), 5_000)
+      shutdownTimer.unref()
     }
     signalHandlers.set(signal, handler)
     process.on(signal, handler)
@@ -289,6 +296,7 @@ export async function runTemporaryMcpTask({
       finishUsage(scratch, outcome)
     }
   } finally {
+    clearTimeout(shutdownTimer)
     for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler)
     writeAtomically(resolvedConfigPath, originalText, originalMode)
     rmSync(lockPath, { recursive: true, force: true })

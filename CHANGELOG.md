@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2114) - 2026-12-14
+
+### Added
+
+- Confirmed `temporary-mcp-task` runs now report child-only token usage on stderr and save the latest receipt without storing the prompt, transcript, or tool output.
+
 ## [5.34.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2108) - 2026-12-11
 
 ### Changed
