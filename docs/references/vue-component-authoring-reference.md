@@ -1934,6 +1934,8 @@ If callers genuinely need a new configurable skip and the project has no establi
 
 Keep watched inputs, entry conditions, and synchronous cleanup registration visible at the watcher. Hand a multi-step workflow to a named operation that owns its timing, cancellation mechanics, and error handling. A local operation is enough when it stays cohesive; use a private module when the workflow is a distinct responsibility. Do not extract a pass-through helper for an ordinary guard and awaited refresh.
 
+For a reusable poller, distinguish screen eligibility and an explicitly immediate first check from the [poller's default cadence](code-organization-reference.md#default-safe-lifecycle-apis). Passing a visibility condition or resuming immediately does not make the screen responsible for delays between attempts.
+
 In this example adapted from [WRAP's attachment copy recovery](https://github.com/icefoganalytics/wrap/pull/918), the screen decides whether the attachment panel and browser tab are visible. It passes a live condition for whether to suppress automatic recovery polling, not the panel or document state:
 
 ```typescript

@@ -1417,6 +1417,27 @@ When failure isolation or lifecycle cleanup is required for ordinary callers, ma
 
 For a small framework-like subsystem, keep familiar explicit lifecycle operations and put wrapper bookkeeping and cleanup in the mechanism owner. Prefer a minimal `subscribed()`/`unsubscribed()`-style interface over expanding a shared base class or requiring callers to manage cleanup handles merely to obtain ordinary safety. A Rails-like interface illustrates simplicity, not a universal Rails layering rule or permanent compatibility promise. Choose the smallest coherent diff meeting accepted behavior; retain a handle or richer interface when an evidenced consumer contract actually needs it.
 
+Give a reusable poller one bounded scheduling behavior by default. The poller owns how often it checks and any backoff the operation's contract permits. Callers supply the work and the condition or deadline that ends it, not a delay callback that merely reproduces the default.
+
+```typescript
+// Before: the caller repeats the poller's ordinary delay policy.
+await pollUntil(readExportStatus, {
+  isDone: isExportReady,
+  deadline,
+  signal,
+  delayForAttempt: defaultPollDelay,
+})
+
+// After: the poller owns cadence; this caller still defines completion and the bound.
+await pollUntil(readExportStatus, {
+  isDone: isExportReady,
+  deadline,
+  signal,
+})
+```
+
+This is a call-site example, not a prescribed poller API or timing constant. Keep feature eligibility, cancellation, and deliberate immediate refresh visible where they are decided. A user-triggered status read or an explicitly immediate first check need not expose the delay between automatic attempts. Preserve the deadline when resuming the same polling window, and keep the operation's existing cancellation behavior. Add a cadence input only for a demonstrated caller requirement, such as a provider-directed minimum interval that the poller cannot derive from the response itself.
+
 ### Component-Owned Support Modules
 
 For a pure TypeScript helper that operates on component/editor-specific concepts owned by that component, prefer a descriptive sibling `.ts` module in the component directory over a global `utils` module. Such a support module need not define a Vue component. Keep the helper pure and test its behavior separately from rendering using the project's test layout; do not introduce a model class or composable solely to relocate it.
