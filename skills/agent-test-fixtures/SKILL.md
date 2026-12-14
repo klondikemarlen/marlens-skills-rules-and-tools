@@ -15,6 +15,8 @@ For repeated HTTP response setup, reuse project-native route mocking or small co
 
 For mocked collaborators, use [Test Doubles](../../docs/references/code-organization-reference.md#test-doubles) for binding names, restoring shared baseline state, and driving the scenario through the dependency's public API where it fits.
 
+Before adding or changing an assertion, use [Test Assertion Preflight](../../docs/references/test-alignment-verifier-reference.md#test-assertion-preflight) to decide what the assertion should prove.
+
 ## Without This Guidance
 
 ```ts
