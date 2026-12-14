@@ -2,6 +2,17 @@
 
 `marlens-rules:test-alignment` checks changed JavaScript and TypeScript test files against a shared baseline and optional stricter local guidance in the active repository. It reports `PASS`, `FAIL`, or `BLOCKED`; it never changes tests.
 
+## Test Assertion Preflight
+
+For the JavaScript or TypeScript assertion you're about to write or review:
+
+- Name the observable contract. Keep distinct effects in separate focused scenarios; don't bundle them to meet an assertion count. See [Assertion Quality Requires Review](#assertion-quality-requires-review) for the shared default and controller exception.
+- For one spy delivering an ordered sequence, compare its unprojected call history to the complete inline list of expected arguments. Prefer a native matcher for one call or no call. See [Direct Assertions for One Spy Delivery Sequence](#direct-assertions-for-one-spy-delivery-sequence).
+- If setup uses the same spy, clear its recorded calls after setup without resetting its implementation. Keep the transition that made the action possible. See the [earlier-save example](#independent-saves-with-concrete-payloads).
+- Assert the contract's arguments, not [incidental framework arguments](#errors-delivered-through-framework-handlers). Preserve the existing runner and its native matchers.
+
+Use only the detail the changed scenario needs. Verification remains a backstop; it doesn't replace this decision.
+
 ## Shared Baseline
 
 Every changed test file must meet these rules without a README directive:
