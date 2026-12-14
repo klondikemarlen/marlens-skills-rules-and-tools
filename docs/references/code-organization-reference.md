@@ -4014,6 +4014,13 @@ In the [WRAP API-response error plugin review](https://github.com/icefoganalytic
 
 Review and verify the behavior the contract requires, not the number of guards. For the WRAP example, check registration and teardown and the error behavior without a handler; do not demand a test that makes overlapping applications a new requirement. Where overlap is supported, check that the newer registration survives the older application's teardown.
 
+When a framework type is broader than the value from a configured producer, verify the concrete producer and its contract before removing a runtime type check. Prefer the producer's precise type. If the framework does not expose that type, use one assertion at the boundary and document what makes it valid.
+
+- In [WRAP's copy-lock connection](https://github.com/icefoganalytics/wrap/pull/972/commits/ea12e42f25), Sequelize exposed `AbstractConnection` even though WRAP configured `MsSqlDialect` with its default Tedious driver. A documented `as MsSqlConnection` at the callback replaced `instanceof EventEmitter`; handling `end` and removing the listener still mattered. Recheck the contract before carrying that assertion to a different dialect or driver override.
+- In [WRAP's lock result](https://github.com/icefoganalytics/wrap/pull/972/commits/ba50d89b4d), the query selects a SQL `int`, which that driver decodes as a JavaScript `number` when present. The query and driver establish the type, not `db.query<T>`. The guard still handles a missing row (`undefined`), a `null` result, and negative lock return codes. A result of `0` means success.
+
+By contrast, if request JSON requires `quantity` to be a positive integer, validate it at the input boundary: accept `42` and reject `"42"`. An `as number` assertion does not make the string a number or reject it. Likewise, check the shape of untrusted provider metadata and narrow caught errors at runtime before relying on their fields.
+
 ## Guard Clauses and Exceptional Responses
 
 Name the question the caller needs answered, not every comparison. A file recovery may need two answers: “Is this the expected empty file?” and “Can this version be replaced conditionally?” Give each question a predicate if that lets the caller act on the answers without interpreting file metadata. One caller is enough. If a missing candidate cannot qualify, reject it before inspecting its fields.
