@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2151) - 2026-12-14
+
+### Changed
+
+- Page authoring and review guidance traces which request overlaps the UI actually supports before adding guards or race tests.
+
 ## [5.35.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2148) - 2026-12-14
 
 ### Changed
