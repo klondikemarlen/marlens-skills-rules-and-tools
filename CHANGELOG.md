@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2121) - 2026-12-14
+
+### Changed
+
+- Distinguish shared policy from matching literals, prepared values from display formatting, and operation inputs from owned state.
+
 ## [5.35.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2120) - 2026-12-14
 
 ### Changed
