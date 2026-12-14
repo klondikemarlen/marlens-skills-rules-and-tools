@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2158) - 2026-12-14
+
+### Added
+
+- Data Mine documents how to reconcile a GitHub issue census and audit correction patterns without mistaking repeated citations for independent incidents.
+
 ## [5.35.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2154) - 2026-12-14
 
 ### Changed
