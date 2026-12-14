@@ -49,10 +49,18 @@ An intentionally task-only standalone client remains valid: describe it as tempo
 5. Inspect the child result. The helper restores the original config whether the child succeeds or fails.
 6. If the command reports a stale lease, rerun it only after verifying that no previous helper process is still active; stale recovery restores the saved snapshot before starting a new child.
 
+## Child Usage Receipt
+
+Read the `temporary-mcp-task usage:` line on stderr for this invocation. The child’s ordinary output stays on its original streams. The same receipt replaces `latest.json` under `$XDG_STATE_HOME/marlens-skills-rules-and-tools/temporary-mcp-task/` (default state root: `~/.local/state`). This owner-only file holds the latest saved result, not a history; use the per-invocation line when tasks finish concurrently.
+
+`models` groups the child’s main-session assistant-message counters by provider and model: input, output, cache reads and cache writes. These are OMP’s counters, not a bill. `null` means unknown; a partial run can include known subtotals. An all-zero turn is not proof of zero usage because OMP can supply zeros when provider statistics are missing.
+
+Check `accounting` (complete, partial or unavailable) separately from the task outcome. The receipt excludes prompts, replies, tool payloads, paths and credentials. No session transcript, parent usage or additional model request is needed. An uncatchable kill can prevent delivery of a receipt; a storage failure leaves the task exit status unchanged.
+
 ## Verification
 
 ```bash
-node scripts/verify-temporary-mcp-task.mjs
+npm run test:temporary-mcp-task
 ```
 
 ## Output Contract

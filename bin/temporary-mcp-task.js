@@ -11,7 +11,10 @@ import {
 } from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { spawnSync } from "node:child_process"
+import { spawn } from "node:child_process"
+import { once } from "node:events"
+import { fileURLToPath } from "node:url"
+import { createUsageScratch, finishUsage } from "../lib/temporary-mcp-usage/receipt.mjs"
 import { isMainModule } from "../lib/is-main-module.mjs"
 
 const usage = `Usage: temporary-mcp-task --confirm --config <mcp.json> --server <name> [--omp <command>] -- <prompt...>
@@ -228,7 +231,7 @@ export function interruptExitStatus(signal) {
   return { SIGHUP: 129, SIGINT: 130, SIGQUIT: 131, SIGTERM: 143 }[signal]
 }
 
-export function runTemporaryMcpTask({
+export async function runTemporaryMcpTask({
   configPath,
   serverName,
   omp = "omp",
@@ -240,27 +243,24 @@ export function runTemporaryMcpTask({
     throw new Error(`MCP config does not exist: ${resolvedConfigPath}`)
 
   const { lockPath, originalText, originalMode } = acquireLease(resolvedConfigPath)
-  let restored = false
+  let child
+  let interrupted
+  let shutdownTimer
+  const signalHandlers = new Map()
+  for (const signal of ["SIGHUP", "SIGINT", "SIGQUIT", "SIGTERM"]) {
+    const handler = () => {
+      interrupted ??= signal
+      if (!child) return
 
-  const restore = () => {
-    if (restored) return
-    writeAtomically(resolvedConfigPath, originalText, originalMode)
-    rmSync(lockPath, { recursive: true, force: true })
-    restored = true
+      child.kill(signal)
+      // Give OMP time to flush observed usage, but never leave the MCP lease
+      // active indefinitely when the explicitly cancelled child ignores a signal.
+      shutdownTimer ??= setTimeout(() => child.kill("SIGKILL"), 5_000)
+      shutdownTimer.unref()
+    }
+    signalHandlers.set(signal, handler)
+    process.on(signal, handler)
   }
-
-  const interrupt = (signal) => {
-    restore()
-    process.exit(interruptExitStatus(signal))
-  }
-
-  const signalHandlers = new Map(
-    ["SIGHUP", "SIGINT", "SIGQUIT", "SIGTERM"].map((signal) => [
-      signal,
-      () => interrupt(signal),
-    ])
-  )
-  for (const [signal, handler] of signalHandlers) process.once(signal, handler)
 
   try {
     const originalConfig = parseMcpConfig(originalText, resolvedConfigPath)
@@ -271,16 +271,35 @@ export function runTemporaryMcpTask({
       originalMode
     )
     const childPrompt = `Use only MCP server "${serverName}" for this task. Do not use another MCP server.\n\n${prompt.join(" ")}`
-    const result = spawnSync(omp, ["--no-session", "--cwd", cwd, "-p", childPrompt], {
-      stdio: "inherit",
-    })
-
-    if (result.error) throw result.error
-    if (result.signal) return 1
-    return result.status ?? 1
+    const scratch = createUsageScratch()
+    let outcome = "failed"
+    try {
+      const args = ["--no-session", "--cwd", cwd]
+      const env = { ...process.env }
+      delete env.MSSRT_MCP_USAGE_SNAPSHOT
+      delete env.MSSRT_MCP_USAGE_OWNER_PID
+      if (scratch) {
+        const extension = new URL("../lib/temporary-mcp-usage/extension.mjs", import.meta.url)
+        args.push("-e", fileURLToPath(extension))
+        env.MSSRT_MCP_USAGE_SNAPSHOT = path.join(scratch, "usage.json")
+        env.MSSRT_MCP_USAGE_OWNER_PID = String(process.pid)
+      }
+      child = spawn(omp, [...args, "-p", childPrompt], { stdio: "inherit", env })
+      const [status, signal] = await once(child, "close")
+      if (interrupted || signal) {
+        outcome = "cancelled"
+        return interrupted ? interruptExitStatus(interrupted) : 1
+      }
+      if (status === 0) outcome = "completed"
+      return status ?? 1
+    } finally {
+      finishUsage(scratch, outcome)
+    }
   } finally {
-    restore()
+    clearTimeout(shutdownTimer)
     for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler)
+    writeAtomically(resolvedConfigPath, originalText, originalMode)
+    rmSync(lockPath, { recursive: true, force: true })
   }
 }
 
@@ -299,9 +318,9 @@ export function main(argv = process.argv.slice(2)) {
   })
 }
 
-export function runCli() {
+export async function runCli() {
   try {
-    process.exitCode = main()
+    process.exitCode = await main()
   } catch (error) {
     console.error(`temporary-mcp-task: ${error.message}`)
     process.exitCode = 2
