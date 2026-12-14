@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2154) - 2026-12-14
+
+### Changed
+
+- Backend import guidance groups the project logger before domain dependencies without overriding project order or initialization requirements.
+
 ## [5.35.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2153) - 2026-12-14
 
 ### Changed

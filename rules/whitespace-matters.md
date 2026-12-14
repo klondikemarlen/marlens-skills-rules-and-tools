@@ -43,6 +43,23 @@ import workflowStore from "@/stores/workflow-store"
 
 Use the project's actual supported paths and exports; the example does not require a new alias, module, or import dependency.
 
+## Backend Import Groups
+
+For new or intentionally corrected backend TypeScript imports, put the project logger with foundational utilities in the project-local section, before domain dependencies such as integrations, jobs, and services. Separate groups with exactly one blank line. Order by role before alphabetizing: an integration path may sort before the logger path but still belongs below it.
+
+For example, in a backend module that uses a third-party dependency, the project logger, a payment integration, and a billing service:
+
+```typescript
+import { z } from "zod"
+
+import logger from "@/utils/logger"
+
+import { paymentsIntegration } from "@/integrations/payments"
+import { CreateInvoiceService } from "@/services/billing"
+```
+
+Follow documented project ordering instead of this default. Preserve required module initialization order, including side-effect-only setup imports and imports with bindings whose modules run initialization on load. Keep the project's actual paths and export forms; do not add unused imports or reorder unrelated imports to match the example.
+
 ## Explanatory Comment Sections
 
 Treat a standalone explanatory comment and the code it introduces as one section: put one blank line before the comment and one after its associated code, while keeping the comment adjacent to the first statement. Separate surrounding sibling sections, not every statement; do not add padding at a block's start or end.
