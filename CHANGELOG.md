@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2133) - 2026-12-14
+
+### Changed
+
+- Private helper guidance distinguishes explicit request inputs from fixed imports and dependencies the caller actually selects.
+
 ## [5.35.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2132) - 2026-12-14
 
 ### Changed
