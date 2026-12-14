@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2139) - 2026-12-14
+
+### Changed
+
+- Test guidance contrasts separately named backend safeguards with table-driven variations of one contract.
+
 ## [5.35.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2137) - 2026-12-14
 
 ### Changed
