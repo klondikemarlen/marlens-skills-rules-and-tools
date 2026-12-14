@@ -755,32 +755,43 @@ Use the project's real API, not a new `requestContext` wrapper just for this exa
 
 For saved resource-bound components using the accepted store architecture, pass the resource identifier and let the child select its saved model and related collections through the existing reactive stores. This boundary applies even when the stores are global: do not make parents select and thread saved models or model arrays through props merely to supply resource-bound children. The child owns resource selection. With reset-on-entry state, the routed page owns [initialization](#page-owned-current-resource-initialization); with an [idempotent shared active context](#idempotent-shared-active-context), every consumer uses the same context-request API.
 
-For example, a `WorkflowStepActCard` supplies `<WorkflowStepReadCard :workflow-step-id="workflowStep.id" />` instead of passing the saved step and assignee-model array. With existing saved-collection refs and their established stores, the read card selects what it needs:
+When multiple resource-bound consumers repeat the same selection, put it behind a scoped composable. Accept a reactive identifier, select from the existing shared collection internally, and return the selected ref and any status the consumer needs. Do not hand each component a finder to call inside its own `computed`. Keep collection-level access for consumers that actually need the collection, and do not extract a shared API for a one-off selection merely to move a lookup.
 
-```vue
-<script setup lang="ts">
-import { computed } from "vue"
+For example, a `WorkflowStepActCard` supplies `<WorkflowStepReadCard :workflow-step-id="workflowStep.id" />` rather than passing the saved step and assignee-model array. The detail and related-player composables use the existing read-only collection interfaces:
 
-import workflowStepPlayersStore from "@/stores/workflow-step-players-store"
-import workflowStepsStore from "@/stores/workflow-steps-store"
+```typescript
+import { computed, type Ref } from "vue"
 
-const props = defineProps<{
-  workflowStepId: number
-}>()
+export function useSavedWorkflowStep(workflowStepId: Readonly<Ref<number>>) {
+  const { workflowSteps, isLoading, isErrored } = useSavedWorkflowSteps()
+  const workflowStep = computed(() =>
+    workflowSteps.value.find((step) => step.id === workflowStepId.value)
+  )
 
-const { workflowSteps } = workflowStepsStore()
-const { workflowStepPlayers } = workflowStepPlayersStore()
+  return { workflowStep, isLoading, isErrored }
+}
 
-const workflowStep = computed(() =>
-  workflowSteps.value.find((step) => step.id === props.workflowStepId)
-)
-const selectedWorkflowStepPlayers = computed(() =>
-  workflowStepPlayers.value.filter((player) => player.workflowStepId === props.workflowStepId)
-)
-</script>
+export function useSavedWorkflowStepPlayers(workflowStepId: Readonly<Ref<number>>) {
+  const { workflowStepPlayers, isLoading, isErrored } = useSavedWorkflowStepPlayerCollection()
+  const selectedPlayers = computed(() =>
+    workflowStepPlayers.value.filter((player) => player.workflowStepId === workflowStepId.value)
+  )
+
+  return { workflowStepPlayers: selectedPlayers, isLoading, isErrored }
+}
 ```
 
-Use the project's actual identifier types, saved-store APIs, supported selection helpers, and authorized collection scope; the names and array selectors above are illustrative, not new stores or APIs to introduce. Keep selection reactive to identifier changes and replaced/updated store records and collections. Reuse the accepted store instance and model ownership rather than copying records into a parallel local collection. Preserve existing missing-resource, loading, error, authorization, and lifecycle handling.
+In the read card's setup, pass a ref to the prop, not its current value:
+
+```typescript
+const workflowStepId = toRef(props, "workflowStepId")
+const { workflowStep, isLoading: isStepLoading, isErrored: isStepErrored } =
+  useSavedWorkflowStep(workflowStepId)
+const { workflowStepPlayers, isLoading: arePlayersLoading, isErrored: arePlayersErrored } =
+  useSavedWorkflowStepPlayers(workflowStepId)
+```
+
+Use the project's identifier types, collection APIs, and authorized storage scope. Keep selection reactive to identifier changes and replaced or updated store records and collections. The returned status belongs to the existing collection load; it does not prove that a missing record or empty subset is a completed read for the selected ID. Preserve existing missing-resource, loading, error, authorization, and lifecycle handling.
 
 Internal selection does not by itself authorize duplicate fetches, subscriptions, or another fetching/store framework. Under reset-on-entry ownership, keep page-entry resets and background updates with their existing owners; under an idempotent active-context contract, children may request that context just like other consumers without resetting repeated same-context requests. This preference does not prohibit scalar/presentation props, neutral presentation components that receive already-resolved values, or intentionally owned local editor drafts; it concerns saved resource-bound components, not every component prop.
 
