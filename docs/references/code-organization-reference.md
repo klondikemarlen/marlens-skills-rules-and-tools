@@ -1783,6 +1783,10 @@ Test the application's contract, not the dependency's standard API. Before addin
 
 For dependency adoption, extraction, or upgrades with unchanged application logic, prefer existing application-consumer tests plus a disposable compatibility smoke when those cover the concrete local risk; an unchanged helper already covered by its consumers does not automatically need a second suite. Reuse versioned upstream package/type/runtime compatibility evidence without copying its suite downstream or mistaking it for proof of the application's actual database, access rules, or custom integration. Keep evidence for the prior version separate from verification of the newly selected version; unchanged upstream implementation does not turn old results into installed-version proof. Retain a focused local regression for an observed unusual interaction that existing coverage does not protect. This is an ownership and risk decision, not a ban on integration testing.
 
+At an SDK boundary, ask which change to the application would make the test fail. Supply the dependency outcome and call the production code responsible for handling it; do not translate the outcome in the test. For example, make destination listing reject with a gateway error, run the folder copy service, and assert that its rejection identifies destination listing and reports HTTP 502. A test that catches and wraps the SDK error itself can pass even if the copy service stops providing that attribution.
+
+Keep the real library when its behavior helps verify application configuration, request construction, or a compatibility workaround. For example, arrange an already-aborted deadline signal and an otherwise successful HTTP response through an isolated adapter. Call the application client and assert that Axios reports `ERR_CANCELED`. If the application stops forwarding the signal, the request succeeds instead. The test protects the application's deadline wiring, not Axios's cancellation implementation.
+
 For component tests, drive application-owned behavior through user actions and assert the resulting visible content or records, rather than merely reasserting framework model props, pagination arithmetic, or built-in widget behavior. Keep integration assertions for a concrete application-owned contract; component props and accessibility assertions remain appropriate when they express one. If sensitivity is uncertain, use the bounded diagnostic in [Bounded Mutation Spot-Checks](#bounded-mutation-spot-checks); mutation testing is not required for every scenario.
 
 An absence assertion for a conditional child inside a named slot is meaningful only if the test renders that slot. Use the real host or a narrow slot-rendering stub, and establish a positive child-visible scenario before trusting the negative case. A shallow stub that discards the slot can make every absence assertion pass; do not copy the parent's condition into the stub or substitute a child-only test for the parent condition.
@@ -1900,6 +1904,12 @@ A supported factory/collection API is also suitable when each record's named att
 Arrange data through the project's factories rather than unrelated production services. Service calls remain appropriate when that service is the subject under test or the scenario is a feature test. Reuse opt-in relationship traits for repeated setup; keep scenario-specific values, identities, deletion states, ordering, and explicit preloads visible and preserved. This does not prohibit mocked collaborators or introduce a new factory library.
 
 ### Test Doubles
+
+#### Smallest Necessary Replacement
+
+Replace only the part of a dependency needed to control the scenario. When construction is safe and only one operation needs a controlled result, keep the real class and stub that operation. Do not copy library validation into a fake constructor: the test can pass even if the real library rejects the application's inputs. Use a constructor or module double when construction or import itself has an unwanted effect, or when constructor selection is the contract under test. Keep external effects isolated and restore doubles through the suite's existing cleanup.
+
+For example, keep the real Azure credential constructor so it still validates the application's inputs, and stub only `getToken` to avoid real authentication. By contrast, a credential factory test can double the constructor and assert that the factory selected the certificate credential and passed the configured certificate path.
 
 #### Declarative Mock Outcomes
 
