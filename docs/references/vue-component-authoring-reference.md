@@ -193,6 +193,54 @@ Use the template below and remove only `completionRequirement` from setup. Keep 
 
 Keep meaningful derived data such as `requiredCompletionCount` with its existing owner: here it drives both checklist eligibility and displayed progress. Call existing shared formatters where their formatted values are displayed, and keep localized messages (including interpolation and plural rules) in the project's translation system rather than splitting them into literal fragments. Retain shared markup when duplicating it would obscure the alternatives or remount stateful descendants that must stay mounted.
 
+## Variant Bindings for a Dynamic Outlet
+
+When variants use the same outlet and differ only in their props or event listeners, render one `<component>` and compute its bindings. Include only the keys supported by the selected variant. An unrelated prop or listener can fall through to a child's root element; setting a key to `undefined` is not the same as leaving it out.
+
+If local state chooses the component, derive the component and its bindings together from that state. If the router already chooses the component, keep `RouterView` in charge and compute only the bindings. In this example, the outlet renders three named tab routes: settings accepts `canEdit`, editor emits `update`, and overview needs neither.
+
+```vue
+<template>
+  <RouterView v-slot="{ Component }">
+    <component
+      :is="Component"
+      v-bind="tabBindings"
+    />
+  </RouterView>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue"
+import { RouterView, useRoute } from "vue-router"
+
+const props = defineProps<{
+  canEdit: boolean
+}>()
+
+const emit = defineEmits<{
+  update: [value: string]
+}>()
+
+const route = useRoute()
+const tabBindings = computed(() => {
+  switch (route.name) {
+    case "settings":
+      return {
+        canEdit: props.canEdit,
+      }
+    case "editor":
+      return {
+        onUpdate: (value: string) => emit("update", value),
+      }
+    default:
+      return {}
+  }
+})
+</script>
+```
+
+In an object passed to `v-bind`, `onUpdate` binds the component's `update` listener. Keep explicit template branches when variants render genuinely different markup or supply different slot structures; a binding object shouldn't hide those render paths.
+
 ## Computed Result Type Boundaries
 
 When a computed result needs an explicit type contract, prefer `computed<QueryOptions>(() => ...)` using the existing domain query type rather than suffix checks on returned objects or nested fields. For example, replace a nested `order: [["name", "ASC"]] satisfies ModelOrder[]` check with the enclosing contract:
