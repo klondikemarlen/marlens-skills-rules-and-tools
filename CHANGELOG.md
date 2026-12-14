@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2144) - 2026-12-14
+
+### Changed
+
+- Test preflight checks which implementation owns a behavior before moving its tests, while preserving public facade and feature coverage.
+
 ## [5.35.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2139) - 2026-12-14
 
 ### Changed
