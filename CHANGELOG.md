@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2153) - 2026-12-14
+
+### Changed
+
+- Runtime-check guidance distinguishes guarantees from configured producers from untrusted values that still need validation.
+
 ## [5.35.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2152) - 2026-12-14
 
 ### Changed
