@@ -20,6 +20,7 @@ Use when a frontend page combines route dispatch, asynchronous availability data
 ## Process
 
 1. Identify the asynchronous data that determines the initial path separately from data and state owned by each concrete flow.
+   Before adding request counters, target guards, or race tests, trace a real caller through route keys, parent resets, conditional mounting, and overlapping requests. Apply [Defensive Checks and Supported Context](../references/code-organization-reference.md#defensive-checks-and-supported-context) and the lifecycle contrasts in [Record-Scoped Async Ownership](../references/vue-component-authoring-reference.md#record-scoped-async-ownership).
 2. Make the initial route a resolver only when that decision is its own responsibility; render its loading and error states, then replace the route with the chosen concrete path.
 3. Give each concrete path a page or top-level component with independent direct-entry guards for loading, errors, missing resources, invalid route/query input, and empty availability.
 4. Keep successful concrete-page rendering to its real UI modes; place reusable presentation and actions below the page layer.
