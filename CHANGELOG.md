@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2160) - 2026-12-14
+
+### Changed
+
+- Vue authoring guidance shows one dynamic outlet with only the props and listeners each route variant accepts.
+
 ## [5.35.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2159) - 2026-12-14
 
 ### Changed
