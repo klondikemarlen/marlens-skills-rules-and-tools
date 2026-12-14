@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2152) - 2026-12-14
+
+### Changed
+
+- Action guidance distinguishes the action's own outcome or conditional effect from a separate decision that belongs to the caller.
+
 ## [5.35.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2147) - 2026-12-14
 
 ### Changed
