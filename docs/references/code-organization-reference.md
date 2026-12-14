@@ -4404,15 +4404,13 @@ Keep overloads when callers require distinct call forms or input-dependent resul
 
 ## Private Helper Inputs
 
-For a private functional helper, accept each value it uses as an explicit parameter when practical. A helper that accepts one model but reaches through `this` for another hidden dependency obscures its inputs and makes behavior harder to reason about or test.
+Choose what to pass to a private helper by what the caller is responsible for providing:
 
-Pass values explicitly when the caller already has them or the helper's result can be described from its arguments. Keep reads through `this` when the helper is inherently bound to object state, such as coordinating the instance lifecycle, mutating owned state, or using a cache whose identity belongs to the object. Do not add artificial parameters that merely restate that bound identity. For service-class conventions, see [Service Orchestration Readability](#service-orchestration-readability).
+- **Operation inputs:** Pass request values explicitly, even when every caller supplies the same instance fields. In `this.listFolderChildren(this.path, this.signal)`, the path and signal describe the request; the helper can use `this.client` because the integration owns that client. Keep `this` for state owned by the instance, such as its cache or lifecycle, when the helper works with that state. See [downloads](../workflows/express-light-rail-backend-workflow.md#download-delivery) and [Service Orchestration Readability](#service-orchestration-readability).
+- **Fixed module dependencies:** Use an imported constructor or function directly when the operation already knows which one it needs. If folder reads and uploads each use a known integration class, construct each concrete class at its point of use and share only validation and extraction of the connection inputs. Compare [WRAP site creation](https://github.com/icefoganalytics/wrap/blob/2f515dcd4ebdc386c89b8372e070ea8b4fac990a/api/src/services/share-point-sites/create-service.ts#L79-L90), which constructs `SharePointIntegration` directly from explicit credentials. A fixed import is not a reason to read request data from mutable global state.
+- **Dependency selection or substitution:** Accept a dependency from the caller when choosing or substituting it is part of the operation's contract, not just a way to share setup. In [WRAP `BaseService.perform`](https://github.com/icefoganalytics/wrap/blob/2f515dcd4ebdc386c89b8372e070ea8b4fac990a/api/src/services/base-service.ts#L14-L24), `new this(...args)` constructs the receiving subclass. The receiver supplies the constructor, and `args` still explicitly supplies that subclass's operation inputs.
 
-Prefer explicit operation inputs even when every current caller passes the same instance fields. If every caller uses `this.listFolderChildren(this.path, this.signal)`, keep `listFolderChildren(path, signal)`: the path and signal describe the request, while the helper can use `this.client` because the integration owns the client. This makes the request boundary visible without extracting the helper or inventing another use case.
-
-See [downloads](../workflows/express-light-rail-backend-workflow.md#download-delivery).
-
-Explicit dependencies do not mean callers should compute decisions owned by the helper. Pass source values directly and derive the helper's internal choices inside it. For example, replace `buildDestination(destination, !isNil(this.record.tripTypeActual))` with:
+Passing operation inputs explicitly does not mean callers should compute decisions owned by the helper. Pass source values directly and derive the helper's internal choices inside it. For example, replace `buildDestination(destination, !isNil(this.record.tripTypeActual))` with:
 
 ```typescript
 const result = buildDestination(destination, this.record.tripTypeActual)
@@ -4426,7 +4424,7 @@ function buildDestination(destination: Destination, tripTypeActual: TripType | n
 
 Here `Destination` supplies actual and planned city fields, and `TripType` is the project's existing source type. Retain computations genuinely owned by the caller and clear calls in argument lists; do not replace explicit inputs with hidden instance reads.
 
-For a named serializer construction step, pass its explicit dependencies to `buildSummary(...)` and assemble a one-use service input object directly at the existing summary service call. For example, these methods belong inside a serializer already using `BuildSummaryService` and the application's existing `BookingEvent`, `TripType`, `Segment`, `Expense`, and `TravelDeskRequest` types:
+For a named serializer construction step, pass its operation inputs to `buildSummary(...)` and assemble a one-use service input object directly at the existing summary service call. For example, these methods belong inside a serializer already using `BuildSummaryService` and the application's existing `BookingEvent`, `TripType`, `Segment`, `Expense`, and `TravelDeskRequest` types:
 
 ```typescript
 perform() {
