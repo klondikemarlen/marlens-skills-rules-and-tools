@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2163) - 2026-12-15
+
+### Changed
+
+- Polling guidance keeps routine cadence inside the poller without moving feature eligibility, stopping conditions, or immediate refresh out of the caller.
+
 ## [5.35.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2160) - 2026-12-14
 
 ### Changed

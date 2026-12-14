@@ -1436,7 +1436,7 @@ await pollUntil(readExportStatus, {
 })
 ```
 
-This is a call-site example, not a prescribed poller API or timing constant. Keep feature eligibility, cancellation, and deliberate immediate refresh visible where they are decided. A user-triggered status read or an explicitly immediate first check need not expose the delay between automatic attempts. Preserve the deadline when resuming the same polling window, and keep the operation's existing cancellation behavior. Add a cadence input only for a demonstrated caller requirement, such as a provider-directed minimum interval that the poller cannot derive from the response itself.
+This is a call-site example, not a prescribed poller API or timing constant. Keep feature eligibility, cancellation, and deliberate immediate refresh visible where they are decided. A user-triggered status read or an explicitly immediate first check need not expose the delay between automatic attempts. Preserve the deadline when resuming the same polling window; allow a one-off read after expiry only if the operation already supports it. Keep existing cancellation behavior. Add a cadence input only for a demonstrated caller requirement, such as a provider-directed minimum interval that the poller cannot derive from the response itself.
 
 ### Component-Owned Support Modules
 
