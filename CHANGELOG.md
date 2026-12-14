@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2130) - 2026-12-14
+
+### Changed
+
+- Before changing a JavaScript or TypeScript test assertion, use a short guide to choosing matchers, isolating setup calls, and checking complete ordered requests.
+
 ## [5.35.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2129) - 2026-12-14
 
 ### Fixed
