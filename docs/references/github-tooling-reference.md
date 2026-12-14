@@ -5,7 +5,7 @@ Use this reference when cloning a GitHub repository locally or working with GitH
 ## Rules
 
 - Query GitHub directly instead of guessing issue or PR numbers from branch names, commit messages, or chat memory.
-- Prefer structured output with `--json`/`--jq` when using the GitHub CLI.
+- Use [Decision-Relevant Reads](#decision-relevant-reads) to keep GitHub CLI output small without shrinking required evidence.
 - Prefer higher-level `gh issue edit` / `gh pr edit` commands for body and title changes; use raw `gh api` only when the higher-level command cannot express the field safely.
 - Verify authentication before assuming GitHub data is unavailable.
 - For non-UI GitHub administration—issue, pull request, and release reconciliation—prefer an authenticated `gh`/GitHub API path when available. A signed-out browser session does not make API-backed work `BLOCKED`.
@@ -44,14 +44,58 @@ comment_id=$(gh api --method POST repos/OWNER/REPOSITORY/issues/123/comments \
 
 If a boundary warning names an unexpected repository, stop and reconcile the checkout, command target, and intended destination. Correct an ambiguous command rather than asking for permission to write somewhere unintended. A genuine external write still needs authorization for that target; an otherwise authorized API operation does not require a clone.
 
-## Common Reads
+## Decision-Relevant Reads
+
+Start with the repository, target, revision when relevant, and the decision the read must support. Use `--json` to select fields and `--jq` or local `jq` to project nested results or aggregate collections before returning them. A compact result is not necessarily a smaller API response. Keep the target and stable IDs, paths, or links that let you recover the underlying evidence.
+
+### Search and Target Details
+
+Scope discovery with repository, state, and search terms; use a result limit only for an explicitly bounded question such as finding candidates. For example, set `repo=OWNER/REPO` and substitute the issue and PR numbers:
 
 ```bash
-gh issue list --search "topic words" --json number,title --limit 10
-gh issue view 123 --json title,body,state,url
-gh pr list --json number,title,headRefName,state,isDraft
-gh pr view 456 --json title,body,state,isDraft,mergeStateStatus,url
+gh search issues 'project membership' --repo "$repo" --state open --limit 20 \
+  --json number,title,state,url
+gh issue view 123 --repo "$repo" --json number,title,body,state,url
+gh pr view 456 --repo "$repo" --json number,baseRefOid,headRefOid,state,isDraft,url
 ```
+
+Open plausible hits by number to read their source bodies and relevant discussion, or expand the search when the bounded result does not answer the question. For a PR body review or readback, request `body`; for readiness, don't fetch it just to identify the head and draft state. Search hits are candidates, not an inventory: limits, indexing, permissions, and incomplete search responses can hide matches. Use a paginated authoritative endpoint when the decision requires complete coverage.
+
+### Complete Collections and Drilldown
+
+For a complete review, retrieve every required collection and page before interpreting a compact summary. Follow REST next-page links (`gh api --paginate`) or GraphQL `pageInfo` with `$endCursor`; require a successful terminal page and check any available totals against the retrieved records. Keep counts, exceptions, and their locators, including evidence gaps. A missing field or connection, HTTP or GraphQL error (even with partial data), inaccessible record, or truncated nested connection is not an empty result or a pass. Keep any confirmed findings and report the uncovered scope as unknown.
+
+For example, after associating a workflow run and attempt with the intended PR revision, summarize jobs from that exact attempt. This lists everything not observed as successful, including skipped or pending jobs; it neither decides which jobs are required nor replaces other check or status sources. Set `run_id` and `attempt` from that verified run:
+
+```bash
+(
+  pages="$(mktemp "${TMPDIR:-/tmp}/github-job-pages.XXXXXXXXXX")" || exit
+  trap 'rm -f -- "$pages"' EXIT
+  gh api --paginate --slurp \
+    "repos/$repo/actions/runs/$run_id/attempts/$attempt/jobs?per_page=100" >"$pages" &&
+    jq -ec '
+      [.[] | .jobs[]] as $jobs
+      | if length == 0
+          or any(.[]; (.jobs | type) != "array" or .total_count != ($jobs | length))
+          or any($jobs[]; (.id | type) != "number")
+          or ($jobs | map(.id) | unique | length) != ($jobs | length)
+        then error("incomplete job inventory")
+        else {
+          scanned: ($jobs | length),
+          notSuccessful: [$jobs[] | select(.status != "completed" or .conclusion != "success")
+            | {id, name, status, conclusion, html_url}]
+        } end
+    ' "$pages"
+)
+```
+
+Use an exception's job link or `gh api "repos/$repo/actions/jobs/$job_id"` for exact details. To inspect review threads, read the PR's paginated `reviewThreads` connection with `id`, `isResolved`, `path`, and `pageInfo`; report the scanned count and unresolved thread IDs/paths, and keep unreadable resolution states separate. Drill into a particular thread by ID and paginate its comments when needed. Thread state doesn't replace required review decisions, discussion, or current-head checks.
+
+Check the source command's exit status before treating the summary as complete; don't let the last command of an unchecked pipe mask API failure. Do not use `head`, arbitrary line caps, or a filtered first page as evidence of no findings. When the summary can't support a decision, re-query the exact record, page, or revision, or inspect the raw response locally. Keep any authorized temporary captures private; return material details and diagnostics rather than dumping the whole response.
+
+### Scoped Diff Reads
+
+Use the actual review base (the immediate parent for a stacked PR) and the recorded head. With both commits available locally, inventory the complete PR diff via `git diff --name-status "$base_sha...$head_sha"`, then inspect a path with `git --literal-pathspecs diff "$base_sha...$head_sha" -- "$path"`. Include both old and new paths for a rename. Scope output by path or hunk for the decision at hand; for a complete review work through the inventory, including affected callers and tests beyond the changed paths as needed. Neither the inventory nor a focused patch is a complete review. If the service limits the remote file list or omits patch bodies, recover missing evidence from the verified revisions or mark it unavailable; see [Large Comparisons and Exact-Ref Evidence](#large-comparisons-and-exact-ref-evidence).
 
 ### Repository Issues and Projects V2 Reads
 
@@ -236,18 +280,24 @@ EOF
 ```bash
 (
   set -e
+  repo=OWNER/REPO
+  number=NUMBER
   authoring_dir="$(mktemp -d "${TMPDIR:-/tmp}/github-pr-patch.XXXXXXXXXX")"
   trap 'rm -rf -- "$authoring_dir"' EXIT
   cat >"$authoring_dir/pr-body.md" <<'EOF'
 Updated pull request body.
 EOF
   jq -n --rawfile body "$authoring_dir/pr-body.md" '{body: $body}' >"$authoring_dir/pr-patch.json"
-  gh api -X PATCH repos/OWNER/REPOSITORY/pulls/NUMBER --input "$authoring_dir/pr-patch.json"
-  gh api repos/OWNER/REPOSITORY/pulls/NUMBER --jq '{title,body}'
+  gh api -X PATCH "repos/$repo/pulls/$number" --input "$authoring_dir/pr-patch.json" --silent
+  gh api "repos/$repo/pulls/$number" >"$authoring_dir/pr-readback.json"
+  jq -ec --argjson number "$number" --rawfile body "$authoring_dir/pr-body.md" '
+    if .number == $number and .body == $body then {number, html_url, verified: true}
+    else error("PR body readback did not match") end
+  ' "$authoring_dir/pr-readback.json"
 )
 ```
 
-Use the same `gh api -X PATCH` endpoint with `{title: "New Title"}` for title updates. After every mutation, perform a fresh API-backed read and verify the intended title or body before reporting success. Do not pass shell-sensitive Markdown inline.
+Use the same `gh api -X PATCH` endpoint with `{title: "New Title"}` for title updates and compare the resulting title in a fresh `GET`. Report success only after confirming the intended fields and any preservation requirements, not from the mutation response. If the write result is uncertain or the readback is missing or differs, inspect the live fields before retrying. Do not pass shell-sensitive Markdown inline.
 
 ## Automated Ready Transitions
 

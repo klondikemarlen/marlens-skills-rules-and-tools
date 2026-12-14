@@ -6,6 +6,14 @@ Apply [Work Levels](hands-off-agentic-coding-workflow.md#work-levels) to the cur
 
 For a feature composed through [Evolve](evolve-workflow.md#one-outcome-one-delivery-lifecycle), this workflow owns one delivery lifecycle across design, working implementation, improvement, and simplification. Keep required early issue/draft-PR steps and incremental checks; perform final readiness, merge, release, and installed-artifact gates after in-scope refinement. Feedback returns to the affected design or implementation step without restarting unrelated discovery or discarding still-valid evidence. This does not mandate every skill for ordinary feature work or defer project-local gates.
 
+## Reading the Delivery Path
+
+Start with this opening through [Intent](#intent), including its decision rules, and read [Process](#process) for the delivery sequence. Before each applicable step, load its linked instructions and project-local requirements. Use the section links below for decisions not fully routed by Process; do not read unrelated release, setup, or cleanup procedures in advance.
+
+- **Intake and design:** Before selection and branch setup, use the approval, triage, and ticket sections linked from Process. Use [Requirements Snapshot](#requirements-snapshot) for ambiguous or cross-cutting work, [Contract Closure](#contract-closure) for behavior crossing product or runtime boundaries, and [Conditional CI and Cache Closure](#conditional-ci-and-cache-closure) for changes reaching build, provisioning, bootstrap, or cache inputs. Use [Public Tooling Repository Setup](#public-tooling-repository-setup) only when creating a public tooling repository.
+- **Review and QA:** Use the relevant review and QA procedures before evaluating the current head. Use [Practical Release Readiness](#practical-release-readiness) only when assessing V1 readiness. Revisit earlier sections only for an affected decision; an unchanged instruction does not make an old check result current.
+- **Release and closeout:** Before artifact verification, read [Release Artifact Identity](#release-artifact-identity). If using a configured package update source, read [Routine Package Update Channels](#routine-package-update-channels); follow the [OBS path](#publishing-ubuntu-packages-through-obs) or [workstation adoption path](#adopting-a-signed-ubuntu-release-on-a-workstation) only when applicable. If authorized npm publication encounters authentication trouble, read [npm Publication Authentication](#npm-publication-authentication). Before disposing of owned resources, use [Worktree and Branch Cleanup](#worktree-and-branch-cleanup), including its Dockerized path when applicable. Read [Output Contract](#output-contract) to record delivery or handoff.
+
 ## Intent
 
 **WHY this workflow exists:** Feature work should leave an auditable trail from user story through release instead of disappearing into an unlinked local change.

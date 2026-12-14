@@ -103,7 +103,7 @@ export function verifyReviewProcedures({ read, fail }) {
       "A signed-out browser session does not make API-backed work `BLOCKED`",
       "After an API mutation, perform a fresh API read that confirms the intended remote state",
       "repository.pullRequest.projectCards",
-      "gh api -X PATCH repos/OWNER/REPOSITORY/pulls/NUMBER",
+      'gh api -X PATCH "repos/$repo/pulls/$number"',
       "Do not pass shell-sensitive Markdown inline",
       "Reserve browser authentication blockers for explicit browser UI validation",
     ],

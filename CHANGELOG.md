@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2126) - 2026-12-14
+
+### Changed
+
+- Review large result sets page by page without bringing every row into the conversation. In composed workflows, read the instructions needed for the current decision without skipping checks or relying on instructions lost from context.
+
 ## [5.35.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2122) - 2026-12-14
 
 ### Changed
