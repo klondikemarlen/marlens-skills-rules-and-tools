@@ -3926,6 +3926,22 @@ Keep the predicate's exact boundary, result shape, evaluation order, side effect
 
 Prefer explicit logical forks over a shared call with a ternary argument when the branches represent different operations or choices. Repeat the branch-local call in `if`/`else` when that makes the distinction clear, while reusing shared dependencies and common setup outside the fork. Do not force a single call solely to avoid duplication, extract a wrapper solely to remove syntax, or mechanically eliminate every concise scalar ternary.
 
+Forward an option directly when both branches call the same operation and the fork only repeats a default the callee owns. For example, when `uploadFile` defaults `recoverInterruptedUploads` to `false` and treats an omitted option and an explicit `undefined` alike:
+
+```typescript
+// Before: the caller repeats the callee's choice.
+if (recoverInterruptedUploads === true) {
+  await uploadFile(name, sourcePath, { recoverInterruptedUploads: true })
+} else {
+  await uploadFile(name, sourcePath)
+}
+
+// After: the upload operation still owns the default.
+await uploadFile(name, sourcePath, { recoverInterruptedUploads })
+```
+
+Keep the presence decision explicit when the recipient distinguishes an absent key from a present key. For example, if a patch handler checks `Object.hasOwn(patch, "label")`, omit `label` to leave it unchanged and include `label: null` to clear it; do not send a present `label: undefined` in place of omission.
+
 Review conditional expressions in authored or meaningfully changed code under this default, including multiline formatting and simple scalar selection. A concise scalar ternary is an explicit exception only when the actual context makes it genuinely clearer than branching; brevity or formatter acceptance alone is not that evidence. An accepted in-scope correction requesting explicit branches controls that case, including a `"Yes"`/`"No"` report field. Cite the location, context, and branch remediation for a violation, or the concrete clarity reason for retaining the exception. Do not confuse nullish coalescing or optional chaining with ternaries, sweep untouched code, or add wrapper functions solely to remove syntax. Preserve single evaluation of predicates, lazy branch execution, values, order, and thrown/rejected errors.
 
 For example, a fuzzy-search term may only be expanded up to a length bound. The same limit gates both generated fields:
