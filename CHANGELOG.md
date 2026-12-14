@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2132) - 2026-12-14
+
+### Changed
+
+- Vue guidance distinguishes automatic reads, explicit refresh, and loading display without turning view state into request ownership.
+
 ## [5.35.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2130) - 2026-12-14
 
 ### Changed

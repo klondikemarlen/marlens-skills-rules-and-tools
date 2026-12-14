@@ -1854,16 +1854,18 @@ const { workflowStepId } = toRefs(props)
 const { workflowStep, isLoading, refresh } = useWorkflowStep(workflowStepId)
 ```
 
-When the accepted caller already owns the refresh trigger, the alternative suppresses automatic watching through the established predicate:
+When the caller owns the read but automatic fetching should run only while its panel is visible, pass the actual reactive condition:
 
 ```typescript
 const { workflowStepId } = toRefs(props)
 const { workflowStep, isLoading, refresh } = useWorkflowStep(workflowStepId, {
-  skipWatchIf: () => true,
+  skipWatchIf: () => !props.isPanelVisible,
 })
 ```
 
-Keep explicit `refresh()` available and invoke it from the caller's existing refresh trigger; suppression of automatic fetching must not silently disable manual refresh. Preserve ordinary immediate/ID-change fetching for default callers and the existing response to a reactive predicate becoming false. These are alternative caller examples, not declarations to combine or an instruction to suppress every watcher.
+Preserve ordinary immediate/ID-change fetching for default callers and the existing response to a reactive predicate becoming false. Keep explicit `refresh()` available to the caller that owns the refresh trigger; suppressing the watcher does not disable explicit reads or transfer ownership. A consumer that never initiates the read should use the existing resource owner's read boundary instead of calling the loading composable with a sentinel ID or an always-true skip. For example, the workflow owner can pass its existing reviewer roster and loading/error state to a progress component that only displays them.
+
+For an ID-dependent read, a missing or ineligible selection is normal for automatic callers. Guard it in the watcher and in automatic invalidation callbacks before invoking the read; a skip is not an empty success. An explicit `fetch()` or `refresh()` without its required ID throws before changing state or starting I/O. Preserve operations that legitimately support no ID, and retain supported absent-selection sentinels for watchers that actually own the read.
 
 Retain the composable's accepted cancellation and request-ownership contracts when the ID changes or clears, the guard suppresses watching, the scope disposes, or an obsolete request settles. An older request must not publish data, policy, or errors into a newer context, but each model-composable request resets `isLoading` to `false` unconditionally in `finally`, even while a replacement is pending; follow [Record-Scoped Async Ownership](#record-scoped-async-ownership).
 
@@ -2081,6 +2083,8 @@ This is a naming/alias excerpt using existing API, watcher, and ownership helper
 Start with the interaction the user can perform and what the view promises. If a user collapses and reopens an attachment list during a read, the reopened list may start a new read. While that read is pending, completion of the old one must neither replace the visible files nor turn off the current list’s loading indicator. A watcher that skips a fetch has learned nothing about the result: do not publish an empty list, mark it loaded, or clear its progress just because the watcher ran.
 
 Keep invalidation with the caller that changes the active view, and completion with the fetch that owns the current result. Follow the actual path through mount, reopen, refresh, and disposal before adding a guard or reset. If that consumer cannot start a replacement request, do not copy request counters or cancellation machinery from one that can. The per-request model-composable flag below serves a different contract; it is not proof that the current view is ready.
+
+When the accepted view shows loading instead of old results, keep the last successful result in state rather than clearing it in watcher cleanup to drive the UI. With an active selection and a pending read, show loading and hide result-derived content and actions even if state still holds rows. When the selection clears, hide those results and actions without treating absence as loading or as a successful empty result. Publish the current result on success, including a genuinely empty result; on failure, show the existing error state rather than rendering retained data as current or treating the failure as empty. Preserve views that intentionally display still-valid data during refresh. This is a presentation choice: use the owned pending state for the view, preserve required stale-result protection, and do not add cancellation or request tracking merely to hide results.
 
 For record/list data-access composables, name the owner of fetched records, policy, loading/error state, pending edits, and save completion. Bind data, policy, and error publication to the record/query context that started the read: an obsolete read must not publish these into a newer context. Check both identity and overlapping request ownership on success and failure. Separately, each model-composable request must reset `isLoading` to `false` unconditionally in `finally`, including completed, cancelled, and superseded requests. This loading flag is not an outstanding-request counter: an older completion may clear the spinner while its replacement is still pending. Reuse the project's supported cancellation and stale-result mechanisms; do not prescribe a new queue, global cache, retry policy, or state library or change an independently accepted pending-operation contract.
 
