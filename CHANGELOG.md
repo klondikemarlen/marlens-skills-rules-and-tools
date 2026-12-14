@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2119) - 2026-12-14
+
+### Changed
+
+- Keep clear failure reporting and required safeguards; omit speculative recovery for ordinary failures.
+
 ## [5.35.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2114) - 2026-12-14
 
 ### Added

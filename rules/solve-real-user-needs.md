@@ -15,7 +15,7 @@ Use this inspection in shaping, planning, implementation, refinement, and review
 
 ## Smallest Complete Outcome
 
-**Ship the happy path first.** For an initial feature, name the ordinary user action and what the user should see when it succeeds. Build and verify that path end to end. Once it meets the agreed requirements, including required failure behavior and safeguards, stop expanding the feature and ship it through the normal checks.
+**Ship the happy path first.** For an initial feature, name the ordinary user action and what the user should see when it succeeds. Build and verify that path end to end, and make failures clear rather than hiding them behind apparent success. Once it meets the agreed requirements, including required failure behavior and safeguards, stop expanding the feature and ship it through the normal checks.
 
 For example, if a user can save a draft and reopen it, show that the saved edits are there. Keep the existing save-error reporting; do not design offline replay just because a connection *might* drop. If users later report that reconnecting loses a saved edit, use a focused bug ticket to reproduce and fix that loss, not to redesign every failure path. Do not write code, tests, or tickets for imagined variants. If the current change can already lose edits, fix it now rather than waiting for a user to lose work.
 
@@ -37,9 +37,9 @@ Before choosing a mechanism, decide in order:
 
 1. **Is the problem worth solving now?** Start with a supported user action and its consequence. A test can demonstrate a reachable failure; forcing an overlap in a test does not show that it occurs in the product. If there is no supported path or binding requirement, stop: do not add a fallback, test, or ticket for the hypothetical case.
 
-   Estimate exposure when frequency could change the decision. Use available counts, the relevant-operation denominator and the observation window to give the percentage affected and cases per day or month where supported. Label estimates and their assumptions; unknown is not rare. Do not add telemetry or require a numeric threshold to make the decision.
+   Estimate how often the failure is likely to occur in normal production use when frequency could change the decision. Use available counts, the relevant-operation denominator, and the observation window to give the percentage affected and cases per day or month only where supported. Otherwise, explain what supports a qualitative estimate or say that exposure is unknown. Label estimates and their assumptions; unknown is not rare. Do not invent measurements, add telemetry, or require a numeric threshold.
 
-   Weigh exposure, severity, and recoverability at the actual project scale against implementation, testing, and maintenance cost. Keep the happy path simple when there is no supported case or an optional low-impact imperfection is tolerable. Preserve binding requirements and safeguards, and address credible serious harm even when exposure is rare or unquantified.
+   Default to omitting optional handling for failures of ordinary impact unless you have reason to expect them to recur at least moderately often in normal use or production evidence justifies the handling. Even then, weigh exposure, severity, and recoverability at the actual project scale against implementation, testing, and maintenance cost. Preserve required behavior, security, and data integrity, and address credible serious harm even when exposure is rare or unquantified.
 2. **Does it belong in this change?** Useful work can still be unrelated to the accepted outcome or owned elsewhere. Keep required and justified in-scope work; defer worthwhile out-of-scope work and omit unjustified additions. Report material adjacent findings separately without silently expanding the diff, automatically filing tickets, or blocking delivery on optional work. Review advice follows the same boundary.
 3. **What is the smallest sufficient mechanism?** Prefer existing owners and keep an existing sufficient mechanism rather than replacing it merely because another is shorter.
 
