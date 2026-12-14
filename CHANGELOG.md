@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2122) - 2026-12-14
+
+### Changed
+
+- Control the dependency operation and exercise the application code that handles its result.
+
 ## [5.35.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2121) - 2026-12-14
 
 ### Changed
