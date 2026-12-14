@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2120) - 2026-12-14
+
+### Changed
+
+- Pause before a correction expands scope or invalidates substantial review, not before routine local fixes.
+
 ## [5.35.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2119) - 2026-12-14
 
 ### Changed
