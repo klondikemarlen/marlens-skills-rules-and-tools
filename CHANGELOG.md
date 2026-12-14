@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2129) - 2026-12-14
+
+### Fixed
+
+- Learn checks existing guidance and recalled preferences before writing a memory, so a new example doesn't create a duplicate lesson.
+
 ## [5.35.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2126) - 2026-12-14
 
 ### Changed

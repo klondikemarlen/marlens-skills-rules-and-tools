@@ -33,18 +33,28 @@ Use when the user explicitly says `learn`, asks the agent to remember a correcti
 2. Identify the durable lesson: preference, project convention, reusable workflow/rule, repeated code-style correction, verifier guidance, verifier feature request, or no action.
 3. Choose the capability owner before persistence: product repo docs/checks for project-only policy, `klondikemarlen/marlens-skills-rules-and-tools` for shared doctrine, workflows, review guidance, and check definitions, or `omp-verifier` for discovery/execution, advisor-correction mechanisms, and runtime/tooling gaps.
 4. Ask for clarification if the lesson is ambiguous.
-5. Store personal corrections in memory; for reusable shared guidance, memory is supplemental to the issue path below. Keep private facts, project-only decisions, and version-specific observations out of shared defaults; if they support a separate reusable rule, propose the rule, not the local fact.
+5. Apply [Check Before Writing Memory](#check-before-writing-memory) before storing a personal correction or a supplemental shared lesson. If the correction changes a durable project contract, use [Reconciling Accepted Corrections](#reconciling-accepted-corrections) instead. Keep private facts, project-only decisions, and version-specific observations out of shared defaults; if they support a separate reusable rule, propose the rule, not the local fact.
 6. Externalize repo-specific guidance in the nearest appropriate repo file.
 7. For cross-project lessons, apply [Explicit Remember Requests](#explicit-remember-requests) when requested; otherwise propose shared workflow/rule updates. Apply updates only when implementation is already authorized.
    7a. When the lesson concerns a prompt, command injection, or agent identity, record it with [`docs/templates/prompt-improvement-template.md`](../templates/prompt-improvement-template.md) before choosing its owner or next step.
 8. Route shared verification policy and check proposals to this package, project-only policy to its owning project, and evidenced execution/runtime gaps to a proposed upstream `omp-verifier` feature request.
 9. Report what was remembered, changed, proposed, or intentionally skipped.
 
+## Check Before Writing Memory
+
+Before creating a memory entry, including supplemental global memory, compare the proposed lesson with what is already available:
+
+1. Read the closest applicable guidance. Resolve shared standards from the installed or explicitly selected source, and check applicable project guidance. Use `recall` for related preferences and corrections; read the full relevant entries when previews are insufficient to judge coverage.
+2. Compare the decision and its scope, not just the wording. If the sources already support the same decision in the same situation, cite the covering guidance or memory and report that no new entry was written. A new example is not a new lesson.
+3. If the correction adds a materially different decision, condition, or exception, save only that distinction when memory is an authorized destination. Do not copy the covered part into memory.
+
+A missing or unavailable recall result does not establish novelty, and published guidance need not be indexed in memory. Base the decision on the correction and the guidance you inspected; if you cannot establish what is new, do not write a supplemental entry.
+
 ## Explicit Remember Requests
 
 For Marlen, a request to remember reusable cross-project guidance—especially a reference to global memory—authorizes filing an evidence-backed issue in `klondikemarlen/marlens-skills-rules-and-tools`. Supplemental memory may aid recall, but does not replace the issue. This authorization is limited to the requested lesson: it does not authorize implementation, activation, unrelated proposals, or writes in another repository.
 
-1. Honor narrower instructions first: `memory-only`, `no external writes`, or a specified destination override this default.
+1. Honor narrower instructions first: `memory-only`, `no external writes`, or a specified destination override this default. For an authorized memory write, still [check for existing coverage](#check-before-writing-memory).
 2. Check the current guidance before searching open proposals. If it covers the requested lesson, return its citation. For an uncovered shared decision, reuse a covering proposal when available; add only materially new evidence.
 3. If none covers the lesson, file the smallest evidence-backed proposal describing the correction, reusable outcome, and scope.
 4. Read back the new or reused issue to verify its destination and coverage, then report its canonical URL. Do not claim the guidance is implemented merely because an issue exists.
@@ -89,4 +99,4 @@ Check the proposal's actual origin and potential security impact under [External
 
 ## Output Contract
 
-Return concise bullets with each durable lesson, its placement, and any repo documentation updated or proposed. For a shared remember request, link the verified new or equivalent existing issue; distinguish filing from implementation or activation. If filing is blocked, report the exact blocker rather than claiming memory completed the request. Include skipped one-offs as `No action` only when that decision matters.
+Return concise bullets with each durable lesson, its placement, and any repo documentation updated or proposed. Cite existing coverage when no new entry is needed. For a shared remember request that needs an issue, link the verified new or equivalent existing issue; distinguish filing from implementation or activation. If filing is blocked, report the exact blocker rather than claiming memory completed the request. Include skipped one-offs as `No action` only when that decision matters.
