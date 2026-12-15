@@ -1952,6 +1952,8 @@ Replace only the part of a dependency needed to control the scenario. When const
 
 For example, keep the real Azure credential constructor so it still validates the application's inputs, and stub only `getToken` to avoid real authentication. By contrast, a credential factory test can double the constructor and assert that the factory selected the certificate credential and passed the configured certificate path.
 
+When the test uses a real composable, arrange server-backed state through its normal load entrypoint. Give the API double a named fixture, pass its identifier to the loader, and wait for that path to establish the record and any related state the scenario needs. Do not assign a server record directly to a writable ref to simulate a completed load. Editing through a public writable binding is valid when the edit is the behavior under test; a consumer test may still double the whole composable when its loading behavior is outside scope. See [Loading Server-Backed Fixtures](../../examples/factory-traits-and-service-shape.md#loading-server-backed-fixtures).
+
 #### Declarative Mock Outcomes
 
 Arrange literal success or failure outcomes for each scenario using the existing mock API. A controller pagination test can supply pages directly instead of branching on the folder URL, slicing records, or recalculating continuation in a mock callback:

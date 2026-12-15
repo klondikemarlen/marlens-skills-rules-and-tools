@@ -294,6 +294,31 @@ mockHttpGetRoutes({
 
 The two forms can also be mixed in one test. Keep entity factory builds, mount options, actions, and visible-result assertions beside that test; keep real loaders/composables in the exercised path.
 
+### Loading Server-Backed Fixtures
+
+Suppose a document editor's normal load publishes both `record` and `canEdit`, and the editor exposes `draftTitle` as a writable user input. This Arrange shortcut only publishes the record:
+
+```ts
+const document = buildDocument({ id: 7, title: "Agenda" })
+const editor = useDocumentEditor()
+editor.record.value = document
+```
+
+Keep the real editor and arrange the server response instead:
+
+```ts
+const document = buildDocument({ id: 7, title: "Agenda" })
+mockHttpGetRoute(`/api/documents/${document.id}`, () => ({
+  document,
+  canEdit: true,
+}))
+
+const editor = useDocumentEditor()
+await editor.load(document.id)
+```
+
+Now the editor runs its actual initialization, so an editing scenario starts with both the loaded record and its edit permission. `editor.draftTitle.value = "Revised agenda"` is a supported user edit, not a substitute for loading the record. If the subject is a wrapper that intentionally doubles `useDocumentEditor`, supply its public contract in the double; this example does not make that wrapper responsible for testing hydration.
+
 ### Small Axios-Method Mock Example
 
 For a project already mocking its Axios client's methods with Vitest, put this support beside the existing client mock. The runner's setup must mock `@/api/http-client` before importing consumers. Adapt that path to the existing project; do not install a second mock owner.
