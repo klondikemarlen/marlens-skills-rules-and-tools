@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2205) - 2026-12-15
+
+### Changed
+
+- Distinguish independent outcomes and scenario flags from genuine result collections and homogeneous input cases.
+
 ## [5.36.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2204) - 2026-12-15
 
 ### Changed
