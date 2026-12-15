@@ -14,7 +14,7 @@ Use this only for an explicit operator request. For an authorized Feature or Evo
 - Neither mode requests GitHub Codex review by itself. Apply the [Codex review policy](../../docs/references/github-tooling-reference.md#decide-whether-codex-applies) separately from the normal review and merge gates.
 
 - If no corrections were required, merge only when review and all applicable checks pass for the same head. Pending, failed, stale, or unavailable verification is not a pass.
-- If corrections are required, fix, verify, and push them, then leave the PR open for manual re-review without soliciting approval. After that review, a new merge invocation for the same unchanged corrected head authorizes the pinned merge if all gates pass. Viewed files or a clean rerun alone do not.
+- Follow the workflow's scope check before editing or pushing a material correction. Verify and push routine in-scope fixes without asking, then leave the PR open for manual re-review unless the maintainer explicitly authorized merging after fixes. After manual re-review, a new merge invocation for the same unchanged corrected head authorizes the pinned merge if all gates pass. Viewed files or a clean rerun alone do not.
 - For a corrected GitHub PR, all current files marked viewed by the reviewing maintainer can establish manual re-review, including after a rebase. Follow the workflow’s read-only identity, pagination and revision checks; the marks are not merge authority.
 
 The override mode does not lift the post-fix hold or waive review or verification. See the [decision examples](../../examples/outcome-skills.md#review-and-merge).
