@@ -9,6 +9,7 @@ Before moving, splitting, or consolidating JavaScript or TypeScript test suites,
 For the JavaScript or TypeScript assertion you're about to write or review:
 
 - Name the observable contract. Keep distinct effects in separate focused scenarios; don't bundle them to meet an assertion count. See [Assertion Quality Requires Review](#assertion-quality-requires-review) for the shared default and controller exception.
+- Match returned record collections directly with a complete expected array and partial record matchers when a projection only drops incidental fields. Keep meaningful DOM text or attribute extraction and projections that are themselves the outcome. See [Assertion Quality Requires Review](#assertion-quality-requires-review).
 - For one spy delivering an ordered sequence, compare its unprojected call history to the complete inline list of expected arguments. Prefer a native matcher for one call or no call. See [Direct Assertions for One Spy Delivery Sequence](#direct-assertions-for-one-spy-delivery-sequence).
 - If setup uses the same spy, clear its recorded calls after setup without resetting its implementation. Keep the transition that made the action possible. See the [earlier-save example](#independent-saves-with-concrete-payloads).
 - Assert the contract's arguments, not [incidental framework arguments](#errors-delivered-through-framework-handlers). Preserve the existing runner and its native matchers.
@@ -65,7 +66,7 @@ Controller classification uses an explicit path convention: a `controller/` or `
 
 An inline `allow-multiple-expects` directive is not a supported bypass. Do not add equivalent rationale prose or broaden a suppression to evade this policy. Preserve supported, explicitly scoped legacy suppressions and report any genuine conflicting project-local standard truthfully.
 
-**Avoid synthetic bundles:**
+**Avoid synthetic bundles.** Trace the fields of a test-built actual object back to their sources. For example, an unsaved textarea value and available actions are separate user-visible outcomes even if both are observed after reopening one dialog. Test the retained text and available actions in separately named scenarios, keeping the causal steps each needs. Do not flag a direct comparison of one naturally structured result merely because it has multiple fields.
 
 ```ts
 expect({ status: response.status, body: response.body }).toEqual({
@@ -126,6 +127,8 @@ expect(hits).toEqual([
 ```
 
 For an established `7`-then-`9` result order, this accepts additional fields on those two records but rejects an unexpected third element, a missing record, or a different member without a separate count assertion. Use the actual result path and supported project matchers.
+
+If `hits.map(({ id }) => id)` only strips incidental record fields to compare those same members, match `hits` directly as above. Preserve membership, cardinality, and any guaranteed order. Do not remove DOM text/attribute extraction needed to observe the UI or a projection when the derived values, rather than record membership, are the asserted contract.
 
 Reserve subset matching for a contract that genuinely permits additional elements. Unspecified ordering alone is not that permission. A reviewer should distinguish complete-result membership/cardinality from partial record-field matching, preserve legitimate subset contracts, and avoid exact matching of unrelated object fields.
 
@@ -302,6 +305,8 @@ Inspect the complete file and needed subject/setup/helpers, not test names or po
 For example, a final-destination service file with only missing-departure and missing-arrival rejection tests lacks a successful setup control. Add an independently arranged complete two-leg itinerary and assert the exact final location while retaining both association regressions. The successful result demonstrates usable fixtures; the rejections protect the same subject's invalid-input behavior.
 
 Name the file and `describe` scopes for the subject whose behavior is asserted. Keep concrete setup and literal expectations in each scenario. Share mechanics and genuine invariants, not flag-driven dispatch between workflows. Use the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) to decide when a table is appropriate.
+
+Inspect what each row selects even when the shared body has no conditional. A tuple or named object table may hide independently meaningful permission or completion scenarios by passing flags straight into setup and using the same assertion shape. Name those situations in separate tests with their material setup and expected outcomes. A boolean or object row is not itself a violation: retain a table that varies data for one homogeneous rule.
 
 In a component test table, trace each title substitution into the test body. A label read only by the runner can conceal separate rendering contracts: a file name, a folder path, and a legacy message can all reach the same text matcher by different branches. Identify the label and the separate behaviors, and keep each in its own named test. A retry count used in the title **and** passed to one formatter is an input, not a scenario label. See the [component table regression](../../examples/test-assertion-focus.md#title-only-labels-in-component-test-tables).
 

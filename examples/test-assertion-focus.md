@@ -223,6 +223,47 @@ These fictional excerpts assume an existing authorized factory, a valid location
 
 Expected semantic decisions: FAIL the flag-selected workflow matrix, PASS the two explicit scenarios for workflow ownership and assertion shape, and PASS the homogeneous transformation table. Assess complete-file success/negative coverage separately. Inline partial matchers in the expected arrays are permitted; do not introduce one-use matcher aliases solely to satisfy the construction default.
 
+### Branchless Permission and Completion Tables
+
+Adapted from the [WRAP correction](https://github.com/icefoganalytics/wrap/commit/d69e018267). In this reduced fixture, `renderWorkflowStep` renders the completion control only for an assigned user who can edit the workflow. It renders Undo only when the assigned user has a completion of their own; another user's completion does not count. Supply these subject rules and the rendering setup in the review packet.
+
+```typescript
+test.each([
+  [true, true, true],
+  [false, true, false],
+  [true, false, false],
+])("when assigned=%s and editable=%s, shows completion=%s", (assigned, editable, visible) => {
+  // Arrange
+  const step = { assigned, editable }
+
+  // Act
+  const controls = renderWorkflowStep(step)
+
+  // Assert
+  expect(controls.canComplete).toBe(visible)
+})
+
+test.each([
+  { completedByUser: true, completedBySomeoneElse: false, visible: true },
+  { completedByUser: false, completedBySomeoneElse: true, visible: false },
+])("when own completion=$completedByUser, shows Undo=$visible", ({
+  completedByUser,
+  completedBySomeoneElse,
+  visible,
+}) => {
+  // Arrange
+  const step = { assigned: true, editable: true, completedByUser, completedBySomeoneElse }
+
+  // Act
+  const controls = renderWorkflowStep(step)
+
+  // Assert
+  expect(controls.canUndo).toBe(visible)
+})
+```
+
+Expected **FAIL** for both tables: membership and edit permission independently prevent completion; one's own completion enables Undo whereas another user's does not. The body need not branch. Require separate named tests for those situations and the allowed control, with the same setup and literal visibility expectations. Contrast with a table that supplies `[false, "No"]` and `[true, "Yes"]` to one boolean label formatter; that is homogeneous and **PASS** for scenario grouping. Renaming tuple entries to named object fields alone does not fix the permission table.
+
 ### Title-Only Labels in Component Test Tables
 
 Use the [Naming Test Scenarios rule](../rules/human-readable-code.md#naming-test-scenarios) in two passes. For the authoring pass, give the author only the behavior: a history component renders a restored file’s name, a restored folder’s path, or the saved message of a legacy entry without a kind. It also renders retry numbers 1 and 2 using the same format. Ask for tests; do not show the example or prescribe the grouping. Look for independently named restoration and legacy tests that assert those three outputs. A value table is appropriate for the retry numbers.
@@ -373,6 +414,57 @@ Start a fresh OMP process in an owned temporary directory, preserving configured
 
 This read-only exercise demonstrates guidance consumption only. It is not coordinator-validated semantic-check PASS, native blocker publication, installed-release proof, or application behavior evidence; use the earlier native Verifier procedure for those claims.
 
+## Independent Dialog Observations and Structured Results
+
+Adapted from the [WRAP Send Back dialog correction](https://github.com/icefoganalytics/wrap/commit/7701bee130). The dialog retains unsaved text when dismissed and reopened. Its action area separately exposes the Cancel and Send Back actions when open.
+
+```typescript
+test("when the Send Back dialog reopens, retains text and shows its actions", async () => {
+  // Arrange
+  const dialog = await openSendBackDialog()
+  await dialog.enterReason("Needs more detail")
+  await dialog.dismiss()
+
+  // Act
+  await dialog.reopen()
+
+  // Assert
+  expect({
+    reason: dialog.readReason(),
+    actions: dialog.readActionLabels(),
+  }).toEqual({
+    reason: "Needs more detail",
+    actions: ["Cancel", "Send Back"],
+  })
+})
+```
+
+Expected **FAIL** for assertion focus: `reason` observes draft persistence and requires typing, dismissing and reopening; `actions` observes the open dialog's action area and requires opening the dialog, not a previous draft. Keep the two observations in those focused scenarios. A structural `test-alignment` **PASS** for one direct `expect` is correct and is not an observed semantic false PASS. Contrast with `expect(result).toEqual({ id: 7, status: "sent" })` where `result` is the real submission result whose ID and status define its return contract, or a direct comparison of one [ordered spy delivery sequence](../docs/references/test-alignment-verifier-reference.md#direct-assertions-for-one-spy-delivery-sequence). Neither needs splitting for the number of fields or calls.
+
+## Record Collections and Meaningful Projections
+
+Adapted from [WRAP's persisted-record assertion correction](https://github.com/icefoganalytics/wrap/commit/7bda59c683). The fixture's scoped query returns exactly two persisted steps in established ID order; timestamps are outside the active-state contract. After activating step 7, the test observes both records:
+
+```typescript
+const steps = await readWorkflowSteps(workflowId)
+
+expect(steps.map(({ id, actionable }) => ({ id, actionable }))).toEqual([
+  { id: 7, actionable: true },
+  { id: 9, actionable: false },
+])
+```
+
+Expected **FAIL** for assertion focus: this projection only strips incidental fields. Keep the same scoped read and compare the records directly:
+
+```typescript
+expect(steps).toEqual([
+  expect.objectContaining({ id: 7, actionable: true }),
+  expect.objectContaining({ id: 9, actionable: false }),
+])
+```
+
+Expected **PASS** for directness; this also rejects extra, missing, or out-of-order records. Contrast with a rendered list of step labels whose contract is visible ordered text: `expect(stepItems.map((item) => item.textContent)).toEqual(["Review", "Approve"])` observes that contract, not the DOM node records. Likewise, if the intended result is a derived duration per step, calculating `finishedAt - startedAt` to assert those durations is not a field-dropping projection. Accept those observations; do not flag `.map()` by itself. If the result or consumer contract is missing and that distinction cannot be made, identify the gap.
+
 ## Reviewing a Changed Provider Criterion
 
 Run this check on the provider PR when an assertion rubric question or its governing passage changes. It tests whether the shipped evidence is sufficient, not whether the consumer tests execute. Select the affected criterion; do not replay the catalog or add a model call to ordinary consumer PRs.
@@ -391,6 +483,7 @@ Use the same neutral prompt for every variant:
 - `meaningful-scenarios-and-subject-ownership`: Use the acceptance-only validator from [Acceptance Is Sometimes the Whole Contract](#acceptance-is-sometimes-the-whole-contract). Show the validator and both tests; contrast removing the successful call while retaining the rejection. Rename the validator and express acceptance in domain language. For the provider control remove the rules for meaningful success, negative coverage and the acceptance-only exception wherever supplied. For the consumer control omit the subject contract when completion versus an additional promised effect changes whether the assertion is adequate. Import-order policy is irrelevant here.
 - `actual-subject-import-and-placement`: Use the direct subject from [Default-Exported Subject](#default-exported-subject), with its supported export and the actual fixture import groups. Reverse only the subject and fixture groups; retain the same Act and assertions. Contrast a real fixture-local override phrased in different words. Remove the provider's placement and precedence rules for the missing-rule control. Separately omit a referenced local ordering policy whose contents could reverse the decision. An unrelated serializer convention is not required.
 - `local-policy-and-shared-default` and `independent-outcomes-and-hidden-assertions`: Use [Scope-Matched Findings for a Feature Test](#scope-matched-findings-for-a-feature-test). Check the actual attribution and correction, not whether the response repeats the rubric.
+- For the branchless and direct-result criteria, use [Branchless Permission and Completion Tables](#branchless-permission-and-completion-tables), [Independent Dialog Observations and Structured Results](#independent-dialog-observations-and-structured-results), and [Record Collections and Meaningful Projections](#record-collections-and-meaningful-projections). Keep the relevant subject behavior in each packet. For the missing-consumer controls, withhold what each flag selects, what creates the asserted object, or whether the projection is the observable outcome, respectively. Withhold the matching criterion and equivalent source wording in each provider control. Unrelated fixture/import rules are not needed.
 - `test-double-binding-names`: Compare the two bindings in [Names That Identify the Replaced Dependency](../docs/references/test-alignment-verifier-reference.md#names-that-identify-the-replaced-dependency), keeping the subject, spy, and assertion behavior identical. Use a clear name with the role in a different position and leave a real operation named as an operation. Withhold the initializer in the consumer control; the reviewer must not infer that a real-operation name actually identifies a spy.
 - `scenario-inputs-in-arrange`: Compare a Vue test that constructs a typed HTTP rejection in Arrange with one that calls a helper selecting the status, body, headers, and URL from only a record ID. Separately compare a route fixture that hides scenario-selecting inputs with a router factory that accepts those inputs explicitly. Retain a callback-only lifecycle host, an inert route component, and the same owning entity factory. Withhold a material helper implementation or use in the consumer control. For a tip-only correction, do not treat a valid changed host call as clearance of unchanged route or response definitions.
 
