@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2178) - 2026-12-15
+
+### Changed
+
+- Distinguish a scalar held fixed within one evaluation from a reactive normalized identifier.
+
 ## [5.35.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2177) - 2026-12-15
 
 ### Changed

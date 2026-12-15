@@ -1688,7 +1688,7 @@ The component consumes `const { asPlayerAttributes } = useWorkflowStepPlayers(qu
 
 ## Reactive Identifier Roles
 
-Give composable inputs plain domain names and computed unwrapped values a `normalized` prefix. Keep normalization reactive rather than capturing an input once:
+Give composable inputs plain domain names. Use `normalized<FullDomainIdentifier>` for a computed ref that exposes the unwrapped identifier itself. Keep normalization reactive rather than capturing an input once:
 
 ```typescript
 import { computed, toValue } from "vue"
@@ -1699,6 +1699,18 @@ function useWorkflow(workflowId: MaybeRefOrGetter<number | null>) {
   return { normalizedWorkflowId }
 }
 ```
+
+Use `static<FullDomainIdentifier>` for an existing, meaningful local scalar unwrapped from a reactive identifier and held fixed for one operation or callback evaluation. In a synchronous computed getter, keep the unwrap inside the getter so Vue tracks the read and reevaluates it when the source changes. The scalar is fixed only for that evaluation; the computed ref that returns the ID itself is still `normalizedCategoryId`.
+
+```typescript
+const normalizedCategoryId = computed(() => toValue(categoryId))
+const filteredRows = computed(() => {
+  const staticCategoryId = toValue(categoryId)
+  return rows.filter((row) => row.categoryId === staticCategoryId)
+})
+```
+
+Name an existing capture without adding or moving one solely for naming. In particular, hoisting `toValue(categoryId)` outside the getter would turn a tracked read into a one-time capture.
 
 Normalization is not user selection; genuine selection projections retain meaningful selected-state names. In [watch handlers](#watch-handler-definition-and-registration) prefer `new<DomainName>` for newly observed values, including tuples, and accurate previous-value names:
 
@@ -1731,7 +1743,7 @@ watch(
 
 The watcher excerpt assumes existing sources and handler; preserve sources, logic, options, and the actual previous-value availability contract when applying a naming correction across analogous in-scope watchers.
 
-For an existing async operation's fixed captured identifier, use `static<DomainIdentifier>`:
+The same `static<FullDomainIdentifier>` name applies to an existing async operation's fixed captured identifier:
 
 ```typescript
 const staticCategoryId = unref(categoryId)
@@ -1740,7 +1752,7 @@ if (staticCategoryId == null) return
 await categoriesApi.update(staticCategoryId, attributes)
 ```
 
-This is an operation-start snapshot for narrowing, not a class static member or live input. Match the captured domain: `state.workflowId` becomes `staticWorkflowId`, not `staticWorkflowStepId`. Preserve the capture point, nil guard, and operation behavior; do not add unnecessary snapshots, replace live inputs, rename meaningful request objects, or introduce coordination mechanisms solely for naming.
+Here the scalar is an operation-start snapshot for narrowing and keeping the operation tied to the same ID across a wait, not a class static member or live input. Match the captured domain: `state.workflowId` becomes `staticWorkflowId`, not `staticWorkflowStepId`. Preserve the capture point, nil guard, and operation behavior; do not replace live inputs, rename meaningful request objects, or introduce coordination mechanisms solely for naming.
 
 In a component handler, read scalar props as `props.field` rather than destructuring several IDs just to shorten their names. Destructuring a nested object for a cohesive operation is a separate choice. When a completion event identifies the item acted on, carry that identity across the wait. For example, pass the clicked step's ID to the handler:
 
