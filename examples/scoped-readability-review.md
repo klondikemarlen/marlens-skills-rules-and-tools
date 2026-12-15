@@ -211,20 +211,22 @@ Use the [file pagination example](../docs/references/code-organization-reference
 
 ## Construction Without Moving Work
 
-Under [Function Calls Before Construction](../docs/references/code-organization-reference.md#function-calls-before-construction), this definition fails: calls are hidden in object values and an array element.
+Under [Function Calls Before Construction](../docs/references/code-organization-reference.md#function-calls-before-construction), this definition fails: calls and a runtime-keyed selection are hidden inside construction. The direct `item.id` read is already clear.
 
 ```javascript
-function buildPreview(isVisible) {
+function buildPreview(isVisible, state) {
   if (!isVisible) return null
 
   return {
     gaps: captureGaps(),
+    label: labelsByState[state],
     markers: [createMarker()],
+    id: item.id,
   }
 }
 ```
 
-Extract the calls inside the original branch, with the same order and identities. The following disposable behavioral exercise is runnable with `node --input-type=module` on standard input; it needs no project dependencies and is not a permanent source-text assertion test:
+Name the calls and lookup after the guard, preserving their order and identities and leaving the direct read inline. The following disposable behavioral exercise is runnable with `node --input-type=module` on standard input; it needs no project dependencies and is not a permanent source-text assertion test:
 
 ```javascript
 import assert from "node:assert/strict"
@@ -232,6 +234,19 @@ import assert from "node:assert/strict"
 const events = []
 const gapValue = {}
 const markerValue = {}
+const labelsByState = {
+  pending: "Pending",
+  get approved() {
+    events.push("label")
+    return "Approved"
+  },
+}
+const item = {
+  get id() {
+    events.push("id")
+    return 42
+  },
+}
 
 function captureGaps() {
   events.push("gaps")
@@ -243,29 +258,40 @@ function createMarker() {
   return markerValue
 }
 
-function buildPreview(isVisible) {
+function buildPreview(isVisible, state) {
   if (!isVisible) return null
 
   const gaps = captureGaps()
+  const label = labelsByState[state]
   const marker = createMarker()
   const markers = [marker]
 
   return {
     gaps,
+    label,
     markers,
+    id: item.id,
   }
 }
 
-assert.equal(buildPreview(false), null)
+assert.equal(buildPreview(false, "approved"), null)
 assert.deepEqual(events, [])
-const preview = buildPreview(true)
-assert.deepEqual(events, ["gaps", "marker"])
+const preview = buildPreview(true, "approved")
+assert.deepEqual(events, ["gaps", "label", "marker", "id"])
 assert.equal(preview.gaps, gapValue)
+assert.equal(preview.label, "Approved")
 assert.equal(preview.markers[0], markerValue)
+assert.equal(preview.id, 42)
+
+events.length = 0
+assert.equal(buildPreview(true, "pending").label, "Pending")
+assert.deepEqual(events, ["gaps", "marker", "id"])
 ```
 
 - **Original execution scope:** `PASS` calls named inside their branch, loop iteration, callback, lazy getter, or transaction when count, order, effects, and identity remain unchanged.
-- **Calls extracted above the guard:** `FAIL`; excluded work now runs.
+- **Calls or lookup extracted above the guard:** `FAIL`; excluded work now runs.
+- **Runtime-keyed value left inline:** `FAIL` the hidden selection, not the direct `item.id` read or a literal.
+- **Lookup moved across a call or repeated:** `FAIL`; the `approved` getter must run once, between the gap and marker calls.
 - **Calls left in computed keys or spread operands:** `FAIL` outside the bounded [serializer projection](../docs/references/code-organization-reference.md#simple-serializer-projections) and [existing policy allowlist](../docs/references/code-organization-reference.md#existing-policy-allowlists) exceptions; these execute during construction too.
 - **Later call moved before an effectful getter:** `FAIL`; capture the earlier read at its original evaluation point.
 - **Function-valued callback:** retain deferred invocation; extract inside the callback when it constructs an object/array, not during outer construction.
