@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2173) - 2026-12-15
+
+### Fixed
+
+- PR handoffs recheck live assignees and labels even after a session resumes.
+
 ## [5.35.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2170) - 2026-12-15
 
 ### Changed
