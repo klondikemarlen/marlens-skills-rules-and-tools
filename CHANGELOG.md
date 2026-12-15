@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.34](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2188) - 2026-12-15
+
+### Fixed
+
+- Command Preview reports request acceptance, GTK presentation and approval on stderr without changing the final JSON result.
+
 ## [5.35.33](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2184) - 2026-12-15
 
 ### Changed

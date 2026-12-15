@@ -195,6 +195,42 @@ for (const execution of ["administrator", "current-user"]) {
   }
 }
 
+test("startup progress separates a pending native window from the approval wait", async () => {
+  const boundary = harness([])
+  const progress = []
+  const outcome = runPreview({ ...request(), execution: "current-user" }, {
+    ...boundary,
+    reportProgress: (message) => progress.push(message),
+  })
+
+  assert.deepEqual(progress, ["Request accepted; opening the native window."])
+  boundary.dialog.stdout.write('{"result":"ready"}\n')
+  assert.deepEqual(progress, [
+    "Request accepted; opening the native window.",
+    "Native window presentation requested; waiting for a decision.",
+  ])
+  boundary.dialog.stdout.write('{"result":"cancelled"}\n')
+  assert.deepEqual(await outcome, { result: "cancelled" })
+  assert.equal(progress.length, 2)
+  assert.equal(boundary.calls.length, 1)
+})
+
+test("a stalled native dialog reports opening but never reports presentation or approval", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] })
+  const boundary = harness([])
+  const progress = []
+
+  const outcome = runPreview(request(), {
+    ...boundary,
+    reportProgress: (message) => progress.push(message),
+  })
+  context.mock.timers.tick(10_000)
+
+  assert.deepEqual(await outcome, { result: "error", message: "Native dialog did not become ready." })
+  assert.deepEqual(progress, ["Request accepted; opening the native window."])
+  assert.equal(boundary.calls.length, 1)
+})
+
 test("when demo completes, no executor launches", async () => {
   // Arrange
   const boundary = harness(["ready", "demo-completed"])
@@ -246,11 +282,20 @@ test("when the approved preview closes, the caller still waits for the actual co
   let result
 
   // Act
-  const outcome = runPreview(request(), boundary).then((status) => {
+  const progress = []
+  const outcome = runPreview(request(), {
+    ...boundary,
+    reportProgress: (message) => progress.push(message),
+  }).then((status) => {
     result = status
     return status
   })
   await new Promise((resolve) => queueMicrotask(resolve))
+  assert.deepEqual(progress, [
+    "Request accepted; opening the native window.",
+    "Native window presentation requested; waiting for a decision.",
+    "Approval received.",
+  ])
   boundary.dialog.exitCode = 0
   boundary.dialog.emit("close", 0, null)
   await new Promise((resolve) => queueMicrotask(resolve))
