@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.35](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2189) - 2026-12-15
+
+### Fixed
+
+- Triage reconciles each selected ticket and separates native Priority updates from recommendations.
+
 ## [5.35.34](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2188) - 2026-12-15
 
 ### Fixed
