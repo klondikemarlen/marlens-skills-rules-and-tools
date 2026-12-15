@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.36](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2190) - 2026-12-15
+
+### Changed
+
+- Background-job guidance keeps domain notifications in the concrete job or its service without changing queue lifecycle behavior.
+
 ## [5.35.35](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2189) - 2026-12-15
 
 ### Fixed
