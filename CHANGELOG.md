@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2169) - 2026-12-15
+
+### Changed
+
+- The Vitest framework-handler example shows how to catch missing, duplicate, and wrong-message error deliveries with one full-history assertion.
+
 ## [5.35.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2163) - 2026-12-15
 
 ### Changed
