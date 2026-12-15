@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2208) - 2026-12-15
+
+### Changed
+
+- Fixture guidance shows how to load server-backed test data through the real composable without bypassing related state.
+
 ## [5.36.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2205) - 2026-12-15
 
 ### Changed
