@@ -193,6 +193,12 @@ Use the template below and remove only `completionRequirement` from setup. Keep 
 
 Keep meaningful derived data such as `requiredCompletionCount` with its existing owner: here it drives both checklist eligibility and displayed progress. Call existing shared formatters where their formatted values are displayed, and keep localized messages (including interpolation and plural rules) in the project's translation system rather than splitting them into literal fragments. Retain shared markup when duplicating it would obscure the alternatives or remount stateful descendants that must stay mounted.
 
+### Pre-Action Help and Action Feedback
+
+Use persistent help to explain what an action does and what users need to know before taking it. If existing feedback clearly explains a routine conditional outcome when it happens, do not repeat that outcome in the help.
+
+For a queued background export, the help can say “Generate an inventory export. We’ll notify you when it’s ready.” If the user requests an export while one is underway, the existing action feedback can say “An export is already underway.” Keep prerequisites, warnings, and constraints that affect the decision to act visible beforehand. Keep inline guidance when transient feedback alone would not be sufficient to understand or recover from the outcome.
+
 ## Variant Bindings for a Dynamic Outlet
 
 When variants use the same outlet and differ only in their props or event listeners, render one `<component>` and compute its bindings. Include only the keys supported by the selected variant. An unrelated prop or listener can fall through to a child's root element; setting a key to `undefined` is not the same as leaving it out.
