@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.39](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2202) - 2026-12-15
+
+### Changed
+
+- Name computed payload lookups without changing their evaluation order or scope.
+
 ## [5.35.38](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2201) - 2026-12-15
 
 ### Changed
