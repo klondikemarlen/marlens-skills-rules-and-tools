@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.37](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2200) - 2026-12-15
+
+### Changed
+
+- Record material implementation tradeoffs without turning mechanisms or performance proxies into product requirements.
+
 ## [5.35.36](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2190) - 2026-12-15
 
 ### Changed

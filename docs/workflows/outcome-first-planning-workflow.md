@@ -12,6 +12,7 @@ Use when a request has a material design choice and needs a bounded implementati
 
 - Start from the user-visible success condition or invariant, not from a preferred implementation.
 - Treat non-goals and constraints as binding boundaries.
+- Separate the user-visible outcome and binding constraints from the chosen mechanism. Label performance proxies as proxies; report measured user benefit only when it was measured.
 - Validate examples and counter-examples before choosing an interface.
 - Read project-local guidance and existing patterns before selecting package assets or tools.
 - Prefer the smallest existing workflow, rule, skill, or template that can satisfy the success condition.
@@ -55,6 +56,12 @@ Write the desired end state in user-visible terms. Name the unacceptable outcome
 Before turning an imagined failure into a requirement, apply [Solve Real User Needs](../../rules/solve-real-user-needs.md): assess whether prevention is necessary under realistic use, project scale, quality expectations, likely harm, and maintenance cost before choosing a mechanism. Use available evidence and labeled assumptions; do not demand new telemetry or numerical thresholds. Preserve explicit requirements, supported behavior, and concrete material security/data-integrity safeguards. A useful improvement can still belong outside this PR.
 
 Apply that rule to the actual consumer's first-use and ongoing journey: name the native entrypoint, what the product can safely manage, and which consequential choices or prerequisites remain human-owned. Reuse known requirements; resolve only material unknowns. Fit-check activation, reuse/update, status, and recovery alongside backend behavior, including an already-sufficient CLI and unavoidable authorization where relevant; do not create a separate questionnaire.
+
+#### Example: Current Workflow Actions Without Duplicate Reads
+
+- **Plan:** The workflow screen must show the actions available under the current assignment and should avoid unnecessary load. Reusing only pending reads is a design choice, not an acceptance condition.
+- **Commit rationale:** “Keep actions current after reassignment and avoid duplicate requests by sharing pending reads instead of caching settled responses that can go stale. Revisit a settled-response cache if repeated reads remain costly and reliable invalidation can keep actions current.” See [commit guidance](../../skills/commit/COMMITTING.md#format).
+- **Tests:** After reassignment, assert that the screen shows the newly available actions. Separately, assert one GET on normal render to catch duplicate reads from concurrent consumers. That count is evidence about request load, not proof of faster rendering. A replacement that keeps actions current and avoids unnecessary load can deliberately revise the request-count test without weakening the reassignment test. See [Scenario-Oriented Verification](../references/code-organization-reference.md#scenario-oriented-verification).
 
 ### 2. Fit-Check Examples
 

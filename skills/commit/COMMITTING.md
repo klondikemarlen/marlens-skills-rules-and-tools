@@ -20,6 +20,8 @@ target, and comparison point in the subject so the outcome is clear without bran
 **Simple commits:** Single line when the change is self-explanatory.
 **Complex commits:** Title line followed by one or two plain sentences explaining the non-obvious context — things the diff doesn't make immediately clear. Each sentence ends with a period.
 
+**Material implementation choices:** In the body, state the outcome, why the chosen mechanism fits better than the meaningful alternative, and what tradeoff would justify revisiting it. Do not make the mechanism sound binding unless it is a constraint. Skip this rationale for mechanical changes; the commit body is the record, not a separate decision log. See [the planning, commit, and test example](../../docs/workflows/outcome-first-planning-workflow.md#example-current-workflow-actions-without-duplicate-reads).
+
 **Bug and edge-case commits:** Prefer a body when the fix boundary is non-obvious. Name the failing condition, expected runtime effect, adjacent behavior intentionally preserved, and why the fix is one logical commit.
 
 Examples:
