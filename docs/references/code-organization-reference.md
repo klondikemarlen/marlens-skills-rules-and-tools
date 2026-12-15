@@ -3416,6 +3416,14 @@ For example, the scheduling declaration should make this distinction inspectable
 
 The values illustrate two different cadences, not a required interval, framework, or callback signature. Extract discovery and due-time mechanics behind a small explicit interface while retaining the business action and schedule at the declaration, rather than relocating all schedules into an opaque background dispatcher. Preserve existing time-zone, timing, and delivery contracts; apply this within the requested authoring or review scope.
 
+### Job Notification Ownership
+
+A concrete job or a domain service it calls owns user-facing notifications: which business outcomes warrant a message, who receives it, and what it says. A shared worker can record generic lifecycle events or dispatch an already-supported lifecycle callback without interpreting the job's payload or result.
+
+For example, the export job delegates to its export service to notify the requester when the export is ready. The shared worker records completion and retry state for the export job just as it does for any other job. It does not branch on the export job's name, unpack its arguments to find the requester, or interpret its result to choose notification wording.
+
+Keep the existing notification delivery and failure handling, queue acknowledgement, and retry behavior when moving this decision to the job or service. This ownership boundary does not require a new callback API, queue, or notification framework.
+
 ## Service Orchestration Readability
 
 When an action's return value reads like success or failure but actually tells the caller whether to take a separate action, check who owns that decision before wrapping the value. For example, `if (await repairIndex())` looks like a test of whether repair succeeded, not whether to schedule a refresh. Let the scheduling code decide from the relevant index status after repair. If no caller needs a repair outcome, `repairIndex()` need not return one. Moving the decision must preserve its prerequisites, the order of effects, any lock or transaction covering the decision, and existing error propagation or translation. In particular, do not move a status check out of the lock or schedule a refresh after a repair failure.
