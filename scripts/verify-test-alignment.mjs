@@ -479,6 +479,99 @@ test("when a branch test becomes misaligned, every rule and CLI failure is repor
   )
 })
 
+test("when source-aligned suites opt into optional methods, only changed source suites need both levels", (t) => {
+  const project = createProject()
+  t.after(() => rmSync(project, { recursive: true, force: true }))
+
+  const sourceOnlyPath = "web/tests/components/WidgetEditor.test.ts"
+  const subjectOnlyPath = "web/tests/components/WidgetPreview.test.ts"
+  const untouchedPath = "web/tests/components/WidgetList.test.ts"
+  const featurePath = "web/tests/features/widget-editing.test.ts"
+  const testCase = `  test("when the name changes, saves the new name", () => {
+    // Arrange
+    const widget = createWidget()
+
+    // Act
+    const saved = renameWidget(widget, "New name")
+
+    // Assert
+    expect(saved.name).toBe("New name")
+  })
+`
+  const sourceOnly = `describe("web/src/components/WidgetEditor.vue", () => {
+  // A commented-out describe("WidgetEditor", () => { is not a suite.
+${testCase}})
+`
+  const subjectOnly = `describe("WidgetPreview", () => {
+${testCase}})
+`
+  const feature = `describe("widget editing", () => {
+${testCase}})
+`
+  const changedSuites = [
+    [sourceOnlyPath, sourceOnly],
+    [subjectOnlyPath, subjectOnly],
+    [featurePath, feature],
+  ]
+
+  write(project, "web/tests/README.md", "Source-aligned suites use a source path and subject.\n")
+  for (const [testPath, contents] of changedSuites) write(project, testPath, contents)
+  write(project, untouchedPath, subjectOnly.replace("WidgetPreview", "WidgetList"))
+  commit(project, "baseline")
+  git(project, ["switch", "--quiet", "-c", "feature"])
+  for (const [testPath, contents] of changedSuites) {
+    write(project, testPath, `${contents}// Changed at the PR head.\n`)
+  }
+  commit(project, "touch only the selected suites")
+
+  const environment = {
+    MARLENS_TEST_ALIGNMENT_BASE: "main",
+    OMP_VERIFIER_CHANGED_PATHS: undefined,
+    OMP_VERIFIER_PR_SCOPE: undefined,
+  }
+
+  const proseOnly = runStandalone(project, environment)
+  assert.equal(proseOnly.status, 0)
+  assert.equal(standaloneResult(proseOnly).status, "PASS")
+
+  const localReadme = "web/tests/components/README.md"
+  write(project, localReadme, "<!-- marlens-test-alignment: describe-file-class-method method-optional -->\n")
+
+  const missingLevels = runStandalone(project, environment)
+  assert.equal(missingLevels.status, 1)
+
+  const findings = standaloneResult(missingLevels).evidence.split("\n")
+  assert.deepEqual(findings.map((finding) => finding.split(":")[0]), [
+    sourceOnlyPath,
+    subjectOnlyPath,
+  ])
+  for (const finding of findings) {
+    assert.ok(finding.includes("is not nested under source-file and subject `describe` blocks"))
+    assert.ok(finding.includes(`${localReadme}:1 (\`marlens-test-alignment: describe-file-class-method method-optional\`)`))
+  }
+
+  write(project, sourceOnlyPath, `describe("web/src/components/WidgetEditor.vue", () => {
+  describe("WidgetEditor", () => {
+${testCase}  })
+})
+`)
+  write(project, subjectOnlyPath, `describe("web/src/components/WidgetPreview.vue", () => {
+${subjectOnly}})
+`)
+
+  const corrected = runStandalone(project, environment)
+  assert.equal(corrected.status, 0)
+  const correctionEvidence = standaloneResult(corrected)
+  assert.equal(correctionEvidence.status, "PASS")
+  for (const [testPath] of changedSuites) assert.ok(correctionEvidence.evidence.includes(testPath))
+  assert.ok(!correctionEvidence.evidence.includes(untouchedPath))
+
+  write(project, localReadme, "<!-- marlens-test-alignment: describe-file-class-method -->\n")
+  const methodRequired = runStandalone(project, environment)
+  assert.equal(methodRequired.status, 1)
+  assert.match(standaloneResult(methodRequired).evidence, /is not nested under file, class, and method/u)
+})
+
 test("when automatic selection changes, only the selected test contributes evidence", (t) => {
   const automaticScopeProject = createProject()
   t.after(() => rmSync(automaticScopeProject, { recursive: true, force: true }))

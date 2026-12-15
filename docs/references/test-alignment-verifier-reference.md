@@ -37,7 +37,9 @@ Put supported directives in the nearest `README.md` or `README.mdx` at or above 
 ```
 
 - `no-mock-calls` — prefer native call matchers. The check allows a raw `.mock.calls` access only as the direct target of `expect(...).toEqual(...)` or `.toStrictEqual(...)` with a nonempty inline list of argument arrays. It rejects merged, projected, and partial call histories. Whether the permitted shape proves one contract is a semantic decision.
-- `describe-file-class-method` — three nested `describe` scopes for file, class, and method.
+- `describe-file-class-method` — at least three nested `describe` scopes for file, class, and method. Use `<!-- marlens-test-alignment: describe-file-class-method method-optional -->` where source-aligned tests require the source file and subject scopes but do not always need a method scope. A source-path-only or subject-only suite fails either form; source path enclosing subject passes the optional form. The check measures nesting, not whether the titles identify the correct source and subject.
+
+Scope the hierarchy directive to README files above only the tests it governs. In a mixed test tree, place it in the source-aligned subdirectories, not in a README inherited by behavior-oriented feature suites. The provider reads explicit directives, not prose descriptions of suite shape; a baseline-only `PASS` does not establish compliance with a prose-only convention.
 
 The naming, Arrange/Act/Assert, and `one-direct-expect` directives remain accepted in README files, but cannot disable or replace the shared baseline. The assertion-count rule recognizes `it` and `test` callbacks, including `.each`, `.only`, `.skip`, `.concurrent`, and `.fails` variants. Asymmetric matcher factories such as `expect.objectContaining(...)` are not additional direct `expect(...)` calls. Preserve the native `node:assert`, `assert`, or `assert/strict` framework rather than migrating those tests to Jest or Vitest for this rule: a test containing native assertions and no direct `expect` is exempt from the expect count, but other native tests in the file do not exempt an expect-based or assertion-free callback.
 
