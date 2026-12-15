@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.32](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2183) - 2026-12-15
+
+### Changed
+
+- Pass an already-loaded actor to a new in-process action service, and extract the ID at persistence without another lookup.
+
 ## [5.35.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2182) - 2026-12-15
 
 ### Changed
