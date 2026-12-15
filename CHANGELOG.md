@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2209) - 2026-12-15
+
+### Changed
+
+- Keep the owner visible on repeated domain constants when it identifies the target; preserve useful locals and property-access behavior.
+
 ## [5.36.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2208) - 2026-12-15
 
 ### Changed
