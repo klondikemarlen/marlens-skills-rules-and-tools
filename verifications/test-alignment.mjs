@@ -7,6 +7,8 @@ import ts from "typescript"
 import { isMainModule } from "../lib/is-main-module.mjs"
 import createPrComparison from "../lib/test-alignment-pr-comparison.mjs"
 
+const DESCRIBE_HIERARCHY = "describe-file-class-method"
+
 const DIRECTIVES = {
   "test-name-when": {
     summary: "Test names use `when [condition], [behavior]`.",
@@ -30,10 +32,10 @@ const DIRECTIVES = {
     remediation:
       "Use a native call matcher or compare one spy's raw call history directly with an exact nonempty list of expected calls.",
   },
-  "describe-file-class-method": {
-    summary: "Tests are nested under file, class, and method `describe` blocks.",
+  [DESCRIBE_HIERARCHY]: {
+    summary: "Tests are nested under file, subject, and any required method `describe` blocks.",
     check: checkDescribeDepth,
-    remediation: "Nest this test under file, class, and method `describe` blocks.",
+    remediation: "Nest the test under file, subject, and any method scopes required by the local README.",
   },
 }
 
@@ -319,13 +321,19 @@ function parseGuidance(source, relativePath) {
   const lines = source.split("\n")
 
   for (const [index, line] of lines.entries()) {
-    const match = line.match(/^\s*<!--\s*marlens-test-alignment:\s*([a-z-]+)\s*-->\s*$/u)
-    if (!match || !DIRECTIVES[match[1]]) continue
+    const match = line.match(
+      /^\s*<!--\s*marlens-test-alignment:\s*([a-z-]+)(?:\s+(method-optional))?\s*-->\s*$/u
+    )
+    if (!match) continue
 
-    rules.set(match[1], {
+    const [, directive, option] = match
+    if (!DIRECTIVES[directive] || (option && directive !== DESCRIBE_HIERARCHY)) continue
+
+    rules.set(directive, {
       path: relativePath,
       line: index + 1,
-      directive: match[1],
+      directive: option ? `${directive} ${option}` : directive,
+      methodOptional: option === "method-optional",
     })
   }
 
@@ -558,9 +566,9 @@ function assertionFacts(callback, nativeBindings, sourceFile) {
   return { expectationOffsets, nativeAssertionOffsets }
 }
 
-function testBlocks(source, testPath) {
+function testBlocks(source, testPath, trackDescribeDepth = false) {
   const blocks = []
-  const sourceFile = ts.createSourceFile(testPath, source, ts.ScriptTarget.Latest)
+  const sourceFile = ts.createSourceFile(testPath, source, ts.ScriptTarget.Latest, trackDescribeDepth)
   const nativeBindings = nativeAssertionBindings(sourceFile)
 
   function visit(node) {
@@ -597,6 +605,7 @@ function testBlocks(source, testPath) {
           callbackBody,
           sourceFile,
           offset,
+          describeDepth: trackDescribeDepth ? describeDepth(node) : undefined,
           expectationOffsets,
           nativeAssertionOffsets,
         })
@@ -712,29 +721,30 @@ function bodyMatchSpan(bodyOffset, match) {
   return [start, start + match[0].length - 1]
 }
 
-function describeDepth(source, offset) {
-  const tokens = /\bdescribe\s*\(|[{}]/gu
-  const stack = []
-  let describesNextBlock = false
+function describeDepth(testCall) {
+  let depth = 0
 
-  for (const match of source.slice(0, offset).matchAll(tokens)) {
-    if (match[0].startsWith("describe")) {
-      describesNextBlock = true
-    } else if (match[0] === "{") {
-      stack.push(describesNextBlock)
-      describesNextBlock = false
-    } else {
-      stack.pop()
-    }
+  for (let ancestor = testCall.parent; ancestor; ancestor = ancestor.parent) {
+    if (!ts.isArrowFunction(ancestor) && !ts.isFunctionExpression(ancestor)) continue
+
+    const call = ancestor.parent
+    if (!ts.isCallExpression(call)) continue
+    if (call.arguments[1] !== ancestor && call.arguments[2] !== ancestor) continue
+
+    const callee = call.expression
+    const name = ts.isIdentifier(callee) ? callee.text : accessName(callee)
+    if (name === "describe") depth += 1
   }
 
-  return stack.filter(Boolean).length
+  return depth
 }
 
-function checkDescribeDepth(block, source) {
-  return describeDepth(source, block.offset) >= 3
-    ? null
-    : { reason: "is not nested under file, class, and method `describe` blocks", spans: [] }
+function checkDescribeDepth(block, _source, _testPath, { methodOptional }) {
+  const minimumDepth = methodOptional ? 2 : 3
+  if (block.describeDepth >= minimumDepth) return null
+
+  const levels = methodOptional ? "source-file and subject" : "file, class, and method"
+  return { reason: `is not nested under ${levels} \`describe\` blocks`, spans: [] }
 }
 
 function eligibleFindingLine(block, spans, lineStarts, lineRanges) {
@@ -947,13 +957,13 @@ function collectVerification(projectDirectory, environment) {
     const { source, lineStarts } = testSource
 
     const eligibleRanges = wholeFile ? undefined : lineRanges
-    const blocks = testBlocks(source, testPath)
+    const blocks = testBlocks(source, testPath, guidance.has(DESCRIBE_HIERARCHY))
     let assertionPreimage
     configured.push(`${testPath} (${guidance.size} rule${guidance.size === 1 ? "" : "s"})`)
 
     for (const block of blocks) {
       for (const [directive, ruleSource] of guidance) {
-        const finding = DIRECTIVES[directive].check(block, source, testPath)
+        const finding = DIRECTIVES[directive].check(block, source, testPath, ruleSource)
         if (!finding) continue
 
         let line = eligibleFindingLine(block, finding.spans, lineStarts, eligibleRanges)
@@ -1008,7 +1018,7 @@ function collectVerification(projectDirectory, environment) {
       ? "Changed test files are covered by a scoped test-alignment suppression."
       : scoped
         ? "No test-alignment violations were found at eligible PR locations."
-        : "Changed test files follow shared baseline and local alignment guidance.",
+        : "No violations of the shared baseline or detected local alignment directives.",
     `${inspected}${skipped}`.trim(),
     "No follow-up check is required."
   )
