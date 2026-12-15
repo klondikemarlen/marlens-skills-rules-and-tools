@@ -230,7 +230,36 @@ expect(deliveredErrors).toEqual([
 ])
 ```
 
-The assertion expects one delivery, so missing delivery and an unexpected message both fail. Assert the delivery count that the actual contract requires. When the API itself throws or rejects to its caller, keep the native throw or rejection assertion instead. This is authoring and semantic review guidance, not a new automatic syntax check.
+With a Vitest spy, forward only the error from Vue's handler and compare the full call history. The expected message still comes from the save action's contract, not the upstream rejection:
+
+```typescript
+const errorDeliverySpy = vi.fn()
+const wrapper = mount(SaveButton, {
+  global: {
+    provide: {
+      saveBooking: vi.fn().mockRejectedValue(new Error("Storage unavailable")),
+    },
+    config: {
+      errorHandler(error) {
+        errorDeliverySpy(error)
+      },
+    },
+  },
+})
+
+await wrapper.get("button").trigger("click")
+await flushPromises()
+
+expect(errorDeliverySpy.mock.calls).toEqual([
+  [
+    expect.objectContaining({
+      message: "Could not save booking.",
+    }),
+  ],
+])
+```
+
+Both assertions expect one delivery with the specified message, so missing delivery, duplicate delivery, and a wrong message all fail. Assert the delivery count that the actual contract requires. When the API itself throws or rejects to its caller, keep the native throw or rejection assertion instead. This is authoring and semantic review guidance, not a new automatic syntax check.
 
 ### Fixture Creation Order and Application Order
 
