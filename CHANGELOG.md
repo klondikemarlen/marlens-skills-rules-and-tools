@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2204) - 2026-12-15
+
+### Changed
+
+- Add a quick skill entrypoint for investigating reported global standards violations.
+
 ## [5.35.40](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2203) - 2026-12-15
 
 ### Changed
