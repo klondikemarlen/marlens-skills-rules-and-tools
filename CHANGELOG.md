@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2174) - 2026-12-15
+
+### Changed
+
+- Apply a standing recurrence request to unviewed files without altering review markers.
+
 ## [5.35.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2173) - 2026-12-15
 
 ### Fixed
