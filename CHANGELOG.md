@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.38](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2201) - 2026-12-15
+
+### Changed
+
+- Keep fixture projections local to each API representation and put scenario-specific router setup in Arrange.
+
 ## [5.35.37](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2200) - 2026-12-15
 
 ### Changed
