@@ -106,7 +106,7 @@ If the requested order inserts or moves an existing member rather than appending
 
 ### Repository Metadata
 
-Reconcile ownership and applicable existing labels immediately after creating a draft PR, including for documentation-only work, and again before every agent-created PR handoff, unless an explicit user instruction or repository policy directs otherwise. Reviewer requests remain separately authorized.
+Reconcile ownership and applicable existing labels immediately after creating a draft PR, including for documentation-only work, and again before every agent-created PR handoff, unless an explicit user instruction or repository policy directs otherwise. Returning an existing PR from a resumed session is a handoff too: read its live metadata there, even if an earlier session recorded successful reconciliation. A ready flag or a previous command receipt does not establish the current assignees and labels. Reviewer requests remain separately authorized.
 
 Set the repository and PR number once for these commands:
 
@@ -318,4 +318,4 @@ See [GitHub Asynchronous Merge for PR Stacks](../references/engineering-techniqu
 
 ## Output Contract
 
-Return the PR URL, draft/review state, base/head branches, and any verification or blockers.
+Before returning an agent-created PR, apply [Repository Metadata](#repository-metadata) against its live state. Report confirmed metadata or the specific unresolved field or policy exception in the handoff, not as a routine public PR comment. Return the PR URL, draft/review state, base/head branches, and any verification or blockers.
