@@ -57,6 +57,38 @@ The [WRAP user factory](https://github.com/icefoganalytics/wrap/blob/a8a504511f7
 
 A separate `userAsIndexFactory` would duplicate the same user owner, even if both factories initially produced correct data. By contrast, a team listed beside a user is a different entity: keep its `teamFactory`, not a user trait. Verify two index builds return fresh objects, explicit overrides survive projection, and an ordinary build after the trait still returns the full user.
 
+In this illustrative Fishery factory, `UserAsIndex` comes from the users index API and `UserAsReference` comes from the workflow API's assignee field. Today both expose `id` and `profile.displayName`, but one endpoint can change without the other. Each trait names its own contract and returns a fresh projection of the base build, not the other trait's output:
+
+```ts
+class UserFactory extends Factory<User> {
+  asIndex() {
+    return {
+      build: (overrides?: DeepPartial<User>): UserAsIndex => {
+        const user = this.build(overrides)
+        return {
+          id: user.id,
+          profile: { displayName: user.profile.displayName },
+        }
+      },
+    }
+  }
+
+  asReference() {
+    return {
+      build: (overrides?: DeepPartial<User>): UserAsReference => {
+        const user = this.build(overrides)
+        return {
+          id: user.id,
+          profile: { displayName: user.profile.displayName },
+        }
+      },
+    }
+  }
+}
+```
+
+In the affected factory and its callers, compare each sibling variant's declared result and exact runtime shape against the API that consumes it. For both variants above, assert the exact object with an overridden `id` and `profile.displayName`; a full build's `authSubject` or nested `profile.timeZone` must not leak into either projection. Also check that successive projected builds do not share objects and that the ordinary build still exposes the full fields. Do not use one projection's result as the expected value for the other.
+
 ## Native Graph Setup and Preloads
 
 ### Task
@@ -385,6 +417,64 @@ Exercise the actual support with the project's test runner and test TypeScript c
 6. Run a following test under the configured reset; an earlier scenario route must no longer answer, while freshly arranged shared defaults still work.
 
 Keep business fixtures and assertions in their scenarios. These checks prove the support contract; component coverage must still exercise real application behavior rather than mock echoes.
+
+## Scenario-Owned Router Records
+
+These Vue Router and Vue Test Utils examples use the production `ProjectOverview` page. It receives `projectId` as a prop, shows it in the heading, and renders a `ProjectNavigation` child with a named settings link. Both scenarios install a fresh memory router and mount `RouterView` so the router, not the test, supplies the page prop.
+
+```ts
+test("shows the project identified by the overview URL", async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: "/projects/:projectId",
+        component: ProjectOverview,
+        props: true,
+      },
+    ],
+  })
+
+  await router.push("/projects/42")
+  const wrapper = mount(RouterView, {
+    global: {
+      plugins: [router],
+      stubs: { ProjectNavigation: true },
+    },
+  })
+
+  expect(wrapper.get("h1").text()).toBe("Project 42")
+})
+
+test("links to settings for the current project", async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: "/projects/:projectId",
+        component: ProjectOverview,
+        props: true,
+      },
+      {
+        path: "/projects/:projectId/settings",
+        name: "project-settings",
+        component: ProjectSettings,
+      },
+    ],
+  })
+
+  await router.push("/projects/42")
+  const wrapper = mount(RouterView, {
+    global: { plugins: [router] },
+  })
+
+  expect(wrapper.get("a").attributes("href")).toBe("/projects/42/settings")
+})
+```
+
+The first scenario stubs unrelated navigation; it does not register settings or provide a static `projectId` prop. The second keeps the real link and destination because the resolved URL is the contract. Use the suite's normal wrapper cleanup.
+
+By contrast, in a round-trip navigation suite, both a test that follows Settings and saves before returning and a test that follows Settings and cancels before returning need the same overview and settings records, including a name on the overview route for the return link. A named shared `projectSettingsFlowRoutes` fixture containing those two records makes that common route graph explicit. Use it with a fresh router in each scenario; keep the Save and Cancel actions and expectations local. Do not also use that route graph for the overview-heading test, which does not exercise the flow.
 
 ## Typed Provider Error Fixtures
 

@@ -29,6 +29,8 @@ Within one test layer, give each domain entity one owning factory. When the API 
 
 Use the project's installed factory API to build a fresh value from the owner's defaults and the caller's explicit overrides, then return exactly the fields of the selected API representation. Check both the declared result type and the runtime keys: annotating a full entity with a narrower type does not remove its extra fields. Do not hide a second factory behind the trait, cast away a type mismatch, or change ordinary builds. Preserve the operations the consumer actually uses: a build-only frontend projection needs no persistence method; where creation is supported, preserve its hooks, timing, and persistence. See [API representation examples](../../examples/factory-traits-and-service-shape.md#api-representation-traits).
 
+When API representations have independently defined contracts, give each its own projection even if their fields currently coincide. Build both from the same owning factory, but do not implement an index projection by calling the reference projection. Sharing base defaults and representation-neutral construction is fine. Audit sibling variants within the requested scope against their respective API declarations and actual runtime output, including nested fields, explicit overrides, and the unchanged ordinary build.
+
 ## Factory Defaults and Role Traits
 
 Read the owning factory's actual default roles and available named traits first. If `USER` is already the ordinary default, use `userFactory.create()`, not `create({ roles: [User.Roles.USER] })` or a newly invented ordinary-user trait. For a special role already represented by `asTravelDeskUser()`, use `userFactory.asTravelDeskUser().create()` rather than repeating its role array.
