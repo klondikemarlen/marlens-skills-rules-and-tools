@@ -187,6 +187,19 @@ return {
 
 This replaces `passengerName: item.passengerName ?? null`, not a direct property read that had no fallback. Null and undefined still yield null; an empty string remains an empty string. Preserve the original operator (`??` versus `||`), fallback laziness, execution scope, property-read order, and evaluation count. Capture earlier effectful reads before preparing a later fallback; never hoist it across a guard or callback. This does not authorize adding/removing fallback behavior, redundant aliases for direct reads, or extracting simple literal options.
 
+Name a lookup that selects a payload value by a runtime key before assembling the object. The local names the selected value; a direct property read such as `item.id` or a literal can stay inline:
+
+```typescript
+const label = labelsByState[state]
+
+publish({
+  label,
+  id: item.id,
+})
+```
+
+This replaces `label: labelsByState[state]`, not a fixed-property read spelled with brackets. Keep the lookup in the branch or callback that needs it, preserving its evaluation count and its order relative to surrounding reads and effects. If extracting it would move it ahead of an earlier getter, capture that earlier read at its original evaluation point.
+
 #### Simple Message Formatting
 
 Prefer interpolating named values or direct property reads, such as in `` `Downloaded ${artifact.name}.` ``; do not introduce an alias for a direct read. If an expression chooses a fallback or prepares a value for a protocol, name its result before building the string. Keep that preparation in the branch that needs it, preserving fallback laziness and the original evaluation order and count. For example, encode a key only in the branch that builds the download URL:
