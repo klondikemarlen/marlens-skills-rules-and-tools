@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2182) - 2026-12-15
+
+### Changed
+
+- Distinguish pre-action help from feedback for routine conditional outcomes, without hiding prerequisites or recovery guidance.
+
 ## [5.35.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2179) - 2026-12-15
 
 ### Changed
