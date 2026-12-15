@@ -4329,7 +4329,10 @@ Inspect the active test-runner configuration before adding local mock-restoratio
 
 For a stateful double whose owned baseline the runner does not restore, see [Shared Baseline Owned by Test Support](#shared-baseline-owned-by-test-support).
 
-When a scheduler test file does not test real timer execution, give scheduler registration a safe file-scoped mock instead of relying on each scenario to install a constructor spy. The default must prevent real scheduling for every test, including newly added scenarios and tests running after configured mock reset/restoration. Keep the domain callbacks real when their behavior is under test; scenarios can inspect captured registrations, invoke the captured callback, or override the registration mock without enabling the real scheduler by default.
+When a scheduler test file does not test real timer execution, give scheduler registration a safe file-scoped mock instead of relying on each scenario to install a constructor spy. The default must prevent real scheduling for every test, including newly added scenarios and tests running after configured mock reset/restoration.
+
+- **Handler behavior:** Call the application-owned operation directly when the scheduler delegates to a suitable existing entry point. For example, call the job-dispatch operation with a rejecting queue and assert how it reports the failure. Do not look up the callback by cron expression: a cadence change should not break that test. If no suitable entry point exists, use the captured callback without asserting the cadence or selecting by cron expression; do not export a private closure just for the test or copy its logic into the test.
+- **Scheduler registration:** When cadence, callback wiring, or adapter lifecycle is the contract, test the registration path. For example, assert that the adapter registers the expected cadence, then invoke the captured callback and observe that it dispatches the job. This checks what the application wires up, not whether the scheduler library fires on time.
 
 For example, with Vitest's supported hoisted module mocking and an existing `croner` dependency:
 
