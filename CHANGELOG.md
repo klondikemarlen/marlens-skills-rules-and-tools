@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.35.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2175) - 2026-12-15
+
+### Changed
+
+- Allow a fresh shared auth baseline without hiding scenario-defining roles, relationships or actor state.
+
 ## [5.35.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2174) - 2026-12-15
 
 ### Changed

@@ -1884,6 +1884,8 @@ Use a fresh fixture when a scenario needs a different starting state. A failing 
 
 Create persisted scenario records explicitly in each test's Arrange section, even when their attributes are identical across the suite; do not move that creation into shared `beforeEach` hooks. Preserve environment hooks such as fake-timer setup/teardown and reusable opt-in factory traits called from each scenario. Intentional duplication keeps the persisted starting state visible.
 
+When project rules allow it, a suite-scoped `beforeEach` may create and sign in a fresh current user for each test if every test in that scope needs the same authentication baseline and the actor is not part of the expected behavior. For example, an endpoint suite that asserts only how explicitly arranged records are serialized may share ordinary sign-in setup. In a suite that checks which records an owner versus another user can see, create the relevant actors and their ownership relationships explicitly in each test's Arrange section. Keep the actor local whenever identity, role, relationships, or state affects the expected result, even if the same actor attributes recur. Explicit sign-in setup remains valid; this exception does not require moving it into a hook or overriding stricter local rules.
+
 For homogeneous repeated fixtures within one scenario, prefer a short local loop or collection iteration over individually numbered factory declarations and manually enumerated input IDs. Keep the count, associations, and varying attributes visible in Arrange. Reuse existing iteration utilities when appropriate, without adding a dependency or generic fixture builder. For example, replace 25 otherwise identical numbered creation calls with:
 
 ```typescript
