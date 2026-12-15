@@ -2122,6 +2122,12 @@ For example, keep `nextPollDelay` inside `useAttachmentStatusPolling` when it ca
 
 Follow [Ownership Before Extraction](module-boundary-reference.md#ownership-before-extraction) for independently owned algorithms and genuinely shared helpers. Keep module-lifetime code at module scope when moving it would change initialization, identity, or state shared across composable instances. Apply the preference to the helper being authored or reviewed; do not move unrelated declarations.
 
+## Composable Result Type Names
+
+Reuse an existing domain type if the composable exposes that same contract. When the composable owns a distinct named result, name it for the domain concept it exposes, and qualify it only for a caller-visible role. For example, `useCollaborativeInventory` can expose `CollaborativeInventoryItem` instead of `InventoryItemRow` when the same synchronized item is available to list and detail consumers. Use `EditableCollaborativeInventoryItem` if an editor-owned variant has a distinct draft contract.
+
+Keep `Row` for an actual table or storage row contract, not for the way one consumer happens to render the result. If the composable exposes the same serialized payload unchanged, keep the [transport type](code-organization-reference.md#serialized-transport-type-names) rather than renaming it.
+
 ## Composable Return-Object Sections
 
 Group related returned values so a composable's public API is easy to scan. Inspect nearby composables for meaningful section labels; when following the established `// helpers` pattern, put derived helper values in a separate section after the returned resource functions. This organizes the return object, not declaration order or domain ownership.
