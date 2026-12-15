@@ -45,6 +45,12 @@ Use the package's actual installed directory if it differs. The adapter adds pac
 
 The demo illustrates a project blocked by missing Git; it does not inspect your machine or install anything. **Close Demo** completes locally. No authentication or command execution occurs. Cancel, Escape, or the window close control dismisses it.
 
+## Read Startup Progress
+
+The CLI writes elapsed-time progress to stderr after accepting a valid request, after GTK requests native window presentation, and when it receives approval for a real command. Progress lines do not include request details. The presentation line means GTK requested the window, not that the compositor has displayed or focused it. If opening stalls before that line, the existing startup timeout can report that the native dialog did not become ready. If the line appears but the window is not visible, inspect the desktop rather than assuming the command has started or retrying without renewed authorization.
+
+Stdout remains one final JSON result. The approval event precedes execution; it does not mean that execution or a credential prompt succeeded.
+
 ## Customize the Approval Timeout
 
 Unanswered previews expire after **30 minutes (1,800 seconds)** by default, including the OMP demo. Agents can choose an integer from **30 to 86,400 seconds (24 hours)** with the CLI's `--expires-in` option. Expiry cannot be disabled.
