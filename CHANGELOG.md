@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2250) - 2026-12-16
+
+### Changed
+
+- Separate warning and error logs from the next action without padding block endings or splitting log groups.
+
 ## [5.36.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2249) - 2026-12-16
 
 ### Changed
