@@ -1810,9 +1810,14 @@ For an access-filtered category listing, keep these as separately arranged scena
 
 The second case fails if the query ignores the requesting user, even when the first passes. Keep each scenario's persisted setup explicit; do not mutate the positive fixture into the negative scenario.
 
-In an intentional failure scenario, filter only the expected diagnostic using the smallest stable identifier that distinguishes it. For example, prefer `/AuthenticationRequiredError:/` over `/\[Vue Router warn\]:.*AuthenticationRequiredError: sign-in is required/` when the error type identifies that scenario's expected log. Keep the filter local to the scenario and restore normal logging afterward so unrelated diagnostics remain visible.
+When a test intentionally emits diagnostics, use the project's existing test-scoped suppression helper and match each expected message separately by its full literal text. Keep the matches beside the setup that triggers them when practical, and restore normal logging afterward. If the helper accepts only regex, use anchored, escaped literals:
 
-Retain a more specific operation or message fragment when unrelated failures share the same error type. Log filtering is not an assertion about the error contract: keep exact wording assertions when that wording is intentionally user-visible or otherwise part of the accepted contract.
+```typescript
+suppressExpectedLog(/^Index worker started \(catalog\)\.$/)
+suppressExpectedLog(/^Index worker stopped \(catalog\)\.$/)
+```
+
+Here `suppressExpectedLog` stands for the project's helper. Both routine messages are suppressed; `Index worker stopped (catalog): write failed.` remains visible. If a field cannot reasonably be made deterministic, vary only that field in the matcher and keep the rest exact. Prefer stable fixture values when available. Do not widen logging suppression across the suite or change application log levels. A suppression filter is not an assertion: keep separate wording assertions when the wording is part of the contract.
 
 Assert user-visible behavior or a binding boundary contract. When a focused technical regression checks request counts or another implementation-level invariant, name the concrete risk it guards rather than calling it a product requirement. Preserve binding technical contracts; when a replacement achieves the same outcome without the same mechanism, deliberately update non-binding technical assertions to protect the remaining risk without weakening behavioral coverage. See [the workflow actions example](../workflows/outcome-first-planning-workflow.md#example-current-workflow-actions-without-duplicate-reads).
 
