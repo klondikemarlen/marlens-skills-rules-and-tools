@@ -38,6 +38,12 @@ When comparing interactive alternatives, default to labeled columns (for example
 
 For an interactive comparison, keep the requested controls. Use the same scenario, example data, and comparable starting states in each column so the design differences are what reviewers compare. Give each example its own controls and state; interacting with or resetting one must leave its neighbors unchanged. Label a current favorite as provisional, not accepted.
 
+### Keep the Preview Link Stable
+
+When revising the same authorized preview, update its existing entrypoint in place. Verify that reloading the original URL shows the revision, and hand back that same link. Keep intentionally independent previews at separate entrypoints.
+
+If a move is unavoidable, keep the old entrypoint as an alias to the canonical preview only when the old artifact is owned, writable, and still in scope. Verify the old URL reaches the revision. Otherwise give the replacement link and explain why the old one could not be kept. Do not restore expired artifacts, retain a stale copy, or expand save or publication scope to preserve a URL.
+
 ## Verify the Real Preview
 
 For a chat-only sketch, check that the recipient’s surface actually displays the image and state its static limits. If it only shows markup, offer a directly openable local preview; obtain permission before saving when the request is chat-only. Do not start a server just to show a static sketch.
