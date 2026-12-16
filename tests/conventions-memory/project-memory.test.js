@@ -11,6 +11,7 @@ import { synchronizeDerivedMemory } from "../../lib/conventions-memory/sync.js"
 import {
   existingBankDatabase,
   inventoryAuthoredMemory,
+  previewIndexedSources,
   retireAuthoredMemory,
 } from "../../lib/project-memory/reconciliation.js"
 import { captureProjectKnowledge } from "../../lib/project-memory/source.js"
@@ -119,6 +120,101 @@ test("when a reviewed revision changes, repeat sync refreshes facts without dupl
   assert.match(current[0].content, /Glassroad routes through newgrove\./u)
   assert.doesNotMatch(current[0].content, /oldgrove|unreviewed/u)
   assert.deepEqual(removed, [])
+})
+
+test("when new decisions match the reviewed directory glob, preview and sync add them and retire removed files", async () => {
+  const oldPath = "docs/decisions/old.md"
+  const keepPath = "docs/decisions/keep.md"
+  const newPath = "docs/decisions/nested/new.md"
+  const { directory, revision } = createProject(
+    {
+      [oldPath]: "Mauveorchard was retired.\n",
+      [keepPath]: "Glassroad still ships.\n",
+      "docs/outside.md": "Hiddenpoppy is outside the selection.\n",
+    },
+    { sources: [keepPath], globs: ["docs/decisions/**/*.md", "docs/decisions/*.md"] }
+  )
+  const bank = createBank(directory, "project-fixture")
+  const initial = captureProjectKnowledge(directory, revision)
+  synchronizeDerivedMemory(bank.database, initial, initial.owner)
+  rmSync(join(directory, oldPath))
+  mkdirSync(dirname(join(directory, newPath)))
+  writeFileSync(join(directory, newPath), "Copperfin is the new decision.\n")
+  const updatedRevision = commitFixture(directory)
+  writeFileSync(join(directory, newPath), "Unreviewed draft.\n")
+  writeFileSync(join(directory, "docs/decisions/untracked.md"), "Unreviewed addition.\n")
+
+  const updated = captureProjectKnowledge(directory, updatedRevision)
+  const preview = previewIndexedSources(bank, updated.owner, updated.indexedPaths)
+  const beforeSync = await recallFrom(bank, "mauveorchard")
+  synchronizeDerivedMemory(bank.database, updated, updated.owner)
+  synchronizeDerivedMemory(bank.database, updated, updated.owner)
+  const current = await recallFrom(bank, "copperfin")
+
+  assert.deepEqual(
+    {
+      selected: updated.paths,
+      preview,
+      beforeSync: beforeSync.map(({ content }) => content.includes("Mauveorchard")),
+      current: current.map(({ content }) => content.includes("Copperfin")),
+      retired: await recallFrom(bank, "mauveorchard"),
+      remainingChanges: previewIndexedSources(bank, updated.owner, updated.indexedPaths),
+    },
+    {
+      selected: [keepPath, newPath],
+      preview: { added: [newPath], retired: [oldPath] },
+      beforeSync: [true],
+      current: [true],
+      retired: [],
+      remainingChanges: { added: [], retired: [] },
+    }
+  )
+})
+
+test("when a directory-scoped glob has no remaining matches, syncing retires its previously indexed source", async () => {
+  const file = "docs/decisions/retired.md"
+  const { directory, revision } = createProject(
+    { [file]: "Coralridge is no longer current.\n" },
+    { globs: ["docs/decisions/**/*.md"] }
+  )
+  const bank = createBank(directory, "project-fixture")
+  const initial = captureProjectKnowledge(directory, revision)
+  synchronizeDerivedMemory(bank.database, initial, initial.owner)
+  rmSync(join(directory, file))
+  const updated = captureProjectKnowledge(directory, commitFixture(directory))
+
+  synchronizeDerivedMemory(bank.database, updated, updated.owner)
+
+  assert.deepEqual(await recallFrom(bank, "coralridge"), [])
+})
+
+test("when a glob is not scoped to a literal directory, indexing rejects it", () => {
+  const { directory, revision } = createProject(
+    { "docs/decision.md": "Scoped decision.\n" },
+    { globs: ["**/*.md"] }
+  )
+
+  assert.throws(() => captureProjectKnowledge(directory, revision), /directory-scoped Markdown/u)
+})
+
+test("when a reviewed glob matches a restricted directory, indexing refuses the selection", () => {
+  const { directory, revision } = createProject(
+    { "docs/secrets/private.md": "Synthetic restricted information.\n" },
+    { globs: ["docs/**/*.md"] }
+  )
+
+  assert.throws(() => captureProjectKnowledge(directory, revision), /restricted knowledge path/u)
+})
+
+test("when a reviewed glob matches a symlink, indexing refuses rather than following it", () => {
+  const { directory } = createProject(
+    { "docs/source.md": "Reviewable source.\n" },
+    { globs: ["docs/**/*.md"] }
+  )
+  symlinkSync("source.md", join(directory, "docs/link.md"))
+  const revision = commitFixture(directory)
+
+  assert.throws(() => captureProjectKnowledge(directory, revision), /regular file/u)
 })
 
 test("when opt-in is absent from the committed snapshot, enrichment alone cannot enter memory", () => {
@@ -234,7 +330,7 @@ test("when retirement finishes but indexing is interrupted, reviewed Git rebuild
   assert.equal(archived.superseded_by, replacementId)
 })
 
-function createProject(files) {
+function createProject(files, selection = { sources: Object.keys(files) }) {
   const fixture = mkdtempSync(join(tmpdir(), "mssrt-project-bank-"))
   onTestFinished(() => rmSync(fixture, { recursive: true, force: true }))
   const directory = join(fixture, "repository")
@@ -242,10 +338,7 @@ function createProject(files) {
   git(directory, "init", "--quiet")
   git(directory, "remote", "add", "origin", "https://example.invalid/fixtures/project.git")
   mkdirSync(join(directory, ".mssrt"))
-  writeFileSync(
-    join(directory, ".mssrt/project-memory.json"),
-    JSON.stringify({ sources: Object.keys(files) })
-  )
+  writeFileSync(join(directory, ".mssrt/project-memory.json"), JSON.stringify(selection))
   writeFileSync(join(directory, ".env"), "SYNTHETIC_SECRET=hiddenstargate\n")
 
   for (const [path, text] of Object.entries(files)) {
