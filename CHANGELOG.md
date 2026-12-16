@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2216) - 2026-12-16
+
+### Fixed
+
+- Wrap-Up verifies worktree, branch, and Compose cleanup before an explicitly requested exit, even after merge and handoff.
+
 ## [5.36.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2213) - 2026-12-16
 
 ### Changed
