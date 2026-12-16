@@ -1810,14 +1810,18 @@ For an access-filtered category listing, keep these as separately arranged scena
 
 The second case fails if the query ignores the requesting user, even when the first passes. Keep each scenario's persisted setup explicit; do not mutate the positive fixture into the negative scenario.
 
-When a test intentionally emits diagnostics, use the project's existing test-scoped suppression helper and match each expected message separately by its full literal text. Keep the matches beside the setup that triggers them when practical, and restore normal logging afterward. If the helper accepts only regex, use anchored, escaped literals:
+Before tightening an expected-log filter, identify the failure the scenario needs. When testing failed job delivery, inject a known failure at the job's collaborator boundary while keeping the real delivery and reconciliation under test. Prefer stable scenario-controlled text to an accidental module-loader error, absolute path, or `Require stack`. Keep an external diagnostic in the match only when it is part of the behavior under test.
+
+Put expected-log filters first in the test's Arrange, before fixtures and actions. Use the project's test-scoped helper and match each fixed message by full string equality when supported; otherwise use an anchored, escaped literal. If a field cannot reasonably be made deterministic, constrain only that field:
 
 ```typescript
-suppressExpectedLog(/^Index worker started \(catalog\)\.$/)
-suppressExpectedLog(/^Index worker stopped \(catalog\)\.$/)
+// Arrange
+suppressExpectedLog("Directory connection failed.")
+suppressExpectedLog(/^Directory job job-[0-9]+ exhausted retries\.$/)
+const directoryJob = await directoryJobFactory.create()
 ```
 
-Here `suppressExpectedLog` stands for the project's helper. Both routine messages are suppressed; `Index worker stopped (catalog): write failed.` remains visible. If a field cannot reasonably be made deterministic, vary only that field in the matcher and keep the rest exact. Prefer stable fixture values when available. Do not widen logging suppression across the suite or change application log levels. A suppression filter is not an assertion: keep separate wording assertions when the wording is part of the contract.
+Use the existing helper's actual matching and cleanup contract. `Directory connection failed. Check permissions.` and `Directory job job-17 exhausted retries unexpectedly.` remain visible. Keep suppression local and restore normal logging after the scenario. Suppression is not an assertion: assert wording separately when it is part of the contract.
 
 Assert user-visible behavior or a binding boundary contract. When a focused technical regression checks request counts or another implementation-level invariant, name the concrete risk it guards rather than calling it a product requirement. Preserve binding technical contracts; when a replacement achieves the same outcome without the same mechanism, deliberately update non-binding technical assertions to protect the remaining risk without weakening behavioral coverage. See [the workflow actions example](../workflows/outcome-first-planning-workflow.md#example-current-workflow-actions-without-duplicate-reads).
 
