@@ -6,4 +6,4 @@ disable-model-invocation: true
 
 # Wireframe
 
-Read [Prototype](../prototype/SKILL.md) from this skill's directory and follow it with the original request, including its project-local workflow lookup and existing save and browser boundaries.
+This is a shortcut to [Prototype](../prototype/SKILL.md), with the same save and browser boundaries. Use the local `docs/workflows/ui-prototyping-workflow.md`, then `agents/workflows/ui-prototyping-workflow.md`; otherwise read Prototype's [packaged workflow](../prototype/workflow.md) relative to this skill's directory. Follow the selected workflow with the original request.
