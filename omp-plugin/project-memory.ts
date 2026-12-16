@@ -9,6 +9,7 @@ import { synchronizeDerivedMemory } from "../lib/conventions-memory/sync.js"
 import {
   existingBankDatabase,
   inventoryAuthoredMemory,
+  previewIndexedSources,
   retireAuthoredMemory,
 } from "../lib/project-memory/reconciliation.js"
 import { captureProjectKnowledge, requireReviewedHead } from "../lib/project-memory/source.js"
@@ -27,7 +28,7 @@ type IndexResult = {
   database: string
   sections: number
 } & (
-  | { outcome: "preview" }
+  | { outcome: "preview"; sourceChanges: { added: string[]; retired: string[] } }
   | {
       outcome: "synchronized"
       inserted: number
@@ -198,7 +199,8 @@ async function indexProjectMemory(
     database: destination.database,
   }
   if (action === "preview") {
-    return { ...source, outcome: "preview", sections: captured.records.length }
+    const sourceChanges = previewIndexedSources(destination, captured.owner, captured.indexedPaths)
+    return { ...source, outcome: "preview", sections: captured.records.length, sourceChanges }
   }
   return withFileLock(destination.database, async () => {
     await requireSameRetainBank(ctx, destination)
@@ -369,6 +371,8 @@ function formatResult(result: IndexResult): string {
     )
   } else {
     summary.push(`Selected files: ${result.paths.join(", ") || "none"}`)
+    summary.push(`Sources to add: ${result.sourceChanges.added.join(", ") || "none"}`)
+    summary.push(`Sources to retire: ${result.sourceChanges.retired.join(", ") || "none"}`)
     summary.push("Preview only; no memory records changed.")
   }
   return summary.join("\n")

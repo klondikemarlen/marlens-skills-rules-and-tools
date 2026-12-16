@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.37.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2269) - 2026-12-16
+
+### Changed
+
+- Select reviewed knowledge directories with Markdown globs and preview which source files would enter or leave project memory.
+
 ## [5.36.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2267) - 2026-12-16
 
 ### Changed
