@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2249) - 2026-12-16
+
+### Changed
+
+- Use explicit branches by default and reserve ternaries for materially clearer, side-effect-free value mappings.
+
 ## [5.36.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2248) - 2026-12-16
 
 ### Changed
