@@ -872,6 +872,12 @@ Use the actual policy-scoped query and supported driver bindings; the minimal or
 
 Keep record loading when the caller actually needs the records, or when the predicate genuinely depends on application-owned data that cannot be expressed in the database. Do not turn this preference into mandatory raw SQL, unrelated query rewrites, schema changes, or new infrastructure. Verify matching and absent rows, outside-scope and deleted rows, nullable groups, and the existing transaction contract using the consuming project's ORM and production dialect.
 
+## Useful Lists for Count Consumers
+
+When the list is independently useful, the consumer may read its rows, and returning a minimal page is cheap, prefer the project's ordinary authorized, paginated list to a count-only endpoint. A count display can request one row and read `totalCount`, which describes the complete authorized and filtered population before pagination, not the size of that page.
+
+For example, an expenses badge can request an approved-expenses page with a page size of one. If two records match the caller's policy and filter, the response contains one expense and `totalCount: 2`; the list view can fetch the next page through the same endpoint. Keep a count-only contract when the rows have no legitimate use, row access is not authorized, or even the minimal page is materially expensive. A count-only contract still needs authorization for the aggregate itself.
+
 ## Optional Collection Summaries
 
 Add collection summaries only when a current caller needs an aggregate over the complete authorized, filtered population. An ordinary policy-scoped list with no aggregate consumer stays unchanged, including an ordinary read in its controller. Do not add unused fields, aggregate queries, an `IndexService`, a base class, or a runtime helper merely to match this example. A real aggregate/orchestration need can use the project's existing collection-service pattern.
