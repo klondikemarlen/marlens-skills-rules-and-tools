@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2258) - 2026-12-16
+
+### Changed
+
+- Separate simple initialization, required derived state, and caller-visible conversion or actions.
+
 ## [5.36.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2257) - 2026-12-16
 
 ### Changed
