@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2227) - 2026-12-16
+
+### Changed
+
+- Predictive previews use the same eligibility decisions as the operation without acting or replacing authorization.
+
 ## [5.36.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2226) - 2026-12-16
 
 ### Changed
