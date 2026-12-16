@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2213) - 2026-12-16
+
+### Changed
+
+- Consolidate shared setup in one hook at each suite level without changing nested or runner-wide ownership.
+
 ## [5.36.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2212) - 2026-12-16
 
 ### Fixed
