@@ -70,6 +70,12 @@ Synchronize against an observable runtime condition, not a guessed delay. Keep b
 
 Use a unique marker per test so parallel execution cannot satisfy another test's barrier. The marker belongs in the observed request, query, job, or other runtime record—not only in test-process memory.
 
+## Debug Traces and Operational Logs
+
+Before adding suppression across tests, ask whether operators need the message at the ordinary logging level. When successful lifecycle activity is useful only while troubleshooting, keep it at debug and remove redundant routine test filters. For example, successful listener registration and removal counts can stay visible at debug while a failure to register remains at error.
+
+Preserve normal-level events that operators rely on and keep genuine failures at the appropriate severity. If a test deliberately triggers a failure, [match that expected diagnostic in the scenario](code-organization-reference.md#scenario-oriented-verification) rather than lowering its severity or suppressing unrelated errors.
+
 ## Background Job Diagnostics
 
 Reduce redundant event emission separately from diagnostic content. When reducing job-log noise, preserve useful existing serialized job arguments on retained completion events; a request to avoid duplicate messages does not by itself authorize removing that context or switching to failure-only logging. If a removed duplicate event carries unique useful context, retain that permitted context in the surviving event rather than losing it.
