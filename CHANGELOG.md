@@ -16,7 +16,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Fixed
 
-- Bare GSV fixes and verifies confirmed violations in the already editable target; explicit read-only requests remain read-only.
+- GSV fixes and verifies confirmed violations in editable targets, traces why they were missed, and links an authorized follow-up report in a short reply.
 
 ## [5.36.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2209) - 2026-12-15
 
