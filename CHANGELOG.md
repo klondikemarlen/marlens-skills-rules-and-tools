@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2212) - 2026-12-16
+
+### Fixed
+
+- GSV fixes and verifies confirmed violations in editable targets, traces why they were missed, and links an authorized follow-up report in a short reply.
+
 ## [5.36.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2209) - 2026-12-15
 
 ### Changed
