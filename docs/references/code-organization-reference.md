@@ -4011,7 +4011,7 @@ This preference applies to resource-change signals, not every event payload. Eve
 
 When one predicate gates multiple related computed fields or a multi-line computation, prefer explicit branching with a descriptively named helper and early return when that makes the normal path easier to follow and removes repeated conditions or nesting.
 
-Keep the predicate's exact boundary, result shape, evaluation order, side effects, and excluded-case behavior unchanged. Avoid ternaries when a clear branch or guard expresses the control flow; do not extract a wrapper solely to eliminate a ternary or `?` token.
+Keep the predicate's exact boundary, result shape, evaluation order, side effects, and excluded-case behavior unchanged. Use `if`, `if`/`else`, or an early return by default, including for simple type checks, conditional extraction, and absent-value selection. Do not extract a wrapper solely to eliminate a ternary.
 
 Prefer explicit logical forks over a shared call with a ternary argument when the branches represent different operations or choices. Repeat the branch-local call in `if`/`else` when that makes the distinction clear, while reusing shared dependencies and common setup outside the fork. Do not force a single call solely to avoid duplication, extract a wrapper solely to remove syntax, or mechanically eliminate every concise scalar ternary.
 
@@ -4031,7 +4031,19 @@ await uploadFile(name, sourcePath, { recoverInterruptedUploads })
 
 Keep the presence decision explicit when the recipient distinguishes an absent key from a present key. For example, if a patch handler checks `Object.hasOwn(patch, "label")`, omit `label` to leave it unchanged and include `label: null` to clear it; do not send a present `label: undefined` in place of omission.
 
-Review conditional expressions in authored or meaningfully changed code under this default, including multiline formatting and simple scalar selection. A concise scalar ternary is an explicit exception only when the actual context makes it genuinely clearer than branching; brevity or formatter acceptance alone is not that evidence. An accepted in-scope correction requesting explicit branches controls that case, including a `"Yes"`/`"No"` report field. Cite the location, context, and branch remediation for a violation, or the concrete clarity reason for retaining the exception. Do not confuse nullish coalescing or optional chaining with ternaries, sweep untouched code, or add wrapper functions solely to remove syntax. Preserve single evaluation of predicates, lazy branch execution, values, order, and thrown/rejected errors.
+Review conditional expressions in authored or meaningfully changed code under this default. For example, prefer explicit extraction when the absent value follows from a type check:
+
+```typescript
+let providerCode: string | undefined
+
+if (error instanceof ProviderError) {
+  providerCode = error.code
+}
+```
+
+Retain a ternary only as a rare exception when a familiar, side-effect-free value mapping reads materially clearer at a glance. For a comparator with an already computed numeric result, `return descending ? -comparison : comparison` keeps the sign flip and its unchanged counterpart together. Fewer lines, a scalar result, or formatter acceptance alone are not evidence of clarity.
+
+An accepted in-scope correction requesting explicit branches controls that case. Cite the expression and a concrete branch remediation, or explain the exact readability gain of an exception. Do not confuse `??` or `?.` with ternaries or sweep untouched code. Preserve single evaluation of predicates, lazy branch execution, values, order, and errors.
 
 For example, a fuzzy-search term may only be expanded up to a length bound. The same limit gates both generated fields:
 
@@ -4080,7 +4092,7 @@ function buildFuzzyQueryTerm(term: string): FuzzyQueryTerm {
 
 The strict `>` guard preserves the inclusive `<= 8` boundary. The helper returns the same object shape, computes trigrams before transpositions on included inputs as the object literal did, and skips both computations when excluded.
 
-A concise scalar ternary may remain when it is genuinely clearer than branching, but explicit branching is the preferred default when control flow reads more clearly. Flag repeated-field or multi-line gated shapes only when a branch or helper reduces duplicate gating or nesting; do not introduce a wrapper merely to remove ternary syntax.
+Apply the explicit-branch default and rare mapping exception above. For repeated-field or multiline gated shapes, use a branch or helper when it reduces duplicate gating or nesting; do not introduce a wrapper merely to remove ternary syntax.
 
 ## Defensive Checks and Supported Context
 
@@ -4315,7 +4327,7 @@ if (error instanceof ServiceUnavailableError) {
 return response.status(500).json({ message: "Request failed." })
 ```
 
-Prefer an explicit guard for exceptional control flow. Elsewhere, choose branching or a guard when it makes the decision clearer; a concise ternary may remain when it is genuinely the clearest form. This is a readability preference, not a mechanical rewrite rule.
+Use explicit guards for exceptional control flow. Elsewhere, follow the [explicit-branch default and its rare exception](#guarded-computations), not a mechanical rewrite.
 
 ## Cleanup Necessity
 
