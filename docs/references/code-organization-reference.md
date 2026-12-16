@@ -2663,6 +2663,26 @@ For choosing provider IDs or names in file and folder requests, see [Provider Ad
 
 Name state for the domain fact or lifecycle it represents, not the consuming control or callsite.
 
+Use `selected` when a value directly represents a user choice and that distinction matters where it is read. In a picker, `selectedCategoryIds` distinguishes choices from `availableCategories`. Name a formatted query argument `categoryIdList`: even if it came from the picker, the name should describe what the query consumes. Do not rename genuine selection state merely because it passes through another function.
+
+When an explicit neutral substitute takes the place of a real value (the Null Object pattern), give it a descriptive constant name. Name the builder for the result it supplies, not for the fallback:
+
+```typescript
+type CategoryPredicate = (categoryId: number) => boolean
+
+const matchesNoCategories: CategoryPredicate = () => false
+
+function buildCategoryPredicate(categoryIds: readonly number[]): CategoryPredicate {
+  if (categoryIds.length === 0) {
+    return matchesNoCategories
+  }
+
+  return (categoryId) => categoryIds.includes(categoryId)
+}
+```
+
+Either result can be passed to `filter`; the neutral predicate accepts no categories rather than accidentally accepting all of them. Explain that effect if the name and implementation do not make it clear. Keep `null` when absence is part of the consumer's contract. Do not introduce a class or name every empty literal.
+
 Prefer `isLoading` for ordinary request state when its owner makes a single in-flight request unambiguous. For example, `useRetryAttachmentCopy` exposes `isLoading`, not `isRetrying`, for the retry request:
 
 ```ts
