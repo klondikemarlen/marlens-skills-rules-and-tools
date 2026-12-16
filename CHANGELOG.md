@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2247) - 2026-12-16
+
+### Changed
+
+- Keep code with independent reasons to change separate; extract a named boundary for a shared contract.
+
 ## [5.36.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2246) - 2026-12-16
 
 ### Changed
