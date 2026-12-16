@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2246) - 2026-12-16
+
+### Changed
+
+- Ask for documented reauthentication when an expired session blocks a required live check, then retry that check.
+
 ## [5.36.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2245) - 2026-12-16
 
 ### Changed
