@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2248) - 2026-12-16
+
+### Changed
+
+- Keep meaningful scenario records on separate lines, including lists passed directly in Act.
+
 ## [5.36.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2247) - 2026-12-16
 
 ### Changed
