@@ -75,6 +75,12 @@ private buildTravelDeskInvoicesPolicy() {
 
 The builder is inherently bound to the calling policy's user and record; preserve both inputs, construction timing, and the delegated result or thrown failure. Do not add caching, a factory layer, or apply this preference to every constructor or controller policy setup.
 
+### Predictive Previews and Execution
+
+When a read-only preview predicts an operation on unsaved inputs, evaluate the same business decision for equivalent inputs and context. Prefer reusing the operation's read-only decision logic over copying predicates into the preview. Do not run the mutation to obtain a preview, disclose records the caller cannot inspect, or use a preview as authorization to execute. The operation still authorizes and evaluates current state when it runs.
+
+For example, if sending a workflow includes recipients with direct or group grants, preview the count from the same eligibility rules, including any exclusions and deduplication. With the same draft and unchanged state, check that the preview count matches the independently expected recipients the operation actually selects. Include a group-only recipient and an ineligible person so missing or overbroad eligibility fails the check. A deliberately approximate result must be labeled as an estimate with its material limits, not presented as a prediction based on the execution rules.
+
 ### Database Transaction Entry Point
 
 Keep straightforward service-owned guards on supplied inputs before the transaction. Keep checks that need its queries, locks, or snapshot inside it; see [Create-Service Input Boundaries](code-organization-reference.md#create-service-input-boundaries).
