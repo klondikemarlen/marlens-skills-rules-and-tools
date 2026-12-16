@@ -495,6 +495,17 @@ This applies beyond Vue defaults. Preserve multiline extensible layouts rather t
 
 In test Arrange, put each property of an explicit multi-property scenario record on its own line, whether the record is passed to an individual factory call or appears in a collection. These named inputs explain the case, even when the object could fit on one line. Keep record values, property and record order, and factory calls and lifecycle unchanged; review the scenario being authored or changed, not unrelated tests. An ordinary small call argument is still eligible for the compact layout above.
 
+Keep existing multiline lists of meaningful scenario records readable even when the argument fits on one line. Use one entry per line (expanding the properties of a record where needed), including lists passed directly in Act. For example:
+
+```typescript
+await reassignReviewers([
+  { reviewerId: firstReviewer.id },
+  { reviewerId: secondReviewer.id },
+])
+```
+
+The two reviewers are useful to compare independently. A simple argument such as `await reassignReviewers([])` may remain inline. Preserve record order and values, follow required project formatting, and do not reformat unrelated calls.
+
 #### Worked Review: Invoice Fee Selection
 
 Review an invoice creation change and its scenario for rejecting two selected fees with the same document number. In the service, the booking-source loader produces two values that the caller uses; the other two calls only enforce conditions:
