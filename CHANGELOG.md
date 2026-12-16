@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2228) - 2026-12-16
+
+### Changed
+
+- Use a useful authorized paginated list for count consumers when a minimal page is cheap.
+
 ## [5.36.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2227) - 2026-12-16
 
 ### Changed
