@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2255) - 2026-12-16
+
+### Changed
+
+- Separate expected-log filters from fixture setup with one blank line.
+
 ## [5.36.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2250) - 2026-12-16
 
 ### Changed

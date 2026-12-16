@@ -1823,12 +1823,13 @@ The second case fails if the query ignores the requesting user, even when the fi
 
 Before tightening an expected-log filter, identify the failure the scenario needs. When testing failed job delivery, inject a known failure at the job's collaborator boundary while keeping the real delivery and reconciliation under test. Prefer stable scenario-controlled text to an accidental module-loader error, absolute path, or `Require stack`. Keep an external diagnostic in the match only when it is part of the behavior under test.
 
-Put expected-log filters first in the test's Arrange, before fixtures and actions. Use the project's test-scoped helper and match each fixed message by full string equality when supported; otherwise use an anchored, escaped literal. If a field cannot reasonably be made deterministic, constrain only that field:
+Put expected-log filters first in the test's Arrange, before fixtures and actions. Keep consecutive filters together and leave one blank line between the last filter and the next setup statement, even when there is only one filter. Do not add a blank line before a closing brace. Use the project's test-scoped helper and match each fixed message by full string equality when supported; otherwise use an anchored, escaped literal. If a field cannot reasonably be made deterministic, constrain only that field:
 
 ```typescript
 // Arrange
 suppressExpectedLog("Directory connection failed.")
 suppressExpectedLog(/^Directory job job-[0-9]+ exhausted retries\.$/)
+
 const directoryJob = await directoryJobFactory.create()
 ```
 
