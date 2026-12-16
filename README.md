@@ -51,6 +51,7 @@ For an agent without a plugin system, clone this repository and point the agent 
 | Close delivery loops and remove owned temporary work | [`wrap-up`](skills/wrap-up/SKILL.md) |
 | Assess tickets without starting implementation | [`triage`](skills/triage/SKILL.md); say “assessment only” for no writes. |
 | Run a complete selected improvement cycle | [`evolve`](skills/evolve/SKILL.md) |
+| Sketch or compare a UI before implementation | Invoke [`/skill:wireframe`](skills/wireframe/SKILL.md) in OMP. It uses the same workflow as [`/skill:prototype`](skills/prototype/SKILL.md). |
 | Diagnose and fix a suspected global standards violation in already editable code | Send the selection with `gsv`, or invoke [`/skill:global-standards-violation`](skills/global-standards-violation/SKILL.md) in OMP. Ask for investigation only to keep it read-only. |
 
 In OMP, type `/skill:` to browse the [skill catalog](skills/). `gsv` is a prompt shortcut, not a slash alias; `/violation` is not registered. Skills prefixed with `agent-` are usually selected as part of a larger task, but you can invoke them directly. Workflows respect project-local instructions and the authorization you give them. Neither `evolve` nor `wrap-up` exits OMP unless you ask.
