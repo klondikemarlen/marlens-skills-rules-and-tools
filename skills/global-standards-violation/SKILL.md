@@ -5,6 +5,6 @@ description: Use when the user says gsv or asks to investigate a suspected MSSRT
 
 # Global Standards Violation
 
-Treat `gsv` with the selection as a request to investigate, not permission to edit, publish, or change verifier settings. In OMP, `/skill:global-standards-violation` explicitly selects this skill.
+Bare `gsv` or `/skill:global-standards-violation` with a selection means diagnose, then fix and verify a confirmed violation in the actual target if the active task already authorizes editing it. Honor explicit investigation-only requests. Do not extend scope, publish, or change Verifier settings on the shortcut alone.
 
 Use the target's `docs/workflows/global-standards-violation-workflow.md`, then `agents/workflows/global-standards-violation-workflow.md`; otherwise read the [packaged workflow](../../docs/workflows/global-standards-violation-workflow.md) by resolving that file path from this skill's directory.
