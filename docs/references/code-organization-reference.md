@@ -1187,6 +1187,12 @@ This is a method layout default, not a reason to move constructors or initializa
 
 For service-specific helper ordering and Ruby callable layouts, see [Service Orchestration Readability](#service-orchestration-readability) and [Ruby Callable Actions](#ruby-callable-actions).
 
+### Constructor Initialization
+
+Use the constructor to initialize the instance and establish its invariants. Keep direct assignments and straightforward defaults inline. Give nontrivial parsing, branching, or derived-state assembly a named owner: use a private synchronous helper with explicit inputs when the derived value must exist as soon as the instance is constructed. Do not call overridable instance methods before initialization is complete.
+
+For example, a `PageWindow` constructor can assign a prepared `pageSize` directly and delegate the required derivation of its bounds to a private static `deriveBounds(pageSize, startIndex)` helper. If a caller supplies a URL query string instead of those prepared inputs, use a named conversion such as `PageWindow.fromQuery(query)` so parsing and validation are visible at the boundary. A load or write belongs in a named action, not in a helper called by the constructor merely to shorten it. Preserve field initialization order, invariants, and error behavior.
+
 ### Class Operation Lifetimes
 
 When a class owns an operation that does not need state shared across calls, prefer exporting the class with a class-level entrypoint rather than exporting an instance constructed at module load. Create a fresh instance inside that entrypoint if the implementation needs instance methods or per-operation instance state. If the operation needs no instance, implement it directly as a class method; do not allocate a receiver just to forward a call.
