@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2230) - 2026-12-16
+
+### Changed
+
+- Omit unnecessary product names and read needed identity from the existing branding configuration.
+
 ## [5.36.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2229) - 2026-12-16
 
 ### Changed
