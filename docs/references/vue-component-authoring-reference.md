@@ -417,6 +417,32 @@ const fallbackMessage = "The copy failed. Try starting it again."
 
 Here omission and explicit `undefined` choose the same display fallback as explicit `null`, while `""` still renders blank and supplied text renders unchanged. `??` makes that display choice without collapsing the producer states. If omission and `null` have different display meanings, handle them separately; if the prop is required and nullable, keep it required.
 
+### Stable Collection Props
+
+If the data boundary already guarantees a collection, pass it directly. Otherwise, resolve the fallback in setup so an unrelated parent render does not pass a fresh array or object to the child. For example, replace `:items="props.widgets ?? []"` with a computed binding:
+
+```vue
+<template>
+  <h2>{{ props.heading }}</h2>
+  <WidgetList :items="widgets" />
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue"
+import WidgetList from "./WidgetList.vue"
+
+const props = defineProps<{
+  heading: string
+  widgets?: readonly string[] | null
+}>()
+
+const emptyWidgets: readonly string[] = []
+const widgets = computed(() => props.widgets ?? emptyWidgets)
+</script>
+```
+
+Changing the heading does not change the empty prop's identity. A supplied list passes through unchanged, including an intentionally empty list, and removing it restores the same fallback. If a collection binding has no reactive inputs, pass a named constant directly rather than wrapping it in `computed`. This is about identities passed to child components during renders, not scalar fallbacks or a new collection intentionally created for an event.
+
 ## Multiline Emitted-Event Maps
 
 Prefer multiline object event maps passed to `defineEmits`, including a single-event map: put the opening brace, each event, and the closing brace on separate lines. Separate the event declaration from the following declaration using [Whitespace Matters](../../rules/whitespace-matters.md). Formatter acceptance of compact syntax does not establish this structural preference.

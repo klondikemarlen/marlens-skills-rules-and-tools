@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2220) - 2026-12-16
+
+### Changed
+
+- Vue guidance shows how to keep collection prop references stable across unrelated renders without hiding real updates.
+
 ## [5.36.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2219) - 2026-12-16
 
 ### Changed
