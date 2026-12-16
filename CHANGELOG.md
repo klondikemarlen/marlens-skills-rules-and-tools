@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2257) - 2026-12-16
+
+### Changed
+
+- Distinguish genuine user selections, derived values, and deliberate neutral substitutes.
+
 ## [5.36.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2255) - 2026-12-16
 
 ### Changed
