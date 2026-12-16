@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2259) - 2026-12-16
+
+### Changed
+
+- Expose intentionally shared input contracts with their functions without tying consumers to parameter positions.
+
 ## [5.36.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2258) - 2026-12-16
 
 ### Changed
