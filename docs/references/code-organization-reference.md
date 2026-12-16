@@ -4297,6 +4297,27 @@ Prefer an explicit guard for exceptional control flow. Elsewhere, choose branchi
 
 ## Cleanup Necessity
 
+Use at most one `beforeEach` per `describe` scope for shared setup. Put it and its matching teardown in the narrowest suite that needs them. Consolidate baseline setup in its existing execution order, including awaits and failure behavior. A nested suite may add its own hook for additional shared setup; put scenario-only data in Arrange. Leave genuine runner-wide setup at its existing owner.
+
+For example, instead of separate `beforeEach` hooks for storage and clock stubs (or placing them above unrelated sibling suites), register both in the subject suite:
+
+```ts
+describe("draft restoration", () => {
+  beforeEach(() => {
+    vi.spyOn(storage, "read").mockReturnValue(null)
+    vi.spyOn(clock, "now").mockReturnValue(1000)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  // Subject tests and nested suites belong here.
+})
+```
+
+This example assumes this suite owns both spies and its runner has no shared mock cleanup. If the runner already restores mocks, do not register cleanup again.
+
 Register invariant component-wrapper teardown such as `enableAutoUnmount(afterEach)` once in runner-loaded shared setup, not separately in each test file. Inspect `setupFiles` and the installed test utility's lifecycle first; migrate equivalent registrations/imports together to avoid singleton duplicate-registration errors. Keep explicit unmount when disposal is the behavior under test, uncovered-resource cleanup, and scenario-specific setup. This is not permission to centralize asynchronous waits or persisted scenario fixtures.
 
 Present setup registrations before teardown registrations in source, including indirect teardown helpers. For a shared setup that already owns fake timers:
