@@ -497,6 +497,7 @@ In test Arrange, put each property of an explicit multi-property scenario record
 
 Keep existing multiline lists of meaningful scenario records readable even when the argument fits on one line. Use one entry per line (expanding the properties of a record where needed), including lists passed directly in Act. For example:
 
+<!-- prettier-ignore -->
 ```typescript
 await reassignReviewers([
   { reviewerId: firstReviewer.id },
@@ -511,8 +512,9 @@ The two reviewers are useful to compare independently. A simple argument such as
 Review an invoice creation change and its scenario for rejecting two selected fees with the same document number. In the service, the booking-source loader produces two values that the caller uses; the other two calls only enforce conditions:
 
 ```typescript
-const { bookingReference, sourceAirSegmentNumbers } =
-  await LoadInvoiceBookingSourceService.perform(externalBookingEventIdentifier)
+const { bookingReference, sourceAirSegmentNumbers } = await LoadInvoiceBookingSourceService.perform(
+  externalBookingEventIdentifier
+)
 
 TravelDeskInvoiceItems.AssertInvoiceItemsMatchSourcesService.perform(
   travelDeskInvoiceItemsAttributes,
@@ -643,10 +645,7 @@ Verify isolation by editing nested output data, such as an assignee, and asserti
 A clone used to create a new persisted record receives its own primary key. Exclude the source's persisted identity from the clone allowlist **and** the final caller-composed creation payload; do not restore it with `id: source.id` after spreading clone attributes:
 
 ```typescript
-const PERMITTED_ATTRIBUTES_FOR_CLONE = [
-  "departureOn",
-  "arrivalLocationId",
-]
+const PERMITTED_ATTRIBUTES_FOR_CLONE = ["departureOn", "arrivalLocationId"]
 
 const cloneAttributes = pick(sourceItinerary, PERMITTED_ATTRIBUTES_FOR_CLONE)
 
@@ -779,6 +778,7 @@ WriteExport.call => { report_path:, manifest_path: }
 puts "Report: #{report_path}"
 puts "Manifest: #{manifest_path}"
 ```
+
 The pattern requires both keys and binds their values to same-name locals; a missing key fails before either line prints. Keep ordinary lookups for optional or dynamic keys and keep the hash when the next caller needs the whole result.
 
 ### Lazy Memoized Readers
@@ -2246,7 +2246,9 @@ When the model supplies a valid ordinary configuration, omit those attributes fr
 ```ts
 await ruleFactory.create() // Uses the model's single-approval defaults.
 await ruleFactory.create({ mode: "quorum", minimumApprovals: 3 })
-await expect(ruleFactory.create({ mode: "quorum", minimumApprovals: 1 })).rejects.toThrow(ValidationError)
+await expect(ruleFactory.create({ mode: "quorum", minimumApprovals: 1 })).rejects.toThrow(
+  ValidationError
+)
 ```
 
 Do not switch modes because a count was supplied or fill in a count because a mode was supplied. The test chooses the scenario; the model decides whether it is valid. A named opt-in trait can provide a complete nondefault combination. Generating missing sample data or deriving a child’s foreign key from its actual parent serves a different purpose.
