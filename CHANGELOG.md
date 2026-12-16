@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.36.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2229) - 2026-12-16
+
+### Changed
+
+- Keep troubleshooting-only lifecycle traces at debug and scope suppression to deliberately triggered diagnostics.
+
 ## [5.36.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2228) - 2026-12-16
 
 ### Changed
