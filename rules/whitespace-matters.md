@@ -15,6 +15,10 @@ Before presenting a changed file as ready:
 
 Follow [Guidance Precedence](../docs/references/guidance-precedence-reference.md#precedence): project-local guidance overrides these shared defaults; explicit user direction may override them within its authorized scope.
 
+## Separate Diagnostics From the Next Action
+
+After an error or warning log, leave one blank line before a following branch, return, throw, state change, or user notification in the same block. Keep consecutive log calls together and do not add padding before a closing brace. Preserve the order and behavior of the statements.
+
 ## Final Newlines
 
 Changed non-empty text files must end with a newline, including YAML, JSON, and other configuration files. Preserve their existing LF or CRLF convention; do not reformat unrelated content or convert line endings. Empty files need no terminator. Respect documented project-specific format requirements through explicit, reasoned exceptions.
