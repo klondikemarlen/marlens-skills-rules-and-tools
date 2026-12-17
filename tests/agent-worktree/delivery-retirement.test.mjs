@@ -2,13 +2,14 @@ import assert from "node:assert/strict"
 import { execFileSync, spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { once } from "node:events"
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import process from "node:process"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { runDeliveryRetirement } from "../../lib/worktree-retirement-delivery.mjs"
+import { retireMergedWorktree } from "../../lib/worktree-retirement-removal.mjs"
 
 const skip = process.platform !== "linux" || process.getuid() === 0
 const repository = "fixture/delivery"
@@ -86,9 +87,168 @@ function createDelivery(t, { files = {}, startOpen = false } = {}) {
   }
   return {
     primary, origin, root, target, sandbox, head, baseHead, git, commitChange, deliver, setPull, tracker,
-    run(overrides) { return runDeliveryRetirement(primary, { ...options, ...overrides }, tracker) },
+    run(overrides, dependencies) {
+      return runDeliveryRetirement(primary, { ...options, ...overrides }, tracker, dependencies)
+    },
   }
 }
+
+function leaveRetirementOrphan(fixture) {
+  const artifact = join(fixture.target, "node_modules")
+  const payload = join(artifact, "fixture.txt")
+  mkdirSync(artifact)
+  writeFileSync(payload, "retirement artifact")
+
+  const options = { generated: new Set(["node_modules"]) }
+  let first
+  try {
+    first = fixture.run(options, {
+      removeWorktree(target, hooks) {
+        return retireMergedWorktree(target, {
+          ...hooks,
+          beforeRemove(paths) {
+            hooks.beforeRemove(paths)
+            chmodSync(artifact, 0o500)
+          },
+        })
+      },
+    })
+  } finally {
+    if (existsSync(artifact)) chmodSync(artifact, 0o700)
+  }
+
+  assert.equal(first.worktree.status, "retained")
+  assert.doesNotMatch(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /issue-current/u)
+  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+  return { artifact, options, payload }
+}
+
+test("when Git unregisters a recorded checkout but leaves an artifact, closeout removes it after manual repair", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  leaveRetirementOrphan(fixture)
+  const env = connectCliFixture(fixture)
+  const sibling = join(fixture.root, "unrelated")
+  mkdirSync(sibling)
+  const unrelated = join(sibling, "keep.txt")
+  writeFileSync(unrelated, "unrelated work")
+
+  // Act
+  const result = JSON.parse(execFileSync(process.execPath, [
+    command, "closeout", fixture.target, "--pr", "14", "--branch", "issue-current", "--base", "main",
+    "--head", fixture.head, "--disposable", "--source-reviewed", "--generated", "node_modules",
+  ], { cwd: fixture.primary, env, encoding: "utf8" }))
+
+  // Assert
+  assert.equal(result.worktree.status, "removed", result.reason)
+  assert.equal(result.localBranch.status, "removed")
+  assert.equal(existsSync(fixture.target), false)
+  assert.doesNotMatch(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /issue-current/u)
+  assert.equal(readFileSync(unrelated, "utf8"), "unrelated work")
+})
+
+test("when an unregistered checkout has no retirement record, closeout retains it", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  fixture.git(fixture.primary, "worktree", "remove", fixture.target)
+  mkdirSync(fixture.target, { recursive: true })
+  const payload = join(fixture.target, "keep.txt")
+  writeFileSync(payload, "unrelated work")
+
+  // Act
+  const result = fixture.run()
+
+  // Assert
+  assert.equal(result.worktree.status, "retained")
+  assert.match(result.reason, /No private retirement record/u)
+  assert.equal(readFileSync(payload, "utf8"), "unrelated work")
+})
+
+test("when the original checkout was replaced at the same path, closeout retains the replacement", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  const { options } = leaveRetirementOrphan(fixture)
+  renameSync(fixture.target, join(fixture.root, "original"))
+  mkdirSync(fixture.target)
+  const payload = join(fixture.target, "keep.txt")
+  writeFileSync(payload, "replacement work")
+
+  // Act
+  const result = fixture.run(options)
+
+  // Assert
+  assert.equal(result.worktree.status, "retained")
+  assert.match(result.reason, /no longer matches the recorded retirement identity/u)
+  assert.equal(readFileSync(payload, "utf8"), "replacement work")
+})
+
+test("when new unverified files appear beside an approved artifact, closeout leaves both in place", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  const { options, payload } = leaveRetirementOrphan(fixture)
+  const unexpected = join(fixture.target, "keep.txt")
+  writeFileSync(unexpected, "new local work")
+
+  // Act
+  const result = fixture.run(options)
+
+  // Assert
+  assert.equal(result.worktree.status, "retained")
+  assert.match(result.reason, /Unverified files remain/u)
+  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+  assert.equal(readFileSync(unexpected, "utf8"), "new local work")
+})
+
+test("when a tracked leftover is edited, closeout preserves the local bytes", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  const { options, payload } = leaveRetirementOrphan(fixture)
+  const tracked = join(fixture.target, "one.txt")
+  writeFileSync(tracked, "local edit")
+
+  // Act
+  const result = fixture.run(options)
+
+  // Assert
+  assert.equal(result.worktree.status, "retained")
+  assert.match(result.reason, /Unverified files remain/u)
+  assert.equal(readFileSync(tracked, "utf8"), "local edit")
+  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+})
+
+test("when the retry does not approve a remaining artifact, closeout retains it", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  const { payload } = leaveRetirementOrphan(fixture)
+
+  // Act
+  const result = fixture.run()
+
+  // Assert
+  assert.equal(result.worktree.status, "retained")
+  assert.match(result.reason, /not reapproved/u)
+  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+})
+
+test("when permissions still block an unregistered checkout, closeout does not begin removal", { skip }, (t) => {
+  // Arrange
+  const fixture = createDelivery(t)
+  const { artifact, options, payload } = leaveRetirementOrphan(fixture)
+  chmodSync(artifact, 0o500)
+
+  // Act
+  let result
+  try {
+    result = fixture.run(options)
+  } finally {
+    chmodSync(artifact, 0o700)
+  }
+
+  // Assert
+  assert.equal(result.worktree.status, "retained")
+  assert.match(result.reason, /Ownership still prevents ordinary-user removal/u)
+  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+})
 
 function connectCliFixture(fixture) {
   const { git, primary, sandbox, origin, tracker } = fixture

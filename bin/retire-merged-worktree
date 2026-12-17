@@ -15,7 +15,8 @@ const usage = `Usage:
 Run from the surviving primary checkout as an ordinary Linux user.
   merge     Runs the already-authorized, head-pinned same-origin GitHub merge,
             then runs closeout only if the exact merge is confirmed.
-  closeout  Runs the same bounded checkpoint after a queued or prior merge.
+  closeout  Runs the same bounded checkpoint after a queued or prior merge,
+            or retries a recorded partial retirement of that exact checkout.
 
 Disposition options:
   --disposable       Confirm the exact task ownership and that external users,
