@@ -6,6 +6,24 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2305) - 2026-12-17
+
+### Fixed
+
+- Resolve verified nonsecret target arguments before handing off an exact operational command.
+
+## [5.39.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2304) - 2026-12-17
+
+### Fixed
+
+- Trace migrated routes through first-party client ownership and request types, not just the URL and payload.
+
+## [5.39.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2303) - 2026-12-17
+
+### Fixed
+
+- Check existing behavior before adding a mechanism and keep review corrections within the accepted scope.
+
 ## [5.39.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2299) - 2026-12-17
 
 ### Fixed
