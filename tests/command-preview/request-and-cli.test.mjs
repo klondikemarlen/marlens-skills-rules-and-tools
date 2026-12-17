@@ -46,6 +46,22 @@ for (const execution of [undefined, "administrator", "current-user"]) {
   })
 }
 
+test("when administrator execution requests a terminal, validation rejects it", () => {
+  // Arrange
+  const original = { ...request(), execution: "administrator", terminal: true }
+
+  // Act / Assert
+  assert.throws(() => validateRequest(original), /terminal requires execution: "current-user"/u)
+})
+
+test("when a terminal flag is not boolean, validation rejects it", () => {
+  // Arrange
+  const original = { ...request(), execution: "current-user", terminal: "true" }
+
+  // Act / Assert
+  assert.throws(() => validateRequest(original), /terminal must be a boolean/u)
+})
+
 test("when a current-user request supplies environment overrides, validation rejects them", () => {
   // Arrange
   const original = { ...request(), execution: "current-user" }
