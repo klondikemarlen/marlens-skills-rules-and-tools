@@ -4176,6 +4176,28 @@ if (isNil(value)) {
 applyChange(value)
 ```
 
+Keep a required-input check visible before a straightforward collection transformation. Prefer an inexpensive `some` followed by `map` over setting a validation flag inside the mapper and checking it afterward. Use the same match predicate for both. Keep a single pass when required for streaming, when validation depends on the transformed result, or when a separate pass would be materially expensive.
+
+If Lodash is already in use, `get` can read a nested discriminator when missing, inapplicable, and nonmatching entries intentionally have the same outcome. For example, for a list whose permitted method values are strings and tuples, test for an `"expand"` tuple with `get(entry, "method[0]") === "expand"`. Check the permitted shapes: a string can yield its first character, so a one-character discriminator would not safely distinguish a tuple. Keep explicit narrowing when shapes have distinct outcomes or subsequent access needs the narrowed type; do not add Lodash for this purpose.
+
+```typescript
+function enableExpand(entries: readonly MethodEntry[]): MethodEntry[] {
+  if (!entries.some(isExpandMethod)) {
+    throw new Error("An expand method is required")
+  }
+
+  return entries.map((entry) => {
+    if (!isExpandMethod(entry)) return entry
+
+    return { ...entry, enabled: true }
+  })
+}
+
+function isExpandMethod(entry: MethodEntry): boolean {
+  return get(entry, "method[0]") === "expand"
+}
+```
+
 When an optional input object's absence selects a return or fallback path, prefer an explicit nil guard before deriving a property local. Guard the input object, then read the property directly after narrowing it; testing only a possibly absent derived value hides that input branch.
 
 For an existing date projection that falls back to `stopDate` for a missing segment or departure value, replace:
