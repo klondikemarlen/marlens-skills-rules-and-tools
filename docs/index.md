@@ -49,6 +49,7 @@ Top-level [`examples/`](../examples/) demonstrates the smallest observable diffe
 - [Autonomous Merge](workflows/autonomous-merge-workflow.md): complete an already-authorized Feature or Evolve merge, including a corrected head after fresh verification. Required approvals, protection, and merge authority still apply. See [decision examples](../examples/outcome-skills.md#autonomous-merge).
 - [Review and Merge](workflows/review-and-merge-workflow.md): explicit operator review and merge. If corrections are needed, fix, verify, push, and hand back the PR for manual re-review. Append `with override` to explicitly authorize a needed administrative override, not to waive checks or the post-fix hold. See [decision examples](../examples/outcome-skills.md#review-and-merge).
 - Shape a rough idea into a feature spec through guided conversation: [Shape](workflows/shape-workflow.md); use it before implementation planning when the desired behavior or scope is still unclear.
+- Review existing product behavior in an editable sheet with stable IDs: [Feature Inventory](workflows/feature-inventory-workflow.md).
 - Build and hand off an app-aligned design preview: [UI Prototyping](workflows/ui-prototyping-workflow.md), separate from application implementation.
 - Draft or revise a professional email without mailbox access or sending: [`/skill:email`](../skills/email/SKILL.md).
 - Readability during the current task: [Readable Code](workflows/readable-code-workflow.md) and the [Human Readability](references/code-organization-reference.md#human-readability) standard.
