@@ -8,7 +8,8 @@
       },
       "python": {
         "tool": "ruff",
-        "command": ["npm", "run", "lint:python"]
+        "command": ["./.venv/bin/ruff", "check", "--no-fix"],
+        "appendPaths": true
       }
     }
   }
