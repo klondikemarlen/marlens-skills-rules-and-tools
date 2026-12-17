@@ -43,7 +43,7 @@ For a verified disposable checkout when the combined path does not apply, use th
 
 ### Hand Off Ownership Repair
 
-If the retirement helper reports that ownership repair is needed, leave the checkout registered. Use the project's documented, trusted repair command for the exact verified path; confirm its executable and working directory from project guidance. Do not prepend `sudo` to a wrapper that already handles elevation. If no trusted repair command is established, retain the checkout.
+If the retirement helper reports that ownership repair is needed, leave the checkout registered. Use the project's documented, trusted repair command for the exact verified path; confirm its executable and working directory from project guidance. Do not prepend `sudo` to a wrapper that already handles elevation. If no trusted repair command is established, retain the checkout. A refusal because the target failed a safety check is not a preview failure; do not offer a manual command that bypasses that check.
 
 When the command needs terminal input and the launch environment supports the required authorization, use [Command Preview](../references/command-preview-reference.md#run-an-interactive-command-in-a-terminal) with `"execution": "current-user"`, `"terminal": true`, and the actual executable, literal arguments, and working directory. Preview the repair, not Git removal or a launcher. For example, pass the absolute path to the trusted `bin/dev` and the arguments `ownit` and the verified absolute target. Never change process restrictions to make this work.
 
