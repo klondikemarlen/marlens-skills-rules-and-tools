@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2289) - 2026-12-17
+
+### Fixed
+
+- Serialize the agreed request shape in first-party clients while preserving server validation, authorization, and supported legacy forms.
+
 ## [5.39.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2288) - 2026-12-17
 
 ### Fixed
