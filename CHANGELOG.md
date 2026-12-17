@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.38.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2279) - 2026-12-17
+
+### Fixed
+
+- Match project formatting in the worktree retirement helper and its tests.
+
 ## [5.38.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2275) - 2026-12-17
 
 ### Fixed
