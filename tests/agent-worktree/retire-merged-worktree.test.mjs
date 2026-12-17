@@ -1,6 +1,15 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { homedir } from "node:os"
 import path from "node:path"
 import test from "node:test"
@@ -149,7 +158,9 @@ test("when terminal repair is declined, the same worktree can still be retried",
     // Act
     const declined = retireInTerminal(target, "n")
     assert.equal(declined.status, 1, declined.stdout)
-    assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
+    assert.ok(
+      git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+    )
     assert.equal(readFileSync(payload, "utf8"), "build output")
 
     const accepted = retireInTerminal(target, "y")
@@ -157,37 +168,50 @@ test("when terminal repair is declined, the same worktree can still be retried",
     // Assert
     assert.equal(accepted.status, 0, accepted.stdout)
     assert.equal(existsSync(target), false)
-    assert.ok(!git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
+    assert.ok(
+      !git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+    )
     assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
   } finally {
     if (existsSync(cache)) chmodSync(cache, 0o700)
   }
 })
 
-test("when the operator repairs permissions outside the helper, the same noninteractive retry removes the worktree", { skip }, (t) => {
-  // Arrange
-  const { worktreeRoot, git, retire } = createRepository(t)
-  const target = path.join(worktreeRoot, "merged topic")
-  const lockedDirectory = path.join(target, "generated")
-  const sibling = path.join(worktreeRoot, "keep.txt")
-  git("worktree", "add", "-b", "merged-topic", target)
-  mkdirSync(lockedDirectory)
-  writeFileSync(sibling, "unrelated work")
-  chmodSync(lockedDirectory, 0o555)
+test(
+  "when the operator repairs permissions outside the helper, the same noninteractive retry removes the worktree",
+  { skip },
+  (t) => {
+    // Arrange
+    const { worktreeRoot, git, retire } = createRepository(t)
+    const target = path.join(worktreeRoot, "merged topic")
+    const lockedDirectory = path.join(target, "generated")
+    const sibling = path.join(worktreeRoot, "keep.txt")
+    git("worktree", "add", "-b", "merged-topic", target)
+    mkdirSync(lockedDirectory)
+    writeFileSync(sibling, "unrelated work")
+    chmodSync(lockedDirectory, 0o555)
 
-  // Act
-  const blocked = retire(target)
-  const registeredWhileBlocked = git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
-  chmodSync(lockedDirectory, 0o755)
-  const resumed = retire(target)
+    // Act
+    const blocked = retire(target)
+    const registeredWhileBlocked = git("worktree", "list", "--porcelain", "-z")
+      .split("\0")
+      .includes(`worktree ${target}`)
+    chmodSync(lockedDirectory, 0o755)
+    const resumed = retire(target)
 
-  // Assert
-  assert.equal(blocked.status, 1, blocked.stderr)
-  assert.ok(blocked.stderr.includes(JSON.stringify(target)), blocked.stderr)
-  assert.match(blocked.stderr, /Git removal has not started.*trusted repair command.*retry the same retirement command/u)
-  assert.equal(registeredWhileBlocked, true)
-  assert.equal(resumed.status, 0, resumed.stderr)
-  assert.equal(existsSync(target), false)
-  assert.ok(!git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
-  assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
-})
+    // Assert
+    assert.equal(blocked.status, 1, blocked.stderr)
+    assert.ok(blocked.stderr.includes(JSON.stringify(target)), blocked.stderr)
+    assert.match(
+      blocked.stderr,
+      /Git removal has not started.*trusted repair command.*retry the same retirement command/u
+    )
+    assert.equal(registeredWhileBlocked, true)
+    assert.equal(resumed.status, 0, resumed.stderr)
+    assert.equal(existsSync(target), false)
+    assert.ok(
+      !git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+    )
+    assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
+  }
+)
