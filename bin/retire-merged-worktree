@@ -4,7 +4,11 @@ import process from "node:process"
 import { parseArgs } from "node:util"
 import { isObjectId, runDeliveryRetirement } from "../lib/worktree-retirement-delivery.mjs"
 import { createGitHubRetirementTransport } from "../lib/worktree-retirement-github.mjs"
-import { isExactPath, primaryCheckout, retireMergedWorktree } from "../lib/worktree-retirement-removal.mjs"
+import {
+  isExactPath,
+  primaryCheckout,
+  retireMergedWorktree,
+} from "../lib/worktree-retirement-removal.mjs"
 import { isGeneratedPath, isTaskRelativePath } from "../lib/worktree-retirement-safety.mjs"
 
 const usage = `Usage:
@@ -86,11 +90,21 @@ function parseDeliveryOptions(mode, args) {
   const composeClean = Boolean(values["compose-clean"])
   const generated = new Set(values.generated)
   const copied = new Set(values.copied)
-  if (positionals.length !== 1 || !isExactPath(target) || !/^[1-9]\d*$/u.test(pr ?? "") ||
-      !Number.isSafeInteger(Number(pr)) || !branch || !base || !isObjectId(head)) {
+  if (
+    positionals.length !== 1 ||
+    !isExactPath(target) ||
+    !/^[1-9]\d*$/u.test(pr ?? "") ||
+    !Number.isSafeInteger(Number(pr)) ||
+    !branch ||
+    !base ||
+    !isObjectId(head)
+  ) {
     throw new Error(usage)
   }
-  if (method !== undefined && (mode !== "merge" || !["merge", "squash", "rebase", "queue"].includes(method))) {
+  if (
+    method !== undefined &&
+    (mode !== "merge" || !["merge", "squash", "rebase", "queue"].includes(method))
+  ) {
     throw new Error("--method is only for merge; choose merge, squash, rebase, or queue.")
   }
   if (handoff !== undefined && (sourceReviewed || !isExactPath(handoff))) {
@@ -100,15 +114,29 @@ function parseDeliveryOptions(mode, args) {
     throw new Error("Use --retain with a nonempty reason instead of --disposable.")
   }
   if ([...generated].some((path) => !isGeneratedPath(path))) {
-    throw new Error("--generated requires exact worktree-relative dependency, cache, or build artifact directories.")
+    throw new Error(
+      "--generated requires exact worktree-relative dependency, cache, or build artifact directories."
+    )
   }
   if ([...copied].some((path) => !isTaskRelativePath(path))) {
     throw new Error("--copied requires exact worktree-relative file paths.")
   }
 
   return {
-    mode, target, pr: Number(pr), branch, base, head, method: method ?? "merge", disposable,
-    sourceReviewed, handoff, composeClean, generated, copied, retain,
+    mode,
+    target,
+    pr: Number(pr),
+    branch,
+    base,
+    head,
+    method: method ?? "merge",
+    disposable,
+    sourceReviewed,
+    handoff,
+    composeClean,
+    generated,
+    copied,
+    retain,
   }
 }
 

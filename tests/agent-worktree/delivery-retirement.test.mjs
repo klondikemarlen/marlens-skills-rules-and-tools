@@ -2,7 +2,17 @@ import assert from "node:assert/strict"
 import { execFileSync, spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { once } from "node:events"
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import process from "node:process"
@@ -23,10 +33,13 @@ function createDelivery(t, { files = {}, startOpen = false } = {}) {
   const root = join(sandbox, "project-worktrees")
   const target = join(root, "issue-current")
   mkdirSync(primary)
-  const git = (cwd, ...args) => execFileSync("/usr/bin/git", args, {
-    cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
-  }).trimEnd()
+  const git = (cwd, ...args) =>
+    execFileSync("/usr/bin/git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
+    }).trimEnd()
 
   git(primary, "init", "--initial-branch=main", "--template=")
   git(sandbox, "init", "--bare", "--initial-branch=main", "--template=", origin)
@@ -53,13 +66,23 @@ function createDelivery(t, { files = {}, startOpen = false } = {}) {
   git(target, "push", "origin", "HEAD:refs/heads/issue-current")
 
   const options = {
-    mode: startOpen ? "merge" : "closeout", target, pr: 14, branch: "issue-current", base: "main", head,
-    disposable: true, sourceReviewed: true, generated: new Set(),
+    mode: startOpen ? "merge" : "closeout",
+    target,
+    pr: 14,
+    branch: "issue-current",
+    base: "main",
+    head,
+    disposable: true,
+    sourceReviewed: true,
+    generated: new Set(),
   }
   const pulls = new Map()
   function setPull(pr, branch, topicHead, mergeCommit) {
     pulls.set(pr, {
-      number: pr, state: mergeCommit ? "closed" : "open", merged: Boolean(mergeCommit), merge_commit_sha: mergeCommit,
+      number: pr,
+      state: mergeCommit ? "closed" : "open",
+      merged: Boolean(mergeCommit),
+      merge_commit_sha: mergeCommit,
       base: { ref: "main", repo: { full_name: repository } },
       head: { ref: branch, sha: topicHead, repo: { full_name: repository } },
     })
@@ -73,20 +96,39 @@ function createDelivery(t, { files = {}, startOpen = false } = {}) {
 
   const tracker = {
     repository,
-    pull(number) { return pulls.get(number) },
+    pull(number) {
+      return pulls.get(number)
+    },
     merge() {
       deliver()
       return null
     },
     recentMergedPulls(limit) {
-      return [...pulls.values()].filter((pull) => pull.merged).slice(0, limit).map((pull) => ({
-        number: pull.number, baseRefName: pull.base.ref, headRefName: pull.head.ref,
-        headRefOid: pull.head.sha, isCrossRepository: false,
-      }))
+      return [...pulls.values()]
+        .filter((pull) => pull.merged)
+        .slice(0, limit)
+        .map((pull) => ({
+          number: pull.number,
+          baseRefName: pull.base.ref,
+          headRefName: pull.head.ref,
+          headRefOid: pull.head.sha,
+          isCrossRepository: false,
+        }))
     },
   }
   return {
-    primary, origin, root, target, sandbox, head, baseHead, git, commitChange, deliver, setPull, tracker,
+    primary,
+    origin,
+    root,
+    target,
+    sandbox,
+    head,
+    baseHead,
+    git,
+    commitChange,
+    deliver,
+    setPull,
+    tracker,
     run(overrides, dependencies) {
       return runDeliveryRetirement(primary, { ...options, ...overrides }, tracker, dependencies)
     },
@@ -118,86 +160,127 @@ function leaveRetirementOrphan(fixture) {
   }
 
   assert.equal(first.worktree.status, "retained")
-  assert.doesNotMatch(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /issue-current/u)
+  assert.doesNotMatch(
+    fixture.git(fixture.primary, "worktree", "list", "--porcelain"),
+    /issue-current/u
+  )
   assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
   return { artifact, options, payload }
 }
 
-test("when Git unregisters a recorded checkout but leaves an artifact, closeout removes it after manual repair", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  leaveRetirementOrphan(fixture)
-  const env = connectCliFixture(fixture)
-  const sibling = join(fixture.root, "unrelated")
-  mkdirSync(sibling)
-  const unrelated = join(sibling, "keep.txt")
-  writeFileSync(unrelated, "unrelated work")
+test(
+  "when Git unregisters a recorded checkout but leaves an artifact, closeout removes it after manual repair",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    leaveRetirementOrphan(fixture)
+    const env = connectCliFixture(fixture)
+    const sibling = join(fixture.root, "unrelated")
+    mkdirSync(sibling)
+    const unrelated = join(sibling, "keep.txt")
+    writeFileSync(unrelated, "unrelated work")
 
-  // Act
-  const result = JSON.parse(execFileSync(process.execPath, [
-    command, "closeout", fixture.target, "--pr", "14", "--branch", "issue-current", "--base", "main",
-    "--head", fixture.head, "--disposable", "--source-reviewed", "--generated", "node_modules",
-  ], { cwd: fixture.primary, env, encoding: "utf8" }))
+    // Act
+    const result = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          command,
+          "closeout",
+          fixture.target,
+          "--pr",
+          "14",
+          "--branch",
+          "issue-current",
+          "--base",
+          "main",
+          "--head",
+          fixture.head,
+          "--disposable",
+          "--source-reviewed",
+          "--generated",
+          "node_modules",
+        ],
+        { cwd: fixture.primary, env, encoding: "utf8" }
+      )
+    )
 
-  // Assert
-  assert.equal(result.worktree.status, "removed", result.reason)
-  assert.equal(result.localBranch.status, "removed")
-  assert.equal(existsSync(fixture.target), false)
-  assert.doesNotMatch(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /issue-current/u)
-  assert.equal(readFileSync(unrelated, "utf8"), "unrelated work")
-})
+    // Assert
+    assert.equal(result.worktree.status, "removed", result.reason)
+    assert.equal(result.localBranch.status, "removed")
+    assert.equal(existsSync(fixture.target), false)
+    assert.doesNotMatch(
+      fixture.git(fixture.primary, "worktree", "list", "--porcelain"),
+      /issue-current/u
+    )
+    assert.equal(readFileSync(unrelated, "utf8"), "unrelated work")
+  }
+)
 
-test("when an unregistered checkout has no retirement record, closeout retains it", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  fixture.git(fixture.primary, "worktree", "remove", fixture.target)
-  mkdirSync(fixture.target, { recursive: true })
-  const payload = join(fixture.target, "keep.txt")
-  writeFileSync(payload, "unrelated work")
+test(
+  "when an unregistered checkout has no retirement record, closeout retains it",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    fixture.git(fixture.primary, "worktree", "remove", fixture.target)
+    mkdirSync(fixture.target, { recursive: true })
+    const payload = join(fixture.target, "keep.txt")
+    writeFileSync(payload, "unrelated work")
 
-  // Act
-  const result = fixture.run()
+    // Act
+    const result = fixture.run()
 
-  // Assert
-  assert.equal(result.worktree.status, "retained")
-  assert.match(result.reason, /No private retirement record/u)
-  assert.equal(readFileSync(payload, "utf8"), "unrelated work")
-})
+    // Assert
+    assert.equal(result.worktree.status, "retained")
+    assert.match(result.reason, /No private retirement record/u)
+    assert.equal(readFileSync(payload, "utf8"), "unrelated work")
+  }
+)
 
-test("when the original checkout was replaced at the same path, closeout retains the replacement", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const { options } = leaveRetirementOrphan(fixture)
-  renameSync(fixture.target, join(fixture.root, "original"))
-  mkdirSync(fixture.target)
-  const payload = join(fixture.target, "keep.txt")
-  writeFileSync(payload, "replacement work")
+test(
+  "when the original checkout was replaced at the same path, closeout retains the replacement",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const { options } = leaveRetirementOrphan(fixture)
+    renameSync(fixture.target, join(fixture.root, "original"))
+    mkdirSync(fixture.target)
+    const payload = join(fixture.target, "keep.txt")
+    writeFileSync(payload, "replacement work")
 
-  // Act
-  const result = fixture.run(options)
+    // Act
+    const result = fixture.run(options)
 
-  // Assert
-  assert.equal(result.worktree.status, "retained")
-  assert.match(result.reason, /no longer matches the recorded retirement identity/u)
-  assert.equal(readFileSync(payload, "utf8"), "replacement work")
-})
+    // Assert
+    assert.equal(result.worktree.status, "retained")
+    assert.match(result.reason, /no longer matches the recorded retirement identity/u)
+    assert.equal(readFileSync(payload, "utf8"), "replacement work")
+  }
+)
 
-test("when new unverified files appear beside an approved artifact, closeout leaves both in place", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const { options, payload } = leaveRetirementOrphan(fixture)
-  const unexpected = join(fixture.target, "keep.txt")
-  writeFileSync(unexpected, "new local work")
+test(
+  "when new unverified files appear beside an approved artifact, closeout leaves both in place",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const { options, payload } = leaveRetirementOrphan(fixture)
+    const unexpected = join(fixture.target, "keep.txt")
+    writeFileSync(unexpected, "new local work")
 
-  // Act
-  const result = fixture.run(options)
+    // Act
+    const result = fixture.run(options)
 
-  // Assert
-  assert.equal(result.worktree.status, "retained")
-  assert.match(result.reason, /Unverified files remain/u)
-  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
-  assert.equal(readFileSync(unexpected, "utf8"), "new local work")
-})
+    // Assert
+    assert.equal(result.worktree.status, "retained")
+    assert.match(result.reason, /Unverified files remain/u)
+    assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+    assert.equal(readFileSync(unexpected, "utf8"), "new local work")
+  }
+)
 
 test("when a tracked leftover is edited, closeout preserves the local bytes", { skip }, (t) => {
   // Arrange
@@ -230,39 +313,49 @@ test("when the retry does not approve a remaining artifact, closeout retains it"
   assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
 })
 
-test("when permissions still block an unregistered checkout, closeout does not begin removal", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const { artifact, options, payload } = leaveRetirementOrphan(fixture)
-  chmodSync(artifact, 0o500)
+test(
+  "when permissions still block an unregistered checkout, closeout does not begin removal",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const { artifact, options, payload } = leaveRetirementOrphan(fixture)
+    chmodSync(artifact, 0o500)
 
-  // Act
-  let result
-  try {
-    result = fixture.run(options)
-  } finally {
-    chmodSync(artifact, 0o700)
+    // Act
+    let result
+    try {
+      result = fixture.run(options)
+    } finally {
+      chmodSync(artifact, 0o700)
+    }
+
+    // Assert
+    assert.equal(result.worktree.status, "retained")
+    assert.match(result.reason, /Ownership still prevents ordinary-user removal/u)
+    assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
   }
-
-  // Assert
-  assert.equal(result.worktree.status, "retained")
-  assert.match(result.reason, /Ownership still prevents ordinary-user removal/u)
-  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
-})
+)
 
 function connectCliFixture(fixture) {
   const { git, primary, sandbox, origin, tracker } = fixture
   const pullFile = join(sandbox, "pull.json")
   const ssh = join(sandbox, "fixture-ssh")
   writeFileSync(pullFile, JSON.stringify(tracker.pull(14)))
-  writeFileSync(ssh, `#!/bin/sh
+  writeFileSync(
+    ssh,
+    `#!/bin/sh
 case "$*" in
   *"git-upload-pack 'fixture/delivery.git'") exec /usr/bin/git upload-pack "$RETIREMENT_TEST_ORIGIN" ;;
   *"git-receive-pack 'fixture/delivery.git'") exec /usr/bin/git receive-pack "$RETIREMENT_TEST_ORIGIN" ;;
   *) exit 42 ;;
 esac
-`, { mode: 0o700 })
-  writeFileSync(join(sandbox, "gh"), `#!/usr/bin/env node
+`,
+    { mode: 0o700 }
+  )
+  writeFileSync(
+    join(sandbox, "gh"),
+    `#!/usr/bin/env node
 const assert = require("node:assert/strict")
 const { execFileSync } = require("node:child_process")
 const { readFileSync, writeFileSync } = require("node:fs")
@@ -279,58 +372,90 @@ if (args[0] === "api") {
   execFileSync("/usr/bin/git", ["--git-dir", process.env.RETIREMENT_TEST_ORIGIN, "update-ref", "refs/heads/main", pull.head.sha])
   writeFileSync(file, JSON.stringify({ ...pull, state: "closed", merged: true, merge_commit_sha: pull.head.sha }))
 }
-`, { mode: 0o700 })
+`,
+    { mode: 0o700 }
+  )
 
   git(primary, "remote", "set-url", "origin", `git@github.com:${repository}.git`)
   git(primary, "config", "core.sshCommand", '"$RETIREMENT_TEST_SSH"')
   git(primary, "config", "ssh.variant", "simple")
   return {
-    ...process.env, PATH: `${sandbox}:${process.env.PATH}`,
-    RETIREMENT_TEST_SSH: ssh, RETIREMENT_TEST_ORIGIN: origin, RETIREMENT_TEST_PULL: pullFile,
+    ...process.env,
+    PATH: `${sandbox}:${process.env.PATH}`,
+    RETIREMENT_TEST_SSH: ssh,
+    RETIREMENT_TEST_ORIGIN: origin,
+    RETIREMENT_TEST_PULL: pullFile,
   }
 }
 
-test("when ordinary delivery confirms the pinned merge, it also removes the exact worktree, topic and empty container", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t, { startOpen: true })
-  fixture.git(fixture.primary, "update-ref", "refs/remotes/origin/stale", fixture.baseHead)
-  fixture.git(fixture.primary, "branch", "--set-upstream-to=origin/stale", "issue-current")
-  writeFileSync(join(fixture.primary, ".env.local"), "task-local environment copy")
-  writeFileSync(join(fixture.target, ".env.local"), "task-local environment copy")
-  const env = connectCliFixture(fixture)
+test(
+  "when ordinary delivery confirms the pinned merge, it also removes the exact worktree, topic and empty container",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    fixture.git(fixture.primary, "update-ref", "refs/remotes/origin/stale", fixture.baseHead)
+    fixture.git(fixture.primary, "branch", "--set-upstream-to=origin/stale", "issue-current")
+    writeFileSync(join(fixture.primary, ".env.local"), "task-local environment copy")
+    writeFileSync(join(fixture.target, ".env.local"), "task-local environment copy")
+    const env = connectCliFixture(fixture)
 
-  // Act
-  const result = JSON.parse(execFileSync(process.execPath, [
-    command, "merge", fixture.target, "--pr", "14", "--branch", "issue-current", "--base", "main",
-    "--head", fixture.head, "--disposable", "--source-reviewed", "--copied", ".env.local",
-  ], { cwd: fixture.primary, env, encoding: "utf8" }))
+    // Act
+    const result = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          command,
+          "merge",
+          fixture.target,
+          "--pr",
+          "14",
+          "--branch",
+          "issue-current",
+          "--base",
+          "main",
+          "--head",
+          fixture.head,
+          "--disposable",
+          "--source-reviewed",
+          "--copied",
+          ".env.local",
+        ],
+        { cwd: fixture.primary, env, encoding: "utf8" }
+      )
+    )
 
-  // Assert
-  assert.equal(result.merge.state, "merged")
-  assert.equal(result.worktree.status, "removed", result.reason)
-  assert.equal(result.localBranch.equivalence, "ancestry")
-  assert.equal(result.remoteBranch.status, "removed")
-  assert.equal(result.container.status, "removed")
-  assert.equal(existsSync(fixture.target), false)
-  assert.equal(fixture.git(fixture.primary, "rev-parse", "HEAD"), fixture.head)
-  assert.doesNotMatch(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
-  assert.equal(fixture.git(fixture.origin, "for-each-ref", "refs/heads/issue-current"), "")
-})
+    // Assert
+    assert.equal(result.merge.state, "merged")
+    assert.equal(result.worktree.status, "removed", result.reason)
+    assert.equal(result.localBranch.equivalence, "ancestry")
+    assert.equal(result.remoteBranch.status, "removed")
+    assert.equal(result.container.status, "removed")
+    assert.equal(existsSync(fixture.target), false)
+    assert.equal(fixture.git(fixture.primary, "rev-parse", "HEAD"), fixture.head)
+    assert.doesNotMatch(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
+    assert.equal(fixture.git(fixture.origin, "for-each-ref", "refs/heads/issue-current"), "")
+  }
+)
 
-test("when the merged delivery is already retired, rerunning closeout reports independently verified absences", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  fixture.run()
+test(
+  "when the merged delivery is already retired, rerunning closeout reports independently verified absences",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    fixture.run()
 
-  // Act
-  const result = fixture.run()
+    // Act
+    const result = fixture.run()
 
-  // Assert
-  assert.equal(result.worktree.status, "already absent", result.reason)
-  assert.equal(result.localBranch.status, "already absent")
-  assert.equal(result.remoteBranch.status, "already absent")
-  assert.equal(result.container.status, "already absent")
-})
+    // Assert
+    assert.equal(result.worktree.status, "already absent", result.reason)
+    assert.equal(result.localBranch.status, "already absent")
+    assert.equal(result.remoteBranch.status, "already absent")
+    assert.equal(result.container.status, "already absent")
+  }
+)
 
 test("when a merge remains queued or open, checkout retirement does not run", { skip }, (t) => {
   // Arrange
@@ -391,175 +516,262 @@ for (const scenario of [
   },
   {
     name: "a missing Verifier handoff",
-    prepare(fixture) { return { sourceReviewed: false, handoff: join(fixture.sandbox, "missing.json") } },
+    prepare(fixture) {
+      return { sourceReviewed: false, handoff: join(fixture.sandbox, "missing.json") }
+    },
     reason: /Verifier handoff is unavailable/u,
   },
 ]) {
-  test(`when a merged checkout has ${scenario.name}, it stays registered with a reason`, { skip }, (t) => {
-    // Arrange
-    const fixture = createDelivery(t, { files: scenario.files })
-    const options = scenario.prepare?.(fixture) ?? scenario.options
+  test(
+    `when a merged checkout has ${scenario.name}, it stays registered with a reason`,
+    { skip },
+    (t) => {
+      // Arrange
+      const fixture = createDelivery(t, { files: scenario.files })
+      const options = scenario.prepare?.(fixture) ?? scenario.options
 
-    // Act
-    const result = fixture.run(options)
+      // Act
+      const result = fixture.run(options)
 
-    // Assert
-    assert.equal(result.worktree.status, "retained")
-    assert.match(result.worktree.reason, scenario.reason)
-    assert.equal(result.localBranch.status, "retained")
-    assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
-  })
+      // Assert
+      assert.equal(result.worktree.status, "retained")
+      assert.match(result.worktree.reason, scenario.reason)
+      assert.equal(result.localBranch.status, "retained")
+      assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
+    }
+  )
 }
 
-test("when a local process still uses a merged worktree, retirement retains it", { skip }, async (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const processInWorktree = spawn(process.execPath, ["-e", "setInterval(() => {}, 10000)"], {
-    cwd: fixture.target, stdio: "ignore",
-  })
-  const stopped = once(processInWorktree, "exit")
-  t.after(async () => {
-    processInWorktree.kill()
-    await stopped
-  })
-  await once(processInWorktree, "spawn")
+test(
+  "when a local process still uses a merged worktree, retirement retains it",
+  { skip },
+  async (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const processInWorktree = spawn(process.execPath, ["-e", "setInterval(() => {}, 10000)"], {
+      cwd: fixture.target,
+      stdio: "ignore",
+    })
+    const stopped = once(processInWorktree, "exit")
+    t.after(async () => {
+      processInWorktree.kill()
+      await stopped
+    })
+    await once(processInWorktree, "spawn")
 
-  // Act
-  const result = fixture.run()
+    // Act
+    const result = fixture.run()
 
-  // Assert
-  assert.match(result.worktree.reason, /Active local process/u)
-  assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
-})
+    // Assert
+    assert.match(result.worktree.reason, /Active local process/u)
+    assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
+  }
+)
 
-test("when generated dependencies and a byte-identical environment copy are verified, they do not block retirement", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  mkdirSync(join(fixture.target, "node_modules"))
-  writeFileSync(join(fixture.target, "node_modules", "dependency"), "disposable fixture install")
-  writeFileSync(join(fixture.primary, ".envrc"), "disposable fixture copy")
-  writeFileSync(join(fixture.target, ".envrc"), "disposable fixture copy")
+test(
+  "when generated dependencies and a byte-identical environment copy are verified, they do not block retirement",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    mkdirSync(join(fixture.target, "node_modules"))
+    writeFileSync(join(fixture.target, "node_modules", "dependency"), "disposable fixture install")
+    writeFileSync(join(fixture.primary, ".envrc"), "disposable fixture copy")
+    writeFileSync(join(fixture.target, ".envrc"), "disposable fixture copy")
 
-  // Act
-  const result = fixture.run({ generated: new Set(["node_modules"]) })
+    // Act
+    const result = fixture.run({ generated: new Set(["node_modules"]) })
 
-  // Assert
-  assert.equal(result.worktree.status, "removed", result.reason)
-  assert.equal(existsSync(join(fixture.primary, ".envrc")), true)
-})
+    // Assert
+    assert.equal(result.worktree.status, "removed", result.reason)
+    assert.equal(existsSync(join(fixture.primary, ".envrc")), true)
+  }
+)
 
-test("when the exact Verifier handoff source is pinned outside the tree, retirement preserves the handoff", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const handoff = join(fixture.sandbox, "handoff.json")
-  const id = randomUUID()
-  const pin = `refs/omp-verifier/deliveries/${id}`
-  fixture.git(fixture.primary, "update-ref", pin, fixture.head)
-  writeFileSync(handoff, JSON.stringify({
-    id, status: "PREPARED", originalRoot: fixture.target, tipCommit: fixture.head,
-    commonDirectory: join(fixture.primary, ".git"),
-  }), { mode: 0o600 })
+test(
+  "when the exact Verifier handoff source is pinned outside the tree, retirement preserves the handoff",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const handoff = join(fixture.sandbox, "handoff.json")
+    const id = randomUUID()
+    const pin = `refs/omp-verifier/deliveries/${id}`
+    fixture.git(fixture.primary, "update-ref", pin, fixture.head)
+    writeFileSync(
+      handoff,
+      JSON.stringify({
+        id,
+        status: "PREPARED",
+        originalRoot: fixture.target,
+        tipCommit: fixture.head,
+        commonDirectory: join(fixture.primary, ".git"),
+      }),
+      { mode: 0o600 }
+    )
 
-  // Act
-  const result = fixture.run({ sourceReviewed: false, handoff })
+    // Act
+    const result = fixture.run({ sourceReviewed: false, handoff })
 
-  // Assert
-  assert.equal(result.worktree.status, "removed", result.reason)
-  assert.equal(existsSync(handoff), true)
-  assert.equal(fixture.git(fixture.primary, "rev-parse", pin), fixture.head)
-})
+    // Assert
+    assert.equal(result.worktree.status, "removed", result.reason)
+    assert.equal(existsSync(handoff), true)
+    assert.equal(fixture.git(fixture.primary, "rev-parse", pin), fixture.head)
+  }
+)
 
-test("when a squash combines multiple topic commits, matching aggregate content permits exact local branch deletion", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t, { startOpen: true })
-  const head = fixture.commitChange("two.txt")
-  fixture.git(fixture.target, "push", "origin", "HEAD:refs/heads/issue-current")
-  const squash = fixture.git(fixture.primary, "commit-tree", `${head}^{tree}`, "-p", fixture.baseHead, "-m", "Squash")
-  fixture.deliver(head, squash)
+test(
+  "when a squash combines multiple topic commits, matching aggregate content permits exact local branch deletion",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const head = fixture.commitChange("two.txt")
+    fixture.git(fixture.target, "push", "origin", "HEAD:refs/heads/issue-current")
+    const squash = fixture.git(
+      fixture.primary,
+      "commit-tree",
+      `${head}^{tree}`,
+      "-p",
+      fixture.baseHead,
+      "-m",
+      "Squash"
+    )
+    fixture.deliver(head, squash)
 
-  // Act
-  const result = fixture.run({ mode: "closeout", head })
+    // Act
+    const result = fixture.run({ mode: "closeout", head })
 
-  // Assert
-  assert.equal(result.localBranch.status, "removed", result.reason)
-  assert.equal(result.localBranch.equivalence, "squash diff equivalence")
-  assert.equal(fixture.git(fixture.primary, "for-each-ref", "refs/heads/issue-current"), "")
-})
+    // Assert
+    assert.equal(result.localBranch.status, "removed", result.reason)
+    assert.equal(result.localBranch.equivalence, "squash diff equivalence")
+    assert.equal(fixture.git(fixture.primary, "for-each-ref", "refs/heads/issue-current"), "")
+  }
+)
 
-test("when a rebase rewrites commit identity but preserves the patch, the exact topic can be retired", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t, { startOpen: true })
-  const rebased = fixture.git(fixture.primary, "commit-tree", `${fixture.head}^{tree}`, "-p", fixture.baseHead, "-m", "Rebased")
-  fixture.deliver(fixture.head, rebased)
+test(
+  "when a rebase rewrites commit identity but preserves the patch, the exact topic can be retired",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const rebased = fixture.git(
+      fixture.primary,
+      "commit-tree",
+      `${fixture.head}^{tree}`,
+      "-p",
+      fixture.baseHead,
+      "-m",
+      "Rebased"
+    )
+    fixture.deliver(fixture.head, rebased)
 
-  // Act
-  const result = fixture.run({ mode: "closeout" })
+    // Act
+    const result = fixture.run({ mode: "closeout" })
 
-  // Assert
-  assert.equal(result.localBranch.status, "removed", result.reason)
-  assert.equal(result.localBranch.equivalence, "rebase patch equivalence")
-})
+    // Assert
+    assert.equal(result.localBranch.status, "removed", result.reason)
+    assert.equal(result.localBranch.equivalence, "rebase patch equivalence")
+  }
+)
 
-test("when the merged PR does not account for the exact local patch, the topic and checkout are retained", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t, { startOpen: true })
-  const unrelated = fixture.git(fixture.primary, "commit-tree", `${fixture.baseHead}^{tree}`, "-p", fixture.baseHead, "-m", "Unrelated")
-  fixture.deliver(fixture.head, unrelated)
+test(
+  "when the merged PR does not account for the exact local patch, the topic and checkout are retained",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const unrelated = fixture.git(
+      fixture.primary,
+      "commit-tree",
+      `${fixture.baseHead}^{tree}`,
+      "-p",
+      fixture.baseHead,
+      "-m",
+      "Unrelated"
+    )
+    fixture.deliver(fixture.head, unrelated)
 
-  // Act
-  const result = fixture.run({ mode: "closeout" })
+    // Act
+    const result = fixture.run({ mode: "closeout" })
 
-  // Assert
-  assert.match(result.worktree.reason, /without verified ancestry or patch equivalence/u)
-  assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
-})
+    // Assert
+    assert.match(result.worktree.reason, /without verified ancestry or patch equivalence/u)
+    assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
+  }
+)
 
-test("when the surviving checkout has an unsaved edit and needs to fast-forward, closeout leaves both checkouts alone", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  writeFileSync(join(fixture.primary, "local-notes.txt"), "retain primary checkout notes")
+test(
+  "when the surviving checkout has an unsaved edit and needs to fast-forward, closeout leaves both checkouts alone",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    writeFileSync(join(fixture.primary, "local-notes.txt"), "retain primary checkout notes")
 
-  // Act
-  const result = fixture.run()
+    // Act
+    const result = fixture.run()
 
-  // Assert
-  assert.match(result.worktree.reason, /primary needs a fast-forward but has local changes/u)
-  assert.equal(fixture.git(fixture.primary, "rev-parse", "HEAD"), fixture.baseHead)
-  assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
-})
+    // Assert
+    assert.match(result.worktree.reason, /primary needs a fast-forward but has local changes/u)
+    assert.equal(fixture.git(fixture.primary, "rev-parse", "HEAD"), fixture.baseHead)
+    assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
+  }
+)
 
-test("when remote topic contents moved after merge, the unexpected remote head is retained", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const newHead = fixture.commitChange("remote-only.txt")
-  fixture.git(fixture.target, "push", "origin", "HEAD:refs/heads/issue-current")
-  fixture.git(fixture.target, "reset", "--hard", fixture.head)
+test(
+  "when remote topic contents moved after merge, the unexpected remote head is retained",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const newHead = fixture.commitChange("remote-only.txt")
+    fixture.git(fixture.target, "push", "origin", "HEAD:refs/heads/issue-current")
+    fixture.git(fixture.target, "reset", "--hard", fixture.head)
 
-  // Act
-  const result = fixture.run()
+    // Act
+    const result = fixture.run()
 
-  // Assert
-  assert.equal(result.remoteBranch.status, "retained")
-  assert.match(result.remoteBranch.reason, /unexpected head/u)
-  assert.equal(fixture.git(fixture.origin, "rev-parse", "refs/heads/issue-current"), newHead)
-})
+    // Assert
+    assert.equal(result.remoteBranch.status, "retained")
+    assert.match(result.remoteBranch.reason, /unexpected head/u)
+    assert.equal(fixture.git(fixture.origin, "rev-parse", "refs/heads/issue-current"), newHead)
+  }
+)
 
-test("when a previous merged worktree was missed, later delivery reports it without authorizing removal", { skip }, (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const earlier = join(fixture.root, "issue-earlier")
-  fixture.git(fixture.primary, "worktree", "add", "-b", "issue-earlier", earlier, fixture.baseHead)
-  fixture.setPull(9, "issue-earlier", fixture.baseHead, fixture.baseHead)
+test(
+  "when a previous merged worktree was missed, later delivery reports it without authorizing removal",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const earlier = join(fixture.root, "issue-earlier")
+    fixture.git(
+      fixture.primary,
+      "worktree",
+      "add",
+      "-b",
+      "issue-earlier",
+      earlier,
+      fixture.baseHead
+    )
+    fixture.setPull(9, "issue-earlier", fixture.baseHead, fixture.baseHead)
 
-  // Act
-  const result = fixture.run()
-  const wasStillPresent = existsSync(earlier)
-  const retry = fixture.run({ target: earlier, pr: 9, branch: "issue-earlier", head: fixture.baseHead })
+    // Act
+    const result = fixture.run()
+    const wasStillPresent = existsSync(earlier)
+    const retry = fixture.run({
+      target: earlier,
+      pr: 9,
+      branch: "issue-earlier",
+      head: fixture.baseHead,
+    })
 
-  // Assert
-  assert.equal(result.missed.candidates[0].path, earlier)
-  assert.equal(result.missed.candidates[0].pr, 9)
-  assert.equal(result.container.status, "retained")
-  assert.equal(wasStillPresent, true)
-  assert.equal(retry.worktree.status, "removed", retry.reason)
-})
+    // Assert
+    assert.equal(result.missed.candidates[0].path, earlier)
+    assert.equal(result.missed.candidates[0].pr, 9)
+    assert.equal(result.container.status, "retained")
+    assert.equal(wasStillPresent, true)
+    assert.equal(retry.worktree.status, "removed", retry.reason)
+  }
+)
