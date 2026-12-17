@@ -35,7 +35,7 @@ For Docker-backed worktrees, first finish the project's scoped wrapper cleanup, 
 
 Follow the project's merge method with `--method squash`, `rebase`, or `queue` when applicable; the default is `merge`.
 
-The command confirms GitHub's actual merged state, checks freshly fetched delivery history and checkout state, and reports the worktree, local and remote topic, and checkout container as removed, already absent, or retained with a reason. It never removes an unregistered orphan, deletes another task's resources, or switches the primary to a different branch. Merge success and retention can coexist: read the dispositions even when the command exits successfully. Use the same arguments with `closeout` (without `--method`) to reconcile a queued or separately merged PR once merged, or retry one retained checkout after resolving its blocker.
+The command confirms GitHub's actual merged state, checks freshly fetched delivery history and checkout state, and reports the worktree, local and remote topic, and checkout container as removed, already absent, or retained with a reason. It never adopts an unrecorded orphan, deletes another task's resources, or switches the primary to a different branch. Merge success and retention can coexist: read the dispositions even when the command exits successfully. Use the same arguments with `closeout` (without `--method`) to reconcile a queued or separately merged PR once merged, or retry one retained checkout after resolving its blocker.
 
 The checkpoint reports missed candidates among standard sibling worktrees using up to 100 recent same-origin merged PRs. This inventory is read-only and bounded, so absence from it is not proof of disposal or ownership. For a candidate from an earlier cycle, carry its exact path and PR into the existing closeout evidence. Use exact `closeout` only under that candidate's own disposal authority and after verifying its ownership, data, dependents, and review needs; never clean an entire inventory by default.
 
@@ -53,7 +53,9 @@ After the operator completes repair, revalidate the same target, delivery, dispo
 
 ### Handle an Unregistered Leftover
 
-If the path remains but an authoritative Git registry read confirms it is no longer registered, report partial cleanup. Do not run the retirement helper against the orphan or infer ownership from its name. Recover the earlier verified retirement evidence for that exact checkout and establish that the remaining directory is still the same target. Recheck local contents, mount boundaries, and active consumers. If identity, disposal authority, or the safety of ordinary-user removal cannot be established, retain it and name what is missing. When separately authorized and safely verified, remove only that leftover as the ordinary user, then verify both path and registration are absent before reconciling the topic refs with `closeout`. Do not use elevated deletion.
+If the path remains but Git no longer registers it, report partial cleanup. If this toolkit recorded the checkout before Git removal, recheck what remains and confirm the same exact disposable artifact paths before retrying `closeout` with the same PR, topic, head, and disposition arguments. This removes only the recorded, now-writable leftover as the ordinary user, verifies both its path and registration are absent, and then reconciles topic refs. It does not request elevation.
+
+If there is no retirement record, the directory was replaced, or other contents remain, retain the directory and report why. Do not infer ownership from its path or use the one-path form to adopt it. The record does not prove that artifacts are still disposable or that external writers have stopped; confirm both before retrying. Do not use elevated deletion.
 
 ## Verification-Only Compose Runtime
 
