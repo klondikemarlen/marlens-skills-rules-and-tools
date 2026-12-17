@@ -47,7 +47,7 @@ def run_terminal(command):
     # Launch locally: do not ask another process or service to run the command.
     terminal.spawn_async(
         Vte.PtyFlags.DEFAULT, os.getcwd(), command, None,
-        GLib.SpawnFlags(Vte.SPAWN_NO_SYSTEMD_SCOPE), None, 10_000,
+        GLib.SpawnFlags(Vte.SPAWN_NO_SYSTEMD_SCOPE), None, None, 10_000,
         pending_spawn, spawned, None,
     )
     Gtk.main()
@@ -57,7 +57,7 @@ def run_terminal(command):
 def main():
     try:
         outcome = run_terminal(sys.argv[1:])
-    except (ImportError, OSError, RuntimeError, ValueError) as error:
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
         outcome = {"message": f"Cannot start the local VTE terminal: {error}"}
     if outcome is not None:
         print(json.dumps(outcome), flush=True)

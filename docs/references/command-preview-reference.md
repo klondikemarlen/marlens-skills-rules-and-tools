@@ -188,6 +188,7 @@ This is explicit composition, not universal interception of arbitrary child prom
 ### Request Contract
 
 - `execution`: `"administrator"` or `"current-user"`. Omission retains administrator execution for existing requests. Set it explicitly for new requests; invalid supplied values are rejected. This selects execution identity, not which credential a child process may request.
+- `terminal`: optional boolean, default `false`. `true` requires `"execution": "current-user"` and opens a local terminal after Continue.
 - `target`: 1–20 ordered `{label, value}` objects. The first value is the resource title; additional entries remain visible. Labels allow up to 100 characters and values up to 2,000.
 - `reason`: a causal explanation of why this authorized task needs the selected operation now, up to 2,000 characters. Explain access or credentials when relevant, but neither is required. Follow [Writing Useful Task Context](authorization-preview-reference.md#writing-useful-task-context); do not invent a prior failure or pending operation.
 - `context`: required `agent` (500 characters), `task` (1,000), `whatHappened` (2,000), and `completionEffect` (2,000); optional `repository` (2,000) identifies the project.
@@ -198,7 +199,7 @@ Unknown fields, invalid UTF-8/JSON, oversized input, control characters in comma
 
 ## Results and Cancellation
 
-One final JSON result is written to stdout. The command's stdout and stderr both stream to stderr so they cannot impersonate the final structured result.
+One final JSON result is written to stdout. For direct execution, the command's stdout and stderr both stream to stderr. In terminal mode, the command uses the terminal for input and output, and only the child outcome reaches the result channel.
 
 | Result                            | Meaning                                                                                                                        | CLI Exit   |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------- |
