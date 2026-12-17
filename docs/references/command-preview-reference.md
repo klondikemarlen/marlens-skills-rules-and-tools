@@ -10,7 +10,9 @@ Run an already-authorized command directly by default when it needs neither loca
 
 Use a current-user preview when the user explicitly requests one for the command or when it is needed to explain an unavoidable native interaction, such as an application credential window. A request to preview one command does not carry over to later commands. The preview can explain a command even if it will not prompt for credentials. Choose the execution identity separately: opening a preview does not make a current-user operation an administrator operation.
 
-The window leads with the affected resource, meaningful progress, why the operation is needed, and the execution identity. **Details** exposes the exact command, working directory, user goal, intended effect, and requesting agent. **Continue** immediately closes the explanation and permits only that command to proceed. Any credentials stay in the existing OS/application UI; the caller still waits for the actual command result.
+The window leads with the affected resource, meaningful progress, why the operation is needed, and the execution identity. For an administrator request, the exact executable and quoted arguments appear beside **Continue**, with the working directory. Long commands wrap and can be scrolled; **Copy Command** copies the complete quoted command, not the directory or an elevation wrapper. Copying does not approve or run anything. For a current-user request, the exact command and directory are in **Details**. **Details** also shows the user goal, intended effect, and requesting agent.
+
+**Continue** immediately closes the explanation and permits only the approved executable and argument vector to proceed. Any credentials stay in the existing OS/application UI; the caller still waits for the actual command result.
 
 For an administrator preview, show the ordinary command the user is authorizing. For example, if installing a reviewed local package is the approved change, preview `apt install ./reviewed-package.deb` rather than a root shell script that also discovers packages, verifies their provenance, and prints a final inventory. Check provenance before requesting elevation and read back the installed version afterward as the current user when possible. If another step genuinely needs elevation, identify that operation explicitly; do not hide it in diagnostic shell logic.
 
@@ -104,7 +106,7 @@ Use this form only when the authorized change is to refresh the configured APT r
 
 A refresh can change dependency candidates as well as indexes. If that can invalidate the reviewed transaction, use separate refresh and install approvals with a new preflight between them. This form also requires a host that supports the preview’s polkit handoff. If the tracked shell prevents elevation ([#1984](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/issues/1984)), report that restriction; do not bypass tracking or retry with a different executor.
 
-Put the readable operation with the real package and version in `reason` so it is visible before **Continue**. **Details** still shows the actual executable and quoted arguments, including both APT options. The helper passes those arguments directly to the selected executable; in this request `/bin/sh` interprets the fixed program. Submit the request through the same private stdin invocation shown above. This example uses illustrative package and release information; it does not authorize execution:
+Put the readable operation with the real package and version in `reason`. The approval view also shows the actual executable and quoted arguments, including both APT options. The helper passes those arguments directly to the selected executable; in this request `/bin/sh` interprets the fixed program. Submit the request through the same private stdin invocation shown above. This example uses illustrative package and release information; it does not authorize execution:
 
 ```json
 {

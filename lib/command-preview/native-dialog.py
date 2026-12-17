@@ -157,6 +157,8 @@ def main():
             targets = request["target"]
             execution = request["execution"]
             terminal = request.get("terminal", False)
+            show_admin_command = execution == "administrator" and not self.demo
+            exact_command = shlex.join([command["executable"], *command["arguments"]])
             execution_copy = {
                 "administrator": {
                     "header": "Administrator access requested",
@@ -237,9 +239,9 @@ def main():
             details = Gtk.Expander(label="Details")
             detail_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
             detail_content.set_margin_top(12)
-            self.section(detail_content, "Exact command (quoted arguments)",
-                         shlex.join([command["executable"], *command["arguments"]]))
-            self.section(detail_content, "Working directory", command["cwd"])
+            if not show_admin_command:
+                self.section(detail_content, "Exact command (quoted arguments)", exact_command)
+                self.section(detail_content, "Working directory", command["cwd"])
             self.section(detail_content, "User goal", context["task"])
             self.section(detail_content, "Intended effect", context["completionEffect"])
             self.section(detail_content, "Requested by", context["agent"])
@@ -249,7 +251,7 @@ def main():
             detail_content.append(self.text(
                 "Demo only: this command will not run." if self.demo else
                 execution_details
-                + "The command and arguments above are passed directly, not to a shell.",
+                + "The displayed command and arguments are passed directly, not to a shell.",
                 "dim-label",
             ))
             details.set_child(detail_content)
@@ -276,6 +278,7 @@ def main():
             scroller.set_child(content)
             toolbar.set_content(scroller)
 
+            footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12,
                               halign=Gtk.Align.END)
             for side in ("top", "bottom", "start", "end"):
@@ -285,9 +288,31 @@ def main():
             self.continue_button = Gtk.Button(label="Close Demo" if self.demo else "Continue")
             self.continue_button.add_css_class("suggested-action")
             self.continue_button.connect("clicked", self.approve)
+            if show_admin_command:
+                approval_command = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+                approval_command.set_margin_start(24)
+                approval_command.set_margin_end(24)
+                approval_command.set_margin_top(8)
+                self.section(approval_command, "Working directory", command["cwd"])
+                self.section(approval_command, "Exact command (quoted arguments)", exact_command)
+                command_scroller = Gtk.ScrolledWindow(
+                    hscrollbar_policy=Gtk.PolicyType.NEVER,
+                    vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
+                    propagate_natural_height=True,
+                    max_content_height=150,
+                )
+                command_scroller.set_child(approval_command)
+                footer.append(command_scroller)
+                copy_command = Gtk.Button(label="Copy Command")
+                copy_command.connect(
+                    "clicked", lambda _button: self.window.get_clipboard().set(exact_command)
+                )
+                actions.append(copy_command)
+
             actions.append(self.cancel_button)
             actions.append(self.continue_button)
-            toolbar.add_bottom_bar(actions)
+            footer.append(actions)
+            toolbar.add_bottom_bar(footer)
             self.window.set_content(toolbar)
             self.cancel_button.grab_focus()
 

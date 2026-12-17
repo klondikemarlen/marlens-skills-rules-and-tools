@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2298) - 2026-12-17
+
+### Fixed
+
+- Show and copy the exact administrator command beside Continue without expanding Details.
+
 ## [5.39.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2295) - 2026-12-17
 
 ### Fixed
