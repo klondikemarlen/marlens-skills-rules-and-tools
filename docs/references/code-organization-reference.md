@@ -1831,7 +1831,7 @@ The second case fails if the query ignores the requesting user, even when the fi
 
 Before tightening an expected-log filter, identify the failure the scenario needs. When testing failed job delivery, inject a known failure at the job's collaborator boundary while keeping the real delivery and reconciliation under test. Prefer stable scenario-controlled text to an accidental module-loader error, absolute path, or `Require stack`. Keep an external diagnostic in the match only when it is part of the behavior under test.
 
-Put expected-log filters first in the test's Arrange, before fixtures and actions. Keep consecutive filters together and leave one blank line between the last filter and the next setup statement, even when there is only one filter. Do not add a blank line before a closing brace. Use the project's test-scoped helper and match each fixed message by full string equality when supported; otherwise use an anchored, escaped literal. If a field cannot reasonably be made deterministic, constrain only that field:
+Put expected-log filters first in the test's Arrange, before fixtures and actions. Keep consecutive filters together and leave one blank line between the last filter and the next setup statement, even when there is only one filter. Do not add a blank line before a closing brace. When the full message identifies the expected diagnostic, use the project's test-scoped helper with full string equality or an anchored, escaped literal. If a field cannot reasonably be made deterministic, constrain only that field:
 
 ```typescript
 // Arrange
@@ -1842,6 +1842,8 @@ const directoryJob = await directoryJobFactory.create()
 ```
 
 Use the existing helper's actual matching and cleanup contract. `Directory connection failed. Check permissions.` and `Directory job job-17 exhausted retries unexpectedly.` remain visible. Keep suppression local and restore normal logging after the scenario. Suppression is not an assertion: assert wording separately when it is part of the contract.
+
+Match a distinctive, stable cause instead of the full message when the wrapper is incidental and the cause cannot plausibly identify an unrelated diagnostic in that scenario. For example, a test that injects `Error("Directory fixture deliberately failed.")` can use `/Directory fixture deliberately failed\./` to match either wrapper around that cause; a separate `Directory connection failed.` remains visible. If a phrase such as `connection failed` can match unrelated errors, use enough surrounding context or the full message. Keep full-message matching when wording is itself a contract. Use the existing helper; no new matcher API is needed.
 
 If asynchronous fixture teardown can emit a scenario's expected log, keep the fixture dependency that keeps suppression active through teardown, but register the specific message in the consuming test's Arrange. For example, a paused-worker fixture can depend on the suppression fixture so releasing a queued failure during teardown still uses the test's filter. The fixture establishes lifetime; the test says which message it expects. Check the teardown diagnostic and a nearby unexpected message rather than assuming the dependency order from the test body.
 
@@ -3004,6 +3006,22 @@ For example, when SharePoint rejects an attachment copy:
 
 Logs are a separate disclosure boundary. Use the existing logger and allowlisted or redacted context appropriate to its audience and retention policy. Keeping a cause internally does not make it safe to interpolate or serialize, and preserving useful diagnostics does not require capturing a raw provider response. Do not duplicate events when another boundary already owns reporting.
 
+When an application-owned error serves both audiences, construct its approved `message` and an allowlisted logging view when translating the provider failure. Validate values for disclosure, not merely their types. For example, suppose a provider failure includes a signed URL in its message and the provider documents IDs of the form `req_` followed by digits:
+
+```javascript
+function makeAttachmentCopyError(providerFailure) {
+  const requestId = providerFailure.requestId
+  const debugContext = {}
+  if (typeof requestId === "string" && /^req_[0-9]+$/u.test(requestId)) {
+    debugContext.providerRequestId = requestId
+  }
+
+  return new AttachmentCopyError("Could not copy the attachment to SharePoint", debugContext)
+}
+```
+
+Here the existing `AttachmentCopyError` stores the approved message and `debugContext`. For request ID `req_1042`, the logging view serializes as `{"providerRequestId":"req_1042"}`; an unrecognized value is omitted. Pass the view, not the error object, to the actual logger. If authorized debugging needs the original cause, keep it out of what the logger and other serializers traverse; a non-enumerable `cause` alone is not proof. Verify actual logging output with synthetic sensitive input. Keep the safe fallback for unknown errors and the project's existing error representation.
+
 When a later check contradicts an established handoff assumption, an internal diagnostic should name the attempted operation, what the earlier checkpoint established, and what the later check found. State only what those checks establish, not a guessed cause.
 
 - **Ordinary denial:** The withdrawal policy denies the request. Use the existing denial path; do not claim an earlier authorization or a failed service recheck.
@@ -3089,6 +3107,8 @@ class SearchDeadlineError extends SearchSessionError {
 ```
 
 Replace `new SearchSessionError("expired")` with `new SearchExpiredError()` and migrate in-scope throw sites together. Preserve the actual project's exact strings, statuses, names/serialization, causes, and catch/translation contract; these literals are not defaults to adopt. Do not require one file per error, ban ordinary lookup tables, or remove genuinely dynamic provider-error translation.
+
+When an intended consumer reliably receives the concrete identity, omit an internal discriminator that only repeats it. If the logger records `TokenAcquisitionError`, a `stage: "token-acquisition"` field that serves only to name that failure adds nothing. Keep independently useful correlation or stage context and stable codes consumed by clients, dashboards, or retry policy. Verify what the consumer actually receives before removing a field.
 
 Choose error types by what a caller must distinguish, not by how many messages an operation can produce. If `InvoiceConflict` exists only to classify client-safe conflicts, throw its concrete domain type `InvoiceStateError`, not the base. Submitting a closed invoice and cancelling a settled invoice can both throw `InvoiceStateError` with different, operation-specific messages: the handler need not parse either string. A payment conflict that instead requires reconciliation needs distinguishable identity even if its HTTP status is also `409`. This does not require a subtype per message or forbid constructing an error the project deliberately defines as concrete. See [Mapping Expected Service Failures](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures) for the policy, service and controller boundaries.
 
