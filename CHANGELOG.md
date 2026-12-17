@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2287) - 2026-12-17
+
+### Fixed
+
+- Keep collection preconditions explicit and share discriminator matching with the transformation.
+
 ## [5.39.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2286) - 2026-12-17
 
 ### Fixed
