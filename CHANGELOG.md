@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2290) - 2026-12-17
+
+### Fixed
+
+- Keep independently reusable fixtures separate and document how their composition controls teardown.
+
 ## [5.39.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2289) - 2026-12-17
 
 ### Fixed
