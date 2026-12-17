@@ -19,7 +19,7 @@ class PendingNotification:
         self.activation_token = None
         self.notification_id = self.call("Notify", GLib.Variant("(susssasa{sv}i)", (
             "Command Preview", 0, "dialog-question", "Command approval pending",
-            f"Open the existing preview to review it. Expires at {deadline}.",
+            f"Expires at {deadline}. Open the existing preview to review it.",
             ["default", "Show Preview", "show-preview", "Show Preview"],
             {"resident": GLib.Variant("b", True), "suppress-sound": GLib.Variant("b", True)},
             0,
@@ -49,6 +49,7 @@ class PendingNotification:
             if self.activation_token:
                 self.window.set_startup_id(self.activation_token)
                 self.activation_token = None
+            self.window.unminimize()
             self.window.present()
 
     def close(self):

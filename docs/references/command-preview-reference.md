@@ -63,7 +63,7 @@ The CLI writes elapsed-time progress to stderr after accepting a valid request, 
 
 Stdout remains one final JSON result. The approval event precedes execution; it does not mean that execution or a credential prompt succeeded.
 
-If the compositor does not raise a real request immediately, look for **Command approval pending** in the desktop notification list and choose **Show Preview**. It asks the desktop to bring forward the same pending window, without approving it, opening a duplicate, or extending the deadline. The notice contains no command or resource details. If notifications are unavailable or disabled, find the existing window in the desktop's normal window switcher. Focus and notification visibility remain under desktop policy.
+On Wayland, when the requesting shell has no desktop launch activation token, the preview asks to start minimized rather than requesting keyboard focus from an unrelated window. Look for **Command approval pending** in the desktop notification list and choose **Show Preview**. It asks the desktop to bring forward the same pending window, without approving it, opening a duplicate, or extending the deadline. The notice contains no command or resource details. If notifications are unavailable or disabled, find the existing window in the desktop's normal window switcher. Focus, minimization, and notification visibility remain under desktop policy.
 
 ## Customize the Approval Timeout
 

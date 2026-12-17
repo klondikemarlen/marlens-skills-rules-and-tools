@@ -44,6 +44,7 @@ def main():
         print("command-preview: the native dialog must not run as root", file=sys.stderr)
         return 1
 
+    has_activation_token = bool(os.environ.get("XDG_ACTIVATION_TOKEN"))
     try:
         import gi
 
@@ -142,7 +143,13 @@ def main():
                 )
                 GLib.timeout_add_seconds(1, self.check_parent)
                 self.state = "waiting"
-                self.window.present()
+                wayland = self.window.get_display().__gtype__.name == "GdkWaylandDisplay"
+                if wayland and not self.demo and not has_activation_token:
+                    # A shell without launch activation cannot identify the focused terminal.
+                    self.window.minimize()
+                    self.window.set_visible(True)
+                else:
+                    self.window.present()
                 if not self.emit("ready"):
                     return
                 if self.pending:
