@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.38.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2275) - 2026-12-17
+
+### Fixed
+
+- Use the retirement helper for supported Wrap-Up cleanup and make an ownership-blocked checkout safe to retry after manual repair.
+
 ## [5.38.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2274) - 2026-12-17
 
 ### Changed
