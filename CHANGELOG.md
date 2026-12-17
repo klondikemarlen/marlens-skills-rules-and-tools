@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.41.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2308) - 2026-12-17
+
+### Fixed
+
+- Keep an operator’s trusted ownit shortcut in the manual cleanup handoff without bypassing safety refusals.
+
 ## [5.41.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2307) - 2026-12-17
 
 ### Added
