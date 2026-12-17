@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.41.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2307) - 2026-12-17
+
+### Added
+
+- Generate and refresh an editable inventory of current product behavior with stable decision IDs.
+
 ## [5.40.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2306) - 2026-12-17
 
 ### Added
