@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2282) - 2026-12-17
+
+### Fixed
+
+- Allow Automatic Verifier to lint only the changed Python files in this repository.
+
 ## [5.39.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2280) - 2026-12-17
 
 ### Added
