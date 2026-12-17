@@ -156,6 +156,7 @@ def main():
             command = request["command"]
             targets = request["target"]
             execution = request["execution"]
+            terminal = request.get("terminal", False)
             execution_copy = {
                 "administrator": {
                     "header": "Administrator access requested",
@@ -225,6 +226,14 @@ def main():
                          f"Demo only; would use {execution_identity}" if self.demo
                          else execution_identity)
 
+            if terminal:
+                cwd_prefix = command["cwd"].rstrip("/") + "/"
+                executable = command["executable"]
+                if executable.startswith(cwd_prefix) and executable != cwd_prefix:
+                    executable = "./" + executable[len(cwd_prefix):]
+                self.section(content, "Command in terminal",
+                             shlex.join([executable, *command["arguments"]]))
+
             details = Gtk.Expander(label="Details")
             detail_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
             detail_content.set_margin_top(12)
@@ -234,20 +243,25 @@ def main():
             self.section(detail_content, "User goal", context["task"])
             self.section(detail_content, "Intended effect", context["completionEffect"])
             self.section(detail_content, "Requested by", context["agent"])
+            execution_details = execution_copy["details"]
+            if terminal:
+                execution_details = "A local terminal runs the command as the current user. "
             detail_content.append(self.text(
                 "Demo only: this command will not run." if self.demo else
-                execution_copy["details"]
+                execution_details
                 + "The command and arguments above are passed directly, not to a shell.",
                 "dim-label",
             ))
             details.set_child(detail_content)
             content.append(details)
 
-            self.status = self.text(
-                "" if self.demo else
-                execution_copy["continue"],
-                "dim-label",
-            )
+            continue_copy = execution_copy["continue"]
+            if terminal:
+                continue_copy = (
+                    "Continue opens a terminal and runs this exact command as your user. "
+                    "If the command requests credentials, enter them only in the terminal."
+                )
+            self.status = self.text("" if self.demo else continue_copy, "dim-label")
             if not self.demo:
                 content.append(self.status)
             content.append(self.text(

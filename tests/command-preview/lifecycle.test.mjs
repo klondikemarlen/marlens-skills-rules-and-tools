@@ -42,7 +42,7 @@ function childProcess() {
   return child
 }
 
-function harness(events, { executorExitCode = 0, holdExecutor = false } = {}) {
+function harness(events, { executorExitCode = 0, holdExecutor = false, terminalReceipt } = {}) {
   const calls = []
   const dialog = childProcess()
   const executor = childProcess()
@@ -61,12 +61,73 @@ function harness(events, { executorExitCode = 0, holdExecutor = false } = {}) {
   })
   const spawnProcess = (executable, argumentsList, options) => {
     calls.push({ executable, argumentsList, options })
-    if (executable === "/usr/bin/python3") return dialog
-    if (!holdExecutor) queueMicrotask(() => executor.emit("close", executorExitCode, null))
+    if (calls.length === 1) return dialog
+    if (!holdExecutor)
+      queueMicrotask(() => {
+        if (terminalReceipt) executor.stdout.write(`${JSON.stringify(terminalReceipt)}\n`)
+        executor.emit("close", executorExitCode, null)
+      })
     return executor
   }
   return { calls, dialog, executor, inputLines, spawnProcess }
 }
+
+test("when the terminal preview is cancelled, no terminal or approved command launches", async () => {
+  // Arrange
+  const boundary = harness(["ready", "cancelled"])
+
+  // Act
+  const outcome = await runPreview(
+    { ...request(), execution: "current-user", terminal: true },
+    boundary
+  )
+
+  // Assert
+  assert.deepEqual(outcome, { result: "cancelled" })
+  assert.equal(boundary.calls.length, 1)
+})
+
+test("when a terminal child exits nonzero, the preview reports the child's status, not the launcher exit", async () => {
+  // Arrange
+  const boundary = harness(["ready", "approved", "approved"], {
+    terminalReceipt: { exitCode: 37, signal: null },
+  })
+  const input = { ...request(), execution: "current-user", terminal: true }
+
+  // Act
+  const result = await runPreview(input, boundary)
+
+  // Assert
+  assert.deepEqual(result, {
+    result: "authorization-or-command-failed",
+    exitCode: 37,
+    signal: null,
+  })
+  assert.equal(boundary.calls.length, 2)
+  const terminalCall = boundary.calls[1]
+  assert.equal(terminalCall.executable, "/usr/bin/python3")
+  assert.deepEqual(terminalCall.argumentsList.slice(1), [
+    input.command.executable,
+    ...input.command.arguments,
+  ])
+  assert.equal(terminalCall.options.cwd, input.command.cwd)
+  assert.equal(terminalCall.options.shell, false)
+  assert.deepEqual(boundary.inputLines[0].request.command, input.command)
+})
+
+test("when the terminal closes without a child result, the preview reports an interruption", async () => {
+  // Arrange
+  const boundary = harness(["ready", "approved"])
+
+  // Act
+  const result = await runPreview(
+    { ...request(), execution: "current-user", terminal: true },
+    boundary
+  )
+
+  // Assert
+  assert.deepEqual(result, { result: "interrupted", executionMayContinue: true })
+})
 
 for (const execution of ["administrator", "current-user"]) {
   for (const result of ["cancelled", "expired"]) {
@@ -89,12 +150,18 @@ test("when a preview has a PR link, the dialog receives it and cancellation stil
   const outcome = await runPreview(original, boundary)
   // Assert
   assert.deepEqual(outcome, { result: "cancelled" })
-  assert.equal(boundary.inputLines[0].request.context.pullRequestUrl, original.context.pullRequestUrl)
+  assert.equal(
+    boundary.inputLines[0].request.context.pullRequestUrl,
+    original.context.pullRequestUrl
+  )
   assert.equal(boundary.calls.length, 1)
 })
 
-test("approval does not launch an administrator command if its target check fails", async () => {
+test("when an administrator target check fails, approval does not launch the command", async () => {
+  // Arrange
   const boundary = harness(["ready", "approved"])
+
+  // Act
   const outcome = await runPreview(request(), {
     ...boundary,
     beforeExecution() {
@@ -102,9 +169,13 @@ test("approval does not launch an administrator command if its target check fail
     },
   })
 
+  // Assert
   assert.equal(outcome.result, "error")
   assert.match(outcome.message, /Target is no longer the selected worktree/)
-  assert.deepEqual(boundary.calls.map(({ executable }) => executable), ["/usr/bin/python3"])
+  assert.deepEqual(
+    boundary.calls.map(({ executable }) => executable),
+    ["/usr/bin/python3"]
+  )
 })
 
 test("when approved repeatedly, the exact frozen argv executes only once without a shell", async () => {
@@ -195,14 +266,21 @@ for (const execution of ["administrator", "current-user"]) {
   }
 }
 
-test("startup progress separates a pending native window from the approval wait", async () => {
+test("when the native window becomes ready, progress distinguishes opening from waiting for approval", async () => {
+  // Arrange
   const boundary = harness([])
   const progress = []
-  const outcome = runPreview({ ...request(), execution: "current-user" }, {
-    ...boundary,
-    reportProgress: (message) => progress.push(message),
-  })
 
+  // Act
+  const outcome = runPreview(
+    { ...request(), execution: "current-user" },
+    {
+      ...boundary,
+      reportProgress: (message) => progress.push(message),
+    }
+  )
+
+  // Assert
   assert.deepEqual(progress, ["Request accepted; opening the native window."])
   boundary.dialog.stdout.write('{"result":"ready"}\n')
   assert.deepEqual(progress, [
@@ -215,18 +293,24 @@ test("startup progress separates a pending native window from the approval wait"
   assert.equal(boundary.calls.length, 1)
 })
 
-test("a stalled native dialog reports opening but never reports presentation or approval", async (context) => {
+test("when the native dialog stalls, progress never reports presentation or approval", async (context) => {
+  // Arrange
   context.mock.timers.enable({ apis: ["setTimeout"] })
   const boundary = harness([])
   const progress = []
 
+  // Act
   const outcome = runPreview(request(), {
     ...boundary,
     reportProgress: (message) => progress.push(message),
   })
   context.mock.timers.tick(10_000)
 
-  assert.deepEqual(await outcome, { result: "error", message: "Native dialog did not become ready." })
+  // Assert
+  assert.deepEqual(await outcome, {
+    result: "error",
+    message: "Native dialog did not become ready.",
+  })
   assert.deepEqual(progress, ["Request accepted; opening the native window."])
   assert.equal(boundary.calls.length, 1)
 })

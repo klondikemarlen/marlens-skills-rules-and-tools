@@ -21,9 +21,19 @@ For one authorized upgrade from an already-configured APT repository, a single a
 | `administrator` (existing default) | Pass the exact command to `pkexec` as root.                                      | The system's polkit agent, when policy requires authentication.                        |
 | `current-user`                     | Run the exact command directly as the invoking user, without `sudo` or `pkexec`. | The application's normal native credential UI, when needed; for example, GPG pinentry. |
 
+## Run an Interactive Command in a Terminal
+
+Set `"execution": "current-user"` and `"terminal": true` on the request. Keep `command.executable` absolute and put each argument in `command.arguments`. For example, for an authorized ownership repair, pass the absolute path to the project's `bin/dev`, the two arguments `ownit` and the exact worktree path, and the project's working directory. Do not pass a terminal launcher or a shell program just to open a terminal.
+
+Above **Continue**, the preview shows the command directly (for example, `./bin/dev ownit /path/to/worktree`). **Details** shows the approved absolute executable, arguments, and working directory. Cancel runs nothing. Continue opens a local terminal with a real TTY and passes only that argv to the command. Terminal input and output stay in the window; the command preview returns the actual child status separately. A closed terminal without a child result is an interruption, not success. Verify the operation before retrying.
+
+Terminal execution adds no elevation and preserves the launcher's process restrictions. If a project wrapper attempts `sudo` and the launch environment prohibits elevation, report the failure; do not try another executor automatically. When appropriate, hand the operator the documented command for their own terminal. Administrator mode remains separate and does not accept `"terminal": true`.
+
 ## Prerequisites
 
 Run from a non-root Linux desktop session with Node.js supported by this package and `/usr/bin/python3` with PyGObject, GTK 4 and libadwaita supporting `Adw.ToolbarView`. Administrator execution additionally requires `/usr/bin/pkexec` supporting `--keep-cwd` and `--disable-internal-agent`, plus a working system polkit authentication agent. Current-user execution needs the selected command and any UI it normally uses; graphical GPG pinentry is one example, not a requirement for other commands. Missing preview prerequisites fail without execution; the helper never retries with a terminal password fallback. The package does not install system libraries or alter authentication policy.
+
+The optional terminal handoff also requires GTK 3 and VTE 2.91 Python introspection bindings (on Ubuntu, `gir1.2-vte-2.91`). Ordinary current-user and administrator requests do not need this terminal dependency.
 
 ## Try the Safe Demo
 
@@ -178,6 +188,7 @@ This is explicit composition, not universal interception of arbitrary child prom
 ### Request Contract
 
 - `execution`: `"administrator"` or `"current-user"`. Omission retains administrator execution for existing requests. Set it explicitly for new requests; invalid supplied values are rejected. This selects execution identity, not which credential a child process may request.
+- `terminal`: optional boolean, default `false`. `true` requires `"execution": "current-user"` and opens a local terminal after Continue.
 - `target`: 1–20 ordered `{label, value}` objects. The first value is the resource title; additional entries remain visible. Labels allow up to 100 characters and values up to 2,000.
 - `reason`: a causal explanation of why this authorized task needs the selected operation now, up to 2,000 characters. Explain access or credentials when relevant, but neither is required. Follow [Writing Useful Task Context](authorization-preview-reference.md#writing-useful-task-context); do not invent a prior failure or pending operation.
 - `context`: required `agent` (500 characters), `task` (1,000), `whatHappened` (2,000), and `completionEffect` (2,000); optional `repository` (2,000) identifies the project.
@@ -188,7 +199,7 @@ Unknown fields, invalid UTF-8/JSON, oversized input, control characters in comma
 
 ## Results and Cancellation
 
-One final JSON result is written to stdout. The command's stdout and stderr both stream to stderr so they cannot impersonate the final structured result.
+One final JSON result is written to stdout. For direct execution, the command's stdout and stderr both stream to stderr. In terminal mode, the command uses the terminal for input and output, and only the child outcome reaches the result channel.
 
 | Result                            | Meaning                                                                                                                        | CLI Exit   |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------- |
