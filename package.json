@@ -1,6 +1,6 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "5.37.0",
+  "version": "5.38.0",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
@@ -337,6 +337,7 @@
     "@vue/compiler-sfc": "3.5.46",
     "escape-html": "1.0.3",
     "marked": "17.0.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "2.9.1"
   }
 }

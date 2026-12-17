@@ -1,0 +1,3 @@
+globs:
+  - "docs/maintainer/**/*.md"
+  - "docs/deployment/**/*.md"
