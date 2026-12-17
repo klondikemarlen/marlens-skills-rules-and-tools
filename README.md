@@ -48,6 +48,7 @@ For an agent without a plugin system, clone this repository and point the agent 
 | Move a project forward | [`advance`](skills/advance/SKILL.md), or ask “Move this project forward.” |
 | Reassess evidence and deliver one justified improvement | [`improve`](skills/improve/SKILL.md) |
 | Make a real code hotspot easier to understand | [`simplify`](skills/simplify/SKILL.md) |
+| Review what a product does today and decide what to keep, change, delete, or move | Invoke [`/skill:feature-inventory`](skills/feature-inventory/SKILL.md) in OMP. |
 | Close delivery loops and remove owned temporary work | [`wrap-up`](skills/wrap-up/SKILL.md) |
 | Assess tickets without starting implementation | [`triage`](skills/triage/SKILL.md); say “assessment only” for no writes. |
 | Run a complete selected improvement cycle | [`evolve`](skills/evolve/SKILL.md) |
