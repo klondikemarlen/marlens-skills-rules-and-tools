@@ -33,10 +33,17 @@ Use the [GitHub bug reporting workflow](github-bug-reporting-workflow.md) or [Fe
 ## Complete the Authorized Work in One Invocation
 
 - When the active PR delivery already authorizes a corrective commit and push, continue that delivery using its existing draft, review, and verification gates. Verify the pushed head and report it. With local edit authority only, retain the checked local fix and identify that limit. The shortcut alone grants no commit, push, merge, or release authority.
-- Treat one actionable report as part of the maintainer's GSV request when the applicable task or maintainer policy explicitly authorizes filing in the designated tracker. For shared MSSRT guidance, use the designated MSSRT tracker when that authorization covers it. Do not ask again for the same established authority; deduplicate, file or update, and verify the resulting link. Check publication scope independently from source edits. Access, mention of another repository, or code-delivery authority alone does not authorize a cross-repository write.
+- An explicit GSV invocation from the MSSRT maintainer authorizes one actionable, sanitized report in the [MSSRT issue tracker](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/issues) when MSSRT owns the finding, including from a downstream checkout. Search first; update an existing issue when the evidence adds something, otherwise file one if warranted. Verify the exact issue or comment link. No second task-level request is needed; any runtime approval still applies.
+- For any other tracker or requester, establish filing authority independently from source edits. Access, mention of a repository, or permission to deliver code does not authorize publication. Honor explicit read-only requests and do not publish private downstream evidence.
 - If either path is blocked, finish the independent authorized path. Keep the verified fix or report draft and state the specific missing authorization, target, or prerequisite. Never treat uncertainty, an isolated miss, or read-only mode as permission to write.
 
-Return at most three short bullets: **Fix** (actual file, check, and pushed revision if applicable, or why unchanged), **Cause** (evidence and governing citation, or what is unknown), **Report** (verified ticket link, draft destination and blocker, or why none). Omit routine steps and full receipts unless requested.
+Return at most three short bullets:
+
+- **Fix:** Name the affected file and verification outcome, or explain why unchanged. For a pushed fix, make each relevant abbreviated SHA a link to the exact remote correction commit; include the PR number for context when applicable. For local-only work, do not invent a remote commit.
+- **Cause:** Link the governing standards for each confirmed violation, then state why the earlier decision missed them or what the evidence cannot establish.
+- **Report:** Link the verified issue or comment. If not filed, label a draft and name its destination and blocker, or say why no report was warranted.
+
+Omit routine steps and full receipts unless requested.
 
 ## Worked Decisions
 

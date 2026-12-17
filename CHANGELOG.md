@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2286) - 2026-12-17
+
+### Fixed
+
+- Finish authorized standards follow-ups in one invocation and link exact correction commits.
+
 ## [5.39.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2285) - 2026-12-17
 
 ### Fixed
