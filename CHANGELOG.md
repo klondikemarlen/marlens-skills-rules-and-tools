@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2288) - 2026-12-17
+
+### Fixed
+
+- Construct safe public and log views, retain meaningful error codes, and match distinctive expected causes without pinning incidental wrappers.
+
 ## [5.39.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2287) - 2026-12-17
 
 ### Fixed
