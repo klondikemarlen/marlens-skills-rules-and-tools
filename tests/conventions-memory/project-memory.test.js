@@ -123,6 +123,7 @@ test("when a reviewed revision changes, repeat sync refreshes facts without dupl
 })
 
 test("when new decisions match the reviewed directory glob, preview and sync add them and retire removed files", async () => {
+  // Arrange
   const oldPath = "docs/decisions/old.md"
   const keepPath = "docs/decisions/keep.md"
   const newPath = "docs/decisions/nested/new.md"
@@ -144,21 +145,25 @@ test("when new decisions match the reviewed directory glob, preview and sync add
   writeFileSync(join(directory, newPath), "Unreviewed draft.\n")
   writeFileSync(join(directory, "docs/decisions/untracked.md"), "Unreviewed addition.\n")
 
+  // Act
   const updated = captureProjectKnowledge(directory, updatedRevision)
   const preview = previewIndexedSources(bank, updated.owner, updated.indexedPaths)
   const beforeSync = await recallFrom(bank, "mauveorchard")
   synchronizeDerivedMemory(bank.database, updated, updated.owner)
   synchronizeDerivedMemory(bank.database, updated, updated.owner)
   const current = await recallFrom(bank, "copperfin")
+  const retired = await recallFrom(bank, "mauveorchard")
+  const remainingChanges = previewIndexedSources(bank, updated.owner, updated.indexedPaths)
 
+  // Assert
   assert.deepEqual(
     {
       selected: updated.paths,
       preview,
       beforeSync: beforeSync.map(({ content }) => content.includes("Mauveorchard")),
       current: current.map(({ content }) => content.includes("Copperfin")),
-      retired: await recallFrom(bank, "mauveorchard"),
-      remainingChanges: previewIndexedSources(bank, updated.owner, updated.indexedPaths),
+      retired,
+      remainingChanges,
     },
     {
       selected: [keepPath, newPath],
@@ -172,6 +177,7 @@ test("when new decisions match the reviewed directory glob, preview and sync add
 })
 
 test("when a directory-scoped glob has no remaining matches, syncing retires its previously indexed source", async () => {
+  // Arrange
   const file = "docs/decisions/retired.md"
   const { directory, revision } = createProject(
     { [file]: "Coralridge is no longer current.\n" },
@@ -181,32 +187,41 @@ test("when a directory-scoped glob has no remaining matches, syncing retires its
   const initial = captureProjectKnowledge(directory, revision)
   synchronizeDerivedMemory(bank.database, initial, initial.owner)
   rmSync(join(directory, file))
-  const updated = captureProjectKnowledge(directory, commitFixture(directory))
+  const revisionWithoutFile = commitFixture(directory)
 
+  // Act
+  const updated = captureProjectKnowledge(directory, revisionWithoutFile)
   synchronizeDerivedMemory(bank.database, updated, updated.owner)
+  const retired = await recallFrom(bank, "coralridge")
 
-  assert.deepEqual(await recallFrom(bank, "coralridge"), [])
+  // Assert
+  assert.deepEqual(retired, [])
 })
 
 test("when a glob is not scoped to a literal directory, indexing rejects it", () => {
+  // Arrange
   const { directory, revision } = createProject(
     { "docs/decision.md": "Scoped decision.\n" },
     { globs: ["**/*.md"] }
   )
 
+  // Act and Assert
   assert.throws(() => captureProjectKnowledge(directory, revision), /directory-scoped Markdown/u)
 })
 
 test("when a reviewed glob matches a restricted directory, indexing refuses the selection", () => {
+  // Arrange
   const { directory, revision } = createProject(
     { "docs/secrets/private.md": "Synthetic restricted information.\n" },
     { globs: ["docs/**/*.md"] }
   )
 
+  // Act and Assert
   assert.throws(() => captureProjectKnowledge(directory, revision), /restricted knowledge path/u)
 })
 
 test("when a reviewed glob matches a symlink, indexing refuses rather than following it", () => {
+  // Arrange
   const { directory } = createProject(
     { "docs/source.md": "Reviewable source.\n" },
     { globs: ["docs/**/*.md"] }
@@ -214,7 +229,75 @@ test("when a reviewed glob matches a symlink, indexing refuses rather than follo
   symlinkSync("source.md", join(directory, "docs/link.md"))
   const revision = commitFixture(directory)
 
+  // Act and Assert
   assert.throws(() => captureProjectKnowledge(directory, revision), /regular file/u)
+})
+
+test("when a reviewed YAML manifest replaces JSON, existing source identities remain stable", () => {
+  // Arrange
+  const decision = "docs/decisions/panel.md"
+  const check = "tests/panel.test.ts"
+  const { directory, revision } = createProject({
+    [decision]: "Keep the inspector docked.\n",
+    [check]: "Verify the selected item stays visible.\n",
+  })
+  const previous = captureProjectKnowledge(directory, revision)
+  rmSync(join(directory, ".mssrt/project-memory.json"))
+  writeFileSync(
+    join(directory, ".mssrt/project-memory.yaml"),
+    `# Reviewed sources\nsources:\n  - ${check}\nglobs:\n  - "docs/decisions/**/*.md"\n`
+  )
+  const migrated = commitFixture(directory)
+
+  // Act
+  const current = captureProjectKnowledge(directory, migrated)
+
+  // Assert
+  assert.deepEqual(
+    current.records.map(({ id }) => id),
+    previous.records.map(({ id }) => id)
+  )
+})
+
+test("when YAML and JSON are both committed, indexing refuses an ambiguous selection", () => {
+  // Arrange
+  const { directory } = createProject({ "docs/decision.md": "Reviewed notes.\n" })
+  writeFileSync(join(directory, ".mssrt/project-memory.yaml"), "sources: []\n")
+  const revision = commitFixture(directory)
+
+  // Act and Assert
+  assert.throws(
+    () => captureProjectKnowledge(directory, revision),
+    /only one project memory manifest/u
+  )
+})
+
+test("when a YAML manifest repeats a selection key, indexing refuses the ambiguous paths", () => {
+  // Arrange
+  const { directory } = createProject({ "docs/decision.md": "Reviewed notes.\n" })
+  rmSync(join(directory, ".mssrt/project-memory.json"))
+  writeFileSync(
+    join(directory, ".mssrt/project-memory.yaml"),
+    "sources: [docs/decision.md]\nsources: []\n"
+  )
+  const revision = commitFixture(directory)
+
+  // Act and Assert
+  assert.throws(() => captureProjectKnowledge(directory, revision), /Invalid YAML/u)
+})
+
+test("when YAML uses an alias to populate another selection, indexing refuses to expand it", () => {
+  // Arrange
+  const { directory } = createProject({ "docs/decision.md": "Reviewed notes.\n" })
+  rmSync(join(directory, ".mssrt/project-memory.json"))
+  writeFileSync(
+    join(directory, ".mssrt/project-memory.yaml"),
+    "sources: &paths [docs/decision.md]\nglobs: *paths\n"
+  )
+  const revision = commitFixture(directory)
+
+  // Act and Assert
+  assert.throws(() => captureProjectKnowledge(directory, revision), /Invalid YAML/u)
 })
 
 test("when opt-in is absent from the committed snapshot, enrichment alone cannot enter memory", () => {

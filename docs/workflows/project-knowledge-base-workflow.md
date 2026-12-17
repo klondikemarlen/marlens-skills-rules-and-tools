@@ -70,14 +70,16 @@ Review and deliver changes through the project's normal contribution process. Yo
 
 ## Opt In to Project Memory
 
-At the project root, commit a `.mssrt/project-memory.json` selection through normal review. Use `sources` for exact repository-relative files and `globs` for a reviewed knowledge directory whose Markdown should stay covered as files are added. Either array is optional when the other is present:
+At the project root, commit a `.mssrt/project-memory.yaml` selection through normal review. Use `sources` for exact repository-relative files and `globs` for a reviewed knowledge directory whose Markdown should stay covered as files are added. Either list is optional when the other is present:
 
-```json
-{
-  "sources": ["tests/search-panel.test.ts"],
-  "globs": ["docs/decisions/**/*.md"]
-}
+```yaml
+sources:
+  - tests/search-panel.test.ts
+globs:
+  - "docs/decisions/**/*.md"
 ```
+
+Existing `.mssrt/project-memory.json` manifests still work. To switch formats, replace the JSON file with the YAML file in the same reviewed commit; having both is an error. YAML selections use plain mappings and lists, not aliases.
 
 A glob must start inside a literal repository directory and end in `.md`. `*` matches within a path segment; `**` as a whole segment also crosses directory boundaries. For example, `docs/decisions/*.md` selects direct children and `docs/decisions/**/*.md` includes nested decisions. Repo-wide `**/*.md` is not supported. Matching uses only regular files in the reviewed Git revision; overlapping selectors index a file once. An empty match selects nothing. A matching symlink or restricted path stops the operation; narrow the selection rather than relying on a silent skip.
 
@@ -86,7 +88,7 @@ Select small files (up to 32 KiB each) whose entire committed contents may be in
 1. Start OMP at the repository root you normally use for recall, with an active Mnemopi project bank (`per-project` or `per-project-tagged`). OMP scopes by working directory; a different checkout or worktree can get a different bank. The command cannot enable memory, change settings, or fall back to a shared bank.
 2. Run `/project-memory preview <full-reviewed-SHA>` to confirm the repository, exact `HEAD` revision, resolved paths, and OMP-reported destination. Preview lists sources that would enter or leave the current index; it does not write memory. A staged selection or file edit is not imported.
 3. Run `/project-memory sync <full-reviewed-SHA>` only after you approve that source and destination. The result reports inserted, updated, retired, and unchanged entries. In a fresh OMP process at that project root, use `recall` and read the full result with `memory://<id>`; open the cited Git path, revision and line before relying on the fact.
-4. After a reviewed update, rerun `sync` on the new revision. The same snapshot is idempotent; edits update the derived entries and removed files or selections retire theirs. To empty the derived index, review and sync `{"sources":[]}` rather than just removing the manifest. Other memory, including authored entries and the MSSRT conventions import, is not part of this sync.
+4. After a reviewed update, rerun `sync` on the new revision. The same snapshot is idempotent; edits update the derived entries and removed files or selections retire theirs. To empty the derived index, review and sync `sources: []` rather than just removing the manifest. Other memory, including authored entries and the MSSRT conventions import, is not part of this sync.
 
 Agents can use `mssrt_project_memory` with `action: "preview"` or `"sync"` and the same `revision`. Do not sync because a manifest happens to exist; an explicit user request for the reviewed revision is required. The tested host is OMP 19.4.1, with MSSRT's pinned Mnemopi 18.16.0 import API. If OMP can't report the bank or the API is incompatible, stop: don't infer a database path or use the global bank.
 

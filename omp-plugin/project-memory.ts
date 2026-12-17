@@ -139,7 +139,7 @@ export function registerProjectMemory(pi: ExtensionAPI): void {
     name: "mssrt_project_memory",
     label: "Index Reviewed Project Knowledge",
     description:
-      "Preview committed Git sources or, only when the user explicitly requests indexing, sync their exact reviewed revision into the current OMP project bank. Requires a committed .mssrt/project-memory.json selection and a full Git SHA matching HEAD. Never enables memory, changes settings, or retires authored records.",
+      "Preview committed Git sources or, only when the user explicitly requests indexing, sync their exact reviewed revision into the current OMP project bank. Requires a committed .mssrt/project-memory.yaml selection (legacy .json is also accepted) and a full Git SHA matching HEAD. Never enables memory, changes settings, or retires authored records.",
     parameters: z.object({ action: z.enum(["preview", "sync"]), revision: z.string() }),
     approval: (input) =>
       input && typeof input === "object" && "action" in input && input.action === "preview"
