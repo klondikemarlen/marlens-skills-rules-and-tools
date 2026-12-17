@@ -63,9 +63,11 @@ The CLI writes elapsed-time progress to stderr after accepting a valid request, 
 
 Stdout remains one final JSON result. The approval event precedes execution; it does not mean that execution or a credential prompt succeeded.
 
+On Wayland, when the requesting shell has no desktop launch activation token, the preview asks to start minimized rather than requesting keyboard focus from an unrelated window. Look for **Command approval pending** in the desktop notification list and choose **Show Preview**. It asks the desktop to bring forward the same pending window, without approving it, opening a duplicate, or extending the deadline. The notice contains no command or resource details. If notifications are unavailable or disabled, find the existing window in the desktop's normal window switcher. Focus, minimization, and notification visibility remain under desktop policy.
+
 ## Customize the Approval Timeout
 
-Unanswered previews expire after **30 minutes (1,800 seconds)** by default, including the OMP demo. Agents can choose an integer from **30 to 86,400 seconds (24 hours)** with the CLI's `--expires-in` option. Expiry cannot be disabled.
+Unanswered previews expire after **30 minutes (1,800 seconds)** by default, including the OMP demo. Agents can choose an integer from **30 to 259,200 seconds (72 hours)** with the CLI's `--expires-in` option. Expiry cannot be disabled.
 
 For a two-hour approval window, run `command-preview --expires-in 7200 < request.json` from an OMP shell tool. To try the same duration without authentication or execution:
 
@@ -73,7 +75,7 @@ For a two-hour approval window, run `command-preview --expires-in 7200 < request
 node "$HOME/.omp/plugins/node_modules/marlens-skills-rules-and-tools/bin/command-preview" --demo --expires-in 7200
 ```
 
-The window displays the selected duration. This deadline covers waiting for approval, not authentication or command execution after approval. Choose a duration appropriate to the task, and give the calling shell tool enough time to wait; its own process timeout is independent. The OMP slash command remains demo-only and uses the default duration.
+The window and any desktop notice display the deadline in local time. It covers waiting for approval, not authentication or command execution after approval. For an unattended handoff, use an explicit deadline and an owned background job that can outlive the chat turn without a shorter tool timeout. Retain its result and cancellation path; ending the job closes the preview. Choose longer windows only when the exact target stays valid for that duration or a caller checks its preconditions again before execution. The generic CLI cannot infer when a project-specific preflight is stale. For an unstable target, use a shorter deadline and repeat preflight before a new request. The OMP slash command remains demo-only and uses the default duration.
 
 ## Submit an Explicit Request
 

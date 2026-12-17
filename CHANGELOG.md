@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2299) - 2026-12-17
+
+### Fixed
+
+- Make pending previews discoverable from desktop notifications and show a single approval deadline for waits up to 72 hours.
+
 ## [5.39.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2298) - 2026-12-17
 
 ### Fixed

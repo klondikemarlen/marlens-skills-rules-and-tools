@@ -477,6 +477,7 @@ for (const { label, options, seconds, execution = "administrator" } of [
   },
   { label: "default 30-minute", options: {}, seconds: 1_800 },
   { label: "24-hour", options: { expiresInSeconds: 86_400 }, seconds: 86_400 },
+  { label: "72-hour", options: { expiresInSeconds: 259_200 }, seconds: 259_200 },
 ]) {
   test(`when the ${label} approval deadline elapses, expiry occurs only at the deadline without execution`, async (context) => {
     // Arrange
@@ -502,6 +503,22 @@ for (const { label, options, seconds, execution = "administrator" } of [
     assert.equal(boundary.calls.length, 1)
   })
 }
+
+test("when the wall-clock deadline passes before a queued approval arrives, nothing executes", async (context) => {
+  // Arrange
+  context.mock.timers.enable({ apis: ["Date"], now: 0 })
+  const boundary = harness(["ready"])
+  const outcome = runPreview(request(), { ...boundary, expiresInSeconds: 30 })
+  await new Promise((resolve) => queueMicrotask(resolve))
+
+  // Act
+  context.mock.timers.setTime(30_001)
+  boundary.dialog.stdout.write('{"result":"approved"}\n')
+
+  // Assert
+  assert.deepEqual(await outcome, { result: "expired" })
+  assert.equal(boundary.calls.length, 1)
+})
 
 test("when approval starts execution, the approval deadline does not expire the running command", async (context) => {
   // Arrange

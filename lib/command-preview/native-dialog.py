@@ -6,6 +6,7 @@ import os
 import pwd
 import shlex
 import sys
+from datetime import datetime
 
 MAX_MESSAGE_BYTES = 131072
 FINAL_RESULTS = {
@@ -30,9 +31,8 @@ def read_initial_message():
         raise TypeError("Expected a request envelope")
     if not isinstance(message.get("demo"), bool):
         raise TypeError("Expected an explicit demo flag")
-    expiry = message.get("expiresInSeconds")
-    if type(expiry) is not int or not 30 <= expiry <= 86_400:
-        raise ValueError("Expiry must be an integer from 30 to 86400 seconds")
+    if type(message.get("expiresAt")) is not int:
+        raise ValueError("Expected the caller's approval deadline")
     request = message.get("request")
     if not isinstance(request, dict):
         raise TypeError("Expected a validated request")
@@ -44,6 +44,7 @@ def main():
         print("command-preview: the native dialog must not run as root", file=sys.stderr)
         return 1
 
+    has_activation_token = bool(os.environ.get("XDG_ACTIVATION_TOKEN"))
     try:
         import gi
 
@@ -51,10 +52,14 @@ def main():
         gi.require_version("Adw", "1")
         from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
+        from pending_notification import PendingNotification
+
         if not Gtk.init_check():
             raise RuntimeError("A working graphical display is required")
         envelope, pending = read_initial_message()
-    except (ImportError, TypeError, ValueError, RuntimeError, OSError) as error:
+        deadline = datetime.fromtimestamp(envelope["expiresAt"] / 1000).astimezone()
+        deadline_text = deadline.strftime("%Y-%m-%d %H:%M:%S %Z")
+    except (ImportError, TypeError, ValueError, RuntimeError, OSError, OverflowError) as error:
         print(f"command-preview: native dialog startup failed: {error}", file=sys.stderr)
         return 1
 
@@ -67,6 +72,7 @@ def main():
             self.state = "starting"
             self.exit_code = 0
             self.window = None
+            self.notification = None
             self.application = Adw.Application(
                 application_id="org.omp.PrivilegePreview",
                 flags=Gio.ApplicationFlags.NON_UNIQUE,
@@ -110,10 +116,6 @@ def main():
                 return True
             return False
 
-        def expire(self):
-            self.finish("expired")
-            return GLib.SOURCE_REMOVE
-
         def approve(self, *_arguments):
             self.finish("demo-completed" if self.demo else "approved")
 
@@ -140,13 +142,24 @@ def main():
                     self.parent_message,
                 )
                 GLib.timeout_add_seconds(1, self.check_parent)
-                GLib.timeout_add_seconds(envelope["expiresInSeconds"], self.expire)
                 self.state = "waiting"
-                self.window.present()
+                wayland = self.window.get_display().__gtype__.name == "GdkWaylandDisplay"
+                if wayland and not self.demo and not has_activation_token:
+                    # A shell without launch activation cannot identify the focused terminal.
+                    self.window.minimize()
+                    self.window.set_visible(True)
+                else:
+                    self.window.present()
                 if not self.emit("ready"):
                     return
                 if self.pending:
                     self.consume_messages()
+                if self.state == "waiting" and not self.demo:
+                    try:
+                        self.notification = PendingNotification(self.window, deadline_text)
+                    except GLib.Error:
+                        # The native window remains available without desktop notifications.
+                        pass
             except (KeyError, TypeError, ValueError, RuntimeError, OSError) as error:
                 self.fail(f"Cannot show the native request: {error}")
 
@@ -267,7 +280,7 @@ def main():
             if not self.demo:
                 content.append(self.status)
             content.append(self.text(
-                f"This request expires after {envelope['expiresInSeconds']} seconds.",
+                f"Approval expires at {deadline_text}.",
                 "dim-label",
             ))
             scroller = Gtk.ScrolledWindow(
@@ -365,8 +378,15 @@ def main():
             return GLib.SOURCE_CONTINUE
 
         def run(self):
-            application_status = self.application.run([])
-            return self.exit_code or application_status
+            try:
+                application_status = self.application.run([])
+                return self.exit_code or application_status
+            finally:
+                if self.notification:
+                    try:
+                        self.notification.close()
+                    except GLib.Error:
+                        pass
 
     return PrivilegeDialog().run()
 
