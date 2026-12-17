@@ -293,8 +293,8 @@ def main():
                 approval_command.set_margin_start(24)
                 approval_command.set_margin_end(24)
                 approval_command.set_margin_top(8)
-                self.section(approval_command, "Exact command (quoted arguments)", exact_command)
                 self.section(approval_command, "Working directory", command["cwd"])
+                self.section(approval_command, "Exact command (quoted arguments)", exact_command)
                 command_scroller = Gtk.ScrolledWindow(
                     hscrollbar_policy=Gtk.PolicyType.NEVER,
                     vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
