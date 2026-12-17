@@ -113,7 +113,9 @@ Ship small, coherent increments once their acceptance criteria and required chec
 
 Run this checkpoint after the first runnable slice, when scope materially expands or a reviewer requests optional defenses, and before making the PR ready. Inspect the actual accumulated diff and observed behavior against the latest accepted user need, requirements, and non-goals—not just the original plan or passing checks. Identify both missing required behavior and agent-invented defensive requirements.
 
-Apply [Solve Real User Needs](../../rules/solve-real-user-needs.md) in order: worth solving now, belongs in this change, then smallest sufficient mechanism. Keep required behavior and justified in-scope work; defer worthwhile unrelated work and omit unjustified additions. Correct owned scope drift without reverting unrelated owners' changes. Do not shrink accepted scope, remove existing safeguards, or treat optional reviewer advice as a binding requirement.
+Apply [Solve Real User Needs](../../rules/solve-real-user-needs.md): check whether the problem is worth solving, belongs in this change, and is already covered before choosing a mechanism for the gap. Keep required behavior and safeguards. Defer unrelated work and correct owned scope drift without reverting other owners’ changes.
+
+Before making a review correction in a shared component, compare the planned diff with the closest working precedent. A request to register a model-update event covers its registration and required callers, not transport startup, message parsing, or reconnection. A failure introduced by an optional redesign is a reason to revisit that redesign, not authority to extend it. If the narrow fix cannot preserve a binding requirement, explain the conflict and get scoped approval before broadening the change.
 
 Reuse the issue, plan, or session evidence and labeled assumptions for material decisions; no new artifact, automatic backlog item, per-tool checklist, telemetry requirement, or numerical risk threshold is needed.
 
