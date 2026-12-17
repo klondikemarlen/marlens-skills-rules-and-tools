@@ -3976,6 +3976,8 @@ For multi-property query/options object arguments, put each property on its own 
 
 First improve names and control flow so comments don't have to decode the statements. When an operation owns a non-obvious lifecycle rule or invariant, document it on the function declaration in JSDoc or the language's equivalent. Explain the mechanism and why it matters: state what is captured, when it is captured, and what the capture gates. Describe lazy first-use behavior accurately rather than calling it startup. Keep concise inline rationale for a constraint local to one statement or call; this does not displace tooling directives or Arrange/Act/Assert markers.
 
+For a fixture composition whose teardown order is not obvious, replace `/** Keeps logs suppressed during cleanup. */` with an explanation such as `/** Declares log suppression as a dependency so the runner tears down the paused worker before restoring the logger. */` only if the runner actually orders those fixtures that way. The mechanism, not the presence of JSDoc, makes the comment useful.
+
 Continuing the [retry example](#tagged-unions-for-exclusive-states), each reopening creates a new view instance for the selected job. The refresh uses that instance, not the job ID or retry timestamp, to decide whether its result can still be displayed:
 
 ```ts
