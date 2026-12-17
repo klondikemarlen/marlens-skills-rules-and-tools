@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2285) - 2026-12-17
+
+### Fixed
+
+- Use Command Preview for authorized worktree ownership repair and distinguish verified leftovers from unknown directories.
+
 ## [5.39.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2282) - 2026-12-17
 
 ### Fixed

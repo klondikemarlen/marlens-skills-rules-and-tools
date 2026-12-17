@@ -41,9 +41,19 @@ The checkpoint reports missed candidates among standard sibling worktrees using 
 
 For a verified disposable checkout when the combined path does not apply, use the one-path form `retire-merged-worktree <absolute-worktree-path>` instead of a separate `git worktree remove` on Linux in the standard layout. It does not verify delivery or clean refs; complete the ordinary policy checks independently. Use the installed package's `bin/retire-merged-worktree` when it is not on `PATH`. For other platforms, hosts, or worktree layouts, use ordinary cleanup under Worktree and Branch Cleanup.
 
-The helper checks directory permissions before asking Git to remove anything. If repair is needed and the agent cannot complete the authorized terminal handoff, give the operator one copyable command with the exact verified path and the working directory it needs. Use the project's documented repair command, such as `./bin/dev ownit <absolute-worktree-path>`, or a confirmed trusted `ownit` command or function. Do not prepend `sudo` to a wrapper that already handles elevation. If no trusted repair command is established, retain the checkout rather than improvising one.
+### Hand Off Ownership Repair
+
+If the retirement helper reports that ownership repair is needed, leave the checkout registered. Use the project's documented, trusted repair command for the exact verified path; confirm its executable and working directory from project guidance. Do not prepend `sudo` to a wrapper that already handles elevation. If no trusted repair command is established, retain the checkout.
+
+When the command needs terminal input and the launch environment supports the required authorization, use [Command Preview](../references/command-preview-reference.md#run-an-interactive-command-in-a-terminal) with `"execution": "current-user"`, `"terminal": true`, and the actual executable, literal arguments, and working directory. Preview the repair, not Git removal or a launcher. For example, pass the absolute path to the trusted `bin/dev` and the arguments `ownit` and the verified absolute target. Never change process restrictions to make this work.
+
+On cancellation, leave the checkout untouched and do not retry. On a failed or unavailable terminal handoff, report the observed failure and give the operator one copyable command and its working directory; do not run it through another executor. If the outcome is unknown, check the target before considering another repair. Successful terminal launch is not successful repair.
 
 After the operator completes repair, revalidate the same target, delivery, disposable contents, and consumers. Retry `closeout` for a confirmed merge, not `merge`; use the one-path form again only if that was the original supported path. Writable worktrees need no further ownership prompt. Distinguish a declined repair from a failed repair; both leave cleanup incomplete. Do not switch executors silently or use elevated deletion. Git runs as the ordinary user, and cleanup is complete only when both path and registration are verified absent.
+
+### Handle an Unregistered Leftover
+
+If the path remains but an authoritative Git registry read confirms it is no longer registered, report partial cleanup. Do not run the retirement helper against the orphan or infer ownership from its name. Recover the earlier verified retirement evidence for that exact checkout and establish that the remaining directory is still the same target. Recheck local contents, mount boundaries, and active consumers. If identity, disposal authority, or the safety of ordinary-user removal cannot be established, retain it and name what is missing. When separately authorized and safely verified, remove only that leftover as the ordinary user, then verify both path and registration are absent before reconciling the topic refs with `closeout`. Do not use elevated deletion.
 
 ## Verification-Only Compose Runtime
 
