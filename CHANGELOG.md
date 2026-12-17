@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.41.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2309) - 2026-12-17
+
+### Fixed
+
+- Retry a recorded partial worktree retirement after Git unregisters the checkout, without elevating or adopting replacements.
+
 ## [5.41.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2308) - 2026-12-17
 
 ### Fixed
