@@ -157,8 +157,11 @@ test("when a preview has a PR link, the dialog receives it and cancellation stil
   assert.equal(boundary.calls.length, 1)
 })
 
-test("approval does not launch an administrator command if its target check fails", async () => {
+test("when an administrator target check fails, approval does not launch the command", async () => {
+  // Arrange
   const boundary = harness(["ready", "approved"])
+
+  // Act
   const outcome = await runPreview(request(), {
     ...boundary,
     beforeExecution() {
@@ -166,6 +169,7 @@ test("approval does not launch an administrator command if its target check fail
     },
   })
 
+  // Assert
   assert.equal(outcome.result, "error")
   assert.match(outcome.message, /Target is no longer the selected worktree/)
   assert.deepEqual(
@@ -262,9 +266,12 @@ for (const execution of ["administrator", "current-user"]) {
   }
 }
 
-test("startup progress separates a pending native window from the approval wait", async () => {
+test("when the native window becomes ready, progress distinguishes opening from waiting for approval", async () => {
+  // Arrange
   const boundary = harness([])
   const progress = []
+
+  // Act
   const outcome = runPreview(
     { ...request(), execution: "current-user" },
     {
@@ -273,6 +280,7 @@ test("startup progress separates a pending native window from the approval wait"
     }
   )
 
+  // Assert
   assert.deepEqual(progress, ["Request accepted; opening the native window."])
   boundary.dialog.stdout.write('{"result":"ready"}\n')
   assert.deepEqual(progress, [
@@ -285,17 +293,20 @@ test("startup progress separates a pending native window from the approval wait"
   assert.equal(boundary.calls.length, 1)
 })
 
-test("a stalled native dialog reports opening but never reports presentation or approval", async (context) => {
+test("when the native dialog stalls, progress never reports presentation or approval", async (context) => {
+  // Arrange
   context.mock.timers.enable({ apis: ["setTimeout"] })
   const boundary = harness([])
   const progress = []
 
+  // Act
   const outcome = runPreview(request(), {
     ...boundary,
     reportProgress: (message) => progress.push(message),
   })
   context.mock.timers.tick(10_000)
 
+  // Assert
   assert.deepEqual(await outcome, {
     result: "error",
     message: "Native dialog did not become ready.",
