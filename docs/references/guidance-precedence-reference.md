@@ -76,7 +76,6 @@ Keep the core path and the condition selecting each recovery path visible in the
 
 Remove repeated explanations by linking one authoritative owner, not by maintaining abbreviated competing policies. When a runtime requires a self-contained generated prompt, retain one maintained source and its existing generation mechanism; prove the resulting loaded instructions preserve authority, trigger scope, safety, recovery, and completion behavior. Do not add a prompt compiler or change model routing, advisor cadence, or enforcement merely to reorganize prose. Use the [contrasting instruction and dependency cases](../../examples/organization-decisions.md) to exercise these decisions.
 
-
 ## Workflow Outputs and Publication
 
 A workflow's output contract describes the knowledge, decisions, and evidence needed to complete the work. It is not a mandatory public document shape or permission to post. Keep execution records in the session or the existing designated check, artifact, or work record unless the user or project explicitly selects another destination. Required verification, review, ownership, and honest limitations still apply.
@@ -119,6 +118,8 @@ If the total or completed count is unknown or not meaningful, use a specific cou
 ### Actionable Operational Handoffs
 
 Describe the receiving role's actions in its target environment, using artifacts it already has or explicit steps to obtain or generate them. Do not assume developer-local files or prior setup exist for the recipient. Keep necessary filenames, prerequisites, and supplied-file instructions; omit unrelated developer actions.
+
+For an exact command targeting a named environment, fill in nonsecret target arguments you can verify from authoritative project configuration or authorized read-only metadata. Name any unresolved prerequisite instead of guessing; placeholders are fine in an explicitly generic template. Do not read secret contents or execute the proposed change to fill in the command. For example, if the staging bucket and region are verified but the operator's file location is unknown, say to run from the directory containing `gateway.conf` and use `aws s3 cp ./gateway.conf s3://staging-gateway-config/gateway.conf --region ca-central-1` with the verified staging identity. Those values are illustrative, not deployment instructions.
 
 For example, instead of “Upload `public_cert.pem`,” explain: “Obtain the application's public certificate from the application owner through the approved transfer channel, confirm its fingerprint and intended application, then upload that supplied public certificate in the target application's certificate settings.” If the accepted setup instead generates the certificate in the target environment, provide that environment's verified generation/export steps. Do not prescribe one cloud provider's certificate-generation procedure universally, share private keys, or imply that the recipient already has the file.
 
