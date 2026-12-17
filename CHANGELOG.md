@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.39.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2295) - 2026-12-17
+
+### Fixed
+
+- After a failed Command Preview, distinguish uncertain effects from a safe operator handoff and reuse the owning bug report.
+
 ## [5.39.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2290) - 2026-12-17
 
 ### Fixed

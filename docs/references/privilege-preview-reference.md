@@ -12,4 +12,5 @@ This reference moved to [Command Preview](command-preview-reference.md). The `pr
   - <a name="one-preview-per-credential-step"></a>[One Preview per Credential Step](command-preview-reference.md#one-preview-per-credential-step)
   - <a name="request-contract"></a>[Request Contract](command-preview-reference.md#request-contract)
 - <a name="results-and-cancellation"></a>[Results and Cancellation](command-preview-reference.md#results-and-cancellation)
+  - [Hand Off a Failed Preview](command-preview-reference.md#hand-off-a-failed-preview)
 - <a name="trust-boundary"></a>[Trust Boundary](command-preview-reference.md#trust-boundary)
