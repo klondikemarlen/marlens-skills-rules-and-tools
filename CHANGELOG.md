@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.38.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2274) - 2026-12-17
+
+### Changed
+
+- Prefer YAML for project memory selection, preserve existing JSON manifests, and opt this repository in for its maintainer and deployment guides.
+
 ## [5.37.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2269) - 2026-12-16
 
 ### Changed
