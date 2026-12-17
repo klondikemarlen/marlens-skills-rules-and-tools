@@ -62,7 +62,7 @@ function createRepository(t) {
   return { primary, worktreeRoot, git, retire, retireInTerminal, sandbox }
 }
 
-test("removes only the named linked worktree and unregisters it through Git", { skip }, (t) => {
+test("when a linked worktree is writable, retirement removes only that worktree", { skip }, (t) => {
   // Arrange
   const { primary, worktreeRoot, git, retire } = createRepository(t)
   const target = path.join(worktreeRoot, "merged-topic")
@@ -94,7 +94,7 @@ test("removes only the named linked worktree and unregisters it through Git", { 
   assert.ok(!registrations.includes(`worktree ${target}`))
 })
 
-test("refuses an unregistered directory inside the worktree root", { skip }, (t) => {
+test("when a directory is unregistered, retirement preserves it", { skip }, (t) => {
   // Arrange
   const { worktreeRoot, retire } = createRepository(t)
   const unregistered = path.join(worktreeRoot, "unregistered")
@@ -111,7 +111,7 @@ test("refuses an unregistered directory inside the worktree root", { skip }, (t)
   assert.equal(readFileSync(path.join(unregistered, "keep.txt"), "utf8"), "User data\n")
 })
 
-test("refuses to retire the primary checkout itself", { skip }, (t) => {
+test("when given the primary checkout, retirement preserves it", { skip }, (t) => {
   // Arrange
   const { primary, git, retire } = createRepository(t)
   const originalHead = git("rev-parse", "HEAD")
@@ -127,8 +127,9 @@ test("refuses to retire the primary checkout itself", { skip }, (t) => {
   assert.equal(readFileSync(path.join(primary, "README.md"), "utf8"), "Primary checkout\n")
 })
 
-test("blocked ownership repair keeps the worktree registered for a later retry", { skip }, (t) => {
-  const { primary, worktreeRoot, git, retire, retireInTerminal, sandbox } = createRepository(t)
+test("when terminal repair is declined, the same worktree can still be retried", { skip }, (t) => {
+  // Arrange
+  const { primary, worktreeRoot, git, retireInTerminal, sandbox } = createRepository(t)
   const target = path.join(worktreeRoot, "merged-topic")
   const cache = path.join(target, "cache")
   const payload = path.join(cache, "build-output")
@@ -143,22 +144,17 @@ test("blocked ownership repair keeps the worktree registered for a later retry",
   chmodSync(cache, 0o555)
 
   try {
-    const result = retire(target)
-
-    assert.ifError(result.error)
-    assert.equal(result.status, 1, result.stderr)
-    assert.match(result.stderr, /retry from a terminal/i)
-    assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
-    assert.equal(readFileSync(payload, "utf8"), "build output")
-    assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
-
     writeFileSync(path.join(sandbox, ".bashrc"), 'ownit() { chmod u+w -- "$1/cache"; }\n')
+
+    // Act
     const declined = retireInTerminal(target, "n")
     assert.equal(declined.status, 1, declined.stdout)
     assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
     assert.equal(readFileSync(payload, "utf8"), "build output")
 
     const accepted = retireInTerminal(target, "y")
+
+    // Assert
     assert.equal(accepted.status, 0, accepted.stdout)
     assert.equal(existsSync(target), false)
     assert.ok(!git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
@@ -166,4 +162,32 @@ test("blocked ownership repair keeps the worktree registered for a later retry",
   } finally {
     if (existsSync(cache)) chmodSync(cache, 0o700)
   }
+})
+
+test("when the operator repairs permissions outside the helper, the same noninteractive retry removes the worktree", { skip }, (t) => {
+  // Arrange
+  const { worktreeRoot, git, retire } = createRepository(t)
+  const target = path.join(worktreeRoot, "merged topic")
+  const lockedDirectory = path.join(target, "generated")
+  const sibling = path.join(worktreeRoot, "keep.txt")
+  git("worktree", "add", "-b", "merged-topic", target)
+  mkdirSync(lockedDirectory)
+  writeFileSync(sibling, "unrelated work")
+  chmodSync(lockedDirectory, 0o555)
+
+  // Act
+  const blocked = retire(target)
+  const registeredWhileBlocked = git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+  chmodSync(lockedDirectory, 0o755)
+  const resumed = retire(target)
+
+  // Assert
+  assert.equal(blocked.status, 1, blocked.stderr)
+  assert.ok(blocked.stderr.includes(JSON.stringify(target)), blocked.stderr)
+  assert.match(blocked.stderr, /Git removal has not started.*trusted repair command.*retry the same retirement command/u)
+  assert.equal(registeredWhileBlocked, true)
+  assert.equal(resumed.status, 0, resumed.stderr)
+  assert.equal(existsSync(target), false)
+  assert.ok(!git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
+  assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
 })
