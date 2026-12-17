@@ -76,7 +76,6 @@ Keep the core path and the condition selecting each recovery path visible in the
 
 Remove repeated explanations by linking one authoritative owner, not by maintaining abbreviated competing policies. When a runtime requires a self-contained generated prompt, retain one maintained source and its existing generation mechanism; prove the resulting loaded instructions preserve authority, trigger scope, safety, recovery, and completion behavior. Do not add a prompt compiler or change model routing, advisor cadence, or enforcement merely to reorganize prose. Use the [contrasting instruction and dependency cases](../../examples/organization-decisions.md) to exercise these decisions.
 
-
 ## Workflow Outputs and Publication
 
 A workflow's output contract describes the knowledge, decisions, and evidence needed to complete the work. It is not a mandatory public document shape or permission to post. Keep execution records in the session or the existing designated check, artifact, or work record unless the user or project explicitly selects another destination. Required verification, review, ownership, and honest limitations still apply.
