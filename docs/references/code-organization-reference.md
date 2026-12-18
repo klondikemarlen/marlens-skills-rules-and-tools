@@ -4070,6 +4070,15 @@ When one predicate gates multiple related computed fields or a multi-line comput
 
 Keep the predicate's exact boundary, result shape, evaluation order, side effects, and excluded-case behavior unchanged. Use `if`, `if`/`else`, or an early return by default, including for simple type checks, conditional extraction, and absent-value selection. Do not extract a wrapper solely to eliminate a ternary.
 
+When one branch preserves the original input and only the other converts it, initialize the local with the input and assign the conversion in one branch. Preserve identity and lazy conversion. If a dedicated normalizer returns directly, a guard and two returns can already be clearer.
+
+```typescript
+let headers = input
+if (!(headers instanceof Headers)) {
+  headers = new Headers(headers)
+}
+```
+
 Prefer explicit logical forks over a shared call with a ternary argument when the branches represent different operations or choices. Repeat the branch-local call in `if`/`else` when that makes the distinction clear, while reusing shared dependencies and common setup outside the fork. Do not force a single call solely to avoid duplication, extract a wrapper solely to remove syntax, or mechanically eliminate every concise scalar ternary.
 
 Forward an option directly when both branches call the same operation and the fork only repeats a default the callee owns. For example, when `uploadFile` defaults `recoverInterruptedUploads` to `false` and treats an omitted option and an explicit `undefined` alike:
@@ -4174,7 +4183,20 @@ Keep the comparisons inline when the enclosing function already names and owns t
 
 In generated or touched JavaScript and TypeScript, a guard may use one line when both the condition and the exit are easy to scan: `if (!input) return null` and `if (!isRetryable(error)) throw error` are simple exits. Prefer multiline braces for a complex condition, a return or throw expression that takes explanation, or a body with several operations. Readability, not a line-count limit, determines the layout. Follow the project's formatter, linter, and explicit style rules.
 
-When consecutive one-line guards serve the same purpose, keep them adjacent, one guard per line. Leave one blank line after the group (or a standalone guard) before the next distinct step. Here, all three guards decide whether to fetch the document:
+The short-exit exception does not cover a diagnostic or assignment that falls through, or a branch that chooses a substantive result rather than checking a precondition. Use braced multiline branches. Keep independent branches independent: a validator that reports two problems must still be able to report both.
+
+When adjacent guards reject alternatives of one decision and take the same exit, prefer one multiline condition. Preserve the original short-circuit order. Keep distinct prerequisites separate even when their exits match, and leave one blank line after consecutive short guards before the next step.
+
+```typescript
+if (
+  status === TransferStatus.COMPLETED ||
+  status === TransferStatus.FAILED
+) {
+  return
+}
+```
+
+Here the checks answer separate prerequisite questions before fetching the document:
 
 ```ts
 if (skipFetch) return
@@ -4223,6 +4245,17 @@ function isExpandMethod(entry: MethodEntry): boolean {
 ```
 
 When an optional input object's absence selects a return or fallback path, prefer an explicit nil guard before deriving a property local. Guard the input object, then read the property directly after narrowing it; testing only a possibly absent derived value hides that input branch.
+
+In equality and inequality checks for identity or freshness, decide what absence means on each side. A missing receiver in `startedAt?.getTime() !== scheduledAt` yields `undefined`: that is unequal to `null` but equal to `undefined`. If an absent schedule means no freshness check, but a present schedule requires a matching start, separate those decisions. Use a nil check, not truthiness: zero is a valid timestamp.
+
+```typescript
+if (!isNil(scheduledAt)) {
+  if (isNil(startedAt)) return
+  if (startedAt.getTime() !== scheduledAt) return
+}
+```
+
+Do not rewrite intentional absence comparisons or unambiguous literal checks. Preserve evaluation order and when the optional receiver is read.
 
 For an existing date projection that falls back to `stopDate` for a missing segment or departure value, replace:
 
