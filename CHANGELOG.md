@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.41.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2333) - 2026-12-18
+
+### Fixed
+
+- Distinguish short exit guards from conditional actions in scoped readability, and make normalization and absence decisions explicit.
+
 ## [5.41.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2332) - 2026-12-18
 
 ### Fixed
