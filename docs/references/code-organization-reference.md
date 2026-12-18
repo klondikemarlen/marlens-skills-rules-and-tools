@@ -715,7 +715,9 @@ Prefer `const { workflow } = this.workflowStep` when the associated workflow is 
 
 When a same-name local is useful, prefer `const { table } = model` over `const table = model.table`, even for one property. Preserve meaningful computed intermediates and deliberate snapshots. Extract only the fields needed, preserve when and how often they are read, keep receiver-dependent methods attached to their object, and keep live reactive reads live.
 
-Keep a named constant, enum member, or shared definition qualified when the owner identifies the target, even if the path is long and repeated. For example, pass `Catalog.SearchIndex.indexName` to both the reset and rebuild calls; an extracted `indexName` used only for brevity hides which index each call targets. A local can still name a selected destination, a transformation, or an intentional snapshot. A runtime value such as `const { signal } = requestContext` is useful on its own when passing cancellation to another operation. Do not duplicate a getter, reorder property access, or turn a snapshot into live reads just to restore qualification.
+Destructure useful runtime values, not enum members. For example, `const { status, startedAt } = transfer` can give a retry decision its inputs. Compare `status === TransferStatus.FAILED`, not `status === FAILED`. Keep the enum name visible even when comparing several members: it tells the reader which set of states they belong to.
+
+Keep a named constant or shared definition qualified when the owner identifies the target, even if the path is long and repeated. For example, pass `Catalog.SearchIndex.indexName` to both the reset and rebuild calls; an extracted `indexName` used only for brevity hides which index each call targets. A local can still name a selected destination, a transformation, or an intentional snapshot. A runtime value such as `const { signal } = requestContext` is useful on its own when passing cancellation to another operation. Do not duplicate a getter, reorder property access, or turn a snapshot into live reads just to restore qualification.
 
 ### Identity Across Awaits
 
