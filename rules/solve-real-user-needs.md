@@ -11,6 +11,10 @@ Before proposing, implementing, or judging a material user-facing design, name w
 
 Decide which views, feedback, and actions should coexist, what usable work stays available, and where the person can recover. For example, if an initial search fails with no results to show, display the failure and leave a way to retry or change the search; do not present it as a successful empty result. If loading the next page fails after results are shown, keep those results and their still-valid actions available alongside a paging-specific error and a way to retry. One failed request does not make the whole view unusable.
 
+Write status for the person using the feature. Name the intended result, not the internal step: “Preparing your download” can cover both queueing and preparation when neither changes what the user can do. Change the message when a meaningful delay, failure, or new action matters. Do not promise completion or timing the system cannot guarantee; keep operational detail available for diagnostics.
+
+Write recovery for the people who will actually see it. Check authorization for the remedy itself; seeing a message does not establish write access. If every recipient can unlock the record, say “Unlock the record, then retry.” If some cannot, give those readers a real route to an authorized operator or support team. Keep other recovery paths when they address a different failure.
+
 Use this inspection in shaping, planning, implementation, refinement, and review whenever the user-facing decision matters. Carry the chosen behavior into the existing acceptance or verification evidence, including the state transitions that could disprove it. Reuse settled decisions and keep the effort proportional: a mechanical edit that preserves behavior needs no separate design pass, and a clear decision needs no mandatory prototype, interview, or new artifact.
 
 ## Smallest Complete Outcome
