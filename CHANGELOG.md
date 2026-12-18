@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.41.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2334) - 2026-12-18
+
+### Fixed
+
+- Keep standalone callable delegates thin and resolve application-owned runtime files from an explicit root.
+
 ## [5.41.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2333) - 2026-12-18
 
 ### Fixed
