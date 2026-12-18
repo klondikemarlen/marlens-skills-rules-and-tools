@@ -131,7 +131,7 @@ function verifyMergeEntrypoints({ read, fail }) {
     ["autonomous-merge", "A correction does not create an extra manual re-review hold"],
     [
       "review-and-merge",
-      "If corrections were required and there is no explicit post-fix merge authority",
+      "If corrections still require manual re-review and there is no explicit post-fix merge authority",
     ],
   ]) {
     for (const [workflow, shared] of [

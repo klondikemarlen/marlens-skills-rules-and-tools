@@ -1,6 +1,6 @@
 ---
 name: review-and-merge
-description: Explicit operator review and merge. Add "with override" to allow a needed administrative override. Merge the same PR head only after clean review and passing checks; if fixes are needed, verify, push, and wait for manual re-review.
+description: Explicit operator review and merge. Add "with override" to allow a needed administrative override. Merge only the verified head; after fixes, preserve any outstanding manual re-review hold.
 ---
 
 # Review and Merge
@@ -14,7 +14,6 @@ Use this only for an explicit operator request. For an authorized Feature or Evo
 - Neither mode requests GitHub Codex review by itself. Apply the [Codex review policy](../../docs/references/github-tooling-reference.md#decide-whether-codex-applies) separately from the normal review and merge gates.
 
 - If no corrections were required, merge only when review and all applicable checks pass for the same head. Pending, failed, stale, or unavailable verification is not a pass.
-- Follow the workflow's scope check before editing or pushing a material correction. Verify and push routine in-scope fixes without asking, then leave the PR open for manual re-review unless the maintainer explicitly authorized merging after fixes. After manual re-review, a new merge invocation for the same unchanged corrected head authorizes the pinned merge if all gates pass. Viewed files or a clean rerun alone do not.
-- For a corrected GitHub PR, all current files marked viewed by the reviewing maintainer can establish manual re-review, including after a rebase. Follow the workflow’s read-only identity, pagination and revision checks; the marks are not merge authority.
+- Verify and push routine in-scope corrections. Continue the original merge invocation only if the current corrected GitHub diff has complete Viewed evidence from the reviewing maintainer or explicit post-fix merge authority covers the corrections. Otherwise hand back the PR for manual re-review; a fresh invocation is required after handoff. The marks satisfy review, not merge authorization.
 
 The override mode does not lift the post-fix hold or waive review or verification. See the [decision examples](../../examples/outcome-skills.md#review-and-merge).
