@@ -1,6 +1,6 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "5.41.2",
+  "version": "5.41.3",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
@@ -201,6 +201,7 @@
         "label": "Test Assertion Focus",
         "description": "Reviews changed tests against shared assertion-quality guidance and applicable ordinary-language project test standards.",
         "mode": "agentic",
+        "cost": "high",
         "contract": "./verifications/test-assertion-focus.json",
         "pathTriggers": [
           "test/**",
@@ -229,6 +230,7 @@
         "label": "Test Fixture API Alignment",
         "description": "Reviews complete changed tests and setup helpers against installed factory APIs and scenario-local fixture standards.",
         "mode": "agentic",
+        "cost": "high",
         "contract": "./verifications/test-fixture-api-alignment.json",
         "pathTriggers": [
           "test/**",
@@ -257,6 +259,7 @@
         "label": "Module Boundary Alignment",
         "description": "Evaluates changed modules against the accepted module-boundary standard.",
         "mode": "agentic",
+        "cost": "high",
         "contract": "./verifications/module-boundary-alignment.json",
         "tipApplicability": "./verifications/module-boundary-tip.mjs",
         "pathTriggers": [
@@ -276,6 +279,7 @@
         "label": "Documentation Purpose and Code Alignment",
         "description": "Assesses changed Markdown and MDX for reader purpose, ownership, placement, and material current-code accuracy.",
         "mode": "agentic",
+        "cost": "high",
         "contract": "./verifications/documentation-purpose-alignment.json",
         "pathTriggers": [
           "**/*.md",
@@ -287,6 +291,7 @@
         "label": "Configuration Intent Alignment",
         "description": "Reviews changed YAML and selected JSON configuration against the stated intent using before/after hunks.",
         "mode": "agentic",
+        "cost": "high",
         "contract": "./verifications/configuration-intent-alignment.json",
         "pathTriggers": [
           "**/*.yaml",
@@ -299,6 +304,7 @@
         "label": "Scoped Readability",
         "description": "Reviews task-scoped ordering, object layout, construction evaluation, and operation completion ownership.",
         "mode": "agentic",
+        "cost": "high",
         "contract": "./verifications/scoped-readability.json",
         "pathTriggers": [
           "**/*.js",
