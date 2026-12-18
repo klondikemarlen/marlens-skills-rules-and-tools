@@ -4189,8 +4189,8 @@ When adjacent guards reject alternatives of one decision and take the same exit,
 
 ```typescript
 if (
-  status === TransferStatus.COMPLETED ||
-  status === TransferStatus.FAILED
+  exportStatus === WorkflowExportStatus.COMPLETED ||
+  exportStatus === WorkflowExportStatus.FAILED
 ) {
   return
 }
