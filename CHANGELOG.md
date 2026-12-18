@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.41.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2311) - 2026-12-18
+
+### Changed
+
+- Keep the six semantic Verifier checks in Quality until a cheaper tier is validated.
+
 ## [5.41.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2309) - 2026-12-17
 
 ### Fixed
