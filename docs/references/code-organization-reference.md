@@ -3519,6 +3519,14 @@ Persisted job arguments are a deployment interface even after all current source
 
 Keep clean cutovers when their prerequisites are verified. Support only evidenced prior payloads while they can still exist; do not require permanent unions, aliases, compatibility shims, a queue framework, or hypothetical payload versions. A deliberate gradual-deprecation migration is the exception: a wrapper that defers to the old or new implementation with the old path marked deprecated and a named removal step may keep pull requests reviewable, but it is transitional, not permanent.
 
+If a verified clean cutover is not yet possible, put a concrete removal date beside the retained legacy reader or type, normally about a month after the change. Name what must be checked before removal. For example, beside the old reader for the v1 export payload:
+
+```typescript
+// TODO: Remove after 2027-01-21 once queued, delayed, and retryable v1 export jobs are drained.
+```
+
+The date is a review point, not proof of a drain. If old jobs can still execute, keep the reader and revise the removal plan; an expired date alone never authorizes deletion.
+
 ## Invariant-Preserving Mutations
 
 Maintain the domain invariant as part of an ordinary mutation instead of breaking it and running a general repair afterward. Make the intended changes explicit, preserve unrelated valid state, and name helpers for the action they perform, such as `shiftSuccessorPositionsAfterDeletion`, not a broad `repairOrder`. Use the existing transaction and concurrency contract; preserve rollback and required side-effect order. Explicit data repair or migration remains legitimate when corrupt state is the requested target.
