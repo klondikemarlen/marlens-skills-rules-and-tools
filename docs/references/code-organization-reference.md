@@ -1025,6 +1025,30 @@ Multiword machine values follow snake_case too. Inspect affected producers, stor
 
 For backend-rendered documents, use the project's existing translation owner when it already serves that output; do not create a parallel catalog. Otherwise, when in-scope labels need to be localization-ready, group their wording by locale and message namespace and look it up by stable keys at the presentation boundary. Keep the catalog independent of renderer syntax. A layout-only change preserves stored and transmitted machine values, emitted wording, and unsupported-value behavior. It does not require a translation library, more locales, or a rewrite of unrelated strings. See the [approval report's English catalog](express-light-rail-backend-concepts-reference.md#server-rendered-approval-report).
 
+Use a named TypeScript string enum with snake_case values when a helper and its callers share a fixed decision vocabulary. Keep the enum with the decision owner and private when no external consumer needs it. Use the same qualified members to return and consume the decision. This is not a blanket rule for literal unions or permission to change public, persisted, or provider-defined values.
+
+```typescript
+enum CopyDeliveryDecision {
+  RETRY_LATER = "retry_later",
+  DELIVER_NOW = "deliver_now",
+}
+
+function classifyCopyDelivery(hasActiveCopy: boolean): CopyDeliveryDecision {
+  if (hasActiveCopy) {
+    return CopyDeliveryDecision.RETRY_LATER
+  }
+
+  return CopyDeliveryDecision.DELIVER_NOW
+}
+
+const copyDeliveryDecision = classifyCopyDelivery(hasActiveCopy)
+if (copyDeliveryDecision === CopyDeliveryDecision.RETRY_LATER) {
+  enqueueRetry()
+}
+```
+
+Name the local for what it decides when readers meet it again in another branch or must distinguish it from another operation's result. In review, point to the use site that loses the subject, not merely the presence of a short name. Keep `outcome` beside `notifyUserOfSyncResult(outcome)` when the producer and consumer supply its meaning; a generic callback's `result` can stay short next to the distinct `lockResult`. Do not add suffixes or rename unrelated locals.
+
 ### Serialized Transport Type Names
 
 For a frontend type representing the same serialized transport payload as a backend serializer, inspect that serializer's exported type and actual fields first, then retain its type name in the frontend. Reuse a compatible shared transport declaration when available; otherwise define the corresponding frontend type in the resource API module or a cohesive nearby type file. Channel and UI consumers import that named contract rather than maintaining independently named local copies.
