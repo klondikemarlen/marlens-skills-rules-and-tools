@@ -22,6 +22,21 @@ Use ordinary Bundler and repository configuration. Avoid custom `BUNDLE_GEMFILE`
 
 Use descriptive names for values and helpers. For dynamic environment passed to a Ruby API that accepts a hash, use one builder (for example, `dynamic_environment_variables`) and keep native hash values until the shell boundary requires serialization. Avoid duplicate builders, dual-format flags, and indirection that merely renames a direct operation.
 
+A static callable that only constructs and delegates should preserve that boundary: `static perform(options) { return new Task(options).perform() }`. The instance operation loads its prerequisites before reading settings so direct instance callers and static callers follow the same sequence. Keep genuinely static work static, and leave process-wide setup at the outer entrypoint when it belongs to that process rather than the operation. Do not introduce a base class just to implement the delegate.
+
+#### Application-Owned Runtime Paths
+
+Resolve files owned by the application from a named root anchored to a known module or the installed executable layout, not from the caller's working directory or a nested helper's relative depth. Declare the root once; a short relative hop at that declaration is fine. Reuse an existing root when it does not require importing unrelated application startup. Preserve the established meaning of paths provided by the caller.
+
+For example, if the installed CLI entrypoint is in `dist/` one level below the application root, declare the root from that entrypoint and resolve the application's environment file there. The caller's `--input ./records.csv` remains relative to the calling directory:
+
+```js
+const applicationRoot = new URL("../", import.meta.url)
+const environmentFile = new URL("config/operator.env", applicationRoot)
+```
+
+Run a small smoke from a different working directory to confirm that the owned file resolves to the same location while the caller's relative input does not.
+
 #### Ownership and Control-Boundary Checks
 
 When a wrapper validates configured keys or ownership, derive the catalog from the authoritative runtime configuration or the same builder used for execution; do not maintain a parallel key list. A small disposable add/remove-setting scenario should show that validation coverage follows that owner without a separate policy edit. Preserve only override boundaries accepted by the project contract: deriving validation ownership does not require changing runtime configuration or inventing an override feature.
