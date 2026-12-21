@@ -1,6 +1,6 @@
 ---
 name: mcp-task
-description: Use when a one-off OMP child task needs one disabled MCP server temporarily enabled; delegates to the local temporary MCP task workflow.
+description: Diagnose an MCP entry in its owning host, then use one configured connector for an authorized task with scoped activation, sign-in, and restoration.
 ---
 
 # MCP Task
