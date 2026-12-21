@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.42.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2343) - 2026-12-21
+
+### Fixed
+
+- Reuse existing error types for message-only failures without changing how callers distinguish recovery.
+
 ## [5.42.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2342) - 2026-12-21
 
 ### Fixed
