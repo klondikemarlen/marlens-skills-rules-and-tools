@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.42.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2341) - 2026-12-21
+
+### Fixed
+
+- Check production options against binding local layout rules even when the formatter accepts compact arguments.
+
 ## [5.42.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2313) - 2026-12-21
 
 ### Changed
