@@ -26,6 +26,19 @@ Before declaring browser automation unavailable or substituting an engine:
 
 3. Prefer a maintained installed Firefox binding/helper. If Geckodriver is installed but language bindings are absent, a bounded disposable probe using standard WebDriver HTTP commands is valid; do not install Selenium bindings, create a persistent runner, or add a second automation runtime solely for QA.
 
+### Hand Off to the Desktop's Firefox Launcher
+
+Use this only for a user-authorized opening in their regular Firefox, not for automated QA. Try the ordinary launcher first. On Linux with Snap Firefox, a `snap-confine` startup error in the agent shell can prevent that launcher from handing off to the existing browser. Do not run the raw Snap binary, alter confinement, or use this route to override an execution policy.
+
+If the same desktop user has an active, reachable systemd user manager and that route is permitted, use the manager to run the verified ordinary launcher. Pass only display values verified for that desktop, and send the requested URLs in one invocation. For example, for an existing Firefox session on Wayland, with `WAYLAND_DISPLAY` and the approved URLs already set:
+
+```bash
+systemd-run --user --wait --collect --service-type=exec --expand-environment=no \
+  --setenv=WAYLAND_DISPLAY /usr/bin/firefox --new-tab "$first_url" --new-tab "$second_url"
+```
+
+Use `--setenv=DISPLAY` on X11; pass both display values only when the desktop needs both. `--expand-environment=no` keeps each URL literal. Check the [service exit status](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html) or the transient unit's journal. A started unit alone does not prove a successful launcher handoff, and exit zero does not prove the pages loaded or the user is signed in. If the desktop manager, required switches, or verified session are unavailable, leave the user's profile and tabs alone and give them the URLs to open.
+
 ### Snap Chromium Cannot Create Its Profile Lock
 
 `Shared browser daemon unavailable` does not identify the cause. In the [reported Ubuntu failure](https://github.com/can1357/oh-my-pi/issues/14493), the daemon launch record identified `/snap/bin/chromium` **and** its browser log showed `Permission denied` creating `SingletonLock` in OMP's managed profile. Check both for the failing run: finding Chromium on `PATH` is not proof the daemon selected it. Without both, report the observed startup error; do not blame Snap or the application.
