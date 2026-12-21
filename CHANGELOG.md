@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.43.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2352) - 2026-12-21
+
+### Fixed
+
+- Initialize fresh drafts and validation when reusable Vue editors open, not while they are closing.
+
 ## [5.43.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2353) - 2026-12-21
 
 ### Added
