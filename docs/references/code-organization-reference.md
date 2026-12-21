@@ -2952,6 +2952,12 @@ Protected work should expose its ownership through an intention-revealing `With.
 
 ## Error Ownership and Local Recovery
 
+### Reuse Existing Error Types for Message-Only Failures
+
+Use the closest existing error type with an inline message when only the wording differs. For example, if `MissingExportTitleError` would only call `super("An export title is required.")` without adding a failure contract, throw `new ValidationError("An export title is required.")` at the validation site instead.
+
+If a caller must distinguish one validation failure for recovery, keep that distinction in the project's existing structured classification. For example, a handler can direct focus to the title field for a recognized `ValidationError` with `reason === "missing_title"` and leave other failures on the established path. Do not match the message text. Keep a distinct type when it owns behavior, diagnostics, or a recovery contract that the existing type cannot express. Do not invent reason codes or restructure the hierarchy just to avoid one subclass.
+
 ### Operation-Specific Handlers and Follow-Up Work
 
 Keep a `try` limited to the operation or cohesive steps whose failures its handler owns. The `catch` can report, translate, or propagate those failures. Put separate fallible follow-up work in the owning orchestration flow, outside that operation-specific handler. Give follow-up work a separate narrow handler only if it needs its own recovery or translation; otherwise let its failure propagate unchanged. This is not one `try` per `await`.
