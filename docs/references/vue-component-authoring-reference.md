@@ -1257,6 +1257,24 @@ When a dialog already has a supported visibility model, do not add an outer `v-i
 
 If a URL reflects runtime-only recovery, make state ownership and synchronization direction explicit instead of maintaining competing URL/runtime truth through paired reconciliation watchers. Preserve actual route, navigation, and dismissal contracts; do not impose a universal URL mirror or hide a legitimate close policy.
 
+### Reset Reused Editors on Open
+
+For a reused editor that should start fresh each time, initialize the draft and clear the previous validation state when a new editing session opens, before showing the dialog. Dismissal clears the selection or closes the dialog; it does not reset the form during the closing transition. Keep independent close-time cleanup and any accepted draft-retention policy.
+
+```typescript
+function openEditor(record: EditableRecord) {
+  draft.value = buildDraft(record)
+  resetValidation()
+  selectedRecord.value = record
+}
+
+function closeEditor() {
+  selectedRecord.value = null
+}
+```
+
+Here the selection controls visibility: clearing it hides the editor, and selecting the same or a different record again starts clean. If a route or parent can also open the dialog, use the same initialization path for that opening; a watcher that reacts to closing as well as opening does not own the reset.
+
 ### URL-Owned Dialog Selection
 
 Where the URL already owns dialog selection and the project has a supported query-state pattern, use one query-backed ref rather than a local selected-ID ref plus custom query watchers/router writes. Declare it immediately below emitted events. For a project with `useRouteQuery` and its existing `integerTransformer`, an illustrative setup excerpt is:
