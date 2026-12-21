@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.42.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2348) - 2026-12-21
+
+### Fixed
+
+- Give operators copyable ownership repair commands with literal, verified paths when a worktree preview is unavailable.
+
 ## [5.42.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2344) - 2026-12-21
 
 ### Fixed
