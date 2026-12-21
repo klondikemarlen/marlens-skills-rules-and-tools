@@ -78,13 +78,21 @@ This [workflow](../docs/workflows/git-history-scrub-workflow.md) example uses on
   }
   assert_scrubbed rewrite.git --all
 
+  git -C rewrite.git -c user.name='Fixture Author' -c user.email='fixture@example.invalid' \
+    tag -am 'unapproved local tag' local-only "$new_main"
+  git -C rewrite.git config push.followTags true
+
   publish_fixture_refs() {
-    git -C rewrite.git push --atomic \
+    git -C rewrite.git push --atomic --no-follow-tags --recurse-submodules=no \
       --force-with-lease="refs/heads/main:$old_main" \
       --force-with-lease="refs/tags/v1:$old_tag" \
       "$1" refs/heads/main:refs/heads/main refs/tags/v1:refs/tags/v1
   }
   publish_fixture_refs "$fixture/host.git"
+  if git -C host.git show-ref --verify --quiet refs/tags/local-only; then
+    printf 'ERROR: unapproved tag was published\n' >&2
+    exit 1
+  fi
   git clone -q --no-local host.git fresh
   test "$(git -C fresh rev-parse refs/remotes/origin/main)" = "$new_main"
   test "$(git -C fresh rev-parse refs/tags/v1)" = "$new_tag"
@@ -104,7 +112,7 @@ This [workflow](../docs/workflows/git-history-scrub-workflow.md) example uses on
   grep -q 'stale info' stale.log
   test "$(git -C racing-host.git rev-parse refs/heads/main)" = "$concurrent_main"
   test "$(git -C racing-host.git rev-parse refs/tags/v1)" = "$old_tag"
-  printf 'PASS: scrubbed writable history, preserved unrelated work, retained the host PR ref, and rejected stale publication atomically.\n'
+  printf 'PASS: scrubbed writable history, excluded the unapproved tag, preserved unrelated work and the host PR ref, and rejected stale publication atomically.\n'
 )
 ```
 

@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Fixed
+
+- Keep Git history scrub publication within approved refs even when local Git settings follow tags or recurse into submodules.
+
 ## [5.42.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2338) - 2026-12-21
 
 ### Added
