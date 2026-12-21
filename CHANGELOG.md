@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Added
+
+- Guide repository owners through credential containment, a rehearsed Git history scrub, guarded publication, and private GitHub cleanup.
+
 ## [5.41.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2333) - 2026-12-18
 
 ### Fixed
