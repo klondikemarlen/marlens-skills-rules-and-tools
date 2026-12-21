@@ -493,6 +493,27 @@ Keep import/destructuring conventions distinct from value-object layout. Check o
 
 This applies beyond Vue defaults. Preserve multiline extensible layouts rather than compacting them solely because a formatter permits it, subject to project formatting constraints. Small self-contained types and call arguments may remain inline as above; this is not a mandate to expand every expression or sweep unrelated formatting.
 
+A binding local layout rule can also cover production call arguments. For example, in a project that requires one property per line, expand the compact second argument in this changed call even if the formatter accepts it:
+
+<!-- prettier-ignore -->
+```typescript
+throw new ExportError(
+  "Could not build the report export.",
+  { reportId, cause }
+)
+```
+
+Use the same arguments and order in the required layout:
+
+```typescript
+throw new ExportError("Could not build the report export.", {
+  reportId,
+  cause,
+})
+```
+
+Where the project permits compact objects, the compact argument is not a finding on its own. Review newly authored or meaningfully changed arguments; leave unrelated calls alone.
+
 In test Arrange, put each property of an explicit multi-property scenario record on its own line, whether the record is passed to an individual factory call or appears in a collection. These named inputs explain the case, even when the object could fit on one line. Keep record values, property and record order, and factory calls and lifecycle unchanged; review the scenario being authored or changed, not unrelated tests. An ordinary small call argument is still eligible for the compact layout above.
 
 Keep existing multiline lists of meaningful scenario records readable even when the argument fits on one line. Use one entry per line (expanding the properties of a record where needed), including lists passed directly in Act. For example:
@@ -715,7 +736,9 @@ Prefer `const { workflow } = this.workflowStep` when the associated workflow is 
 
 When a same-name local is useful, prefer `const { table } = model` over `const table = model.table`, even for one property. Preserve meaningful computed intermediates and deliberate snapshots. Extract only the fields needed, preserve when and how often they are read, keep receiver-dependent methods attached to their object, and keep live reactive reads live.
 
-Keep a named constant, enum member, or shared definition qualified when the owner identifies the target, even if the path is long and repeated. For example, pass `Catalog.SearchIndex.indexName` to both the reset and rebuild calls; an extracted `indexName` used only for brevity hides which index each call targets. A local can still name a selected destination, a transformation, or an intentional snapshot. A runtime value such as `const { signal } = requestContext` is useful on its own when passing cancellation to another operation. Do not duplicate a getter, reorder property access, or turn a snapshot into live reads just to restore qualification.
+Destructure useful runtime values, not enum members. For example, `const { status, startedAt } = transfer` can give a retry decision its inputs. Compare `status === TransferStatus.FAILED`, not `status === FAILED`. Keep the enum name visible even when comparing several members: it tells the reader which set of states they belong to.
+
+Keep a named constant or shared definition qualified when the owner identifies the target, even if the path is long and repeated. For example, pass `Catalog.SearchIndex.indexName` to both the reset and rebuild calls; an extracted `indexName` used only for brevity hides which index each call targets. A local can still name a selected destination, a transformation, or an intentional snapshot. A runtime value such as `const { signal } = requestContext` is useful on its own when passing cancellation to another operation. Do not duplicate a getter, reorder property access, or turn a snapshot into live reads just to restore qualification.
 
 ### Identity Across Awaits
 
@@ -1024,6 +1047,30 @@ const invoiceSaleTypeFromProvider = {
 Multiword machine values follow snake_case too. Inspect affected producers, stored data/migrations, validators, API consumers, UI labels, and integration conversion together. Preserve unknown-value handling and map only supported provider values at the application boundary. Do not rename upstream contracts or raw snapshots, silently change persisted/public values without migration, or initiate a repository-wide enum rewrite.
 
 For backend-rendered documents, use the project's existing translation owner when it already serves that output; do not create a parallel catalog. Otherwise, when in-scope labels need to be localization-ready, group their wording by locale and message namespace and look it up by stable keys at the presentation boundary. Keep the catalog independent of renderer syntax. A layout-only change preserves stored and transmitted machine values, emitted wording, and unsupported-value behavior. It does not require a translation library, more locales, or a rewrite of unrelated strings. See the [approval report's English catalog](express-light-rail-backend-concepts-reference.md#server-rendered-approval-report).
+
+Use a named TypeScript string enum with snake_case values when a helper and its callers share a fixed decision vocabulary. Keep the enum with the decision owner and private when no external consumer needs it. Use the same qualified members to return and consume the decision. This is not a blanket rule for literal unions or permission to change public, persisted, or provider-defined values.
+
+```typescript
+enum CopyDeliveryDecision {
+  RETRY_LATER = "retry_later",
+  DELIVER_NOW = "deliver_now",
+}
+
+function classifyCopyDelivery(hasActiveCopy: boolean): CopyDeliveryDecision {
+  if (hasActiveCopy) {
+    return CopyDeliveryDecision.RETRY_LATER
+  }
+
+  return CopyDeliveryDecision.DELIVER_NOW
+}
+
+const copyDeliveryDecision = classifyCopyDelivery(hasActiveCopy)
+if (copyDeliveryDecision === CopyDeliveryDecision.RETRY_LATER) {
+  enqueueRetry()
+}
+```
+
+Name the local for what it decides when readers meet it again in another branch or must distinguish it from another operation's result. In review, point to the use site that loses the subject, not merely the presence of a short name. Keep `outcome` beside `notifyUserOfSyncResult(outcome)` when the producer and consumer supply its meaning; a generic callback's `result` can stay short next to the distinct `lockResult`. Do not add suffixes or rename unrelated locals.
 
 ### Serialized Transport Type Names
 
@@ -2904,6 +2951,12 @@ Use these terms as review vocabulary, not as mandatory layers:
 Protected work should expose its ownership through an intention-revealing `With...` service boundary when that service coordinates the protected action. Do not extract a utility that merely acquires a lock while leaving the domain operation, persistence, and invariant ownership elsewhere. Keep the existing transaction and locking semantics; this is not a mandate for a new layer or ORM.
 
 ## Error Ownership and Local Recovery
+
+### Reuse Existing Error Types for Message-Only Failures
+
+Use the closest existing error type with an inline message when only the wording differs. For example, if `MissingExportTitleError` would only call `super("An export title is required.")` without adding a failure contract, throw `new ValidationError("An export title is required.")` at the validation site instead.
+
+If a caller must distinguish one validation failure for recovery, keep that distinction in the project's existing structured classification. For example, a handler can direct focus to the title field for a recognized `ValidationError` with `reason === "missing_title"` and leave other failures on the established path. Do not match the message text. Keep a distinct type when it owns behavior, diagnostics, or a recovery contract that the existing type cannot express. Do not invent reason codes or restructure the hierarchy just to avoid one subclass.
 
 ### Operation-Specific Handlers and Follow-Up Work
 
