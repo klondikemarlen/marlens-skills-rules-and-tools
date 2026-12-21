@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.43.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2353) - 2026-12-21
+
+### Added
+
+- Inspect an exact merged worktree and its topic refs without changing them. Wrap-Up now reports pending retirement separately from Compose shutdown and preserves topics whose historical merge is no longer on the live base.
+
 ## [5.42.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2349) - 2026-12-21
 
 ### Fixed

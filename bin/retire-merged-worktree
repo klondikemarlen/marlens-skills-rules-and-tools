@@ -14,6 +14,7 @@ import { isGeneratedPath, isTaskRelativePath } from "../lib/worktree-retirement-
 const usage = `Usage:
   retire-merged-worktree merge <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [--method merge|squash|rebase|queue] [disposition options]
   retire-merged-worktree closeout <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [disposition options]
+  retire-merged-worktree inspect <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA
   retire-merged-worktree <absolute-worktree-path>
 
 Run from the surviving primary checkout as an ordinary Linux user.
@@ -21,6 +22,8 @@ Run from the surviving primary checkout as an ordinary Linux user.
             then runs closeout only if the exact merge is confirmed.
   closeout  Runs the same bounded checkpoint after a queued or prior merge,
             or retries a recorded partial retirement of that exact checkout.
+  inspect   Reads the exact PR, current origin base, worktree and topic refs.
+            Reports the next action without fetching, merging or deleting.
 
 Disposition options:
   --disposable       Confirm the exact task ownership and that external users,
@@ -56,13 +59,15 @@ function main(args) {
     if (result.result !== "removed") process.exitCode = 1
     return
   }
-  if (mode !== "merge" && mode !== "closeout") throw new Error(usage)
+  if (!["merge", "closeout", "inspect"].includes(mode)) throw new Error(usage)
 
   const options = parseDeliveryOptions(mode, rest)
   const primary = primaryCheckout()
   const result = runDeliveryRetirement(primary, options, createGitHubRetirementTransport(primary))
   console.log(JSON.stringify(result))
-  if (result.merge.state !== "merged") process.exitCode = 1
+  if (result.merge.state !== "merged" || result.inspection?.state === "unverified") {
+    process.exitCode = 1
+  }
 }
 
 function parseDeliveryOptions(mode, args) {
@@ -106,6 +111,18 @@ function parseDeliveryOptions(mode, args) {
     (mode !== "merge" || !["merge", "squash", "rebase", "queue"].includes(method))
   ) {
     throw new Error("--method is only for merge; choose merge, squash, rebase, or queue.")
+  }
+  if (
+    mode === "inspect" &&
+    (disposable ||
+      sourceReviewed ||
+      handoff ||
+      composeClean ||
+      retain !== undefined ||
+      generated.size ||
+      copied.size)
+  ) {
+    throw new Error("inspect does not accept disposal or review authorization options.")
   }
   if (handoff !== undefined && (sourceReviewed || !isExactPath(handoff))) {
     throw new Error("Use either --source-reviewed or --handoff with one exact absolute path.")
