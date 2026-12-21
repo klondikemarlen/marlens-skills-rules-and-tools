@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { execFileSync, spawn } from "node:child_process"
+import { execFileSync, spawn, spawnSync } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { once } from "node:events"
 import {
@@ -387,6 +387,147 @@ if (args[0] === "api") {
     RETIREMENT_TEST_PULL: pullFile,
   }
 }
+
+function inspectFixture(fixture) {
+  const env = connectCliFixture(fixture)
+  const execution = spawnSync(
+    process.execPath,
+    [
+      command,
+      "inspect",
+      fixture.target,
+      "--pr",
+      "14",
+      "--branch",
+      "issue-current",
+      "--base",
+      "main",
+      "--head",
+      fixture.head,
+    ],
+    { cwd: fixture.primary, env, encoding: "utf8" }
+  )
+
+  return { exitCode: execution.status, report: JSON.parse(execution.stdout) }
+}
+
+test(
+  "when a merged checkout is still registered, inspection gives exact next arguments without retiring it",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+
+    // Act
+    const { exitCode, report } = inspectFixture(fixture)
+
+    // Assert
+    assert.equal(exitCode, 0)
+    assert.equal(report.inspection.state, "pending closeout")
+    assert.deepEqual(report.inspection.nextCommand, [
+      "retire-merged-worktree",
+      "closeout",
+      fixture.target,
+      "--pr",
+      "14",
+      "--branch",
+      "issue-current",
+      "--base",
+      "main",
+      "--head",
+      fixture.head,
+    ])
+    assert.equal(report.worktree.status, "retained")
+    assert.match(
+      fixture.git(fixture.primary, "worktree", "list", "--porcelain"),
+      /branch refs\/heads\/issue-current/u
+    )
+    assert.equal(fixture.git(fixture.primary, "rev-parse", "HEAD"), fixture.baseHead)
+    assert.equal(fixture.git(fixture.origin, "rev-parse", "refs/heads/issue-current"), fixture.head)
+  }
+)
+
+test(
+  "when origin rewinds past a historical merge, inspection retains the superseded branch with no closeout command",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    fixture.git(fixture.primary, "worktree", "remove", fixture.target)
+    fixture.git(fixture.origin, "update-ref", "refs/heads/main", fixture.baseHead, fixture.head)
+    fixture.git(fixture.primary, "update-ref", "refs/heads/backup", fixture.head)
+
+    // Act
+    const { exitCode, report } = inspectFixture(fixture)
+
+    // Assert
+    assert.equal(exitCode, 0)
+    assert.equal(report.inspection.state, "retained")
+    assert.match(report.inspection.reason, /Historical merge is not in the current origin base/u)
+    assert.equal(report.inspection.nextCommand, undefined)
+    assert.equal(report.worktree.status, "already absent")
+    assert.equal(report.localBranch.status, "retained")
+    assert.equal(
+      fixture.git(fixture.primary, "rev-parse", "refs/heads/issue-current"),
+      fixture.head
+    )
+    assert.equal(fixture.git(fixture.primary, "rev-parse", "refs/heads/backup"), fixture.head)
+    assert.equal(fixture.git(fixture.origin, "rev-parse", "refs/heads/issue-current"), fixture.head)
+  }
+)
+
+test(
+  "when inspection cannot read the new origin base locally, it reports unverified without fetching",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const unpublishedLocally = fixture.git(
+      fixture.origin,
+      "-c",
+      "user.name=Retirement Fixture",
+      "-c",
+      "user.email=retirement@example.com",
+      "commit-tree",
+      `${fixture.head}^{tree}`,
+      "-p",
+      fixture.head,
+      "-m",
+      "New delivery"
+    )
+    fixture.git(fixture.origin, "update-ref", "refs/heads/main", unpublishedLocally, fixture.head)
+
+    // Act
+    const { exitCode, report } = inspectFixture(fixture)
+
+    // Assert
+    assert.equal(exitCode, 1)
+    assert.equal(report.inspection.state, "unverified")
+    assert.equal(report.inspection.nextCommand, undefined)
+    assert.throws(() => fixture.git(fixture.primary, "cat-file", "-e", unpublishedLocally))
+    assert.equal(report.worktree.status, "retained")
+  }
+)
+
+test(
+  "when the exact checkout and topics are already absent, inspection reports no remaining task resources",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    fixture.run()
+
+    // Act
+    const { exitCode, report } = inspectFixture(fixture)
+
+    // Assert
+    assert.equal(exitCode, 0)
+    assert.deepEqual(report.inspection, { state: "already absent" })
+    assert.equal(report.worktree.status, "already absent")
+    assert.equal(report.localBranch.status, "already absent")
+    assert.equal(report.remoteBranch.status, "already absent")
+  }
+)
 
 test(
   "when ordinary delivery confirms the pinned merge, it also removes the exact worktree, topic and empty container",
