@@ -330,6 +330,26 @@ const props = defineProps<{
 
 This guidance does not replace [identifier-based resource selection](#resource-bound-component-selection) or rename props owned by a framework or library. A domain-agnostic table's `items` contract does not become a domain-specific prop because one caller binds domain records to it.
 
+## Required Context Through Wrappers
+
+When a child needs context that the parent has already loaded, keep the prop required at each forwarding boundary. For example, render this wrapper only once the parent has the account currency; omitting `currency` from a call to the wrapper is a type error.
+
+```vue
+<template>
+  <PriceEditor :currency="props.currency" />
+</template>
+
+<script setup lang="ts">
+import PriceEditor from "./PriceEditor.vue"
+
+const props = defineProps<{
+  currency: string
+}>()
+</script>
+```
+
+If the wrapper already consumes the account record for its own work, pass `props.account.currency` to the editor instead of adding a second input for the same value. Do not fetch the record again or supply an invented default. Keep genuinely optional features and loading states explicit; the ready child still receives the context it requires.
+
 ## Multiline Prop Object Types
 
 Prefer multiline object types passed to `defineProps`, even for a single property. Put the opening brace, each property, and the closing brace on separate lines:
