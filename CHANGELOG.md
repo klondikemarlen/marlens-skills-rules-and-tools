@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Fixed
+
+- When purging Git history, check whether historical container builds received the affected content and whether it persists in published image layers or build caches.
+
 ## [5.43.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2358) - 2026-12-22
 
 ### Changed
