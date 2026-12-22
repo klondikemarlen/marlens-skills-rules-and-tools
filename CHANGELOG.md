@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.44.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2365) - 2026-12-22
+
+### Added
+
+- Use Cleanup on its own or during Wrap-Up to dispose of verified task resources. On Linux, `retire-merged-worktree repair-ownership` repairs the blocking directories after terminal approval without unregistering or deleting the checkout.
+
 ## [5.43.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2366) - 2026-12-22
 
 ### Fixed

@@ -55,6 +55,7 @@ Top-level [`examples/`](../examples/) demonstrates the smallest observable diffe
 - Readability during the current task: [Readable Code](workflows/readable-code-workflow.md) and the [Human Readability](references/code-organization-reference.md#human-readability) standard.
 - Extract insights from a selected OMP chat, completed task, or separately selected project/global memory banks: [Data Mine](../skills/data-mine/SKILL.md), backed by the [session insight mining workflow](workflows/session-insight-mining-workflow.md) also used by wrap-up.
 - Worktree creation: [`workflows/worktree-creation-workflow.md`](workflows/worktree-creation-workflow.md)
+- Dispose of verified task resources: [Cleanup](../skills/cleanup/SKILL.md), including Docker teardown, ownership repair, and Git retirement.
 - Project knowledge base: [`workflows/project-knowledge-base-workflow.md`](workflows/project-knowledge-base-workflow.md), [`references/project-knowledge-base-reference.md`](references/project-knowledge-base-reference.md), and [`templates/project-knowledge-base-template.md`](templates/project-knowledge-base-template.md)
 - Evidence-backed ticket and portfolio triage: [`workflows/ticket-triage-workflow.md`](workflows/ticket-triage-workflow.md) and the [read-only CLI contract](references/ticket-triage-reference.md).
 - Deliver an issue or feature: [Feature Workflow](workflows/feature-workflow.md). Choose the right depth for the task with [Work Levels](workflows/hands-off-agentic-coding-workflow.md#work-levels).

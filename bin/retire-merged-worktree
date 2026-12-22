@@ -15,6 +15,7 @@ const usage = `Usage:
   retire-merged-worktree merge <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [--method merge|squash|rebase|queue] [disposition options]
   retire-merged-worktree closeout <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [disposition options]
   retire-merged-worktree inspect <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA
+  retire-merged-worktree repair-ownership <absolute-worktree-path>
   retire-merged-worktree <absolute-worktree-path>
 
 Run from the surviving primary checkout as an ordinary Linux user.
@@ -40,10 +41,14 @@ merged worktrees are reported but never removed by another task's closeout.
 Keep the checkout and its ancestors trusted and quiescent until the checkpoint
 finishes. Path checks cannot detect mounts hidden in another mount namespace.
 
-The standalone path form handles permissions and Git removal only. Use it
-only after independently completing all ownership, delivery, and data checks.`
+If Docker ownership blocks removal, use repair-ownership in your own terminal.
+It lists the blocking directories, requests sudo authorization, and leaves the
+worktree registered. It does not run Git removal.
 
-function main(args) {
+The repair-ownership and standalone path forms do not verify delivery. Use
+them only after independently completing all ownership, delivery, and data checks.`
+
+async function main(args) {
   if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
     console.log(usage)
     return
@@ -53,8 +58,19 @@ function main(args) {
   }
 
   const [mode, ...rest] = args
+  if (mode === "repair-ownership") {
+    if (rest.length !== 1 || !isExactPath(rest[0])) throw new Error(usage)
+
+    const { result } = await retireMergedWorktree(rest[0], { repairOnly: true })
+    if (result === "ownership-repaired") {
+      console.log("Ownership repaired. Worktree kept.")
+    } else {
+      console.log("Already writable. Worktree kept.")
+    }
+    return
+  }
   if (rest.length === 0 && mode && isExactPath(mode)) {
-    const result = retireMergedWorktree(mode)
+    const result = await retireMergedWorktree(mode)
     console.log(JSON.stringify(result))
     if (result.result !== "removed") process.exitCode = 1
     return
@@ -63,7 +79,11 @@ function main(args) {
 
   const options = parseDeliveryOptions(mode, rest)
   const primary = primaryCheckout()
-  const result = runDeliveryRetirement(primary, options, createGitHubRetirementTransport(primary))
+  const result = await runDeliveryRetirement(
+    primary,
+    options,
+    createGitHubRetirementTransport(primary)
+  )
   console.log(JSON.stringify(result))
   if (result.merge.state !== "merged" || result.inspection?.state === "unverified") {
     process.exitCode = 1
@@ -158,7 +178,7 @@ function parseDeliveryOptions(mode, args) {
 }
 
 try {
-  main(process.argv.slice(2))
+  await main(process.argv.slice(2))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
