@@ -64,6 +64,13 @@ When the existing UI design owns a request timeout, bind it to request identity/
 
 Focused proof should distinguish real transport abort from ordinary failures, confirm signal identity at direct and downstream I/O, and account for the final-write policy. For an existing timeout design, cover a same-input replacement receiving its full deadline and an old timer/completion being unable to affect it; unchanged loading/filter state must not conceal a missing reset.
 
+### Justifying a Timeout Budget
+
+Decide first whether the operation needs its own timeout: identify the wait the caller needs bounded, what stays occupied while it waits, and any independently enforced deadline that already bounds it. Then justify the duration for that stage. Distinguish a client's response wait from connection acquisition, lock wait, and server execution. Compare the current and proposed budgets against representative timings for the stage under normal and busy conditions, the cost of cutting off useful work, and the time left before any outer deadline. If evidence is missing, say why the tradeoff is acceptable provisionally and what observation would change it. Keeping an inherited default can avoid an unsupported change; it does not validate the number.
+
+- **Repeatable read:** Compare shorter and longer budgets against the observed response times. A shorter wait lets the user recover sooner but may reject reads that would have completed; a longer wait keeps the caller pending and may occupy capacity longer. Only credit early release of downstream resources when cancellation actually reaches them.
+- **Synchronous write holding a lock:** Separate the caller's waiting budget from the server's lock and transaction limits. Increasing only the client duration does not extend a shorter server deadline, and decreasing it does not by itself release the lock. A timed-out write may already have committed. Reconcile the outcome or use the existing safe retry contract rather than assuming rollback and submitting again.
+
 ## Real Async Runtime Barriers in Integration Tests
 
 Synchronize against an observable runtime condition, not a guessed delay. Keep bounded polling and diagnostics in stable test support, then wait for the condition that proves the system reached the intended lifecycle point.
