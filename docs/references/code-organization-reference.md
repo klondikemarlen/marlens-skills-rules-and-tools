@@ -1126,6 +1126,44 @@ function displayTimestamp(value: string | null): string | null {
 
 Here the sample displays as `"2026-11-13 14:25"`. Preserve the actual null versus omission contract, parser settings (including Luxon's throw-on-invalid behavior), error path, output format, precision, and zone policy when applying this pattern; neither UTC nor ISO is a global requirement. A verified external feed accepting both ISO and SQL timestamps still needs both formats and their focused cases. Date-only values retain their separate calendar-date semantics.
 
+### Request Transport Type Names
+
+When a named backend input describes a request's wire payload, trace the route and request validation to check the accepted fields, envelope, and omission/null semantics. Use the corresponding name and wire shape in the frontend resource API, or reuse a compatible shared declaration. A backend type that also contains server-supplied fields or ORM values is not a browser contract: match the actual request, not everything a service eventually receives.
+
+For example, if the backend PATCH route accepts `ItemUpdateAttributes` under `item`, define that input alongside the existing web API method:
+
+```typescript
+export type ItemUpdateAttributes = {
+  title?: string
+  ownerId?: number | null
+}
+
+export function updateItem(itemId: number, attributes: ItemUpdateAttributes) {
+  return http.patch(`/api/items/${itemId}`, { item: attributes })
+}
+```
+
+A composable that forwards the same attributes can import the type rather than extract it from `Parameters<typeof updateItem>`:
+
+```typescript
+import { updateItem, type ItemUpdateAttributes } from "@/api/items-api"
+
+function saveChanges(attributes: ItemUpdateAttributes) {
+  return updateItem(itemId.value, attributes)
+}
+```
+
+Here omitting `ownerId` leaves the owner unchanged; sending `ownerId: null` clears it. A snapshot with an owner's display label instead of their ID is a different contract; name it at its producer:
+
+```typescript
+type ItemEditSnapshot = {
+  title: string
+  ownerLabel: string | null
+}
+```
+
+Map a view snapshot to permitted wire fields where it becomes a request; sharing a field such as `title` does not make the entire snapshot a valid payload. A type annotation does not strip extra keys when the client serializes an object. Forward the named input through consumers that handle it unchanged. Re-export it through an existing public entrypoint when that fits the project; direct imports and simple inline types for local-only inputs remain valid. Do not add a barrel, shared package, or duplicate contract solely to make two names match.
+
 ## Simplification After Scope Changes
 
 When a feature is deferred or removed, remove its supporting abstractions if accepted work no longer needs them. Prefer restoring the original simple code shape over retaining a behavior-equivalent refactor solely from the deferred feature. Keep refactors required by accepted work and preserve unrelated changes.
