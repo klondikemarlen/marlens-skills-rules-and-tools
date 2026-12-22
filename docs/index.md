@@ -62,7 +62,7 @@ Top-level [`examples/`](../examples/) demonstrates the smallest observable diffe
 - Create or update a PR: [PR Management](workflows/pull-request-management-workflow.md); for review feedback see [PR Comment Resolution](workflows/pull-request-comment-resolution-workflow.md).
 - Clone a repository with the right transport: [GitHub Clone Guidance](references/github-tooling-reference.md#new-local-clones).
 - Commit changes or edit older commits: [Commit Conventions](../COMMITTING.md) and [Git Rebase Workflow](workflows/git-rebase-workflow.md).
-- Respond to sensitive data already in Git: [`/skill:git-history-purge`](../skills/git-history-purge/SKILL.md) opens the [operator walkthrough](workflows/git-history-scrub-workflow.md), not an executable purge. The former `/skill:git-history-scrub` invocation points to the same guidance.
+- Respond to sensitive data in retained copies: [`/skill:purge`](../skills/purge/SKILL.md) opens the [Purge Workflow](workflows/purge-workflow.md), not an executable purge. It replaces the former Git-only skill names; the [Git and GitHub walkthrough](workflows/git-history-scrub-workflow.md) is still available.
 - Start from an existing code or document shape: [Templates](templates/).
 
 ## Practical Tools
