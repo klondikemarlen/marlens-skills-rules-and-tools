@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.2.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2399) - 2026-12-22
+
+### Changed
+
+- Distinguish peer decision branches from guards, keep short branch-local error text inline, and clarify when Lodash emptiness checks preserve string semantics.
+
 ## [6.2.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2397) - 2026-12-22
 
 ### Changed
