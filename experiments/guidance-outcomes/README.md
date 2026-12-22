@@ -91,6 +91,36 @@ Before looking at guidance effects, freeze comparable representative tasks and t
 
 The class view puts matched within-model effects side by side, retaining distinct model snapshots, tasks, repeats, missing pairs, and opposing signs. It does not pool different revisions, roles, efforts, task sets, or delivered guidance, and it never turns repeated runs on one model into class-wide evidence. The example mapping is synthetic; it establishes neither a production capability claim nor a route change.
 
+### Recheck a Recommendation on a Replacement Model
+
+Treat an older model's result as a hypothesis about the replacement. Choose one exact guidance contrast and two frozen cases in the same task family: a reference case already represented in the historical matrix, and an independent held-out case not used to make the prediction. Record the replacement's exact model, snapshot, effort, and capability evidence before observing any replacement outcomes.
+
+Prepare a historical matrix with the dated capability mapping. Before collecting or opening replacement results, save a registration:
+
+```sh
+node experiments/guidance-outcomes/model-replacement.mjs freeze "$SPEC" "$HISTORICAL_MATRIX" "$REGISTRATION"
+```
+
+Use these fields in the spec:
+
+| Field          | Required Contents                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `evidenceKind` | `observed` for real records, or `fixture` for synthetic rehearsal.                                                                                                 |
+| `target`       | `model`, `snapshot`, `thinking`, `capability`, `capabilityEvidence`.                                                                                               |
+| `comparison`   | Matrix `design`, `kind`, `role`, `taskRevision`, `scorerRevision`, `guidanceRevision`, and exact ordered `treatment` and `control` objects (`method` and `items`). |
+| `cases`        | `family`, `reference` case ID, and a distinct `heldOut` case ID.                                                                                                   |
+| `policy`       | `minimumPairs` per case (at least two), positive `minimumEffect` magnitude, and `maximumLosses` allowed against the recommended arm.                               |
+
+The registration preserves the matched source cells, mapping version, comparison, thresholds, and prediction. It excludes the replacement snapshot and source cells containing the held-out case, even when old and new snapshots share a selector. It refuses to nominate an effect without consistent historical evidence. Keep the registration and its fingerprint in an independently dated review record; a fingerprint alone does not establish that it preceded sampling.
+
+If a paid controlled comparison is approved, run only the replacement with its exact registered effort and the same cases, versions, and variants. The old model does not need to be available. Build a separate matrix from the replacement receipts and compare:
+
+```sh
+node experiments/guidance-outcomes/model-replacement.mjs compare "$REGISTRATION" "$REPLACEMENT_MATRIX"
+```
+
+Agreement on both cases is `held`; adequate opposite effects on both are `reversed`. Missing attempts, unknown snapshots, changes in versioned inputs, contradictory case effects, or ties below the registered threshold are `inconclusive`. Keep the current guidance in those cases and use the retest list. A result is report-only: it does not change guidance, mandatory checks, route configuration, or provider permissions. The offline tests use synthetic agreement and reversal, not model-performance evidence.
+
 ## What Changes Between Arms
 
 | Arm          | Available source                                                                                           |
