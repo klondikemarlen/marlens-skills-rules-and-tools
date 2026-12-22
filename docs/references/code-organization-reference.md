@@ -431,9 +431,25 @@ For an intentionally concurrent operation that already owns the whole error deci
 
 ### Mutually Exclusive Alternatives
 
-Use one `if`/`else if`/`else` chain or `switch` when selecting among mutually exclusive alternatives. Keep independent conditions independent and useful precondition guards separate. A clear loop is appropriate; no reduction or `sumBy` rewrite is required.
+Use one flat `if`/`else if`/`else` chain or `switch` when outcomes are peer answers to the same question. Predicates may overlap; the chain makes the priority that selects one outcome visible. Use a guard to exclude an input or circumstance from the decision entirely. Keep independent checks independent when more than one can apply. Returning from a branch does not make it a guard.
 
-For transactions whose amounts are nonnegative bigint minor units and whose supported types are Sale, Refund, and Void:
+For example, a missing workflow step cannot have a completion explanation. For a present step, checklist completion takes priority when both rules apply:
+
+```typescript
+function explainCompletion(step: WorkflowStep | null) {
+  if (step === null) return null
+
+  if (step.dependsOnChecklist) {
+    return "Complete every required checklist item."
+  } else if (step.requiresAllPlayers) {
+    return "All assigned players must complete the step."
+  } else {
+    return "One assigned player can complete the step."
+  }
+}
+```
+
+For transactions whose amounts are nonnegative bigint minor units and whose supported types are Sale, Refund, and Void, a clear loop and `switch` suffice; no reduction or `sumBy` rewrite is required:
 
 ```typescript
 let total = 0n
@@ -2994,6 +3010,8 @@ Protected work should expose its ownership through an intention-revealing `With.
 
 Use the closest existing error type with an inline message when only the wording differs. For example, if `MissingExportTitleError` would only call `super("An export title is required.")` without adding a failure contract, throw `new ValidationError("An export title is required.")` at the validation site instead.
 
+Keep short refusal text at the throw site when it explains that branch, even when a nearby branch throws the same sentence. For example, two local checks that reject a missing export title can each throw `new ValidationError("An export title is required.")`. Identical wording does not create a shared contract. Share text when it has a meaningful owner, such as a translation key or an existing error type that owns the default message across callers.
+
 If a caller must distinguish one validation failure for recovery, keep that distinction in the project's existing structured classification. For example, a handler can direct focus to the title field for a recognized `ValidationError` with `reason === "missing_title"` and leave other failures on the established path. Do not match the message text. Keep a distinct type when it owns behavior, diagnostics, or a recovery contract that the existing type cannot express. Do not invent reason codes or restructure the hierarchy just to avoid one subclass.
 
 ### Operation-Specific Handlers and Follow-Up Work
@@ -4460,7 +4478,7 @@ function validateRequireAllPlayers(requireAllPlayers) {
 
 The service can pass the original value onward, including `false`. A truthiness guard would skip `false` and other falsey values, and `isNil` would also skip `null`; neither expresses this contract. Lodash `isBoolean` accepts boxed booleans such as `new Boolean(false)`, which JSON cannot represent. Check all supported callers, including direct service calls. If a boxed value can reach a boundary that intentionally accepts only primitive booleans, retain `typeof requireAllPlayers !== "boolean"` for the rejection check and keep the optionality guard unchanged.
 
-Prefer `isEmpty(value)` or `!isEmpty(value)` over a length comparison used solely to test emptiness when the semantics are equivalent. Follow the project's existing import conventions; do not add a dependency just for this preference. Keep `.length` for counts or indexing, and preserve distinctions such as an absent/undefined value versus an empty collection.
+When Lodash is already available, prefer `isEmpty(value)` or `!isEmpty(value)` over equivalent comparisons used solely to test emptiness. For an already-known string, use `isEmpty(name)` instead of `name === ""` or `name.length === 0`, and `!isEmpty(name)` instead of `name !== ""`. A whitespace-only string is still nonempty. Retain `name === ""` for a nullable input when `null` must stay distinct; Lodash treats `null` as empty. Apply an accepted correction to equivalent in-scope checks regardless of spelling. Keep `.length` for counts, indexing, or length limits, and do not add a dependency solely for this preference.
 
 When Lodash is already installed, prefer named `first(workflowSteps)` and `last(workflowSteps)` for endpoints over `workflowSteps[0]` and `workflowSteps[workflowSteps.length - 1]`. Follow existing import conventions and retain explicit missing-item guards:
 
