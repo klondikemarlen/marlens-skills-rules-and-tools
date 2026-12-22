@@ -4019,6 +4019,32 @@ await RefreshSearchService.perform(workflowIds)
 
 With inputs `[8, 3]` and `[3, 5]`, this illustrative producer returns `[8, 3, 5]`; the refresh consumer does not deduplicate again. Preserve the actual producer's accepted identity and ordering contract rather than sorting IDs merely to simplify a check. Verify overlap, no overlap, and empty input against explicit expected outputs at that owner. Do not impose a set contract on an ordered operation sequence where repeated IDs represent intentional separate work.
 
+For parallel ID fields, use the receiving contract to decide how each list treats duplicates and order. Collect equivalent fields the same way. For example, collecting only `removedPlayerIds` in a `Set` and returning `[...removedPlayerIds]` hides a different duplicate policy from readers of an otherwise uniform array payload. If none of the fields requires deduplication, collect all three in plain arrays:
+
+```javascript
+function collectPlayerChanges(drafts) {
+  const removedPlayerIds = []
+  const addedPlayerIds = []
+  const retainedPlayerIds = []
+
+  for (const draft of drafts) {
+    if (draft.id == null) continue
+
+    if (draft.removed) {
+      removedPlayerIds.push(draft.id)
+    } else if (draft.added) {
+      addedPlayerIds.push(draft.id)
+    } else {
+      retainedPlayerIds.push(draft.id)
+    }
+  }
+
+  return { removedPlayerIds, addedPlayerIds, retainedPlayerIds }
+}
+```
+
+The branches make the routing priority visible: removal wins over addition. The independent missing-ID guard is still an easy-to-scan exit. The lists preserve encounter order and repeated IDs. If the receiver requires unique IDs in every field, apply the same explicit deduplication to each list at the producing boundary; use a named helper such as `uniq` in a project that already uses Lodash and check that it preserves the required order. Use different handling only when the receiving contract really differs, such as a unique removal list alongside a list of ordered operations that permits repeats.
+
 Trusting an internal producer contract does not remove validation or authorization at an untrusted request/import boundary, database constraints, or domain validation with its existing owner. Preserve those checks and any deduplication genuinely required at an aggregation boundary. Apply this distinction within the requested authoring/review scope, not as a repository-wide normalization cleanup.
 
 ## Query Names and Cohesive Projections
@@ -4244,7 +4270,15 @@ Keep the comparisons inline when the enclosing function already names and owns t
 
 In generated or touched JavaScript and TypeScript, a guard may use one line when both the condition and the exit are easy to scan: `if (!input) return null` and `if (!isRetryable(error)) throw error` are simple exits. Prefer multiline braces for a complex condition, a return or throw expression that takes explanation, or a body with several operations. Readability, not a line-count limit, determines the layout. Follow the project's formatter, linter, and explicit style rules.
 
-The short-exit exception does not cover a diagnostic or assignment that falls through, or a branch that chooses a substantive result rather than checking a precondition. Use braced multiline branches. Keep independent branches independent: a validator that reports two problems must still be able to report both.
+The short-exit exception does not cover a diagnostic, a conditional assignment (even with a simple condition and no other statement), or a branch that chooses a substantive result rather than checking a precondition. Use braced multiline branches. For example, `if (shouldClear) selectedId = null` puts the decision and mutation on one line:
+
+```typescript
+if (shouldClear) {
+  selectedId = null
+}
+```
+
+Likewise, use a braced body when a compound condition gates a state-changing call; keep its condition on one line when it reads clearly. Use braces throughout an action chain even if each individual condition and action is short. Compare the independent early exit with the mutually exclusive branches in [Producer-Owned ID Collections](#producer-owned-id-collections): readers need to see the order of the whole decision, not just the length of each line. Keep independent branches independent: a validator that reports two problems must still be able to report both.
 
 When adjacent guards reject alternatives of one decision and take the same exit, prefer one multiline condition. Preserve the original short-circuit order. Keep distinct prerequisites separate even when their exits match, and leave one blank line after consecutive short guards before the next step.
 
