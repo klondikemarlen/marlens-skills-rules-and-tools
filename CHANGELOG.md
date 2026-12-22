@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.2.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2400) - 2026-12-22
+
+### Changed
+
+- Explain when a request needs its own timeout and how to justify its duration for reads and writes without assuming cancellation rolls back a write.
+
 ## [6.2.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2399) - 2026-12-22
 
 ### Changed
