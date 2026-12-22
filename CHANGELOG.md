@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.0.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2385) - 2026-12-22
+
+### Changed
+
+- Clarify Vue draft editing: reuse field validation, preserve sibling model settings, keep message visibility consistent, and prevent obsolete async watcher runs from committing.
+
 ## [6.0.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2382) - 2026-12-22
 
 ### Fixed
