@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.2.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2402) - 2026-12-22
+
+### Changed
+
+- Distinguish evidence of per-operation cleanup from a policy-level bound on shared resource growth.
+
 ## [6.2.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2400) - 2026-12-22
 
 ### Changed
