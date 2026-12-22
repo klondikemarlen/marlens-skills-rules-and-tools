@@ -26,14 +26,77 @@ node "$study" report "$RESULTS"
 
 To run just the two decision-and-evidence tasks, pass `--case board-export-audit --case save-continuation-audit` to both `plan` and `run`. The [task pack](evidence-tasks.json) freezes the prompts, expected decisions and supporting record IDs. Each completed raw row records correct decisions and citation sets (each 0–3) and a separate JSON-format flag. A fenced JSON object can earn content credit but not format credit. Unparseable text has unknown content scores (null); an unavailable attempt has no scores. The raw row has `pass: true` only when all three decisions and citation sets are correct and the format is valid. These machine scores describe the requested artifact, not unexpressed reasoning.
 
-The first JSONL record freezes the Git revision, OMP version, resolved route per owner, character budget and randomized arm order in each task/repetition block. Every finished attempt appends its supplied item IDs, answer or error, elapsed milliseconds and score. Keep raw artifacts private; provider diagnostics may contain local information. `report` needs no model and reads existing scores, including the original single-model pilot format. Keep the revision to reconstruct prompts and audit scoring. An interrupted run retains its plan and complete records; never replace missing attempts with unreported retries.
+The first JSONL record freezes the run ID, Git revision, OMP version, resolved route per owner, character budget, planned ordered item IDs, and randomized arm order in each task/repetition block. Every finished attempt appends its supplied item IDs, answer or error, elapsed milliseconds and score. Keep raw artifacts private; provider diagnostics may contain local information. `report` needs no model and reads existing scores, including the original single-model pilot format. Keep the revision to reconstruct prompts and audit scoring. An interrupted run retains its plan and complete records; never replace missing attempts with unreported retries.
+
+When independent evidence identifies an exact provider snapshot for the selected route, pass `--observed-snapshots FILE` to `plan` and `run`. Like effort receipts, this is a private JSON object keyed by role; each supplied entry has `model` (the resolved selector) and `snapshot` (the independently identified snapshot). Retain its source alongside the raw run. Do not guess a snapshot from an alias or use a historical receipt as proof when that alias may have changed. Omit an entry when no stable identity is known.
+
+## Isolate a Guidance Change
+
+Use one controlled comparison rather than treating changes to retrieved text as evidence of a rule's effect. Select the exact committed item IDs from `inventory`. For two optional items, write a JSON recipe with an ordered `layout` that contains both items and a `factors` array with their IDs in comparison order:
+
+```json
+{
+  "layout": ["BACKGROUND_ITEM", "FIRST_RULE", "SECOND_RULE"],
+  "factors": ["FIRST_RULE", "SECOND_RULE"]
+}
+```
+
+The four arms deliver the same background, with neither factor, the first only, the second only, or both. They keep every other item in relative order. To compare alternate wording instead, replace `factors` with `"rewrite": {"target": "FIRST_RULE", "text": "Candidate wording"}`. The two arms replace only that slot; the candidate receives a content-specific identity. No arm reruns retrieval, fills space with other items, or truncates text to make an oversize recipe fit.
+
+```sh
+node "$study" plan --case "$CASE_ID" --controlled "$RECIPE"
+# Only after explicit opt-in to paid attempts:
+node "$study" run "$RESULTS" 1 --case "$CASE_ID" --controlled "$RECIPE"
+node "$study" report "$RESULTS"
+```
+
+Archive the chosen recipe and task/scorer revision before sampling. The recorded run freezes the roles, items, budget, comparison identities, and randomized arm order before the first attempt. Read `first-background` and `both-second` within each complete factorial block to see what adding the first rule changed without and with the second. `interaction` is the second effect minus the first. The report shows each incomplete block and withholds its interaction; a matrix can still report an individually paired marginal comparison without claiming an interaction. Offline fixtures are not live evidence. Do not use these experiments to switch off mandatory safeguards in an installed stack.
+
+## Compare Evidence Across Runs
+
+Build a sparse matrix from private JSONL receipts. The command rebuilds a read-only view in an in-memory SQLite index; no persistent database, model selection, or inference is required.
+
+```sh
+node "$study" matrix "$FIRST_RUN" "$SECOND_RUN" --model openai-codex/example-model
+node "$study" matrix "$FIRST_RUN" "$SECOND_RUN" --item "$RULE_ID"
+node "$study" matrix "$FIRST_RUN" "$SECOND_RUN" --cell "$CELL_ID"
+```
+
+Repeat `--item` in delivery order for the exact combination. An isolated item and the same item inside a retrieved collection are different comparisons; a retrieved bundle gets no member-by-member credit. Compare within cells: they keep the exact model, effort, role, task kind, task/scorer/guidance revisions, and delivery methods and ordered IDs. The runner's frozen repository revision identifies its tasks, scorer, and guidance when there are no separate revisions. Unknown fields stay `null`. If the snapshot, effort, or versioned inputs are unknown, the matrix won't pool those effects across runs even when selectors match.
+
+Read the signed paired difference with wins, losses, both-pass ties, both-fail ties, unavailable pairs, distinct tasks, and repeats. An all-tie result differs from an absent cell, and a scheduled cell can have no completed pairs. Each contribution has the run, zero-based block, task, paired outcome, and observed versus planned delivery. Exact legacy copies are deduplicated; earlier and later append-only receipts with the same current run ID use the longer receipt. Legacy logs without a run ID cannot establish whether two different receipts are prefixes of the same run. The matrix does not retain file paths, prompts, answers, or provider diagnostics. Review its guidance IDs and classification evidence before sharing.
+
+### Compare Capability Classes
+
+Select a dated, versioned JSON mapping explicitly with `--capabilities FILE`. Keep earlier mapping files with the analysis so replay after retirement or reclassification uses the same evidence. A mapping entry names an exact `model`, `snapshot`, task `kind`, capability `class`, `hosting`, and independent `evidence` reference:
+
+```json
+{
+  "version": "fixture-v1",
+  "asOf": "2026-12-22",
+  "entries": [
+    {
+      "model": "fixtures/local-model",
+      "snapshot": "v1",
+      "kind": "capability",
+      "class": "large",
+      "hosting": "local",
+      "evidence": "Synthetic integration assessment for the offline replay only"
+    }
+  ]
+}
+```
+
+Before looking at guidance effects, freeze comparable representative tasks and their pass criteria for the task kind. Record the repeatable independent assessment supporting each exact snapshot's highest demonstrated level: **tiny** for a well-specified mechanical transformation, **small** for scoped evidence retrieval with an independently verifiable answer, **medium** for a correct bounded implementation against runnable acceptance cases, **large** for resolving ambiguous constraints across boundaries with independent integration proof. These are work-relative levels, not marketing names, parameter counts, pricing, or configured roles. Don't infer a level from a missing or retired model; leave it `unclassified` if exact identity or evidence is unavailable. `--hosting local|hosted|unknown` filters independently of class. A mapping can record known hosting with an `unclassified` capability.
+
+The class view puts matched within-model effects side by side, retaining distinct model snapshots, tasks, repeats, missing pairs, and opposing signs. It does not pool different revisions, roles, efforts, task sets, or delivered guidance, and it never turns repeated runs on one model into class-wide evidence. The example mapping is synthetic; it establishes neither a production capability claim nor a route change.
 
 ## What Changes Between Arms
 
-| Arm | Available source |
-| --- | --- |
-| `none` | Empty collection. |
-| `item` | Only the case's predeclared rule or section. |
+| Arm          | Available source                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `none`       | Empty collection.                                                                                          |
+| `item`       | Only the case's predeclared rule or section.                                                               |
 | `collection` | The complete inventoried Markdown corpus, without the scorer or case files. The selector has no target ID. |
 
 Within a block all arms use the same task, [configured author and thinking setting](routes.mjs), reference-envelope format, neutral system prompt, 120-second session deadline and fresh empty working directory. `auto` preserves the adaptive setting, not a fixed token count. The [author process](answer.mjs) disables tools, memory, context files, rules, skills and extensions and uses a [trial-only configuration](author-config.yml) that disables advisors and model fallback. Earlier trials without the advisor override do not establish advisor isolation. The recorded answer must come from the expected provider and model. No answer is executed. The [runner](study.mjs) gives [retrieval](corpus.mjs) an 8,000-code-unit JSON budget for whole items. The target must fit; collection retrieval can miss it. This measures **single-turn answers on representative routes** under this retrieval policy, not live orchestration, worker system prompts, tools, repair, or an installation with every feature enabled.
