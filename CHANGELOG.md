@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.0.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2382) - 2026-12-22
+
+### Fixed
+
+- Find MCP Task for enable, disable, disconnect, and restore requests. Use the owning host's control for configured connectors and unmount only session mounts.
+
 ## [6.0.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2380) - 2026-12-22
 
 ### Changed
