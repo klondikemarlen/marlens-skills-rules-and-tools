@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.1.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2389) - 2026-12-22
+
+### Added
+
+- Compare local guidance-study receipts across exact model routes and dated capability mappings. Run controlled additions or rewrites without changing unrelated context or treating incomplete trials as evidence.
+
 ## [6.0.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2386) - 2026-12-22
 
 ### Changed
