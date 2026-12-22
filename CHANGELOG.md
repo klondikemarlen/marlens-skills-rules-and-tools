@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.2.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2395) - 2026-12-22
+
+### Fixed
+
+- Correct formatting in the Vue component authoring reference.
+
 ## [6.2.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2392) - 2026-12-22
 
 ### Added
