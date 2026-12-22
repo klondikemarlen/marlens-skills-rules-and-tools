@@ -6,6 +6,16 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.0.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2378) - 2026-12-22
+
+### Changed
+
+- Use `/skill:purge` for sensitive data in Git, GitHub, container images, or other retained copies. Location-specific procedures stay out of autocomplete.
+
+### Removed
+
+- The public `/skill:git-history-purge` and `/skill:git-history-scrub` invocations. Use `/skill:purge` instead; existing links to the Git walkthrough still work.
+
 ## [5.44.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2375) - 2026-12-22
 
 ### Fixed
