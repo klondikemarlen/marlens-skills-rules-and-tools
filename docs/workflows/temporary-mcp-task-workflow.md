@@ -1,6 +1,20 @@
 # Temporary MCP Task Workflow
 
-Use when an authorized OMP task needs one already-configured MCP server. Prefer the installed host's session-only lifecycle. Use the confirmed child helper only when the task must run in a separate non-interactive OMP process and the native mount in the owning session does not suit it.
+Use when a user asks to enable, disable, disconnect, or restore an MCP connector, or when an authorized task needs temporary access. Prefer session-only activation for temporary tasks. Use the confirmed child helper only when the task must run in a separate non-interactive OMP process and the native mount in the owning session does not suit it.
+
+## Choose the Control
+
+Resolve the [host and entry](#identify-the-host-and-entry), then match the requested scope to the type of entry:
+
+| Situation                                                             | Supported Next Action                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disconnect a session-mounted server                                   | In OMP, use `o2ctl mcp unmount <name>` in the owning manager. Verify the mount is absent. This does not disable a configured entry.                                                                                                                        |
+| Enable or disable a configured server beyond the current session      | Use the owning host's supported exact-entry control, such as `/mcp enable <name>` or `/mcp disable <name>` in OMP. If `unmount` says the server is configured, switch to this path for an explicitly authorized persistent toggle; do not retry `unmount`. |
+| Use a configured connector temporarily, or restore its previous state | Follow [Run and Restore in the Same Session](#run-and-restore-in-the-same-session). Do not persist a toggle just to get temporary access or disconnect from one session.                                                                                   |
+
+Before a persistent toggle, confirm the effective entry and where that host saves the change (definition or profile override). Use the supported control in the owning session when available; if only the operator can invoke it, give the exact command and session. Do not copy definitions, edit credentials, or change unrelated connectors.
+
+Read back effective activation at the saved scope and check the intended session's live status separately. A persisted disable is not proof that another manager released its connection, that a shared upstream stopped, or that OAuth was revoked. For a session-only disconnect from a configured entry, use an exact-entry live control if the owning host supports one; otherwise report the limitation without widening the request. On “disable and exit,” observe the disable result before handing off to exit.
 
 ## Identify the Host and Entry
 

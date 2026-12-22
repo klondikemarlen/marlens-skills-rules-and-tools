@@ -1,6 +1,6 @@
 ---
 name: mcp-task
-description: Diagnose an MCP entry in its owning host, then use one configured connector for an authorized task with scoped activation, sign-in, and restoration.
+description: Diagnose, enable, disable, disconnect, or restore an MCP connector in its owning host. Use when a task needs temporary MCP access or explicitly requests a connector state change, including before exit.
 ---
 
 # MCP Task
