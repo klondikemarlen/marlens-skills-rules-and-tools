@@ -1903,21 +1903,21 @@ For async work owned by a watcher, take the work inputs from the callback and us
 watch([activeFieldId, draftText], validateDraftForField, { flush: "sync" })
 
 async function validateDraftForField(
-  [fieldId, text]: [string | null, string],
-  _previous: [string | null, string],
+  [newFieldId, newDraftText]: [string | null, string],
+  _oldValues: [string | null, string],
   onCleanup: (invalidate: () => void) => void
 ) {
-  if (fieldId === null) return
+  if (newFieldId === null) return
 
   let current = true
   onCleanup(() => {
     current = false
   })
 
-  const valid = await validateDraft(fieldId, text)
+  const valid = await validateDraft(newFieldId, newDraftText)
   if (!current || !valid) return
 
-  commitDraft(fieldId, text)
+  commitDraft(newFieldId, newDraftText)
 }
 ```
 
