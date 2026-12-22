@@ -109,7 +109,7 @@ test("when repair is requested on a writable worktree, it leaves Git registratio
 
   // Assert
   assert.equal(result.status, 0, result.stderr)
-  assert.deepEqual(JSON.parse(result.stdout), { target, result: "already-writable" })
+  assert.equal(result.stdout.trim(), "Already writable. Worktree kept.")
   assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
 })
 
