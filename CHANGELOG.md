@@ -6,6 +6,8 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.44.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2365) - 2026-12-22
+
 ### Added
 
 - Use Cleanup on its own or during Wrap-Up to dispose of verified task resources. When root-owned directories block Linux worktree retirement, review and authorize an exact ownership repair without needing a personal `ownit` command.
