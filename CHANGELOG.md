@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.0.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2380) - 2026-12-22
+
+### Changed
+
+- Clarify how to make state-changing branches readable and keep duplicate handling consistent across sibling ID payloads.
+
 ## [6.0.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2378) - 2026-12-22
 
 ### Changed
