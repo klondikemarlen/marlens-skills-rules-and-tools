@@ -21,7 +21,18 @@ For an exactly verified, disposable, registered Linux worktree strictly below ho
 - **Safe to repair:** The repair command shows the worktree and the exact root-owned directories, then goes straight to the system’s `sudo` authorization. The explicit command selects the worktree; no second confirmation or Git removal follows. It does not recurse into files, follow symlinks, or change shared hard-linked inodes. It refuses nested mounts and unverified or changed targets. Keep the target and its trusted ancestors quiescent through review and execution.
 - **Declined, unavailable, or failed:** Leave the checkout registered and report the observed result. Do not retry without renewed direction or switch executors to get around a tool restriction. On failed or interrupted execution, verify actual ownership before suggesting another repair. If inspection or repair cannot be scoped, retain the checkout.
 
-This path does not depend on a shell alias. It changes ownership only; if the directory cannot be inventoried or ownership alone will not make it removable, stop. The integrated repair applies to retirement of a whole verified checkout, not to removing arbitrary paths or only one dependency installation while keeping its checkout.
+This path does not depend on a shell alias. It changes ownership only; if the directory cannot be inventoried or ownership alone will not make it removable, stop.
+
+### Keep the Worktree and Remove One Artifact
+
+For a verified disposable generated directory in a registered task worktree strictly below home, use the artifact modes from the surviving primary checkout. Keep the worktree, branch, and unrelated files. The target must be the exact ignored directory (for example, the verified absolute path to `web/node_modules`), not the parent directory, home, the primary checkout, or an arbitrary path.
+
+1. Verify the artifact has no unique data or consumers. Stop its Docker writers through the project wrapper and verify protected resources before passing `--compose-clean` where required.
+2. Run `retire-merged-worktree inspect-artifact <absolute-artifact-path>` to learn whether ordinary-user removal is blocked. This does not repair or remove anything.
+3. If ownership is the blocker, run `retire-merged-worktree repair-artifact-ownership <absolute-artifact-path> --disposable` in your ordinary terminal. Review the listed directories before authorizing the system password prompt. A refusal, cancelled prompt, or failed repair leaves removal unstarted; recheck state before suggesting another action.
+4. Once writable, run `retire-merged-worktree remove-artifact <absolute-artifact-path> --disposable` as the ordinary user. Check that the exact path is gone and the checkout is still registered.
+
+Supply `--compose-clean` on each applicable artifact command only after the scoped checks. The commands reject tracked or untracked data, nested Git registrations or metadata, symlinked targets or ancestors, mounts in the checkout, and detected local consumers. A nested symlink may be unlinked with the artifact, but its destination is not touched. Keep the checkout quiescent: the preflight cannot see every consumer or mount in another namespace. Do not widen the repair to ancestors or use elevated deletion.
 
 ## Finish and Verify Disposal
 

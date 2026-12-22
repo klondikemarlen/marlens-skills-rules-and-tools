@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.2.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2392) - 2026-12-22
+
+### Added
+
+- Inspect, repair ownership, and remove one disposable generated directory without retiring its worktree. Administrator approval applies only to ownership repair; removal runs separately as the ordinary user.
+
 ## [6.1.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2390) - 2026-12-22
 
 ### Added
