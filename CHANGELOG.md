@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.0.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2386) - 2026-12-22
+
+### Changed
+
+- Match named frontend request inputs to their backend wire contracts without passing view-only or server-only fields.
+
 ## [6.0.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2385) - 2026-12-22
 
 ### Changed
