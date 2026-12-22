@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.44.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2375) - 2026-12-22
+
+### Fixed
+
+- Correct formatting in the worktree cleanup source and tests. Cleanup behavior is unchanged.
+
 ## [5.44.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2365) - 2026-12-22
 
 ### Added
