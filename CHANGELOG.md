@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.1.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2390) - 2026-12-22
+
+### Added
+
+- Freeze guidance predictions and recheck them on a known replacement model snapshot. Report agreement, reversal, or inconclusive evidence without changing guidance or model settings.
+
 ## [6.1.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2389) - 2026-12-22
 
 ### Added
