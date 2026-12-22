@@ -6,6 +6,10 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+### Changed
+
+- Find the Git history cleanup guide with `/skill:git-history-purge`. The old `git-history-scrub` invocation still leads to the guide; neither invocation rewrites or publishes history.
+
 ## [5.43.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2357) - 2026-12-22
 
 ### Fixed

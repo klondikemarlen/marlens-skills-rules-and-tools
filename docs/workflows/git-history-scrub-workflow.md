@@ -1,4 +1,4 @@
-# Git History Scrub Workflow
+# Git History Purge Workflow
 
 Use this when sensitive data is already in Git history and the repository owner is considering removal. A forward deletion does not remove old snapshots. A history rewrite does not revoke a credential or remove copies outside the rewritten refs. Follow [GitHub's sensitive-data removal guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) for the host's current policy and the [Git rebase workflow](git-rebase-workflow.md) for shared-history safeguards. Do not apply an ordinary topic rebase to an incident repository.
 
