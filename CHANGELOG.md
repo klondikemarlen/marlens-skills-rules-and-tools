@@ -10,7 +10,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Added
 
-- Use Cleanup on its own or during Wrap-Up to dispose of verified task resources. When root-owned directories block Linux worktree retirement, review and authorize an exact ownership repair without needing a personal `ownit` command.
+- Use Cleanup on its own or during Wrap-Up to dispose of verified task resources. On Linux, `retire-merged-worktree repair-ownership` repairs the blocking directories after terminal approval without unregistering or deleting the checkout.
 
 ## [5.43.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2358) - 2026-12-22
 
