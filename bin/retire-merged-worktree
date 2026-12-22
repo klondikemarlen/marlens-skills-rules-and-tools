@@ -15,6 +15,7 @@ const usage = `Usage:
   retire-merged-worktree merge <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [--method merge|squash|rebase|queue] [disposition options]
   retire-merged-worktree closeout <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [disposition options]
   retire-merged-worktree inspect <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA
+  retire-merged-worktree repair-ownership <absolute-worktree-path>
   retire-merged-worktree <absolute-worktree-path>
 
 Run from the surviving primary checkout as an ordinary Linux user.
@@ -40,12 +41,12 @@ merged worktrees are reported but never removed by another task's closeout.
 Keep the checkout and its ancestors trusted and quiescent until the checkpoint
 finishes. Path checks cannot detect mounts hidden in another mount namespace.
 
-If Docker ownership blocks removal, run the same command in your own terminal.
-Command Preview asks for administrator approval for only the blocking
-directories. If repair cannot complete, Git removal does not start.
+If Docker ownership blocks removal, use repair-ownership in your own terminal.
+It lists only the blocking directories, asks before invoking the system's sudo,
+and leaves the worktree registered. It does not run Git removal.
 
-The standalone path form handles permissions and Git removal only. Use it
-only after independently completing all ownership, delivery, and data checks.`
+The repair-ownership and standalone path forms do not verify delivery. Use
+them only after independently completing all ownership, delivery, and data checks.`
 
 async function main(args) {
   if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
@@ -57,6 +58,13 @@ async function main(args) {
   }
 
   const [mode, ...rest] = args
+  if (mode === "repair-ownership") {
+    if (rest.length !== 1 || !isExactPath(rest[0])) throw new Error(usage)
+
+    const result = await retireMergedWorktree(rest[0], { repairOnly: true })
+    console.log(JSON.stringify(result))
+    return
+  }
   if (rest.length === 0 && mode && isExactPath(mode)) {
     const result = await retireMergedWorktree(mode)
     console.log(JSON.stringify(result))

@@ -59,7 +59,11 @@ function createRepository(t) {
     return spawnSync(process.execPath, [command, target], options)
   }
 
-  return { primary, worktreeRoot, git, retire }
+  function repair(target) {
+    return spawnSync(process.execPath, [command, "repair-ownership", target], options)
+  }
+
+  return { primary, worktreeRoot, git, retire, repair }
 }
 
 test("when a linked worktree is writable, retirement removes only that worktree", { skip }, (t) => {
@@ -92,6 +96,21 @@ test("when a linked worktree is writable, retirement removes only that worktree"
   assert.ok(registrations.includes(`worktree ${primary}`))
   assert.ok(registrations.includes(`worktree ${sibling}`))
   assert.ok(!registrations.includes(`worktree ${target}`))
+})
+
+test("when repair is requested on a writable worktree, it leaves Git registration intact", { skip }, (t) => {
+  // Arrange
+  const { worktreeRoot, git, repair } = createRepository(t)
+  const target = path.join(worktreeRoot, "repair-only")
+  git("worktree", "add", "-b", "repair-only", target)
+
+  // Act
+  const result = repair(target)
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout), { target, result: "already-writable" })
+  assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
 })
 
 test("when a directory is unregistered, retirement preserves it", { skip }, (t) => {
@@ -176,7 +195,7 @@ test(
     assert.ok(blocked.stderr.includes(JSON.stringify(lockedDirectory)), blocked.stderr)
     assert.match(
       blocked.stderr,
-      /Git removal has not started.*same retirement command in your own terminal/u
+      /Git removal has not started.*repair-ownership.*in your own terminal/u
     )
     assert.equal(registeredWhileBlocked, true)
     assert.equal(resumed.status, 0, resumed.stderr)
