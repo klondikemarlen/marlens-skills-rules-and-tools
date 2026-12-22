@@ -40,10 +40,14 @@ merged worktrees are reported but never removed by another task's closeout.
 Keep the checkout and its ancestors trusted and quiescent until the checkpoint
 finishes. Path checks cannot detect mounts hidden in another mount namespace.
 
+If Docker ownership blocks removal, run the same command in your own terminal.
+Command Preview asks for administrator approval for only the blocking
+directories. If repair cannot complete, Git removal does not start.
+
 The standalone path form handles permissions and Git removal only. Use it
 only after independently completing all ownership, delivery, and data checks.`
 
-function main(args) {
+async function main(args) {
   if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
     console.log(usage)
     return
@@ -54,7 +58,7 @@ function main(args) {
 
   const [mode, ...rest] = args
   if (rest.length === 0 && mode && isExactPath(mode)) {
-    const result = retireMergedWorktree(mode)
+    const result = await retireMergedWorktree(mode)
     console.log(JSON.stringify(result))
     if (result.result !== "removed") process.exitCode = 1
     return
@@ -63,7 +67,11 @@ function main(args) {
 
   const options = parseDeliveryOptions(mode, rest)
   const primary = primaryCheckout()
-  const result = runDeliveryRetirement(primary, options, createGitHubRetirementTransport(primary))
+  const result = await runDeliveryRetirement(
+    primary,
+    options,
+    createGitHubRetirementTransport(primary)
+  )
   console.log(JSON.stringify(result))
   if (result.merge.state !== "merged" || result.inspection?.state === "unverified") {
     process.exitCode = 1
@@ -158,7 +166,7 @@ function parseDeliveryOptions(mode, args) {
 }
 
 try {
-  main(process.argv.slice(2))
+  await main(process.argv.slice(2))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

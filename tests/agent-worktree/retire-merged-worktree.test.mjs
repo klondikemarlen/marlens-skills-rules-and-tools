@@ -59,16 +59,7 @@ function createRepository(t) {
     return spawnSync(process.execPath, [command, target], options)
   }
 
-  function retireInTerminal(target, answer) {
-    return spawnSync("/usr/bin/script", ["-qec", 'exec "$NODE" "$RETIRE" "$TARGET"', "/dev/null"], {
-      ...options,
-      env: { ...env, NODE: process.execPath, RETIRE: command, TARGET: target },
-      input: `${answer}\n`,
-      timeout: 5000,
-    })
-  }
-
-  return { primary, worktreeRoot, git, retire, retireInTerminal, sandbox }
+  return { primary, worktreeRoot, git, retire }
 }
 
 test("when a linked worktree is writable, retirement removes only that worktree", { skip }, (t) => {
@@ -136,45 +127,26 @@ test("when given the primary checkout, retirement preserves it", { skip }, (t) =
   assert.equal(readFileSync(path.join(primary, "README.md"), "utf8"), "Primary checkout\n")
 })
 
-test("when terminal repair is declined, the same worktree can still be retried", { skip }, (t) => {
+test("when a blocked worktree has local edits, retirement retains it without repair", { skip }, (t) => {
   // Arrange
-  const { primary, worktreeRoot, git, retireInTerminal, sandbox } = createRepository(t)
+  const { worktreeRoot, git, retire } = createRepository(t)
   const target = path.join(worktreeRoot, "merged-topic")
-  const cache = path.join(target, "cache")
-  const payload = path.join(cache, "build-output")
-  const sibling = path.join(worktreeRoot, "keep.txt")
-  writeFileSync(path.join(primary, ".gitignore"), "cache/\n")
-  git("add", ".gitignore")
-  git("-c", "commit.gpgSign=false", "commit", "-m", "Ignore the build cache")
+  const directory = path.join(target, "generated")
+  const editedFile = path.join(target, "README.md")
   git("worktree", "add", "-b", "merged-topic", target)
-  mkdirSync(cache)
-  writeFileSync(payload, "build output")
-  writeFileSync(sibling, "unrelated work")
-  chmodSync(cache, 0o555)
+  mkdirSync(directory, 0o555)
+  writeFileSync(editedFile, "Keep this edit\n")
 
-  try {
-    writeFileSync(path.join(sandbox, ".bashrc"), 'ownit() { chmod u+w -- "$1/cache"; }\n')
+  // Act
+  const result = retire(target)
 
-    // Act
-    const declined = retireInTerminal(target, "n")
-    assert.equal(declined.status, 1, declined.stdout)
-    assert.ok(
-      git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
-    )
-    assert.equal(readFileSync(payload, "utf8"), "build output")
-
-    const accepted = retireInTerminal(target, "y")
-
-    // Assert
-    assert.equal(accepted.status, 0, accepted.stdout)
-    assert.equal(existsSync(target), false)
-    assert.ok(
-      !git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
-    )
-    assert.equal(readFileSync(sibling, "utf8"), "unrelated work")
-  } finally {
-    if (existsSync(cache)) chmodSync(cache, 0o700)
-  }
+  // Assert
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /refusing ownership repair on a worktree with local changes/i)
+  assert.equal(readFileSync(editedFile, "utf8"), "Keep this edit\n")
+  assert.ok(
+    git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+  )
 })
 
 test(
@@ -201,10 +173,10 @@ test(
 
     // Assert
     assert.equal(blocked.status, 1, blocked.stderr)
-    assert.ok(blocked.stderr.includes(JSON.stringify(target)), blocked.stderr)
+    assert.ok(blocked.stderr.includes(JSON.stringify(lockedDirectory)), blocked.stderr)
     assert.match(
       blocked.stderr,
-      /Git removal has not started.*trusted repair command.*retry the same retirement command/u
+      /Git removal has not started.*same retirement command in your own terminal/u
     )
     assert.equal(registeredWhileBlocked, true)
     assert.equal(resumed.status, 0, resumed.stderr)
