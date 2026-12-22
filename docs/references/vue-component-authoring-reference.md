@@ -132,12 +132,18 @@ In this workflow-step summary, the template shows the performer when available o
 ```vue
 <template>
   <div>
-    <slot v-if="props.isFinished && props.performerId != null" name="performer" />
+    <slot
+      v-if="props.isFinished && props.performerId != null"
+      name="performer"
+    />
     <template v-else-if="hasPlayerChecklist">
       <span>{{ completionRequirement }}</span>
       <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
     </template>
-    <slot v-else name="assignees" />
+    <slot
+      v-else
+      name="assignees"
+    />
   </div>
 </template>
 
@@ -177,7 +183,10 @@ Use the template below and remove only `completionRequirement` from setup. Keep 
 ```vue
 <template>
   <div>
-    <slot v-if="props.isFinished && props.performerId != null" name="performer" />
+    <slot
+      v-if="props.isFinished && props.performerId != null"
+      name="performer"
+    />
     <template v-else-if="hasPlayerChecklist && props.requireAllPlayers">
       <span>All assignees must complete</span>
       <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
@@ -186,7 +195,10 @@ Use the template below and remove only `completionRequirement` from setup. Keep 
       <span>Any {{ requiredCompletionCount }} must complete</span>
       <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
     </template>
-    <slot v-else name="assignees" />
+    <slot
+      v-else
+      name="assignees"
+    />
   </div>
 </template>
 ```
@@ -302,10 +314,7 @@ const props = defineProps<{
 ```
 
 ```vue
-<WorkflowStepPlayerLabel
-  :display-name="displayName"
-  :role="role"
-/>
+<WorkflowStepPlayerLabel :display-name="displayName" :role="role" />
 ```
 
 When an application-owned prop accepts a domain record or a collection of domain records, name the prop for the full domain entity (`workflowStepPlayer` or `workflowStepPlayers`, not `player` or `players`) and include `Attributes` in the component name. Require only the fields the child reads. For example, the [player checklist](https://github.com/icefoganalytics/wrap/blob/14164d83ec100f3f019d57b6b520410d967d986f/web/src/components/workflow-steps/WorkflowStepPlayerAttributesChecklist.vue) reads the row ID, completion date, and assignee IDs from each record. Its time zone is a separate scalar prop:
@@ -629,12 +638,12 @@ The wrapper lets a test observe the parent model after interaction with the real
 
 Keep the earlier-rows control above its group and the later-rows control below its group, whether expanded or collapsed. For example, suppose you are designing a list of 15 steps and want to show steps 5–11 by default. Use these four layouts as design targets:
 
-| Earlier Steps | Later Steps | Intended Reading Order |
-| --- | --- | --- |
-| Collapsed | Collapsed | Show earlier steps · 5–11 · Show later steps |
-| Expanded | Collapsed | Hide earlier steps · 1–11 · Show later steps |
-| Collapsed | Expanded | Show earlier steps · 5–15 · Hide later steps |
-| Expanded | Expanded | Hide earlier steps · 1–15 · Hide later steps |
+| Earlier Steps | Later Steps | Intended Reading Order                       |
+| ------------- | ----------- | -------------------------------------------- |
+| Collapsed     | Collapsed   | Show earlier steps · 5–11 · Show later steps |
+| Expanded      | Collapsed   | Hide earlier steps · 1–11 · Show later steps |
+| Collapsed     | Expanded    | Show earlier steps · 5–15 · Hide later steps |
+| Expanded      | Expanded    | Hide earlier steps · 1–15 · Hide later steps |
 
 Wire each button to its own group so a reader can expand both ends without interrupting the sequence. Keep actions for an individual row, including its own disclosure, with that row.
 
@@ -824,13 +833,9 @@ function initializeWorkflow(newWorkflowSlug: typeof props.workflowSlug) {
   return workflowStore.initialize(newWorkflowSlug)
 }
 
-watch(
-  () => props.workflowSlug,
-  initializeWorkflow,
-  {
-    immediate: true,
-  }
-)
+watch(() => props.workflowSlug, initializeWorkflow, {
+  immediate: true,
+})
 ```
 
 The names and watcher are illustrative: use the page's actual route input, lifecycle trigger, and store API. `initialize` represents the existing operation that resets working state and loads the requested resource; do not add a new API solely to match this example. Children read the resulting store state, while the existing notification handler filters against the loaded resource identity and applies the established editing behavior.
@@ -885,10 +890,16 @@ In the read card's setup, pass a ref to the prop, not its current value:
 
 ```typescript
 const workflowStepId = toRef(props, "workflowStepId")
-const { workflowStep, isLoading: isStepLoading, isErrored: isStepErrored } =
-  useSavedWorkflowStep(workflowStepId)
-const { workflowStepPlayers, isLoading: arePlayersLoading, isErrored: arePlayersErrored } =
-  useSavedWorkflowStepPlayers(workflowStepId)
+const {
+  workflowStep,
+  isLoading: isStepLoading,
+  isErrored: isStepErrored,
+} = useSavedWorkflowStep(workflowStepId)
+const {
+  workflowStepPlayers,
+  isLoading: arePlayersLoading,
+  isErrored: arePlayersErrored,
+} = useSavedWorkflowStepPlayers(workflowStepId)
 ```
 
 Use the project's identifier types, collection APIs, and authorized storage scope. Keep selection reactive to identifier changes and replaced or updated store records and collections. The returned status belongs to the existing collection load; it does not prove that a missing record or empty subset is a completed read for the selected ID. Preserve existing missing-resource, loading, error, authorization, and lifecycle handling.
@@ -1037,11 +1048,21 @@ In the failed-copy screen used in [Screen-Owned Visibility and Recovery Polling]
   <section>
     <template v-if="isCopyOutcomeUnknown">
       <p role="status">Could not check the current copy status.</p>
-      <button type="button" @click="checkCopyStatus">Check copy status</button>
+      <button
+        type="button"
+        @click="checkCopyStatus"
+      >
+        Check copy status
+      </button>
     </template>
     <template v-else-if="hasCopyFailed">
       <p role="status">{{ failedCopyMessage }}</p>
-      <button type="button" @click="retryCopy">Retry copy</button>
+      <button
+        type="button"
+        @click="retryCopy"
+      >
+        Retry copy
+      </button>
     </template>
   </section>
 </template>
@@ -1636,7 +1657,7 @@ These parent bindings represent an existing refresh and its feedback owner. Vue 
 
 This is not a ban on function-valued props. Preserve genuinely required function inputs, such as an established value resolver, and explicit asynchronous operation contracts whose result or ordering the child must await. An independently required awaited operation is not a completion notification; do not replace it with a fire-and-forget event or discard its rejection/ordering contract.
 
-Choose the public interface by who can change the value. Use a named `v-model` for an intentionally shared mutable value, such as a filter both the parent and child edit. If only the child owns request status, keep the ref private. Notify a parent that needs to react to loading transitions; expose the *action* the parent can invoke. For a list with an existing reactive `isLoading` ref and `refresh` operation:
+Choose the public interface by who can change the value. Use a named `v-model` for an intentionally shared mutable value, such as a filter both the parent and child edit. If only the child owns request status, keep the ref private. Notify a parent that needs to react to loading transitions; expose the _action_ the parent can invoke. For a list with an existing reactive `isLoading` ref and `refresh` operation:
 
 ```typescript
 const emit = defineEmits<{
@@ -1839,10 +1860,7 @@ Name an existing capture without adding or moving one solely for naming. In part
 Normalization is not user selection; genuine selection projections retain meaningful selected-state names. In [watch handlers](#watch-handler-definition-and-registration) prefer `new<DomainName>` for newly observed values, including tuples, and accurate previous-value names:
 
 ```typescript
-type WorkflowSelection = [
-  typeof normalizedWorkflowId.value,
-  typeof normalizedWorkflowStepId.value,
-]
+type WorkflowSelection = [typeof normalizedWorkflowId.value, typeof normalizedWorkflowStepId.value]
 
 function handleObservedSelectionChange(
   [newWorkflowId, newWorkflowStepId]: WorkflowSelection,
@@ -1856,13 +1874,9 @@ function handleObservedSelectionChange(
   )
 }
 
-watch(
-  [normalizedWorkflowId, normalizedWorkflowStepId],
-  handleObservedSelectionChange,
-  {
-    flush: "post",
-  }
-)
+watch([normalizedWorkflowId, normalizedWorkflowStepId], handleObservedSelectionChange, {
+  flush: "post",
+})
 ```
 
 The watcher excerpt assumes existing sources and handler; preserve sources, logic, options, and the actual previous-value availability contract when applying a naming correction across analogous in-scope watchers.
@@ -1951,9 +1965,10 @@ watch(
 With a handler that uses the saved-field values delivered by the watcher:
 
 ```typescript
-function populateScheduleFromRentalCar(
-  [newStartDate, newEndDate]: [string | null | undefined, string | null | undefined]
-) {
+function populateScheduleFromRentalCar([newStartDate, newEndDate]: [
+  string | null | undefined,
+  string | null | undefined,
+]) {
   if (newStartDate === undefined || newEndDate === undefined) return
 
   schedule.startDate = newStartDate
@@ -1961,10 +1976,7 @@ function populateScheduleFromRentalCar(
 }
 
 watch(
-  [
-    () => travelDeskRentalCar.value?.startDate,
-    () => travelDeskRentalCar.value?.endDate,
-  ],
+  [() => travelDeskRentalCar.value?.startDate, () => travelDeskRentalCar.value?.endDate],
   populateScheduleFromRentalCar,
   {
     immediate: true,
@@ -2169,7 +2181,9 @@ The operation's entry excerpt shows the distinct scheduling choice. It uses the 
 ```typescript
 function startFailedCopyRecovery(
   target: CopyRecoveryTarget,
-  { skipInitialDelayIf = () => false }: {
+  {
+    skipInitialDelayIf = () => false,
+  }: {
     skipInitialDelayIf?: () => boolean
   } = {}
 ) {
