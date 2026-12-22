@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.2.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2397) - 2026-12-22
+
+### Changed
+
+- Clarify required props and control parity across equivalent Vue components, and show where to put URL-backed UI state and how to name watcher inputs.
+
 ## [6.2.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2395) - 2026-12-22
 
 ### Fixed
