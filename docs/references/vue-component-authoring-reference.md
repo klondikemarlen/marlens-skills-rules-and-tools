@@ -304,6 +304,8 @@ Check actual type consumers before introducing or retaining an exported props ty
 
 ## Simple Props and Domain Attributes
 
+When correcting a required prop, check equivalent sibling declarations in scope and the parent bindings, callers, and fixtures that supply it. For example, if both `CreateWorkspacePanel` and `EditWorkspacePanel` can operate only in the parent's selected workspace, both declare `workspaceId: string`, and both parent bindings supply it. A `WorkspacePicker` that intentionally starts without a selection can keep its initial workspace optional. Current callers always passing a value is not, by itself, evidence that omission is unsupported.
+
 Prefer separate, simple props when a child only needs a few values. For example, `WorkflowStepPlayerLabel.vue` takes a display name and a role, not a player record:
 
 ```typescript
@@ -1306,9 +1308,24 @@ function closeEditor() {
 
 Here the selection controls visibility: clearing it hides the editor, and selecting the same or a different record again starts clean. If a route or parent can also open the dialog, use the same initialization path for that opening; a watcher that reacts to closing as well as opening does not own the reset.
 
+### Route-Query State Placement
+
+When the URL already owns UI state, group its `useRouteQuery` declarations immediately after props and emits, before ordinary local state. Leave a blank line after the group. Keep a genuine initialization prerequisite before any binding that needs it. For example, a disclosure can use `showFilters=1` for open and remove the parameter on close:
+
+```typescript
+const props = defineProps<{ workspaceId: string }>()
+const emit = defineEmits<{ applied: [filter: string] }>()
+
+const showFiltersQuery = useRouteQuery<string | null>("showFilters", null)
+
+const filterDraft = ref("")
+```
+
+Here the view opens the disclosure when `showFiltersQuery === "1"` (the ref is unwrapped in the template). The draft remains local; declaration placement does not change what belongs in the URL.
+
 ### URL-Owned Dialog Selection
 
-Where the URL already owns dialog selection and the project has a supported query-state pattern, use one query-backed ref rather than a local selected-ID ref plus custom query watchers/router writes. Declare it immediately below emitted events. For a project with `useRouteQuery` and its existing `integerTransformer`, an illustrative setup excerpt is:
+Where the URL already owns dialog selection and the project has a supported query-state pattern, use one query-backed ref rather than a local selected-ID ref plus custom query watchers/router writes. For a project with `useRouteQuery` and its existing `integerTransformer`, an illustrative setup excerpt is:
 
 ```typescript
 const emit = defineEmits<{
@@ -1557,6 +1574,12 @@ const { files, isLoading, error, refresh } = useAttachmentFiles(() =>
 This example assumes the existing composable accepts a reactive getter, treats `null` as no active scope, and owns the request, state, and refresh promise. The list renders those props; it has neither another data source nor a public reload for this panel. Preserve the real composable's visibility and identity inputs, read/error behavior, and any separate parent-owned mutation follow-up. On record change, hide, or disposal, keep the existing cancellation and stale-result protection at the [request owner](#record-scoped-async-ownership): an old request must not replace the current list or publish an obsolete error, including when the same record is shown again.
 
 Do not lift independently owned child data merely to avoid a ref. Keep genuinely component-owned imperative APIs, such as focusing an input, with the component that performs the action.
+
+### Equivalent Controls Across Forms
+
+When separately owned forms support the same editing task, compare the shared controls in both rendered surfaces. Keep equivalent controls consistent in availability, interaction, order, and layout, including the relevant responsive or disabled states. For example, if users can choose a reminder setting during edit and the same setting applies at creation, offer the same control in the same relative position on both forms. A status action that requires a persisted record can remain edit-only.
+
+Reuse an existing shared control when it owns the same behavior. Keep validation, submission, and persistence with their respective forms; matching one setting does not require combining forms or matching unrelated fields.
 
 ### Form-Owned Submission and Public Component APIs
 
@@ -1908,6 +1931,16 @@ The request reads the current response ID when it starts. If the selection chang
 Define each Vue `watch` handler outside the call, in the scope that owns the reaction, and pass it by reference. Keep the observed sources, handler reference, and options visible in the registration. A handler used by only one watcher still belongs in that owning scope, not in a new module.
 
 Keep the registration at its existing lifecycle point and preserve source order, callback inputs, cleanup and return behavior, and watch options. This rule applies to the handler argument, not inline source getters or callbacks for unrelated APIs.
+
+Name watched callback inputs for their role: `newWorkspaceId` and `oldWorkspaceId`, or `newFieldId` and `newDraftText` when destructuring the new-values tuple below. This preference applies to callback arguments, not source refs or other locals. Omit unused trailing arguments; if a later argument requires an unused position, follow the project's unused-parameter convention, such as `_oldValues`.
+
+```typescript
+watch(workspaceId, rememberPreviousWorkspace)
+
+function rememberPreviousWorkspace(newWorkspaceId: string, oldWorkspaceId: string) {
+  recordWorkspaceTransition(oldWorkspaceId, newWorkspaceId)
+}
+```
 
 ### Inputs for One Async Watcher Run
 
