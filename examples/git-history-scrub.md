@@ -1,4 +1,4 @@
-# Rehearse a Git History Scrub With Dummy Data
+# Rehearse a Git History Purge With Dummy Data
 
 This [workflow](../docs/workflows/git-history-scrub-workflow.md) example uses only disposable local repositories. Run the Bash block with Git and `git-filter-repo` 2.47 or later on `PATH`. It contacts no network service and deletes its own fixture on exit. The simulated host refuses client updates to `refs/pull/`; it does not reproduce GitHub's caches, object retention, or Support behavior.
 
