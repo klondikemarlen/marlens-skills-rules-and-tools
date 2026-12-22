@@ -1224,6 +1224,16 @@ function updateSelectedTagIds(tagIds: string[]) {
 
 The example shows binding and ownership only; reuse the project's actual record availability, types, and write/save operation rather than copying an assignment into an incompatible contract.
 
+For an object-valued model that publishes replacements, don't rebuild sibling values from defaults or mutate the bound object's nested property in place. Change only the field the control owns:
+
+```typescript
+function updatePageSize(pageSize: number) {
+  preferences.value = { ...preferences.value, pageSize }
+}
+```
+
+For `preferences` declared with `defineModel`, this uses the ordinary model update event and preserves the caller's non-default sort and other fields. An explicit Reset or mode change may replace more fields when its separate contract says so. Use the current model at commit time, not a copied set of defaults or a stale object captured before validation.
+
 For a directly editable field that also triggers update effects, prefer `:model-value` and one named `@update:model-value` handler instead of combining `v-model` with an additional update listener. Assignment and dependent effects belong in that handler in their intended order; a readonly computed wrapper is not needed for a direct field.
 
 For example, replace `v-model="rentalCar.matchFlightTimes"` plus `@update:model-value="requestFlightScheduleMatch"` with:
@@ -1699,6 +1709,46 @@ function focusAttachmentSearch() {
 
 The action still does nothing when the input is not mounted and calls the same public method otherwise. Preserve any existing arguments, receiver, modifiers, and async behavior when naming an event. This is not a ban on template refs, independently owned child actions, or simple inline expressions that already communicate their purpose, such as `@click="isOpen = false"`.
 
+### Commit a Validated Field Draft
+
+Let a field render provisional input independently of the last accepted value. If the input registers a framework rule, don't call that rule again in the model setter. Let the framework render its own messages and use the result for the exact draft being committed. Reuse the existing commit point: the example commits on Apply; if an input already publishes results as users type, consume the result paired with that draft instead of adding a second submit or validation path.
+
+For a page-size input in a project that already uses Lodash, the field's rule can accept the input's actual emitted values (strings, primitive numbers, or `null`). The type predicate does not establish an integer or a permitted range:
+
+```typescript
+function validatePageSize(value: string | number | null): true | string {
+  if (!isNumber(value)) return "Enter a number."
+  if (!Number.isInteger(value)) return "Enter a whole number."
+  if (value < 1 || value > 100) return "Enter a page size from 1 to 100."
+
+  return true
+}
+```
+
+Use an established predicate only if it preserves the input contract; keep a primitive-only check if boxed values can reach the boundary. `NaN` passes Lodash's type test, but not the integer test. Don't convert a blank draft into zero or change the server's independent validation.
+
+For a one-field Vuetify form with an Apply action, use `v-model="pageSizeDraft"` and `:rules="[validatePageSize]"` on the number input, and `validate-on="submit lazy"` and `@submit.prevent="applyPageSize"` on the form. With this single synchronous rule, the framework validates the submitted value and displays feedback at Apply. With `pageSizeDraft` as a `ref<number | null>` and the form owned by the disposable field editor, its handler consumes Vuetify's submit result once:
+
+```typescript
+let disposed = false
+
+onScopeDispose(() => {
+  disposed = true
+})
+
+async function applyPageSize(event: SubmitEventPromise) {
+  const submittedPageSize = pageSizeDraft.value
+  const { valid } = await event
+
+  if (disposed || !valid || submittedPageSize === null) return
+  if (submittedPageSize !== pageSizeDraft.value) return
+
+  updatePageSize(submittedPageSize)
+}
+```
+
+A blank or invalid draft stays visible without replacing the accepted page size. Only validation of the submitted value permits a commit; a newer draft or disposed editor doesn't publish the old result. If the field can disappear while its form stays mounted, bind that guard to the field's lifetime, not the outer form. Use the framework's actual result and its input attribution; an overall valid flag retained from an earlier draft isn't evidence about a new draft.
+
 ### Accepted Form Guards
 
 In loading-controlled create/edit form handlers under this convention, use `if (isNil(form.value)) return` for the template-ref availability guard and remove redundant `isCreating`/`isSaving` early returns. Reuse the project's supported `isNil` import and narrowing for both `null` and `undefined`; do not substitute a null-only or truthiness check. Apply an accepted correction to the relevant sibling create/edit handlers in the PR, including their guards and imports, rather than fixing only the reported line.
@@ -1845,6 +1895,34 @@ Define each Vue `watch` handler outside the call, in the scope that owns the rea
 
 Keep the registration at its existing lifecycle point and preserve source order, callback inputs, cleanup and return behavior, and watch options. This rule applies to the handler argument, not inline source getters or callbacks for unrelated APIs.
 
+### Inputs for One Async Watcher Run
+
+For async work owned by a watcher, take the work inputs from the callback and use them unchanged for that run. A later run handles the new inputs. If a superseded run must not publish, register invalidation before the first `await` rather than rereading the same reactive sources to reconstruct which run is current.
+
+```typescript
+watch([activeFieldId, draftText], validateDraftForField, { flush: "sync" })
+
+async function validateDraftForField(
+  [fieldId, text]: [string | null, string],
+  _previous: [string | null, string],
+  onCleanup: (invalidate: () => void) => void
+) {
+  if (fieldId === null) return
+
+  let current = true
+  onCleanup(() => {
+    current = false
+  })
+
+  const valid = await validateDraft(fieldId, text)
+  if (!current || !valid) return
+
+  commitDraft(fieldId, text)
+}
+```
+
+Here `validateDraft` is the existing async check, not a second evaluation of an input rule already owned by a form. `activeFieldId` and `draftText` are scalar refs, and the consumer requires invalidation before any continuation can publish after either input changes. With `flush: "sync"`, cleanup runs when the watcher reruns on that change, without batching, and when the watcher stops. With the default batched flush, cleanup happens before the next callback actually runs (or on stop), not at the instant of mutation. Use the existing batching or invalidation policy when it gives the required ordering; don't use synchronous flush for frequently mutated collections just to copy this example. No invalidation guard is needed for a synchronous handler with no deferred publication, and intentional live reads of state outside the captured inputs remain valid.
+
 ### Watcher-Local Hydration
 
 Keep hydration local to its owning component or composable. Define the handler beside its registration and use the observed `new<DomainName>` values rather than rereading the outer ref.
@@ -1989,6 +2067,36 @@ const isBlock = computed(() => props.block ?? smAndDown.value)
 The explicit `undefined` default preserves absence for this optional Boolean prop instead of Vue casting an omitted Boolean to `false`. Use the project's supported prop declaration/default mechanism to retain that distinction. `??`, unlike `||`, honors an explicit `false`: with no override, responsive changes update `isBlock`; either `true` or `false` overrides the responsive value; clearing the override to `undefined` resumes the current responsive default. Read both inputs inside the getter rather than capturing setup-time snapshots, so override changes and applicable responsive changes remain reactive.
 
 During authoring and review, verify omitted/`undefined`, explicit `false`, and explicit `true` overrides across responsive changes and after clearing the override. Preserve the component's actual supported defaults, nullability, and consumers; this preference neither requires adding an optional prop nor decides whether an existing presentation prop is needed. For a direct reactive binding with no fallback or transformation, keep the unchanged prop rather than adding a computed wrapper.
+
+### Display-Only Validation Messages
+
+If a component owns a display message and blank means no error, make its computed value a string. Bind it directly and derive visibility, activation, and invalid state from that same nonempty value. For a field with its own `true | string` check (not one already registered with a form framework):
+
+```vue
+<template>
+  <input
+    v-model="pageSizeDraft"
+    type="number"
+    :aria-invalid="pageSizeError !== ''"
+  />
+  <p
+    v-if="pageSizeError !== ''"
+    role="alert"
+  >
+    {{ pageSizeError }}
+  </p>
+</template>
+
+<script setup lang="ts">
+const pageSizeError = computed(() => {
+  const result = validatePageSize(pageSizeDraft.value)
+
+  return result === true ? "" : result
+})
+</script>
+```
+
+That adapter doesn't change what the validator returns. Avoid a nullable local message plus separate fallback and visibility checks that can disagree. For an externally owned nullable error, preserve what `null` means in the API or domain and adapt only at the presentation boundary.
 
 ## Established Watcher Guards
 
