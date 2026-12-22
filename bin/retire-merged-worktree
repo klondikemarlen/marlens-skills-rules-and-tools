@@ -2,6 +2,7 @@
 
 import process from "node:process"
 import { parseArgs } from "node:util"
+import { cleanupWorktreeArtifact } from "../lib/worktree-artifact-cleanup.mjs"
 import { isObjectId, runDeliveryRetirement } from "../lib/worktree-retirement-delivery.mjs"
 import { createGitHubRetirementTransport } from "../lib/worktree-retirement-github.mjs"
 import {
@@ -17,6 +18,9 @@ const usage = `Usage:
   retire-merged-worktree inspect <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA
   retire-merged-worktree repair-ownership <absolute-worktree-path>
   retire-merged-worktree <absolute-worktree-path>
+  retire-merged-worktree inspect-artifact <absolute-artifact-path> [--compose-clean]
+  retire-merged-worktree repair-artifact-ownership <absolute-artifact-path> --disposable [--compose-clean]
+  retire-merged-worktree remove-artifact <absolute-artifact-path> --disposable [--compose-clean]
 
 Run from the surviving primary checkout as an ordinary Linux user.
   merge     Runs the already-authorized, head-pinned same-origin GitHub merge,
@@ -46,7 +50,12 @@ It lists the blocking directories, requests sudo authorization, and leaves the
 worktree registered. It does not run Git removal.
 
 The repair-ownership and standalone path forms do not verify delivery. Use
-them only after independently completing all ownership, delivery, and data checks.`
+them only after independently completing all ownership, delivery, and data checks.
+
+Artifact modes select one ignored generated directory inside a linked task
+worktree under home. They never retire the checkout. Verify the artifact is
+disposable and stop its consumers before repair or removal. Only the separate
+repair command can request sudo; remove-artifact always runs unprivileged.`
 
 async function main(args) {
   if (args.length === 1 && ["-h", "--help"].includes(args[0])) {
@@ -58,6 +67,22 @@ async function main(args) {
   }
 
   const [mode, ...rest] = args
+  if (["inspect-artifact", "repair-artifact-ownership", "remove-artifact"].includes(mode)) {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: { disposable: { type: "boolean" }, "compose-clean": { type: "boolean" } },
+    })
+    if (positionals.length !== 1 || !isExactPath(positionals[0])) throw new Error(usage)
+
+    const result = await cleanupWorktreeArtifact(positionals[0], {
+      mode,
+      disposable: values.disposable,
+      composeClean: values["compose-clean"],
+    })
+    console.log(JSON.stringify(result))
+    return
+  }
   if (mode === "repair-ownership") {
     if (rest.length !== 1 || !isExactPath(rest[0])) throw new Error(usage)
 
