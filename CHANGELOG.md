@@ -12,6 +12,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 - Use Cleanup on its own or during Wrap-Up to dispose of verified task resources. On Linux, `retire-merged-worktree repair-ownership` repairs the blocking directories after terminal approval without unregistering or deleting the checkout.
 
+## [5.43.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2366) - 2026-12-22
+
+### Fixed
+
+- When purging Git history, check whether historical container builds received the affected content and whether it persists in published image layers or build caches.
+
 ## [5.43.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2358) - 2026-12-22
 
 ### Changed
