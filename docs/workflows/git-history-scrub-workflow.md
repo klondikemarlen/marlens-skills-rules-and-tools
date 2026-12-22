@@ -27,11 +27,7 @@ Use this when sensitive data is already in Git history and the repository owner 
 
 ### Check Container Builds and Published Images
 
-If affected snapshots may have fed a container build, check these surfaces separately. A Git rewrite does not change anything already sent to a builder or registry.
-
-1. **Trace historical build inputs.** At the relevant revisions, read CI checkout and publish jobs, Compose files and overrides, and build commands. Resolve each build context (including named or generated contexts), Dockerfile, target stage, effective `.dockerignore` or Dockerfile-specific ignore file, and image destinations. Check whether the affected content could reach the builder, then trace `COPY`, `ADD`, `RUN`, and copies between stages to see where it could persist. A root context can include a file that the Dockerfile never uses. A Compose runtime bind mount is not a build input or image layer.
-2. **Verify candidate published images.** Use build and publication records to identify candidate registries, including authorized mirrors. Inventory accessible tagged and untagged versions by immutable digest and resolve each platform manifest. Inspect each candidate image's layers without running it or extracting files into a shared checkout. Scan for the affected filenames and known content under other names, including layers hidden by a later deletion or overwrite. A clean final filesystem is not proof that older layers are clean. Apply the restricted handling rules above to downloads, scan inputs, and output.
-3. **Record separate outcomes.** Distinguish build-context eligibility, confirmed content in an image layer, and verified absence within the scanned digests, platforms, and layers. Track CI artifacts, build caches and intermediate stages, registry mirrors, and deployed copies separately. An absent tag, deleted source repository, missing publication record, or access failure is not proof of absence. Record what remains unknown and who owns it. Registry deletion, cache eviction, and external disclosure require their own authorization.
+If affected snapshots may have fed a container build, use the [container image procedure](container-image-purge-workflow.md) separately. A Git rewrite does not change anything already sent to a builder or registry.
 
 ## 3. Publish Only the Approved Refs
 
