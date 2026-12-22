@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [5.43.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2357) - 2026-12-22
+
+### Fixed
+
+- Make support replies ask for confirmation only when the sender needs it, and omit duplicate closings when the sender’s account adds a signature.
+
 ## [5.43.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2352) - 2026-12-21
 
 ### Fixed
