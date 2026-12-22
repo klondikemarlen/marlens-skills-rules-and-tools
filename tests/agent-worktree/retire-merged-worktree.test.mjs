@@ -98,20 +98,26 @@ test("when a linked worktree is writable, retirement removes only that worktree"
   assert.ok(!registrations.includes(`worktree ${target}`))
 })
 
-test("when repair is requested on a writable worktree, it leaves Git registration intact", { skip }, (t) => {
-  // Arrange
-  const { worktreeRoot, git, repair } = createRepository(t)
-  const target = path.join(worktreeRoot, "repair-only")
-  git("worktree", "add", "-b", "repair-only", target)
+test(
+  "when repair is requested on a writable worktree, it leaves Git registration intact",
+  { skip },
+  (t) => {
+    // Arrange
+    const { worktreeRoot, git, repair } = createRepository(t)
+    const target = path.join(worktreeRoot, "repair-only")
+    git("worktree", "add", "-b", "repair-only", target)
 
-  // Act
-  const result = repair(target)
+    // Act
+    const result = repair(target)
 
-  // Assert
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(result.stdout.trim(), "Already writable. Worktree kept.")
-  assert.ok(git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`))
-})
+    // Assert
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout.trim(), "Already writable. Worktree kept.")
+    assert.ok(
+      git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+    )
+  }
+)
 
 test("when a directory is unregistered, retirement preserves it", { skip }, (t) => {
   // Arrange
@@ -146,27 +152,31 @@ test("when given the primary checkout, retirement preserves it", { skip }, (t) =
   assert.equal(readFileSync(path.join(primary, "README.md"), "utf8"), "Primary checkout\n")
 })
 
-test("when a blocked worktree has local edits, retirement retains it without repair", { skip }, (t) => {
-  // Arrange
-  const { worktreeRoot, git, retire } = createRepository(t)
-  const target = path.join(worktreeRoot, "merged-topic")
-  const directory = path.join(target, "generated")
-  const editedFile = path.join(target, "README.md")
-  git("worktree", "add", "-b", "merged-topic", target)
-  mkdirSync(directory, 0o555)
-  writeFileSync(editedFile, "Keep this edit\n")
+test(
+  "when a blocked worktree has local edits, retirement retains it without repair",
+  { skip },
+  (t) => {
+    // Arrange
+    const { worktreeRoot, git, retire } = createRepository(t)
+    const target = path.join(worktreeRoot, "merged-topic")
+    const directory = path.join(target, "generated")
+    const editedFile = path.join(target, "README.md")
+    git("worktree", "add", "-b", "merged-topic", target)
+    mkdirSync(directory, 0o555)
+    writeFileSync(editedFile, "Keep this edit\n")
 
-  // Act
-  const result = retire(target)
+    // Act
+    const result = retire(target)
 
-  // Assert
-  assert.equal(result.status, 1)
-  assert.match(result.stderr, /refusing ownership repair on a worktree with local changes/i)
-  assert.equal(readFileSync(editedFile, "utf8"), "Keep this edit\n")
-  assert.ok(
-    git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
-  )
-})
+    // Assert
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /refusing ownership repair on a worktree with local changes/i)
+    assert.equal(readFileSync(editedFile, "utf8"), "Keep this edit\n")
+    assert.ok(
+      git("worktree", "list", "--porcelain", "-z").split("\0").includes(`worktree ${target}`)
+    )
+  }
+)
 
 test(
   "when the operator repairs permissions outside the helper, the same noninteractive retry removes the worktree",

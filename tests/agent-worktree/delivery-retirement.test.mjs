@@ -282,36 +282,44 @@ test(
   }
 )
 
-test("when a tracked leftover is edited, closeout preserves the local bytes", { skip }, async (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const { options, payload } = await leaveRetirementOrphan(fixture)
-  const tracked = join(fixture.target, "one.txt")
-  writeFileSync(tracked, "local edit")
+test(
+  "when a tracked leftover is edited, closeout preserves the local bytes",
+  { skip },
+  async (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const { options, payload } = await leaveRetirementOrphan(fixture)
+    const tracked = join(fixture.target, "one.txt")
+    writeFileSync(tracked, "local edit")
 
-  // Act
-  const result = await fixture.run(options)
+    // Act
+    const result = await fixture.run(options)
 
-  // Assert
-  assert.equal(result.worktree.status, "retained")
-  assert.match(result.reason, /Unverified files remain/u)
-  assert.equal(readFileSync(tracked, "utf8"), "local edit")
-  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
-})
+    // Assert
+    assert.equal(result.worktree.status, "retained")
+    assert.match(result.reason, /Unverified files remain/u)
+    assert.equal(readFileSync(tracked, "utf8"), "local edit")
+    assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+  }
+)
 
-test("when the retry does not approve a remaining artifact, closeout retains it", { skip }, async (t) => {
-  // Arrange
-  const fixture = createDelivery(t)
-  const { payload } = await leaveRetirementOrphan(fixture)
+test(
+  "when the retry does not approve a remaining artifact, closeout retains it",
+  { skip },
+  async (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    const { payload } = await leaveRetirementOrphan(fixture)
 
-  // Act
-  const result = await fixture.run()
+    // Act
+    const result = await fixture.run()
 
-  // Assert
-  assert.equal(result.worktree.status, "retained")
-  assert.match(result.reason, /not reapproved/u)
-  assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
-})
+    // Assert
+    assert.equal(result.worktree.status, "retained")
+    assert.match(result.reason, /not reapproved/u)
+    assert.equal(readFileSync(payload, "utf8"), "retirement artifact")
+  }
+)
 
 test(
   "when permissions still block an unregistered checkout, closeout does not begin removal",
@@ -598,19 +606,23 @@ test(
   }
 )
 
-test("when a merge remains queued or open, checkout retirement does not run", { skip }, async (t) => {
-  // Arrange
-  const fixture = createDelivery(t, { startOpen: true })
-  fixture.tracker.merge = () => null
+test(
+  "when a merge remains queued or open, checkout retirement does not run",
+  { skip },
+  async (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    fixture.tracker.merge = () => null
 
-  // Act
-  const result = await fixture.run()
+    // Act
+    const result = await fixture.run()
 
-  // Assert
-  assert.equal(result.merge.state, "open")
-  assert.match(result.worktree.reason, /not confirmed merged/u)
-  assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
-})
+    // Assert
+    assert.equal(result.merge.state, "open")
+    assert.match(result.worktree.reason, /not confirmed merged/u)
+    assert.match(fixture.git(fixture.primary, "worktree", "list"), /issue-current/u)
+  }
+)
 
 for (const scenario of [
   {
