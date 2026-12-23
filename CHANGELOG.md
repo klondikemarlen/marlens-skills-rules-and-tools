@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2442) - 2026-12-23
+
+### Changed
+
+- Keep rich-text sanitization with the model and escape ordinary text at the template's output boundary.
+
 ## [7.0.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2441) - 2026-12-23
 
 ### Changed

@@ -650,6 +650,28 @@ Pass the resulting `rows` to the template. In this EJS example, `<%=` escapes dy
 
 Each producer case maps to one template branch. Both modes share the pending branch because it renders identically, not because fields happen to be empty. A manual approval with no reviewer names or decision timestamp still displays “Approved” in the manual branch: it omits the list and timestamp rather than showing an empty list, placeholder, or different status. Preserve the report's actual absence contract and keep eligibility and outcome decisions out of the template.
 
+### Model-Owned Rich Text in Templates
+
+If a model field intentionally stores rich text, keep its canonical sanitization policy in the model or the existing model-owned boundary. When older or external data may not meet the stored invariant, get an explicitly sanitized representation from that owner. Do not duplicate the allowlist in each rendering service or assume a string is safe markup simply because it came from storage.
+
+For example, a report service passes an ordinary title unchanged and obtains a sanitized notes representation suitable for the HTML body from its model:
+
+```typescript
+const report = {
+  title: publication.title,
+  notesHtml: publication.sanitizedNotesForHtmlBody(),
+}
+```
+
+The template escapes display text once in its output context and renders only the explicitly prepared body markup as markup:
+
+```ejs
+<h2><%= report.title %></h2>
+<section class="publication-notes"><%- report.notesHtml %></section>
+```
+
+Do not pre-escape `title` in the service. The permission to render `notesHtml` without HTML text escaping is specific to this HTML body context, not an attribute, URL, script, style, or other output. Keep output encoding with its renderer and use its actual escaping contract. This distinction does not require a model hook for every input or a new rendering layer.
+
 ## Serializer Model Ownership
 
 A serializer normally standardizes the representation of its input model. Keep local-model output recognizable as that model's data: a `TravelDeskBookingEvent` response retains `externalTravelPortIdentifier`, rather than renaming it to the remote model's `travelOrderIdentifier` merely to resemble that model. Ordinary formatting, computed response fields, and intentional presentation aliases remain valid; they do not require a new service.
