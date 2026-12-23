@@ -304,6 +304,8 @@ Inspect the complete file and needed subject/setup/helpers, not test names or po
 
 For example, a final-destination service file with only missing-departure and missing-arrival rejection tests lacks a successful setup control. Add an independently arranged complete two-leg itinerary and assert the exact final location while retaining both association regressions. The successful result demonstrates usable fixtures; the rejections protect the same subject's invalid-input behavior.
 
+Conversely, a dialog test that submits a valid count and checks the POST needs a meaningful negative if the file has none. In the same file, keep every other required input valid, enter an invalid count, submit through the existing control, and assert that no POST was sent after submission settles. The child input's validator tests do not prove that the dialog withholds the request.
+
 Name the file and `describe` scopes for the subject whose behavior is asserted. Keep concrete setup and literal expectations in each scenario. Share mechanics and genuine invariants, not flag-driven dispatch between workflows. Use the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) to decide when a table is appropriate.
 
 Inspect what each row selects even when the shared body has no conditional. A tuple or named object table may hide independently meaningful permission or completion scenarios by passing flags straight into setup and using the same assertion shape. Name those situations in separate tests with their material setup and expected outcomes. A boolean or object row is not itself a violation: retain a table that varies data for one homogeneous rule.
@@ -317,6 +319,22 @@ The same distinction applies to backend safeguards. In upload recovery, a later 
 Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. Share the harness and other repeated infrastructure where useful. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
 
 Keep component mount options and scenario-specific API response setup visible in each test's Arrange section. Use owned or inferred API types; do not add scenario-local mount or response-envelope wrappers that hide inputs or copy response contracts into test-only aliases. Retain shared environment/infrastructure setup, including [typed default-plugin mount support](code-organization-reference.md#typed-default-plugin-mount-support), and established entity factories; build each test's scenario-specific overrides inline. A factory build in Arrange does not justify extracting the mount or response setup.
+
+When authoring, moving, or rewriting a test, trace spreads and shared selectors to their definitions even if Act and Assert stay unchanged. Suppose two report service tests use a module-level report selector and build `options` by spreading shared defaults. Keep each test's selector and branch inputs visible instead:
+
+```typescript
+// Arrange in the PDF-without-footer test
+const reportId = departureReport.id
+const options = { format: "pdf", footer: null }
+```
+
+```typescript
+// Arrange in the HTML-with-footer test
+const reportId = arrivalReport.id
+const options = { format: "html", footer: "Prepared for review" }
+```
+
+Both tests still call `render(reportId, options)` and retain their existing literal expectations. Share the renderer harness and invariant infrastructure; repeating branch-selecting values does not make them infrastructure.
 
 For a typed provider rejection, use the owning error's supported constructor with the scenario's details in Arrange. Preserve the actual rejection shape for generic, plain-data, and deliberately malformed cases. See [Typed Provider Error Fixtures](../../examples/factory-traits-and-service-shape.md#typed-provider-error-fixtures).
 
