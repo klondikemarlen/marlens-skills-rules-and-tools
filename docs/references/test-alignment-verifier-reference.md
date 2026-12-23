@@ -292,6 +292,19 @@ import { fundingCategoryFactory } from "@/tests/factories"
 import DestroyService from "@/services/children-with-diverse-needs-funding-categories/destroy-service"
 ```
 
+In a frontend test that mounts `EditAllocationDialog` and checks its submit behavior, `QuantityInput` and `ProjectPicker` are collaborators even when the test imports them to locate their components. Group them with production dependencies, before test support. The component alias alone cannot distinguish those roles:
+
+```typescript
+import QuantityInput from "@/components/QuantityInput.vue"
+import ProjectPicker from "@/components/ProjectPicker.vue"
+
+import { mountWithPlugins } from "@/tests/support"
+
+import EditAllocationDialog from "@/components/EditAllocationDialog.vue"
+```
+
+Checking only the last import would miss a collaborator placed after test support. Preserve a documented local grouping or a required initialization order.
+
 Do not add a default export to a third-party module or rewrite unrelated dependency imports to fit this example.
 
 ### Meaningful Scenarios and Subject Ownership
