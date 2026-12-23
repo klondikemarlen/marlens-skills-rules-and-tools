@@ -12,7 +12,7 @@ Inspect the existing layout before editing. Move whole blocks without changing s
 
 ## Model Bindings Before Props
 
-Within `<script setup>`, prefer `defineModel` bindings before `defineProps` declarations, including props wrapped in `withDefaults`, when dependencies permit. This setup reading order is separate from the [top-level template/script/style order](#single-file-component-block-order); check both during authoring and review of touched components. Expand model options under [Diff-Friendly Configuration Layouts](code-organization-reference.md#diff-friendly-configuration-layouts), with each option on its own line even when there is only one:
+Within `<script setup>`, prefer `defineModel`, `defineProps` (including `withDefaults`), `defineEmits`, route-backed state, then other component state when dependencies permit. Skip absent groups, and leave a blank line between route-backed and local state. This setup reading order is separate from the [top-level template/script/style order](#single-file-component-block-order); check both when authoring or reviewing touched sibling components. Expand model options under [Diff-Friendly Configuration Layouts](code-organization-reference.md#diff-friendly-configuration-layouts), with each option on its own line even when there is only one:
 
 ```vue
 <script setup lang="ts">
@@ -32,10 +32,18 @@ const arrivalTime = defineModel<string>("arrivalTime", {
 const props = defineProps<{
   workflowId: number
 }>()
+const emit = defineEmits<{
+  saved: []
+}>()
+const selectedLegQuery = useRouteQuery<string | null>("leg", null)
+
+const isSaving = ref(false)
 </script>
 ```
 
 Preserve the actual model names, types, options, defaults, modifiers, transformers, props contracts, and runtime behavior. Move declarations only when initialization and evaluation dependencies remain valid; do not move an eagerly evaluated setup dependency below its consumer to force the preference. Macro hoisting does not make setup-local values legal in hoisted options: Vue's compiler separates hoisted model prop options from setup-time `get`/`set` transformers ([Vue 3.5.13 compiler source](https://github.com/vuejs/core/blob/6eb29d345aa73746207f80c89ee8b37ff7b949c9/packages/compiler-sfc/src/script/defineModel.ts#L49-L114)). Preserve both hoisted-option restrictions and the timing of transformer reads or captures; verify against the project's installed compiler when dependencies are involved. Do not sweep unrelated components.
+
+For example, if route state is created with an eagerly computed default derived from a prop, keep that computation before the route binding. Do not hoist a side effect or move a declaration past its consumer just to make the groups contiguous.
 
 ## Setup Priority and Breadcrumbs
 
@@ -1190,6 +1198,22 @@ function selectDestinationCity(cityId: number) {
 Use the input's actual event name and contract; this example does not add a `selected` event to a reusable input or claim all `update:modelValue` events are non-null. Blank-draft storage and absent/loading resource guards remain valid and nullable; this is not a schema migration or permission to remove the request-loading guard. Optional selections may legitimately clear and retain `number | null` update events, as do required controls whose supported event contract remains nullable. During authoring and review, check required selectors for contradictory clear affordances, retain required validation, and verify committed selection, optional clearing, blank-draft rejection, and loading behavior separately.
 
 ## Nullable Numeric Input Boundaries
+
+When a field accepts a list of rules, compose existing compatible rules for independent constraints. Use the value passed to the rule, not another ref or a parallel computed value. For a count requiring a whole number of at least two, pair a strict whole-number rule with the project's existing minimum rule:
+
+```typescript
+function validateWholeCount(value: unknown): true | string {
+  if (typeof value === "number" && Number.isInteger(value)) {
+    return true
+  }
+
+  return "Enter a whole number."
+}
+
+const countRules = [validateWholeCount, minimumCount(2)]
+```
+
+Here `minimumCount(2)` is the project's lower-bound rule, safe on the same input domain and responsible only for the minimum. Check the supported rule API and error order; do not assume it short-circuits before an incompatible validator. `1` fails the minimum, `2.5` fails the integer rule, `2` passes, and `true` is not a number. Do not borrow coercion from a different field. Keep genuinely coupled checks together, and leave parsing and backend enforcement with their current owners.
 
 When a reusable numeric input accepts values for a nullable numeric model, normalize the cleared value at that input boundary before emitting the parent update. Keep the contract explicit as `number | null`: an empty input emits `null`, while numeric values—including `0`—remain numbers. Vue's [`v-model.number` modifier](https://vuejs.org/guide/essentials/forms.html#number) parses numeric input, but preserves an empty string when the field is cleared; it does not supply this nullable contract on its own.
 
