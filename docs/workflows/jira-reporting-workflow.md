@@ -78,6 +78,15 @@ Original support thread: not verified; only an email message ID is available.
 Reporting user: not verified from the available evidence.
 ```
 
+### Hiver Web Links
+
+When authorized to file or update a Jira issue, add a separate remote web link for the Hiver report. Keep the verified source and attribution in the description where appropriate: a hyperlink in the description or a comment does not create a remote web link. If a later Hiver report is about the same problem or request, add its link to the existing issue rather than filing a duplicate issue.
+
+1. Verify the original conversation permalink in Hiver and the actual reporting user's name and email, not the support agent's or triager's. Before sharing any of them, check what the Jira issue's audience is allowed to see. If any detail cannot be verified or disclosed, omit the named web link and state the limitation without revealing private information. Keep only verified, shareable details in the description.
+2. Check the issue's existing remote links. Match by the original conversation permalink, not by title or reporter. Keep one link per conversation and separate links for distinct conversations, even from the same person.
+3. Title the remote web link `User Report - Name <email>` and point it to the verified original conversation permalink. If the conversation is already linked under a different title, correct that link only when authorized and appropriate for the audience; do not add another. Fictional example: `User Report - Example Reporter <reporter@example.com>` pointing to `https://support.example.test/conversations/123`.
+4. Read back the remote link on the intended issue and confirm both the saved title and destination before claiming success. Use only an authorized Jira interface that supports the needed operations. Jira Cloud documents [remote issue link creation and retrieval](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-remote-links/); do not assume the installed connector exposes them. If you cannot save or verify the link, report what remains incomplete.
+
 ## Process
 
 1. Read the project-local Jira workflow, comparable tickets, and target field requirements.
@@ -87,6 +96,7 @@ Reporting user: not verified from the available evidence.
 5. Add `# Proposed Solution` for one response, or `# Proposed Solutions` with H3 headings for explicit alternatives.
 6. Embed supplied visual evidence when supported. Add source links only for real external URLs.
 7. Before filing, verify headings, project-local metadata, links, evidence, and issue relationships against comparable tickets.
+8. When authorized to file or update a Hiver-derived report, add or confirm its remote web link under [Hiver Web Links](#hiver-web-links).
 
 ## Review a Saved Description
 
