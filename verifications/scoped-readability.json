@@ -79,7 +79,7 @@
     },
     {
       "id": "input-boundary-predicates",
-      "question": "For changed request or attribute type guards in controllers, admission middleware and services, apply Guard Clauses and Exceptional Responses. Prefer the project's established named predicate when clearer and equivalent for the actual supported producers. Check omission, undefined, null, valid false and rejection separately. Lodash isBoolean and isString also accept boxed primitives; preserve native typeof for deliberate primitive-only contracts when boxes can reach the boundary, and for safe undeclared-binding checks. Do not require a new dependency or replace unrelated checks. Missing producer or predicate evidence is BLOCKED, not assumed equivalence."
+      "question": "For changed TypeScript guards, apply Guard Clauses and Exceptional Responses throughout the language, including internal helpers, frontend classifiers, and controllers. Prefer the project's established named predicate when clearer and equivalent for actual producers and TypeScript narrowing. Distinguish null-or-undefined, undefined only, emptiness, and type or shape; preserve ordinary boolean checks and valid falsy values. For a nonempty JSON message reject arrays, missing messages, nonstrings and empty strings, not whitespace-only strings. Lodash isObjectLike accepts arrays, and isBoolean, isNumber and isString accept boxed primitives; preserve native typeof for deliberate primitive-only contracts where boxes can reach the guard and for safe undeclared-binding checks. Do not require a new dependency or replace unrelated checks. Missing producer or predicate evidence is BLOCKED, not assumed equivalence."
     },
     {
       "id": "cited-current-evidence",
