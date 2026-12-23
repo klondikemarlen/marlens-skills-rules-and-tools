@@ -1258,35 +1258,40 @@ This runtime boundary does not prohibit a service's cohesive input/result types,
 
 Put a class's public methods above its private implementation methods so readers see what callers can do before how it works. This applies to ordinary classes, including errors and integration clients, and to both static and instance methods. Keep methods on their existing receiver and preserve their visibility, signatures, and behavior.
 
-For example, put the public factory above the classifier it calls. This excerpt uses the existing `SharePointIntegrationError` base class and Lodash's `get`:
+Group an ordinary error's explicit instance fields, such as its stable name and status, at the top of the class. Leave a blank line before the next member group. Put an existing constructor above protected helpers, including protected static helpers. A subclass that can inherit the constructor does not need to declare one just for layout.
+
+For example, the concrete `RequestError` can represent a generic failure. Its subclass adds a classification that callers can act on. This excerpt uses Lodash's `get` to read diagnostic metadata:
 
 ```typescript
-class SharePointFileConflictError extends SharePointIntegrationError {
-  static fromGraphError(cause: unknown) {
-    if (cause instanceof SharePointFileConflictError) {
-      return cause
-    }
+class RequestError extends Error {
+  override readonly name: string = "RequestError"
 
-    if (!this.isGraphConflict(cause)) {
-      return undefined
-    }
-
-    return new SharePointFileConflictError("SharePoint file conflict", cause)
+  constructor(message: string, cause?: unknown) {
+    super(message, { cause })
   }
 
-  private static isGraphConflict(cause: unknown): boolean {
-    const status = get(cause, "statusCode")
-    return (
-      status === 409 ||
-      status === 412 ||
-      get(cause, "code") === "nameAlreadyExists" ||
-      get(cause, "error.code") === "nameAlreadyExists"
-    )
+  protected static statusFrom(cause: unknown): unknown {
+    return get(cause, "statusCode")
+  }
+}
+
+class RequestConflictError extends RequestError {
+  override readonly name = "RequestConflictError"
+  readonly status = 409
+
+  static fromCause(cause: unknown) {
+    if (!this.isConflict(cause)) return undefined
+
+    return new RequestConflictError("The request conflicts with current state.", cause)
+  }
+
+  private static isConflict(cause: unknown): boolean {
+    return this.statusFrom(cause) === 409
   }
 }
 ```
 
-This is a method layout default, not a reason to move constructors or initialization-sensitive declarations such as fields and static blocks. Preserve framework-required layouts and stronger project-local ordering. Apply the default within the requested authoring or review scope, not by reordering unrelated classes.
+These layout defaults do not override initialization dependencies among fields and static blocks, framework-required layouts, or stronger project-local ordering. Apply them within the requested authoring or review scope, not by reordering unrelated classes.
 
 For service-specific helper ordering and Ruby callable layouts, see [Service Orchestration Readability](#service-orchestration-readability) and [Ruby Callable Actions](#ruby-callable-actions).
 
@@ -3154,6 +3159,8 @@ When a later check contradicts an established handoff assumption, an internal di
 Describe the earlier checkpoint only when it is known for this invocation or guaranteed by the caller contract. Reuse the existing authorization, error and logging paths; this guidance does not add checks, strengthen locks, require a new error class, or choose an HTTP status.
 
 ### Explicit Fixed-Family Error Types
+
+Keep a base or intermediate error directly constructible when it can represent a complete failure, such as the generic `RequestError` in [Public Class Methods Before Private Helpers](#public-class-methods-before-private-helpers). Use a subtype when callers need a distinct classification or recovery path. Make the base abstract when it cannot meet the contract on its own, for example if each concrete HTTP error must supply a status and no generic status is valid.
 
 For a small fixed domain failure family, prefer named errors with identity, message, and HTTP status visible together over one code-selected constructor. A useful shared base preserves existing classification. Before, for an illustrative established contract:
 

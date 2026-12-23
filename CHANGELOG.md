@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2432) - 2026-12-23
+
+### Changed
+
+- Clarify where error class fields and constructors belong, and when to keep a generic error directly constructible.
+
 ## [7.0.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2431) - 2026-12-23
 
 ### Changed
