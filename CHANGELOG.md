@@ -6,6 +6,18 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2437) - 2026-12-23
+
+### Changed
+
+- Review computed inputs in moved expressions and restored writes, distinguish live instance reads from snapshots, and copy shared defaults at the mutable-state boundary.
+
+## [7.0.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2435) - 2026-12-23
+
+### Changed
+
+- Clarify Vue setup order through route-backed state and show how compatible field rules handle independent numeric constraints.
+
 ## [7.0.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2434) - 2026-12-23
 
 ### Changed
