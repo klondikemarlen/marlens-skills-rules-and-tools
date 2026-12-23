@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2451) - 2026-12-23
+
+### Changed
+
+- Put a primary operation before the convenience functions that delegate to it without changing execution order.
+
 ## [7.0.12](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2450) - 2026-12-23
 
 ### Changed
