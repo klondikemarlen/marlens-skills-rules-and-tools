@@ -327,11 +327,19 @@ In a component test table, trace each title substitution into the test body. A l
 
 The same distinction applies to backend safeguards. In upload recovery, a later page listing the same item ID under another name and a later page listing a different folder with the requested name should both preserve the `409` conflict. Give each safeguard its own named test: one Arrange shows the matching ID and different name; the other shows a different ID, matching name, and folder marker. Keep the expected conflict visible in each test and reuse the fixture infrastructure, not a helper that hides those differences. By contrast, a table of whitespace-only names passed to the same required-name validator varies one input under one contract and can stay parameterized. Decide by whether the fixture and assertion make the safeguard clear, not by row count or a shared status code.
 
+### Default Test Harness
+
+Prefer the project's existing default test harness for ordinary tests. Start with the setup used by neighboring tests of the same kind instead of rebuilding it in each spec.
+
+For example, use the project's [default-plugin mount helper](code-organization-reference.md#typed-default-plugin-mount-support) for a Vue component, its [shared HTTP interception setup](../../examples/factory-traits-and-service-shape.md#composable-http-get-routes) for mocked responses, or its [isolated subprocess harness](#cli-scenario-ownership-and-shared-mechanics) for a CLI command. Keep scenario-specific inputs and overrides in [Arrange](#scenario-inputs-in-arrange): the mount options, response payload, or command arguments that drive the behavior.
+
+Use a lower-level entry point or custom setup when the scenario needs an environment the default cannot express, such as testing what happens when a normally installed plugin is absent. If the project has no default harness for that kind of test, use its normal framework setup; this preference does not require a new helper or migration of existing tests.
+
 ### Scenario Inputs in Arrange
 
-Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. Share the harness and other repeated infrastructure where useful. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
+Use the [default test harness](#default-test-harness) for shared setup. Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
 
-Keep component mount options and scenario-specific API response setup visible in each test's Arrange section. Use owned or inferred API types; do not add scenario-local mount or response-envelope wrappers that hide inputs or copy response contracts into test-only aliases. Retain shared environment/infrastructure setup, including [typed default-plugin mount support](code-organization-reference.md#typed-default-plugin-mount-support), and established entity factories; build each test's scenario-specific overrides inline. A factory build in Arrange does not justify extracting the mount or response setup.
+Keep scenario-specific component mount options, API response setup, and factory overrides inline in each test's Arrange section. Use owned or inferred API types; do not add scenario-local mount or response-envelope wrappers that hide inputs or copy response contracts into test-only aliases. A factory build in Arrange does not justify extracting the mount or response setup.
 
 When authoring, moving, or rewriting a test, trace spreads and shared selectors to their definitions even if Act and Assert stay unchanged. Suppose two report service tests use a module-level report selector and build `options` by spreading shared defaults. Keep each test's selector and branch inputs visible instead:
 
