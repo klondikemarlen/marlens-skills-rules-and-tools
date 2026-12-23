@@ -1,6 +1,6 @@
 ---
 name: jira-report
-description: Use when drafting or filing Jira Bugs, features, or general reports with preserved evidence and feature-style structure.
+description: Draft or file Jira reports, or review a live saved Jira description against the reporting workflow without editing it.
 ---
 
 # Jira Report
