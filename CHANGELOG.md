@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2431) - 2026-12-23
+
+### Changed
+
+- Rename `/skill:global-standards-violation` to `/skill:violation`. The former slash name is removed; `gsv` still works as a prompt shortcut.
+
 ## [6.3.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2426) - 2026-12-23
 
 ### Fixed
