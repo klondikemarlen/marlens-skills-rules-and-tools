@@ -406,6 +406,8 @@ For changed locals, guards, and helper boundaries, compare the original and prop
 
 For a forwarding helper, compare the enclosing caller with the helper and with the delegated call inline. Apply [Service Orchestration Readability](#effect-oriented-method-slices): weigh the domain step made visible against the extra hop. When the task preserves or restores an existing flow, inspect the actual PR base as well as the reviewed change; a helper restored by a fixup is not necessarily a new design.
 
+Apply the [indexed-element guidance](#simple-construction-and-values) to meaningful values selected inside chains, including expressions moved into a named helper. For example, replace `line.split(":", 1)[0].trim().toLowerCase()` with `const [rawFieldName] = line.split(":", 1)`, `const trimmedFieldName = rawFieldName.trim()`, then `const fieldName = trimmedFieldName.toLowerCase()`. Keep evaluation count, order, the split limit, and any optional-access boundary. A direct `fieldName.toLowerCase()` needs no extra binding. In the authorized scope, follow restored write calls into the payload construction too; use [Function Calls Before Construction](#function-calls-before-construction) without extending review to unrelated payloads.
+
 The supplied `marlens-rules:scoped-readability` contract reviews these decisions alongside construction and operation clarity. Missing accepted-task, baseline, changed-code, or governing guidance evidence is `BLOCKED`, not permission to infer intent or approve from formatter/typecheck success. Cite specific changed locations and their justification or violation, assess the complete supplied scope, and request a fresh assessment after correction. See the contrasting [scoped readability scenarios](../../examples/scoped-readability-review.md); Verifier owns capture, execution, and native result delivery, not this policy document.
 
 ### Operation Calls and Completion
@@ -666,6 +668,8 @@ Exercise the base with the integration unavailable and each enabled path through
 
 When nested mutable data must be editable independently of its input, prefer Lodash `cloneDeep` over array spread or shallow row/property copies. Clone once at that ownership boundary, then edit the owned copy instead of rebuilding the same rows with redundant shallow spreads. Follow the project's existing Lodash variant and import conventions; this guidance does not add a dependency to every project.
 
+In a project already using Lodash, also prefer `cloneDeep` when copying shared defaults into independently mutable state, even if the defaults happen to be flat today. Initialize with `let draft = cloneDeep(DEFAULT_FILTERS)` and reset with `draft = cloneDeep(DEFAULT_FILTERS)` to give each draft its own copy. Use spread to compose a payload or replace selected fields when independent deep ownership is not needed.
+
 With an existing `cloneDeep` binding:
 
 ```javascript
@@ -747,6 +751,8 @@ state.policy = policy
 Keep the domain record intact rather than flattening its fields. Preserve result names, policy updates, return values, and property-access behavior (including getters and conditional reads); destructuring is not an API response redesign or permission to evaluate previously unread properties.
 
 Decide whether a local earns its name before choosing its syntax. Default to direct reads of live instance state, even when repeated: use `this.workflowStep` and `this.currentUser`, not `const { workflowStep, currentUser } = this` merely to shorten references or pass the fields back to instance-bound methods. Keep IDs qualified where the owner gives them meaning: compare `this.workflowStep.ownerId` with `this.currentUser.id`, not an `id` or `userId` alias introduced just for the comparison. If a functional helper already receives `currentUser`, use `currentUser.id` there; see [Private Helper Inputs](#private-helper-inputs).
+
+Getter syntax and repetition alone do not justify a local: for a cheap, stable, side-effect-free getter, prefer `renderHtml(this.label)` and `renderText(this.label)` to either `const { label } = this` or `const label = this.label`. Keep a local when it preserves an earlier value or the required timing and count of an effectful read. For example, capture `const subscriptionsToClose = this.subscriptions` before clearing `this.subscriptions`, then close `subscriptionsToClose`, not the new collection.
 
 Prefer `const { workflow } = this.workflowStep` when the associated workflow is what the operation works on. Keep that local and its guard when an optional association needs narrowing. A same-name binding from a returned object, such as the API result above, is likewise useful when its fields are consumed independently. These bindings name values the operation needs rather than unpacking the receiver for brevity. Preserve deliberate [operation snapshots](#identity-across-awaits).
 
