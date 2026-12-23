@@ -3108,6 +3108,42 @@ When the orchestration owns propagation and a shared helper only does bookkeepin
 
 Independent follow-up is not cleanup, rollback, or intentional local recovery. Keep those at the boundary that owns the resource or recovery, with an explicit contract for any secondary failure. Preserve `finally` cleanup on all applicable paths; do not let fallible cleanup replace an earlier failure by accident. The [worked remote copy flow](../../examples/scoped-readability-review.md#remote-copy-failure-ownership) contrasts a broad `try` and a hidden throw with a narrow remote handler, explicit propagation after status recording, real local recovery, and cleanup.
 
+For a client save with no recovery requirement, keep the explicit update attributes and ordinary error path. Do not make the dialog inspect change tracking, unpack a new result wrapper, or coordinate another layer without a concrete failure the existing owners cannot handle. Extra coordination earns its place when it protects behavior such as preventing recovery from publishing data into a different selection.
+
+For example, this editor shows an expected conflict through its existing save feedback and refreshes the conflicted item separately. Its selection can change during either request:
+
+```typescript
+async function saveItem(itemId: number, attributes: ItemUpdate) {
+  let conflict: UpdateConflictError
+
+  try {
+    await itemsApi.update(itemId, attributes)
+    return
+  } catch (error) {
+    if (!(error instanceof UpdateConflictError)) throw error
+
+    conflict = error
+  }
+
+  showSaveConflict(itemId, conflict)
+  if (selectedItemId.value !== itemId) return
+
+  let currentItem: Item
+  try {
+    currentItem = await itemsApi.get(itemId)
+  } catch (error) {
+    reportRefreshFailure(itemId, error)
+    return
+  }
+
+  if (selectedItemId.value !== itemId) return
+
+  applyRefreshedItem(currentItem)
+}
+```
+
+Only the recognized conflict reaches the recovery read. A successful refresh does not make the failed save successful; a refresh failure adds separate diagnostics without replacing the conflict. Use the editor's existing freshness contract, including a request generation if IDs can be reused across editor lifetimes. Do not perform a speculative read to diagnose an unrecognized write failure.
+
 ### Lock Contention Policy at the Caller
 
 When callers have different policies for the same lock, let the existing lock owner manage acquisition and release, but let each caller decide what to do about contention. Prefer a callback-last wrapper that returns the callback's result with its type intact. Hold the lock until the callback settles, including on rejection, and clean up on both paths.
@@ -4529,7 +4565,26 @@ For a combined null-or-undefined absence check, prefer the existing `isNil(value
 
 Likewise, replace `bookingEvent === null` with `isNil(bookingEvent)` when the missing-record contract treats both null and undefined as absence and the predicate is already available. Keep `bookingEvent === null` when undefined means something different, such as an omitted update; keep undefined-only checks narrow. Do not broaden a contract merely to use the preferred predicate.
 
-For type guards on supplied values, prefer the project's established named predicate at frontend input, controller, admission middleware, or service boundaries when it clarifies the check and accepts the same values the boundary can actually receive. For example, `isString(recordLocator)` can narrow a controller query value before forwarding it unchanged to the service. Preserve the existing rejection or fallback path. Inspect actual producers, sibling guards, and predicate semantics: Lodash `isString` and `isNumber` also accept boxed values. Preserve deliberate primitive-only contracts and safe `typeof` checks for possibly undeclared bindings. Do not add dependencies, broaden accepted inputs, or replace unrelated `typeof` expressions merely for style. See [Commit a Validated Field Draft](vue-component-authoring-reference.md#commit-a-validated-field-draft) for numeric input constraints after narrowing.
+Throughout TypeScript, prefer the project's established named predicate when it clarifies the check and preserves both the accepted runtime values and TypeScript narrowing. Apply that decision in internal helpers and response readers as well as at controller, admission, and service boundaries. For example, `isString(recordLocator)` can narrow a controller query value before forwarding it unchanged. Inspect actual producers and predicate semantics: Lodash `isString`, `isNumber`, and `isBoolean` also accept boxed values, and `isObjectLike` accepts arrays. Preserve deliberate primitive-only contracts, safe `typeof` checks for possibly undeclared bindings, and ordinary boolean checks such as `if (!isReady)`. Do not add dependencies or change existing rejection or fallback behavior. See [Commit a Validated Field Draft](vue-component-authoring-reference.md#commit-a-validated-field-draft) for numeric input constraints after narrowing.
+
+For a frontend response classifier whose producer is decoded JSON, use separate shape, type, and emptiness checks. This example assumes the project already uses Lodash:
+
+```typescript
+function readResponseMessage(response: unknown): string | undefined {
+  if (!isObjectLike(response) || isArray(response) || !("message" in response)) {
+    return undefined
+  }
+
+  const { message } = response
+  if (!isString(message) || isEmpty(message)) {
+    return undefined
+  }
+
+  return message
+}
+```
+
+An array, a missing message, a nonstring, and an empty string do not supply a message. A whitespace-only string does when the contract is nonempty, not nonblank. If non-JSON producers can supply boxed strings, keep a primitive-only check for `message` rather than relying on `isString` alone.
 
 A string predicate does not establish nonblankness. Where the input must be nonblank, test blankness separately after narrowing; if trimming is only for that test, pass the original value onward. See the [Express admission example](../templates/backend/express-light-rail/controller-template.md#protected-request-admission) for a required identity that must be rejected rather than defaulted.
 
