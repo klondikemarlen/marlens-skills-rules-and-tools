@@ -211,6 +211,34 @@ Use the [file pagination example](../docs/references/code-organization-reference
 
 ## Construction Without Moving Work
 
+### Review the Payload Behind a Restored Write
+
+A fixup restores an explicit `saveUpdate()` call. Follow it into its callee when the payload construction is also in scope. The explicit call does not make inline key expansion, selection, or cloning in that payload easier to read:
+
+```typescript
+await store.update(id, {
+  ...pick(draft, expandWritableKeys(policy)),
+  filters: { ...cloneDeep(draft.filters), mode },
+})
+```
+
+Name the meaningful results before constructing the payload:
+
+```typescript
+const writableKeys = expandWritableKeys(policy)
+const writableAttributes = pick(draft, writableKeys)
+const ownedFilters = cloneDeep(draft.filters)
+
+await store.update(id, {
+  ...writableAttributes,
+  filters: { ...ownedFilters, mode },
+})
+```
+
+Keep a projection used only for a conflict result in the conflict branch, before constructing that result; do not make it unconditional. By contrast, an inline `pick(draft, ["title", "notes"])` in a write payload can qualify for the existing [Service Write Field Projections](../docs/references/code-organization-reference.md#service-write-field-projections) exception: unchanged same-name fields, fixed allowlist, and preserved omission and override order. Compare source evaluation before extracting: this example assumes reading `store.update` and `id` has no side effects and those values stay stable.
+
+### Name Computed Construction Inputs
+
 Under [Function Calls Before Construction](../docs/references/code-organization-reference.md#function-calls-before-construction), this definition fails: calls and a runtime-keyed selection are hidden inside construction. The direct `item.id` read is already clear.
 
 ```javascript
