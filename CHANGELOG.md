@@ -6,6 +6,18 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2434) - 2026-12-23
+
+### Changed
+
+- Name maintained documentation images for their subjects and use CSS for separate decorative borders without losing screenshot content or required print fidelity.
+
+## [7.0.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2433) - 2026-12-23
+
+### Changed
+
+- Make paired outcomes, scenario-specific setup, and collaborator import order easier to check when adding or moving tests.
+
 ## [7.0.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2432) - 2026-12-23
 
 ### Changed

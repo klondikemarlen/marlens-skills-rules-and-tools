@@ -63,6 +63,12 @@ Prefer repo-root `/docs/...` references over deep `../` chains in repository Mar
 
 These are documentation references, not TypeScript import aliases or runtime filesystem paths. Validate the referenced file and heading fragment. Markdown, JSDoc, editors, and documentation-site renderers may interpret a leading slash differently; verify the intended surface before claiming clickability, and retain an evidenced project-specific constraint where needed. This preference does not authorize changing module-resolution configuration or bulk-rewriting unrelated references.
 
+## Maintained Documentation Images
+
+Name checked-in screenshots and illustrations for what they show, following the project's filename conventions. For example, use `account-settings-dialog.png` rather than `page-07-2.png`; add an ordinal only when it helps distinguish views of the same subject. Update the referring document with the rename. Temporary extraction output does not need editorial filenames.
+
+In maintained HTML converted from another format, use CSS for standalone decorative borders and rules. Keep the screenshot or illustration that carries the content: for example, use a CSS border on `account-settings-dialog.png` instead of keeping a separate frame-only bitmap. If a converted layer contains both illustration and frame, preserve the illustration; do not redraw borders that are part of the screenshot itself. Preserve required print fidelity and check the affected screen and print presentations when the document serves both.
+
 ## Publication Boundary
 
 Repository visibility and documentation-site publication are separate. Markdown committed to a public repository is already public, so confidential material belongs in a private repository or other access-controlled system.
