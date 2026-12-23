@@ -34,8 +34,50 @@ For a verified disposable generated directory in a registered task worktree stri
 
 Supply `--compose-clean` on each applicable artifact command only after the scoped checks. The commands reject tracked or untracked data, nested Git registrations or metadata, symlinked targets or ancestors, mounts in the checkout, and detected local consumers. A nested symlink may be unlinked with the artifact, but its destination is not touched. Keep the checkout quiescent: the preflight cannot see every consumer or mount in another namespace. Do not widen the repair to ancestors or use elevated deletion.
 
+## Reconcile Configuration Backups Created During Cleanup
+
+Before copying a task-local configuration file, find its documented owner among the known surviving sources. Follow known configuration symlinks to the exact regular file they resolve to; the primary checkout's file is not necessarily that owner. Before treating a copy as redundant, verify that the owner is outside the resources being retired and outside temporary backup storage, and that it is independently retained. Compare contents silently (for example, `cmp -s -- "$backup" "$owner"`). A mismatch with primary, a broken symlink, or an unreadable comparison does not establish uniqueness or redundancy.
+
+If preservation is necessary, record each backup you create in the existing task handoff. Use an owner-only file in a private, owner-only location outside the retiring resources. Do not put configuration values in the handoff or a command's output. Before deleting any redundant backup, recheck its exact path and the surviving owner's identity and equality with writers stopped. Remove only the task-created backup within the authorized cleanup scope, never the owner or the surviving link. Do not search unrelated secret directories, and retain genuinely unique or uncertain data with its protected location and the reason.
+
+### Disposable Backup Fixture
+
+Use synthetic data only. This fixture has a primary file that differs, a surviving worktree pointing to a separate shared owner, an identical backup, and a unique backup:
+
+```bash
+(
+  set -eu
+  umask 077
+  fixture=$(mktemp -d)
+  trap 'rm -rf -- "$fixture"' EXIT
+  mkdir -- "$fixture"/{primary,surviving,shared,backups}
+  printf '%s\n' 'DEMO=primary' > "$fixture/primary/.envrc"
+  printf '%s\n' 'DEMO=shared' > "$fixture/shared/.envrc"
+  ln -s -- ../shared/.envrc "$fixture/surviving/.envrc"
+  cp -- "$fixture/shared/.envrc" "$fixture/backups/redundant"
+  printf '%s\n' 'DEMO=unique' > "$fixture/backups/unique"
+
+  owner=$(realpath -e -- "$fixture/surviving/.envrc")
+  test "$owner" = "$fixture/shared/.envrc"
+  status=0
+  cmp -s -- "$fixture/backups/redundant" "$fixture/primary/.envrc" || status=$?
+  test "$status" -eq 1
+
+  cmp -s -- "$fixture/backups/redundant" "$owner"
+  status=0
+  cmp -s -- "$fixture/backups/unique" "$owner" || status=$?
+  test "$status" -eq 1
+
+  rm -- "$fixture/backups/redundant"
+  test ! -e "$fixture/backups/redundant"
+  test -L "$fixture/surviving/.envrc"
+  cmp -s -- "$fixture/surviving/.envrc" <(printf '%s\n' 'DEMO=shared')
+  cmp -s -- "$fixture/backups/unique" <(printf '%s\n' 'DEMO=unique')
+)
+```
+
 ## Finish and Verify Disposal
 
 After successful repair, rerun the retirement checkpoint with the same verified delivery and disposition arguments. It revalidates the target and permissions, removes the worktree as the ordinary user, and verifies both the path and Git registration are gone. Reconcile exact topic refs only after the use and history checks pass. If the directory lingers without registration, use [Handle an Unregistered Leftover](wrap-up-workflow.md#handle-an-unregistered-leftover), not a new ownership repair request.
 
-For each resource, report removed, already absent, or retained with the reason and next safe action. A successful shutdown, merge, or preview is not proof of cleanup. Preserve resources needed by another session or by release or source review.
+For each resource, including any cleanup-created backup, verify and report removed, already absent, or retained with the reason and next safe action. Check that any retained configuration owner still exists before considering its backup resolved. A successful shutdown, merge, or preview is not proof of cleanup. Preserve resources needed by another session or by release or source review.
