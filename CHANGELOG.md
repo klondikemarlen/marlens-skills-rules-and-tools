@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2448) - 2026-12-23
+
+### Fixed
+
+- Carry unresolved worktree and branch cleanup across follow-ups, and recheck it before scheduling exit.
+
 ## [7.0.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2442) - 2026-12-23
 
 ### Changed
