@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2452) - 2026-12-23
+
+### Changed
+
+- Use verified, audience-appropriate named Hiver web links on Jira reports and keep distinct customer conversations findable on the same issue.
+
 ## [7.0.13](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2451) - 2026-12-23
 
 ### Changed
