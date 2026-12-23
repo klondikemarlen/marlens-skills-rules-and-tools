@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.3.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2426) - 2026-12-23
+
+### Fixed
+
+- Declare the actual scope of each Verifier rule so directory audits do not imply repository-wide coverage and snapshot audits do not pass rules that need a comparison.
+
 ## [6.3.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2424) - 2026-12-23
 
 ### Added

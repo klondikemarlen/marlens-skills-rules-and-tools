@@ -1,6 +1,6 @@
 {
   "name": "marlens-skills-rules-and-tools",
-  "version": "6.3.0",
+  "version": "6.3.1",
   "description": "Generic agent skills, rules, tool helpers, and OMP/Claude plugin adapters.",
   "type": "module",
   "scripts": {
@@ -83,6 +83,7 @@
     "verifications": [
       {
         "id": "marlens-rules:no-envrc-example",
+        "repositoryScope": "repository",
         "label": "No Tracked Environment Example",
         "description": "Checks the repository-root .envrc.example path in committed review or the active Git index in a manual audit.",
         "entry": "./verifications/no-envrc-example.mjs",
@@ -94,6 +95,7 @@
       },
       {
         "id": "marlens-rules:vue-template-roots",
+        "repositoryScope": "files",
         "label": "Vue Template Roots",
         "description": "Checks complete Vue templates for multiple compiled root groups in reusable components, with project-declared page exceptions.",
         "entry": "./verifications/vue-template-roots.mjs",
@@ -105,6 +107,7 @@
       },
       {
         "id": "marlens-rules:final-newlines",
+        "repositoryScope": "files",
         "label": "Final Newlines",
         "description": "Checks selected non-empty text files for a final newline without changing their contents.",
         "entry": "./verifications/final-newlines.mjs",
@@ -115,6 +118,7 @@
       },
       {
         "id": "marlens-rules:no-oversized-source-files",
+        "repositoryScope": "repository",
         "label": "No Oversized Source Files",
         "description": "Checks that tracked source files stay within a configurable line-count ceiling.",
         "entry": "./verifications/no-oversized-source-files.mjs",
@@ -122,6 +126,7 @@
       },
       {
         "id": "marlens-rules:default-function-exports",
+        "repositoryScope": "files",
         "label": "Default Function Exports",
         "description": "Checks TypeScript paths by default for named functions followed by matching default exports; projects may explicitly opt out.",
         "entry": "./verifications/default-function-exports.mjs",
@@ -135,6 +140,7 @@
       },
       {
         "id": "marlens-rules:barrel-only-indexes",
+        "repositoryScope": "files",
         "label": "Barrel-Only Library Indexes",
         "description": "Checks application-library indexes for static bundling rather than implementations, with explicit entrypoint exceptions.",
         "entry": "./verifications/barrel-only-indexes.mjs",
@@ -153,6 +159,7 @@
       },
       {
         "id": "marlens-rules:typescript-runtime-entrypoints",
+        "repositoryScope": "repository",
         "label": "TypeScript Runtime Entrypoints",
         "description": "Runs configured finite lazy TypeScript runtime commands and reports declaration-loading mismatches.",
         "entry": "./verifications/typescript-runtime-entrypoints.mjs",
@@ -170,6 +177,7 @@
       },
       {
         "id": "marlens-rules:test-alignment",
+        "repositoryScope": "file",
         "label": "Test Alignment",
         "description": "Checks changed JavaScript and TypeScript tests against a shared baseline and stricter local rules.",
         "entry": "./verifications/test-alignment.mjs",
@@ -198,6 +206,7 @@
       },
       {
         "id": "marlens-rules:test-assertion-focus",
+        "repositoryScope": "file",
         "label": "Test Assertion Focus",
         "description": "Reviews changed tests against shared assertion-quality guidance and applicable ordinary-language project test standards.",
         "mode": "agentic",
@@ -227,6 +236,7 @@
       },
       {
         "id": "marlens-rules:test-fixture-api-alignment",
+        "repositoryScope": "file",
         "label": "Test Fixture API Alignment",
         "description": "Reviews complete changed tests and setup helpers against installed factory APIs and scenario-local fixture standards.",
         "mode": "agentic",
@@ -256,6 +266,7 @@
       },
       {
         "id": "marlens-rules:module-boundary-alignment",
+        "repositoryScope": "file",
         "label": "Module Boundary Alignment",
         "description": "Evaluates changed modules against the accepted module-boundary standard.",
         "mode": "agentic",
@@ -276,6 +287,7 @@
       },
       {
         "id": "marlens-rules:documentation-purpose-alignment",
+        "repositoryScope": "file",
         "label": "Documentation Purpose and Code Alignment",
         "description": "Assesses changed Markdown and MDX for reader purpose, ownership, placement, and material current-code accuracy.",
         "mode": "agentic",
@@ -288,6 +300,7 @@
       },
       {
         "id": "marlens-rules:configuration-intent-alignment",
+        "repositoryScope": "diff",
         "label": "Configuration Intent Alignment",
         "description": "Reviews changed YAML and selected JSON configuration against the stated intent using before/after hunks.",
         "mode": "agentic",
@@ -301,6 +314,7 @@
       },
       {
         "id": "marlens-rules:scoped-readability",
+        "repositoryScope": "diff",
         "label": "Scoped Readability",
         "description": "Reviews task-scoped ordering, object layout, construction evaluation, and operation completion ownership.",
         "mode": "agentic",
