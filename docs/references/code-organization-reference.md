@@ -4480,7 +4480,26 @@ For a combined null-or-undefined absence check, prefer the existing `isNil(value
 
 Likewise, replace `bookingEvent === null` with `isNil(bookingEvent)` when the missing-record contract treats both null and undefined as absence and the predicate is already available. Keep `bookingEvent === null` when undefined means something different, such as an omitted update; keep undefined-only checks narrow. Do not broaden a contract merely to use the preferred predicate.
 
-For type guards on supplied values, prefer the project's established named predicate at frontend input, controller, admission middleware, or service boundaries when it clarifies the check and accepts the same values the boundary can actually receive. For example, `isString(recordLocator)` can narrow a controller query value before forwarding it unchanged to the service. Preserve the existing rejection or fallback path. Inspect actual producers, sibling guards, and predicate semantics: Lodash `isString` and `isNumber` also accept boxed values. Preserve deliberate primitive-only contracts and safe `typeof` checks for possibly undeclared bindings. Do not add dependencies, broaden accepted inputs, or replace unrelated `typeof` expressions merely for style. See [Commit a Validated Field Draft](vue-component-authoring-reference.md#commit-a-validated-field-draft) for numeric input constraints after narrowing.
+Throughout TypeScript, prefer the project's established named predicate when it clarifies the check and preserves both the accepted runtime values and TypeScript narrowing. Apply that decision in internal helpers and response readers as well as at controller, admission, and service boundaries. For example, `isString(recordLocator)` can narrow a controller query value before forwarding it unchanged. Inspect actual producers and predicate semantics: Lodash `isString`, `isNumber`, and `isBoolean` also accept boxed values, and `isObjectLike` accepts arrays. Preserve deliberate primitive-only contracts, safe `typeof` checks for possibly undeclared bindings, and ordinary boolean checks such as `if (!isReady)`. Do not add dependencies or change existing rejection or fallback behavior. See [Commit a Validated Field Draft](vue-component-authoring-reference.md#commit-a-validated-field-draft) for numeric input constraints after narrowing.
+
+For a frontend response classifier whose producer is decoded JSON, use separate shape, type, and emptiness checks. This example assumes the project already uses Lodash:
+
+```typescript
+function readResponseMessage(response: unknown): string | undefined {
+  if (!isObjectLike(response) || isArray(response) || !("message" in response)) {
+    return undefined
+  }
+
+  const { message } = response
+  if (!isString(message) || isEmpty(message)) {
+    return undefined
+  }
+
+  return message
+}
+```
+
+An array, a missing message, a nonstring, and an empty string do not supply a message. A whitespace-only string does when the contract is nonempty, not nonblank. If non-JSON producers can supply boxed strings, keep a primitive-only check for `message` rather than relying on `isString` alone.
 
 A string predicate does not establish nonblankness. Where the input must be nonblank, test blankness separately after narrowing; if trimming is only for that test, pass the original value onward. See the [Express admission example](../templates/backend/express-light-rail/controller-template.md#protected-request-admission) for a required identity that must be rejected rather than defaulted.
 
