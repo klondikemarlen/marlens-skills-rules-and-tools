@@ -32,6 +32,8 @@ Committed scope includes both identities of a rename in `changedPaths`, but keys
 
 An applicable optional executable without hunk support is `SUPPRESSED` (skipped, not run); an unsuppressed required check without support is `BLOCKED`, with the check ID and missing capability. A supported, expressly bounded suppression records its reason, not a `PASS`. A non-applicable check supplies no verdict. `PASS` is evidence only for the applicable check and exact scope that met its standard; neither a missing provider nor a successful broader audit supplies the missing hunk verdict.
 
+For repository and directory audits, `repositoryScope` is independent of commit `executionScope`. Final Newlines, Vue Template Roots, Default Function Exports, and Barrel-Only Library Indexes receive the selected files. Test Alignment inspects one selected test per result, keeping its findings separate from other tests. Repository-wide checks for the root environment example, oversized sources, and TypeScript runtime entrypoints run once from the root; a directory result cannot certify them. Configuration Intent and Scoped Readability require a comparison, so naming them in a snapshot audit reports a missing comparison rather than a pass.
+
 ## Agentic Semantic Verification
 
 A **quality standard** names the concrete engineering outcome and evidence required to assess it. It can address correctness, security, and readability, with diligence in verification; priorities follow the applicable standard and project requirements rather than a universal ranking.
