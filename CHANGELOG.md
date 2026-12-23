@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2441) - 2026-12-23
+
+### Changed
+
+- Make TypeScript field keys, writable request attributes, declaration types, and caller-facing hover documentation explicit.
+
 ## [7.0.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2439) - 2026-12-23
 
 ### Changed
