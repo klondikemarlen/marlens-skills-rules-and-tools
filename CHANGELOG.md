@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2459) - 2026-12-23
+
+### Fixed
+
+- Reconcile temporary configuration backups against the verified surviving owner before finishing cleanup, preserving unique or uncertain copies privately.
+
 ## [7.0.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2458) - 2026-12-23
 
 ### Fixed

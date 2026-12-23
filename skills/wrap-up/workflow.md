@@ -84,6 +84,8 @@ Verify each disposition: check both the checkout path and Git registry, the exac
 
 Record removed, already absent, or retained with a specific reason and next action. A failed lookup, cleanup still owed, or unknown consumer status is not completion; finish independent safe cleanup and do not schedule exit while required cleanup remains unresolved. Verified intentional retention of protected or explicitly preserved resources is a valid disposition.
 
+Include [temporary configuration backups created during Cleanup](../../docs/workflows/cleanup-workflow.md#reconcile-configuration-backups-created-during-cleanup) in this check. Reconcile redundant backups or verify intentional private retention before scheduling an exit that depends on this cleanup.
+
 For example, a merged stack child's Compose runtime is down, but its worktree and local topic still need reconciliation. A later tracker-only correction and exit request must carry that Git cleanup forward. Inspect the child's exact identity, finish the safe dispositions or report the blocker, and leave protected volumes and unrelated checkouts alone.
 
 For example, after a PR merges, a peer may take a follow-up that needs only the merged revision. Give them that revision and the surviving checkout, then retire the disposable task stack, worktree, and topic refs and verify their absence. A sent or acknowledged message alone does not show the peer needs the old checkout or that anything was removed. If the peer still needs exact local source or a service, verify that dependency and retain only what it needs; do not stop its runtime or remove its checkout.
