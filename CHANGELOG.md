@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2438) - 2026-12-23
+
+### Changed
+
+- Apply named predicate guidance and Scoped Readability across TypeScript while preserving actual inputs, narrowing, and deliberate primitive-only checks.
+
 ## [7.0.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2437) - 2026-12-23
 
 ### Changed
