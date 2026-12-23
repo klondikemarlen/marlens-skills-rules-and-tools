@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.15](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2458) - 2026-12-23
+
+### Fixed
+
+- Report the standalone cleanup path for a detached checkout at the exact merged pull request head without removing the checkout or its topic refs.
+
 ## [7.0.14](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2452) - 2026-12-23
 
 ### Changed

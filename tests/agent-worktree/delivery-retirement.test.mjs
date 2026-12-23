@@ -456,6 +456,52 @@ test(
 )
 
 test(
+  "when a merged detached checkout has no topic refs, inspection identifies standalone retirement without changing it",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    fixture.git(fixture.target, "switch", "--detach", fixture.head)
+    fixture.git(fixture.primary, "branch", "-D", "issue-current")
+    fixture.git(fixture.origin, "update-ref", "-d", "refs/heads/issue-current", fixture.head)
+
+    // Act
+    const { exitCode, report } = inspectFixture(fixture)
+
+    // Assert
+    assert.equal(exitCode, 0)
+    assert.equal(report.inspection.state, "pending standalone retirement")
+    assert.deepEqual(report.inspection.nextCommand, ["retire-merged-worktree", fixture.target])
+    assert.equal(report.localBranch.status, "already absent")
+    assert.equal(report.remoteBranch.status, "already absent")
+    assert.equal(report.worktree.status, "retained")
+    assert.equal(fixture.git(fixture.target, "rev-parse", "HEAD"), fixture.head)
+    assert.match(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /detached/u)
+  }
+)
+
+test(
+  "when a detached checkout is not at the exact merged PR head, inspection gives no removal command",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t)
+    fixture.git(fixture.target, "switch", "--detach", fixture.baseHead)
+    fixture.git(fixture.primary, "branch", "-D", "issue-current")
+    fixture.git(fixture.origin, "update-ref", "-d", "refs/heads/issue-current", fixture.head)
+
+    // Act
+    const { exitCode, report } = inspectFixture(fixture)
+
+    // Assert
+    assert.equal(exitCode, 0)
+    assert.equal(report.inspection.state, "retained")
+    assert.equal(report.inspection.nextCommand, undefined)
+    assert.equal(fixture.git(fixture.target, "rev-parse", "HEAD"), fixture.baseHead)
+  }
+)
+
+test(
   "when origin rewinds past a historical merge, inspection retains the superseded branch with no closeout command",
   { skip },
   (t) => {
