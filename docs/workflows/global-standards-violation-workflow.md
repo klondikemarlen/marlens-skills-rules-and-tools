@@ -1,6 +1,6 @@
 # Investigate a Global Standards Violation
 
-Treat bare `gsv` or `/skill:global-standards-violation` with a selection as a request to diagnose and correct a confirmed violation in the resolved target when the active task already authorizes edits there. Do not ask again for an in-scope correction. An explicit investigation-only or read-only request overrides this default; if the target is ambiguous or outside existing edit authority, report what is missing instead of editing.
+Treat bare `gsv` or `/skill:violation` with a selection as a request to diagnose and correct a confirmed violation in the resolved target when the active task already authorizes edits there. Do not ask again for an in-scope correction. An explicit investigation-only or read-only request overrides this default; if the target is ambiguous or outside existing edit authority, report what is missing instead of editing.
 
 ## Establish What Applies
 
