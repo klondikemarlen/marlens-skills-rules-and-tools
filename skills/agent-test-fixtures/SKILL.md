@@ -17,6 +17,8 @@ For mocked collaborators, use [Test Doubles](../../docs/references/code-organiza
 
 Before reorganizing suites or changing an assertion, use the applicable part of [Test Assertion Preflight](../../docs/references/test-alignment-verifier-reference.md#test-assertion-preflight).
 
+When adding or moving a scenario, check [Scenario Inputs in Arrange](../../docs/references/test-alignment-verifier-reference.md#scenario-inputs-in-arrange) and [Meaningful Scenarios and Subject Ownership](../../docs/references/test-alignment-verifier-reference.md#meaningful-scenarios-and-subject-ownership). Even a single component regression can expose a missing counterpart in the same file.
+
 ## Without This Guidance
 
 ```ts
