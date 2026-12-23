@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2439) - 2026-12-23
+
+### Changed
+
+- Keep ordinary client saves simple and handle necessary recovery reads separately from the failed write.
+
 ## [7.0.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2438) - 2026-12-23
 
 ### Changed

@@ -3077,6 +3077,42 @@ When the orchestration owns propagation and a shared helper only does bookkeepin
 
 Independent follow-up is not cleanup, rollback, or intentional local recovery. Keep those at the boundary that owns the resource or recovery, with an explicit contract for any secondary failure. Preserve `finally` cleanup on all applicable paths; do not let fallible cleanup replace an earlier failure by accident. The [worked remote copy flow](../../examples/scoped-readability-review.md#remote-copy-failure-ownership) contrasts a broad `try` and a hidden throw with a narrow remote handler, explicit propagation after status recording, real local recovery, and cleanup.
 
+For a client save with no recovery requirement, keep the explicit update attributes and ordinary error path. Do not make the dialog inspect change tracking, unpack a new result wrapper, or coordinate another layer without a concrete failure the existing owners cannot handle. Extra coordination earns its place when it protects behavior such as preventing recovery from publishing data into a different selection.
+
+For example, this editor shows an expected conflict through its existing save feedback and refreshes the conflicted item separately. Its selection can change during either request:
+
+```typescript
+async function saveItem(itemId: number, attributes: ItemUpdate) {
+  let conflict: UpdateConflictError
+
+  try {
+    await itemsApi.update(itemId, attributes)
+    return
+  } catch (error) {
+    if (!(error instanceof UpdateConflictError)) throw error
+
+    conflict = error
+  }
+
+  showSaveConflict(itemId, conflict)
+  if (selectedItemId.value !== itemId) return
+
+  let currentItem: Item
+  try {
+    currentItem = await itemsApi.get(itemId)
+  } catch (error) {
+    reportRefreshFailure(itemId, error)
+    return
+  }
+
+  if (selectedItemId.value !== itemId) return
+
+  applyRefreshedItem(currentItem)
+}
+```
+
+Only the recognized conflict reaches the recovery read. A successful refresh does not make the failed save successful; a refresh failure adds separate diagnostics without replacing the conflict. Use the editor's existing freshness contract, including a request generation if IDs can be reused across editor lifetimes. Do not perform a speculative read to diagnose an unrecognized write failure.
+
 ### Lock Contention Policy at the Caller
 
 When callers have different policies for the same lock, let the existing lock owner manage acquisition and release, but let each caller decide what to do about contention. Prefer a callback-last wrapper that returns the callback's result with its type intact. Hold the lock until the callback settles, including on rejection, and clean up on both paths.
