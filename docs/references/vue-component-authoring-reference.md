@@ -2201,7 +2201,7 @@ Preserve ordinary immediate/ID-change fetching for default callers and the exist
 
 For an ID-dependent read, a missing or ineligible selection is normal for automatic callers. Guard it in the watcher and in automatic invalidation callbacks before invoking the read; a skip is not an empty success. An explicit `fetch()` or `refresh()` without its required ID throws before changing state or starting I/O. Preserve operations that legitimately support no ID, and retain supported absent-selection sentinels for watchers that actually own the read.
 
-Retain the composable's accepted cancellation and request-ownership contracts when the ID changes or clears, the guard suppresses watching, the scope disposes, or an obsolete request settles. An older request must not publish data, policy, or errors into a newer context, but each model-composable request resets `isLoading` to `false` unconditionally in `finally`, even while a replacement is pending; follow [Record-Scoped Async Ownership](#record-scoped-async-ownership).
+Retain the composable's accepted cancellation and request-ownership contracts when the ID changes or clears, the guard suppresses watching, the scope disposes, or an obsolete request settles. An older request must not publish data, policy, or errors into a newer context. For a per-request model spinner, each request resets `isLoading` to `false` unconditionally in `finally`, even while a replacement is pending. For loading that represents the current view, follow the separate cleanup rule in [Record-Scoped Async Ownership](#record-scoped-async-ownership).
 
 If callers genuinely need a new configurable skip and the project has no established convention, use an optional named `skip<Step>If` predicate in the options object, defaulted to `() => false`. Omission or `false` keeps ordinary behavior; `true` skips only the named step. `skipWatchIf` suppresses automatic watcher work, not explicit refresh. `skipInitialDelayIf` bypasses the first wait, not the poll. Do not add a second option for a gate the caller already owns, redesign an adequate watcher API, or change when an existing predicate is evaluated.
 
@@ -2436,9 +2436,14 @@ A reactive ID is not evidence that a mounted consumer can switch records mid-req
 
 When the accepted view shows loading instead of old results, keep the last successful result in state rather than clearing it in watcher cleanup to drive the UI. With an active selection and a pending read, show loading and hide result-derived content and actions even if state still holds rows. When the selection clears, hide those results and actions without treating absence as loading or as a successful empty result. Publish the current result on success, including a genuinely empty result; on failure, show the existing error state rather than rendering retained data as current or treating the failure as empty. See [Replacing Collection Results](#replacing-collection-results) for the default when the list's previous result is still valid. Use the owned pending state for the view, preserve required stale-result protection, and do not add cancellation or request tracking merely to hide results.
 
-For record/list data-access composables, name the owner of fetched records, policy, loading/error state, pending edits, and save completion. Bind data, policy, and error publication to the record/query context that started the read: an obsolete read must not publish these into a newer context. Check both identity and overlapping request ownership on success and failure. Separately, each model-composable request must reset `isLoading` to `false` unconditionally in `finally`, including completed, cancelled, and superseded requests. This loading flag is not an outstanding-request counter: an older completion may clear the spinner while its replacement is still pending. Reuse the project's supported cancellation and stale-result mechanisms; do not prescribe a new queue, global cache, retry policy, or state library or change an independently accepted pending-operation contract.
+For record/list data-access composables, name the owner of fetched records, policy, loading/error state, pending edits, and save completion. Bind data, policy, and error publication to the record/query context that started the read: an obsolete read must not publish these into a newer context. Check both context and request identity on success and failure.
 
-When cancellation is needed for the requested interaction and the existing transport supports it, prefer native `AbortController`/`AbortSignal` over a new cancellation abstraction or dependency. Do not add signal parameters or replace an adequate stale-result mechanism merely to gain cancellation; apply [Solve Real User Needs](../../rules/solve-real-user-needs.md). For reads that use cancellation, pass the signal through the existing API client and abort when selection clears or the consuming scope disposes. Retain current-controller and record/query ownership checks around data, policy, and error publication: cancellation may arrive after completion or be unsupported by intermediate work. Do not put loading cleanup behind those checks, an abort check, or an early return in `finally`. Treat an aborted read as cancellation without hiding ordinary failures from the current request.
+Choose how to clear `isLoading` by what it represents, not its name or whether it lives in a composable:
+
+- **Per-request model spinner:** each request clears the flag unconditionally in `finally`, including completed, cancelled, and superseded requests. This flag is not an outstanding-request counter: A can clear it while its replacement B is still pending.
+- **Current-view loading:** only the request that still owns the view's loading flag clears it in `finally`, whether it succeeds or fails. After B replaces A, A settling leaves the view loading. This cleanup check is separate from the guards for publishing data, policy, or errors.
+
+When cancellation is needed for the requested interaction and the existing transport supports it, prefer native `AbortController`/`AbortSignal` over a new cancellation abstraction or dependency. Do not add signal parameters or replace an adequate stale-result mechanism merely to gain cancellation; apply [Solve Real User Needs](../../rules/solve-real-user-needs.md). Pass the signal through the existing API client and keep cancellation at the relevant lifecycle boundary, such as selection clear or disposal of the consuming scope. Retain controller and record/query ownership checks around data, policy, and error publication: cancellation may arrive after completion or be unsupported by intermediate work. Treat an aborted read as cancellation without hiding ordinary failures from the current request. Reuse the project's supported cancellation and stale-result mechanisms without changing an independently accepted pending-operation contract.
 
 For example, this model-composable excerpt assumes existing reactive `state` fields, a normalized ID ref, and a signal-capable API. Its `state.error` assignment represents the project's existing handled-read-error contract; retain the established application boundary for unexpected failures under [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery).
 
@@ -2488,9 +2493,59 @@ async function fetch() {
 
 Keep the existing missing-ID/query guard, watcher, selection-clear cancellation, and scope-disposal behavior around this operation. The guarded controller cleanup releases only its own controller; it never guards `state.isLoading = false`. Do not adopt this transport signature, error shape, or cancellation mechanism where the project's existing contract differs.
 
+For comparison, this current-view list can start a replacement read and already aborts reads on scope disposal. Its controller is only a replaceable cancellation handle and the identity of the latest request, not a pending flag. The next fetch aborts and replaces it; `finally` clears only the current-view flag and need not reset the handle. Keep clearing handles where absence means idle or cleanup releases resources. Do not introduce cancellation machinery for reads that cannot overlap.
+
+```typescript
+let requestController: AbortController | undefined
+
+async function fetch() {
+  requestController?.abort()
+  const controller = new AbortController()
+  const workflowId = normalizedWorkflowId.value
+  requestController = controller
+  state.isLoading = true
+  state.error = null
+
+  try {
+    const attachments = await attachmentsApi.list(workflowId, {
+      signal: controller.signal,
+    })
+    if (
+      controller.signal.aborted ||
+      requestController !== controller ||
+      normalizedWorkflowId.value !== workflowId
+    ) {
+      return
+    }
+
+    state.attachments = attachments
+  } catch (error) {
+    if (
+      controller.signal.aborted ||
+      requestController !== controller ||
+      normalizedWorkflowId.value !== workflowId
+    ) {
+      return
+    }
+
+    state.error = error
+  } finally {
+    if (requestController === controller) {
+      state.isLoading = false
+    }
+  }
+}
+
+onScopeDispose(() => {
+  requestController?.abort()
+})
+```
+
+As in the model example, the watcher and selection guards are outside the excerpt. Keep those boundaries and the existing error contract; use disposal cancellation only where the consuming scope owns the read. Neither the abort status nor the record/query check decides loading cleanup.
+
 Canceling an obsolete read does not roll back a committed mutation. A save for A finishing while B is displayed must settle A's accepted operation without overwriting B's model or recovery state. If edits/failures/retry must survive navigation, give them explicit record-scoped ownership under the existing editor lifetime/draft contract rather than silently dropping them or creating a parallel canonical model.
 
-Verify controlled completion order: start A, select/query B, then finish A while B is still pending. A must not overwrite B's data, policy, or errors, and A's unconditional `finally` must set `isLoading` to `false`; B remains in flight without its spinner until it settles. Repeat with an aborted A and a stale failure from A, then confirm B's current success or ordinary failure still follows its existing publication/error contract and ends with `isLoading` false. Clear selection or dispose the scope during a read and confirm cancellation is silent, stale publication is blocked, and loading cleanup still runs. Finish save A after selecting B and observe both B's unchanged model/recovery state and A's persisted outcome. Add failed-draft retry only when it is part of the accepted contract. A cited risk or a shared-guidance change is not proof of a reproduced or fixed downstream application defect.
+Verify controlled completion order: start A, start B, then settle A while B is still pending. Try both a late success and a stale failure from A, even if cancellation was requested. Neither may publish data, policy, or errors. After A settles, expect the per-request model spinner to be off but the current view to still show loading. Then settle B: its success or ordinary failure follows the existing publication/error contract and clears loading. Where selection clear or disposal cancels the read, confirm cancellation is silent and blocks stale publication. Finish save A after selecting B and observe both B's unchanged model/recovery state and A's persisted outcome. Add failed-draft retry only when it is part of the accepted contract. A cited risk or a shared-guidance change is not proof of a reproduced or fixed downstream application defect.
 
 ### Per-Record UI Pending Flags
 
