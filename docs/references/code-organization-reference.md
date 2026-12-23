@@ -1068,6 +1068,22 @@ const invoiceSaleTypeFromProvider = {
 
 Multiword machine values follow snake_case too. Inspect affected producers, stored data/migrations, validators, API consumers, UI labels, and integration conversion together. Preserve unknown-value handling and map only supported provider values at the application boundary. Do not rename upstream contracts or raw snapshots, silently change persisted/public values without migration, or initiate a repository-wide enum rewrite.
 
+When defining a named closed set of field keys consumed both as a type and at runtime, prefer one string enum. Preserve the exact field names already accepted by the property, storage, or API contract, even when they use camelCase:
+
+```typescript
+enum EditableField {
+  DisplayName = "displayName",
+  Notes = "notes",
+}
+
+type EditableItem = Pick<Item, EditableField>
+
+const editableFields = Object.values(EditableField)
+configureFieldPicker(editableFields)
+```
+
+Use the values for a runtime picker and the enum for type-level selection. Derive a string-literal union only if a consumer needs ordinary string literals; keep ordered tuples and runtime-only lists where those are the actual contract.
+
 For backend-rendered documents, use the project's existing translation owner when it already serves that output; do not create a parallel catalog. Otherwise, when in-scope labels need to be localization-ready, group their wording by locale and message namespace and look it up by stable keys at the presentation boundary. Keep the catalog independent of renderer syntax. A layout-only change preserves stored and transmitted machine values, emitted wording, and unsupported-value behavior. It does not require a translation library, more locales, or a rewrite of unrelated strings. See the [approval report's English catalog](express-light-rail-backend-concepts-reference.md#server-rendered-approval-report).
 
 Use a named TypeScript string enum with snake_case values when a helper and its callers share a fixed decision vocabulary. Keep the enum with the decision owner and private when no external consumer needs it. Use the same qualified members to return and consume the decision. This is not a blanket rule for literal unions or permission to change public, persisted, or provider-defined values.
@@ -1175,7 +1191,18 @@ function saveChanges(attributes: ItemUpdateAttributes) {
 }
 ```
 
-Here omitting `ownerId` leaves the owner unchanged; sending `ownerId: null` clears it. A snapshot with an owner's display label instead of their ID is a different contract; name it at its producer:
+Here omitting `ownerId` leaves the owner unchanged; sending `ownerId: null` clears it. The endpoint's update policy or schema determines the writable set, including any nested keys. Do not use `Partial<ItemResponse>` when response fields such as `id` or `updatedAt` are not writable. Reuse `ItemUpdateAttributes` for pending edits when they already have the same shape:
+
+```typescript
+const pendingEdits: ItemUpdateAttributes = { title: "Revised" }
+updateItem(42, pendingEdits)
+updateItem(42, { ownerId: null })
+
+// @ts-expect-error Server-owned timestamps are not writable.
+updateItem(42, { updatedAt: "2026-06-10T12:00:00Z" })
+```
+
+The client type is not runtime authorization or validation. It also does not strip extra keys from an object; map a different editor representation to the permitted fields before sending it. A snapshot with an owner's display label instead of their ID is a different contract; name it at its producer:
 
 ```typescript
 type ItemEditSnapshot = {
@@ -2568,6 +2595,10 @@ Complete normalization only after every requested member is compared again again
 ## Return Annotation Consistency
 
 Within a cohesive TypeScript module, class, or comparable method family, consistently follow the established local choice of explicit `void` annotations or inferred returns. Correct equivalent in-scope methods rather than arbitrary unrelated files; this is not a global always-omit or always-require rule. Preserve callback/function-type contracts, type predicates, and other semantically necessary annotations.
+
+## TypeScript Declaration Annotations
+
+When consumers need only an existing type, annotate the binding directly. For example, `const fields: readonly Field[] = ["name", "status"]` checks both values against `Field` and rejects an unsupported member; it does not need `as const satisfies readonly Field[]`. Keep `satisfies` or `as const` where a consumer actually needs the inferred keys, literal values, or tuple positions. Use the type the consumer needs, not a blanket assertion ban.
 
 ## SDK Configuration Types
 
@@ -4180,6 +4211,18 @@ For multi-property query/options object arguments, put each property on its own 
 ## Explanatory Comments
 
 First improve names and control flow so comments don't have to decode the statements. When an operation owns a non-obvious lifecycle rule or invariant, document it on the function declaration in JSDoc or the language's equivalent. Explain the mechanism and why it matters: state what is captured, when it is captured, and what the capture gates. Describe lazy first-use behavior accurately rather than calling it startup. Keep concise inline rationale for a constraint local to one statement or call; this does not displace tooling directives or Arrange/Act/Assert markers.
+
+Put a non-obvious caller-facing contract for an exported configured or callable constant in JSDoc immediately above that declaration, so it appears on hover. Keep initializer-only rationale beside the option it explains:
+
+```typescript
+/** Pass a whole number of minutes. Use null to display an unknown duration. */
+export const renderDuration = createDurationRenderer({
+  // This report's narrow duration column has room only for the short form.
+  compact: true,
+})
+```
+
+Do not add JSDoc to every constant or move a comment that explains only its implementation.
 
 For a fixture composition whose teardown order is not obvious, replace `/** Keeps logs suppressed during cleanup. */` with an explanation such as `/** Declares log suppression as a dependency so the runner tears down the paused worker before restoring the logger. */` only if the runner actually orders those fixtures that way. The mechanism, not the presence of JSDoc, makes the comment useful.
 
