@@ -2154,6 +2154,19 @@ foldersApiListPageSpy.mockRejectedValueOnce(providerUnavailableError)
 
 Use the real collaborator's result and rejection shapes and retain the existing mock lifecycle. Ordered outcomes prescribe call order, not which arguments the calls must receive. If the folder URL or continuation token is an independent contract, check it in a focused boundary test or use an existing declarative argument matcher where the scenario depends on it. Keep the controller's response assertions about the response; do not hide assertions or provider logic in a ternary, dispatch helper, or mock callback. This is an authoring default, not a syntax rule or a ban on protocol simulators when the scenario genuinely requires protocol behavior.
 
+For a paginated success, make the rows and total describe the same request and matching population. [`totalCount`](express-light-rail-backend-concepts-reference.md#useful-lists-for-count-consumers) counts all authorized, filtered matches before pagination, not the page length. For example, in [Arrange](test-alignment-verifier-reference.md#scenario-inputs-in-arrange), build the step the test will select and its one eligible user. When the UI requests the first page with `perPage: 1`, return that user even if the UI only reads the count:
+
+```typescript
+const workflowStep = workflowStepFactory.asShow().build({ id: 2, workflowId: 1 })
+const eligibleUser = userFactory.build({ id: 4 })
+vi.spyOn(Api.WorkflowStepPlayers.potentialUsersApi, "list").mockResolvedValueOnce({
+  users: [eligibleUser],
+  totalCount: 1,
+})
+```
+
+In a separate scenario with two eligible fixtures for the selected step, the same first page can return `{ users: [eligibleUser], totalCount: 2 }` when `eligibleUser` sorts first. Neither scenario should return an empty first page with a positive total: the request can return a matching row. Keep each response literal in its own scenario rather than implementing pagination in the mock, and omit the lookup stub if the scenario makes no request. Preserve legitimate empty pages, such as a request past the last page if the API supports it. Arrange an intentionally malformed response only in a scenario that explicitly exercises error handling.
+
 #### Names That Identify the Replaced Dependency
 
 Name a binding that holds a spy, mock, or fake so the reader can identify both its role and the dependency or operation it replaces at the use site. Before, `getWorkflow` reads like a real getter:
@@ -3894,6 +3907,8 @@ test("successful upload returns the transfer result without a diagnostic", async
 A service or use-case top-level method should read like orchestration: guard, derive domain-relevant values, perform side effects, and return the result. Extraction helps only when a named helper makes one step more visible. For Ruby action entrypoints and existing callable-base reuse, use [Ruby Callable Actions](#ruby-callable-actions); other languages and framework-required callbacks retain their own conventions.
 
 Place the action entry point, such as `perform`, before its private implementation helpers. Order helpers by first use, with a helper's cohesive subhelpers immediately beneath their caller, so the reader can follow the action down the file rather than jump through alphabetical or append-only declarations. Preserve constructor/framework requirements, initialization-sensitive declaration order, and stronger local conventions. Apply accepted corrections across the in-scope review diff without changing method behavior or reorganizing unrelated files.
+
+Apply the same reading order to sibling function declarations when one owns the work and the others delegate, even if the convenience functions are public. For example, in a composable, declare `loadPage` before `nextPage` and `previousPage` when both call it. This is not an order for independent operations or a reason to move initialized bindings, change framework registration order, or reorder unrelated functions. Keep stronger local conventions.
 
 Keep service/use-case constructors assignment-only: store supplied inputs without parsing, normalization, validation, queries, or mutations. Execute the action in `perform()` (or the established entry point). When the accepted contract requires canonical caller input, reject noncanonical input at action entry before locks, queries, or writes; preserve producer-owned normalization under [Text Validation Ownership](#text-validation-ownership). Do not invent a grammar or replace an intentionally normalizing contract with rejection. Framework constructors and other class lifecycles retain their required behavior.
 
