@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2462) - 2026-12-23
+
+### Fixed
+
+- Keep a failed terminal preview open so operators can read the command's diagnostic before returning its exit status to the caller.
+
 ## [7.0.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2459) - 2026-12-23
 
 ### Fixed
