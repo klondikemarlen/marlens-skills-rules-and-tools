@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [6.3.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2424) - 2026-12-23
+
+### Added
+
+- Ask Jira Report to review a live saved description without editing the issue or treating correct headings as proof of good content.
+
 ## [6.2.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2402) - 2026-12-22
 
 ### Changed

@@ -1,6 +1,6 @@
 # Jira Reporting Workflow
 
-Use when filing or drafting Jira Bugs, features, or general reports from user requests, emails, or observed product behavior.
+Use when filing or drafting Jira Bugs, features, or general reports, or reviewing a saved Jira description.
 
 ## Intent
 
@@ -87,6 +87,14 @@ Reporting user: not verified from the available evidence.
 5. Add `# Proposed Solution` for one response, or `# Proposed Solutions` with H3 headings for explicit alternatives.
 6. Embed supplied visual evidence when supported. Add source links only for real external URLs.
 7. Before filing, verify headings, project-local metadata, links, evidence, and issue relationships against comparable tickets.
+
+## Review a Saved Description
+
+When asked to verify a saved Jira description, use the authorized Jira connector to fetch that exact issue by site and key. Use the MCP Task workflow if access needs temporary activation. Recheck a new saved version after an edit; a draft, screenshot, or earlier read is not proof of the current body. Do not edit, transition, or post to the issue during review.
+
+- **Structure:** Check the actual heading levels and section roles against this workflow and applicable project overrides. A title or heading check cannot certify the description.
+- **Substance:** Check that the problem and impact stand on their own, that relevant actual and expected behavior are supported, that claims and quotations match available evidence, and that the proposed response is separate. Correct headings around “as discussed, do the same thing” do not make a self-contained User Report.
+- **Result:** Identify the issue and report `PASS`, `FAIL`, or `BLOCKED` for the saved description. On `FAIL`, name the section and concrete mismatch. If the saved body or evidence needed for a judgment cannot be read, return `BLOCKED` with the missing prerequisite and distinguish any independently established findings. Keep private descriptions and evidence out of published reports. This is an on-demand review, not an automatic source-code Verifier result.
 
 ## Output Contract
 
