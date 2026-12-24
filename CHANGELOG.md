@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2466) - 2026-12-24
+
+### Changed
+
+- Show how a shared client module can own its public name while keeping existing default imports and barrel imports on the same instance.
+
 ## [7.0.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2465) - 2026-12-24
 
 ### Changed

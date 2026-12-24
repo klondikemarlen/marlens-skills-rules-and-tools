@@ -1557,7 +1557,35 @@ export default formatCurrency
 
 The function body reads `currencyFormatter` only when called after module initialization; the declaration order does not allocate a formatter per call. Do not move a constant below a top-level call or initializer that invokes the function before that constant initializes. Preserve declarations needed by top-level evaluation, initialization cycles, and other early accesses; a hoisted function declaration does not make a later `const` safe to read before initialization.
 
-An actual runtime or package initialization entrypoint can legitimately contain implementation; being named `index` or listed in package exports alone does not establish that exception. Preserve documented project-specific entrypoint responsibilities. The deterministic `marlens-rules:barrel-only-indexes` check covers explicit library scope and supported syntax with reasoned entrypoint exclusions; see [Library Index Verification](rules-and-verifications-reference.md#library-index-verification). Semantic ownership and cohesion remain review responsibilities.
+When the project owns both a shared client module and its barrel and follows a named-binding convention, define the stable public name in the module that owns the instance and forward that name unchanged. If the existing instance is local, export that same binding rather than constructing a second client or exporting the class under the instance name. Keep an existing direct default export pointing to the same instance:
+
+```javascript
+// client.mjs, after the Client class is defined
+export const client = new Client()
+
+export default client
+```
+
+```javascript
+// index.mjs
+export { client } from "./client.mjs"
+```
+
+Direct named and default imports and the named import from the barrel all resolve to the same object:
+
+```javascript
+import assert from "node:assert/strict"
+
+import defaultClient, { client } from "./client.mjs"
+import { client as barrelClient } from "./index.mjs"
+
+assert.strictEqual(defaultClient, client)
+assert.strictEqual(barrelClient, client)
+```
+
+Before suggesting a rewrite of `export { default as client }`, inspect the owning module and nearby barrels to see where the public name belongs. Preserve intentional adapter aliases and third-party or framework default-only entrypoints. Do not widen unrelated package APIs or add defaults where consumers do not need them.
+
+An actual runtime or package initialization entrypoint can legitimately contain implementation; being named `index` or listed in package exports alone does not establish that exception. Preserve documented project-specific entrypoint responsibilities. The deterministic `marlens-rules:barrel-only-indexes` check covers library barrel structure within its configured scope, with reasoned entrypoint exclusions; see [Library Index Verification](rules-and-verifications-reference.md#library-index-verification). Both `export { client }` and `export { default as client }` are valid static re-export forms. A structural pass does not establish that the name comes from the right owner, that imports resolve to the same instance, or that the exports are semantically cohesive. Review those contracts separately.
 
 ### Owner-Defined Constant Projections
 
