@@ -337,9 +337,9 @@ Use a lower-level entry point or custom setup when the scenario needs an environ
 
 ### Scenario Inputs in Arrange
 
-Use the [default test harness](#default-test-harness) for shared setup. Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
+Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. Share the harness and other repeated infrastructure where useful. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
 
-Keep scenario-specific component mount options, API response setup, and factory overrides inline in each test's Arrange section. Use owned or inferred API types; do not add scenario-local mount or response-envelope wrappers that hide inputs or copy response contracts into test-only aliases. A factory build in Arrange does not justify extracting the mount or response setup.
+Keep component mount options and scenario-specific API response setup visible in each test's Arrange section. Use owned or inferred API types; do not add scenario-local mount or response-envelope wrappers that hide inputs or copy response contracts into test-only aliases. Retain shared environment/infrastructure setup, including [typed default-plugin mount support](code-organization-reference.md#typed-default-plugin-mount-support), and established entity factories; build each test's scenario-specific overrides inline. A factory build in Arrange does not justify extracting the mount or response setup.
 
 When authoring, moving, or rewriting a test, trace spreads and shared selectors to their definitions even if Act and Assert stay unchanged. Suppose two report service tests use a module-level report selector and build `options` by spreading shared defaults. Keep each test's selector and branch inputs visible instead:
 
