@@ -72,6 +72,16 @@ Check the runtime and declaration entries in every affected manifest and their r
 
 For example, consider an API and a web app that use Lodash `4.18.1` and TypeScript `5.4.5`. The `@types/lodash` `4.17.24` release declares a TypeScript `5.2` minimum; `4.17.25` requires `5.6`. Check the Lodash APIs both apps use and choose `4.17.24` rather than upgrading the compiler for the newer declarations. Verify the resolution in both lockfiles, install from them, and run the API and web type-checks separately.
 
+### Local npm Dependencies
+
+The documented consumer install should provision both a declared local package and its transitive runtime dependencies. A `file:` directory dependency installed as a symlink can resolve the sibling's entry point without installing the packages it imports. Document a separate install only for developers running the sibling on its own.
+
+For example, for adjacent `app/` and `local-helper/` packages outside an npm workspace, declare `"local-helper": "file:../local-helper"` in `app/package.json` under `dependencies`. Put the helper's runtime dependencies in `local-helper/package.json` under `dependencies`. Set `install-links=true` in `app/.npmrc` so npm packs and installs the sibling instead of symlinking it. Generate `app/package-lock.json` with that setting in place (`npm install --package-lock-only` from `app/`) and commit the manifest, config, and matching lockfile together. The normal consumer setup is then `npm ci` from `app/`.
+
+An existing npm workspace can instead install from its root with its workspace lockfile. A project can also reference a packed local `.tgz` via `file:`, provided the tarball is available at the declared path on a clean setup and the lockfile matches it. Choose the setup that fits the repository; no workspace migration is required.
+
+Verify from a clean checkout with no preexisting `node_modules` in either package. Run the documented install, then run a real consumer command that imports the helper and calls behavior that uses one of its runtime dependencies. For example, run `node check.mjs` from `app/` where `check.mjs` imports `local-helper` and calls it to validate input using a dependency declared by the helper. Installing successfully or resolving the helper's entry point alone does not prove its runtime dependencies work.
+
 ### Before and After
 
 Before: a shim detects `--wait`/`--wait=true`, edits arguments to inject `-d`, checks whether an editor exists, then silently starts without editor integration if absent. This duplicates upstream option handling and hides a missing prerequisite.

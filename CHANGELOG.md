@@ -6,6 +6,30 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2466) - 2026-12-24
+
+### Changed
+
+- Show how a shared client module can own its public name while keeping existing default imports and barrel imports on the same instance.
+
+## [7.0.19](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2465) - 2026-12-24
+
+### Changed
+
+- Show how a clean npm consumer install provisions local packages and their runtime dependencies without a separate sibling install.
+
+## [7.0.18](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2464) - 2026-12-23
+
+### Changed
+
+- Show how Vue views keep loading until the latest read settles, separately from per-request model flags.
+
+## [7.0.17](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2462) - 2026-12-23
+
+### Fixed
+
+- Keep a failed terminal preview open so operators can read the command's diagnostic before returning its exit status to the caller.
+
 ## [7.0.16](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2459) - 2026-12-23
 
 ### Fixed
