@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2468) - 2026-12-24
+
+### Fixed
+
+- Prevent unexpected-stop correction from adding another author response to isolated guidance outcome trials.
+
 ## [7.0.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2463) - 2026-12-24
 
 ### Changed
