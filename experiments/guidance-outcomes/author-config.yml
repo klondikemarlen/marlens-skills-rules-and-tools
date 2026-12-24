@@ -2,3 +2,5 @@ retry:
   modelFallback: false
 advisor:
   enabled: false
+features:
+  unexpectedStopDetection: none
