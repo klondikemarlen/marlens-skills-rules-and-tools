@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.21](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2463) - 2026-12-24
+
+### Changed
+
+- Prefer the project's default test harness while keeping inputs and overrides that drive each scenario visible in Arrange.
+
 ## [7.0.20](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2466) - 2026-12-24
 
 ### Changed

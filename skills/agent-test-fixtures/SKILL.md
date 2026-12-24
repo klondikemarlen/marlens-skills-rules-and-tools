@@ -7,6 +7,8 @@ description: Internal implementation procedure for agents arranging TypeScript t
 
 Use the local `docs/workflows/test-factory-traits-and-service-shape-workflow.md`, then `agents/workflows/test-factory-traits-and-service-shape-workflow.md`; otherwise use the [packaged workflow](workflow.md).
 
+Start with the project's [default test harness](../../docs/references/test-alignment-verifier-reference.md#default-test-harness).
+
 Use the project’s existing factory API. When multiple tests need persisted related records, add an opt-in named builder trait to the owning factory. Keep ordinary factory creation unchanged. See [Fishery reusable builders/traits](https://github.com/thoughtbot/fishery#adding-reusable-builders-traits-to-factories).
 
 For scenario-local child graphs, preloads, and fixture review, use [Native Fixture Setup and Semantic Review](workflow.md#native-fixture-setup-and-semantic-review). Resolve the installed API/version, name child records before the parent payload, and preserve scenario contracts; valid traits, necessary post-mutation reloads, and libraries without equivalent native APIs remain supported. The [supplied agentic contract](../../verifications/test-fixture-api-alignment.json) assesses semantics, not just test structure.

@@ -2307,7 +2307,9 @@ The [baseline extraction](https://github.com/icefoganalytics/wrap/pull/881/commi
 
 ### Typed Default-Plugin Mount Support
 
-When Vue suites repeatedly install the same default plugins, prefer a shared `mountWithDefaultPlugins(Component, options)` at the existing test-infrastructure owner. Default-plugin installation is infrastructure, not a scenario helper. Create fresh stateful default instances inside every call; never share a store, router, or other mutable default instance across mounts. Direct VTU `mount` remains valid when defaults are unnecessary or setup is not repeated. This does not require Vuetify, a new dependency, or migration of unrelated tests.
+For ordinary Vue component tests, use the project's existing default-plugin mount helper, such as `mountWithDefaultPlugins(Component, options)`. This is one example of the [default test harness](test-alignment-verifier-reference.md#default-test-harness) preference. Use direct Vue Test Utils (VTU) `mount` when the project provides no helper or when the scenario cannot use the default environment, such as testing without a normally installed plugin.
+
+Default-plugin installation is infrastructure, not a scenario helper. Create fresh stateful default instances inside every call; never share a store, router, or other mutable default instance across mounts. This does not require Vuetify, a new dependency, or migration of unrelated tests.
 
 Keep scenario data, props, slots, stubs, error handlers, router creation/navigation, actions, and assertions explicit in the test. Append caller plugins after defaults, preserving plugin object/function identity and `[plugin, ...options]` tuples. Retain all other mount options without modifying caller inputs or recursively merging identity-bearing resources.
 
