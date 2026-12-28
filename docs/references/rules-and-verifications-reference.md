@@ -187,8 +187,10 @@ The preceding tables specify the current claims, minimum evidence, and attributi
 
 ### Read the Result by Check
 
-- **Deterministic control:** `omp-verifier run note.txt --rule marlens-rules:final-newlines --tier budget` can pass or fail the terminator check with no semantic assessment. A newline says nothing about the note's accuracy.
-- **Test quality:** Run `omp-verifier run tests/reservation.test.js --rule marlens-rules:test-alignment --tier budget` on an eligible test file. A structural `PASS` can coexist with an assertion that echoes a fixture. Select `marlens-rules:test-assertion-focus` instead: at Balanced it is not run, and at Quality the on-demand command without `--model` prepares evidence, not a verdict.
+Use the `verifier` command or its [documented launcher fallback](https://github.com/klondikemarlen/omp-verifier#install-and-uninstall) when the command is not on your shell's `PATH`.
+
+- **Deterministic control:** `verifier run note.txt --rule marlens-rules:final-newlines --tier budget` can pass or fail the terminator check with no semantic assessment. A newline says nothing about the note's accuracy.
+- **Test quality:** Run `verifier run tests/reservation.test.js --rule marlens-rules:test-alignment --tier budget` on an eligible test file. A structural `PASS` can coexist with an assertion that echoes a fixture. Select `marlens-rules:test-assertion-focus` instead: at Balanced it is not run, and at Quality the on-demand command without `--model` prepares evidence, not a verdict.
 - **Configuration intent:** Select `marlens-rules:configuration-intent-alignment` in the same way for a draft change, omitting the file target so the command uses the draft comparison. Balanced does not run the semantic check. At Quality an explicit review needs both an actual comparison and accepted intent. A YAML parse can succeed even if removing `east` also reordered `west` and `north`; if intent or the affected list is missing, no alignment `PASS` is justified.
 
 ## Default-Enabled Package Policies
