@@ -5,4 +5,4 @@ description: Use when a user wants autonomous feature or bug-fix execution with 
 
 # Autopilot
 
-Use the local `docs/workflows/hands-off-agentic-coding-workflow.md`, then `agents/workflows/hands-off-agentic-coding-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/hands-off-agentic-coding-workflow.md`, then `agents/workflows/hands-off-agentic-coding-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/hands-off-agentic-coding-workflow.md).

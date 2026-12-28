@@ -7,7 +7,7 @@ export function verifyReviewProcedures({ read, fail }) {
     "docs/workflows/pull-request-comment-resolution-workflow.md"
   )
 
-  const pullRequestWorkflow = read("skills/pr/workflow.md")
+  const pullRequestWorkflow = read("docs/workflows/pull-request-management-workflow.md")
 
   requireEvery(
     commentResolutionWorkflow,
@@ -22,75 +22,70 @@ export function verifyReviewProcedures({ read, fail }) {
     fail
   )
 
-  const authoritativePullRequestWorkflow = read(
-    "docs/workflows/pull-request-management-workflow.md"
+  requireEvery(
+    pullRequestWorkflow,
+    ["react `+1`", "react `-1`", "reviewThread.isResolved"],
+    (requiredText) =>
+      `pull request workflow must require review reaction verification: ${requiredText}`,
+    fail
   )
-  const pullRequestWorkflowVariants = [
-    ["authoritative pull request workflow", authoritativePullRequestWorkflow],
-    ["packaged pull request workflow", pullRequestWorkflow],
-  ]
-  for (const [name, workflow] of pullRequestWorkflowVariants) {
-    requireEvery(
-      workflow,
-      ["react `+1`", "react `-1`", "reviewThread.isResolved"],
-      (requiredText) => `${name} must require review reaction verification: ${requiredText}`,
-      fail
-    )
-    requireEvery(
-      workflow,
-      [
-        "When revising previously corrected behavior, check its history before editing.",
-        "git blame -L <start>,<end> -- <file>",
-        "git log --follow -- <file>",
-        "git show <commit> -- <path-at-that-commit>",
-        "consult the linked review when the reason is unclear",
-        "scoped to the touched behavior, separate from the current PR recurrence check",
-        "surface the conflict explicitly",
-        "unless an accepted new requirement supersedes it",
-      ],
-      (requiredText) => `${name} must preserve prior corrections with scoped history: ${requiredText}`,
-      fail
-    )
-    requireEvery(
-      workflow,
-      [
-        "gh api --method PUT",
-        "pulls/$number/merge-async",
-        '-f sha="$head_sha"',
-        '-f merge_method="$method"',
-        "-f merge_action=default",
-        "details.uuid",
-        "pending",
-        "enqueued",
-        "merged",
-        "failed",
-        "max_attempts=60",
-        "Last response",
-      ],
-      (requiredText) =>
-        `${name} must provide executable asynchronous stacked-merge guidance: ${requiredText}`,
-      fail
-    )
+  requireEvery(
+    pullRequestWorkflow,
+    [
+      "When revising previously corrected behavior, check its history before editing.",
+      "git blame -L <start>,<end> -- <file>",
+      "git log --follow -- <file>",
+      "git show <commit> -- <path-at-that-commit>",
+      "consult the linked review when the reason is unclear",
+      "scoped to the touched behavior, separate from the current PR recurrence check",
+      "surface the conflict explicitly",
+      "unless an accepted new requirement supersedes it",
+    ],
+    (requiredText) =>
+      `pull request workflow must preserve prior corrections with scoped history: ${requiredText}`,
+    fail
+  )
+  requireEvery(
+    pullRequestWorkflow,
+    [
+      "gh api --method PUT",
+      "pulls/$number/merge-async",
+      '-f sha="$head_sha"',
+      '-f merge_method="$method"',
+      "-f merge_action=default",
+      "details.uuid",
+      "pending",
+      "enqueued",
+      "merged",
+      "failed",
+      "max_attempts=60",
+      "Last response",
+    ],
+    (requiredText) =>
+      `pull request workflow must provide executable asynchronous stacked-merge guidance: ${requiredText}`,
+    fail
+  )
 
-    if (workflow.includes("Keep the PR `BLOCKED` and do not merge while")) {
-      fail(`${name} must not impose an unconditional blocked merge gate`)
-    }
-    if (
-      workflow.includes(
-        "Resolve every actionable review finding or comment before marking the PR ready or merging."
-      )
-    ) {
-      fail(`${name} must qualify merge resolution as the default`)
-    }
-    if (/^#{1,6} (?:Verification|Evidence)\b/im.test(workflow)) {
-      fail(`${name} must not prescribe reviewer-facing Verification or Evidence sections`)
-    }
+  if (pullRequestWorkflow.includes("Keep the PR `BLOCKED` and do not merge while")) {
+    fail(`pull request workflow must not impose an unconditional blocked merge gate`)
+  }
+  if (
+    pullRequestWorkflow.includes(
+      "Resolve every actionable review finding or comment before marking the PR ready or merging."
+    )
+  ) {
+    fail(`pull request workflow must qualify merge resolution as the default`)
+  }
+  if (/^#{1,6} (?:Verification|Evidence)\b/im.test(pullRequestWorkflow)) {
+    fail(
+      `pull request workflow must not prescribe reviewer-facing Verification or Evidence sections`
+    )
   }
 
   requireText(
     pullRequestWorkflow,
     "upload-pr-screenshots-workflow.md",
-    "packaged pull request workflow must link the screenshot upload workflow",
+    "pull request workflow must link the screenshot upload workflow",
     fail
   )
 
@@ -115,9 +110,7 @@ export function verifyReviewProcedures({ read, fail }) {
 function verifyMergeEntrypoints({ read, fail }) {
   for (const [owner, entry] of [
     ["docs/workflows/feature-workflow.md", "../../skills/autonomous-merge/SKILL.md"],
-    ["skills/feature/workflow.md", "../autonomous-merge/SKILL.md"],
     ["docs/workflows/evolve-workflow.md", "../../skills/autonomous-merge/SKILL.md"],
-    ["skills/evolve/workflow.md", "../autonomous-merge/SKILL.md"],
   ]) {
     requireText(
       read(owner),
@@ -134,24 +127,20 @@ function verifyMergeEntrypoints({ read, fail }) {
       "If corrections still require manual re-review and there is no explicit post-fix merge authority",
     ],
   ]) {
-    for (const [workflow, shared] of [
-      [`docs/workflows/${name}-workflow.md`, "verified-merge-workflow.md"],
-      [`skills/${name}/workflow.md`, "../../docs/workflows/verified-merge-workflow.md"],
-    ]) {
-      const guidance = read(workflow)
-      requireText(
-        guidance,
-        `[shared verified merge procedure](${shared})`,
-        `${workflow} must use the common merge gates`,
-        fail
-      )
-      requireText(
-        guidance,
-        decision,
-        `${workflow} must preserve its own corrected-head decision`,
-        fail
-      )
-    }
+    const workflow = `docs/workflows/${name}-workflow.md`
+    const guidance = read(workflow)
+    requireText(
+      guidance,
+      "[shared verified merge procedure](verified-merge-workflow.md)",
+      `${workflow} must use the common merge gates`,
+      fail
+    )
+    requireText(
+      guidance,
+      decision,
+      `${workflow} must preserve its own corrected-head decision`,
+      fail
+    )
   }
 
   requireEvery(

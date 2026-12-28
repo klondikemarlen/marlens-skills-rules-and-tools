@@ -7,6 +7,6 @@ description: Create intentional git commits from staged or relevant local change
 
 Check whether `docs/workflows/commit-workflow.md` exists. If it does, read it.
 Otherwise, check whether `agents/workflows/commit-workflow.md` exists. If it does, read it.
-If neither local workflow exists, read `skill://commit/workflow.md` (the packaged [workflow](workflow.md)).
+If neither local workflow exists, read the [packaged workflow](../../docs/workflows/commit-workflow.md).
 
 Treat missing local workflow files as an expected fallback branch, not as read errors. Read repository-local `COMMITTING.md` first when it exists; it remains applicable to whichever workflow is selected.

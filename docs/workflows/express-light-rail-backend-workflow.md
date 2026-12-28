@@ -11,7 +11,7 @@ Use when adding or changing a backend feature in a Node.js + Express + TypeScrip
 **Decision Rules:**
 
 - Project-local docs, wrappers, model conventions, auth context, error middleware, and factory helpers win.
-- Use `docs/templates/backend/express-light-rail/` as the starting point when the project has no closer local template.
+- Prefer the closest project template. If the target lacks `docs/templates/backend/express-light-rail/`, use nearby live code and this workflow; the linked examples belong to this installation.
 - Keep controllers thin: request parsing, policy-scoped ordinary reads, status codes, and response shape; delegate domain decisions and nontrivial orchestration.
 - Where the controller architecture uses single-record loaders, prefer an awaited named controller-local helper such as `const workflow = await this.loadWorkflow()`. Keep the fetch plan inside the loader and the missing-record and authorization decisions visible in the action. Follow [Controller Record Loader Ownership](../references/module-boundary-reference.md#controller-record-loader-ownership) when choosing shared or separate paths; see the [controller-local loader example](../templates/backend/express-light-rail/controller-template.md#controller-local-record-loading).
 - Keep HTTP failure handling visible in the public action or established error boundary under [Error Ownership and Local Recovery](../references/code-organization-reference.md#error-ownership-and-local-recovery). Required-result service failures propagate by throwing; format-specific helpers prepare successful content, not separate HTTP errors from failure-only sentinels. Normally finish fallible preparation before success headers; the explicit [quick-start download contract](../templates/backend/express-light-rail/controller-template.md#quick-start-download-responses) instead interrupts failed transfers after headers. Preserve valid empty/optional results and existing error/status contracts.
@@ -131,7 +131,7 @@ Verify a real browser's download handoff while generation remains pending, heade
 ## Process
 
 1. Read the nearest live backend slice for the same area: route, controller/handler, service/use-case, policy/auth, serializer, model, and tests.
-2. Pick only the templates needed from `docs/templates/backend/express-light-rail/`.
+2. Select only applicable templates. Missing target-project templates do not block implementation.
 3. Define the API contract: method, path, params, query/body fields, status codes, response JSON, and error JSON.
 4. Preserve independently required request validation using the project's existing style and owner. Where the accepted contract relies on natural downstream failure, forward input through that boundary without adding defensive type/grammar guards in the controller or service.
 5. Add authorization before sensitive reads and all writes. For collections, apply the resource policy together with locally supported filter scopes, then pass the established request where conditions to the authorized query.
