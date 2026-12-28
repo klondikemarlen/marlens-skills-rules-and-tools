@@ -6,8 +6,7 @@ function read(relativePath) {
 }
 
 const reference = read("../docs/references/code-organization-reference.md")
-const authoritativeReview = read("../docs/workflows/code-review-workflow.md")
-const packagedReview = read("../skills/code-review/workflow.md")
+const authoritativeReview = read("../docs/references/code-review/code-structure-and-readability.md")
 const authoritativeSelfImprovement = read("../docs/workflows/self-improvement-workflow.md")
 const packagedSelfImprovement = read("../skills/tune/workflow.md")
 
@@ -26,19 +25,19 @@ function domainGuidance(workflow) {
     .replaceAll("docs/references/code-organization-reference.md", "REFERENCE")
 }
 
-assert.equal(domainGuidance(authoritativeReview), domainGuidance(packagedReview))
 assert.equal(domainGuidance(authoritativeSelfImprovement), domainGuidance(packagedSelfImprovement))
 
 assert.match(reference, /## Domain Discovery Checkpoint/)
 assert.match(reference, /repeated change clusters and code churn/)
 assert.match(reference, /Do not reorganize based on folder names or churn counts alone/)
-for (const workflow of [authoritativeReview, packagedReview]) {
-  assert.match(workflow, /Before proposing a reorganization, run the domain-discovery checkpoint/)
-  assert.match(
-    workflow,
-    /record each candidate's evidence, responsibilities, boundary, and smallest safe next action/
-  )
-}
+assert.match(
+  authoritativeReview,
+  /Before proposing a reorganization, run the domain-discovery checkpoint/
+)
+assert.match(
+  authoritativeReview,
+  /record each candidate's evidence, responsibilities, boundary, and smallest safe next action/
+)
 for (const workflow of [authoritativeSelfImprovement, packagedSelfImprovement]) {
   assert.match(workflow, /domain discovery as a recurring phase/)
   assert.match(

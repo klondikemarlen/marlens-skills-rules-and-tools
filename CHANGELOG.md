@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2491) - 2026-12-28
+
+### Changed
+
+- Start Code Review with a short checklist and read specialist checks by affected behavior. Installed and repository reviews now use the same shared guidance.
+
 ## [7.0.28](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2480) - 2026-12-28
 
 ### Fixed
