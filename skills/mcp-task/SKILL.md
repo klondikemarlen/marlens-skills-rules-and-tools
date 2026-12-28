@@ -5,4 +5,4 @@ description: Diagnose, enable, disable, disconnect, or restore an MCP connector 
 
 # MCP Task
 
-Use the local `docs/workflows/temporary-mcp-task-workflow.md`, then `agents/workflows/temporary-mcp-task-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/temporary-mcp-task-workflow.md`, then `agents/workflows/temporary-mcp-task-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/temporary-mcp-task-workflow.md).

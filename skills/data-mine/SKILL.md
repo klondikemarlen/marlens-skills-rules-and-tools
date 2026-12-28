@@ -5,4 +5,4 @@ description: Extract evidence-backed insights from selected OMP sessions, bounde
 
 # Data Mine
 
-Use the local `docs/workflows/session-insight-mining-workflow.md`, then `agents/workflows/session-insight-mining-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/session-insight-mining-workflow.md`, then `agents/workflows/session-insight-mining-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/session-insight-mining-workflow.md).

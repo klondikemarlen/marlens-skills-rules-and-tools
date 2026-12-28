@@ -5,4 +5,4 @@ description: Use when drafting release notes, changelog entries, release emails,
 
 # Release Notes
 
-Use the local `docs/workflows/release-notes-workflow.md`, then `agents/workflows/release-notes-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/release-notes-workflow.md`, then `agents/workflows/release-notes-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/release-notes-workflow.md).

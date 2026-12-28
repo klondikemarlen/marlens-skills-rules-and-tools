@@ -5,4 +5,4 @@ description: Use for authorized topic synchronization onto the actual base, olde
 
 # Rebase
 
-Use the local `docs/workflows/git-rebase-workflow.md`, then `agents/workflows/git-rebase-workflow.md`; otherwise use the [packaged workflow](workflow.md): read `skill://rebase/workflow.md` before attempting a rebase helper.
+Use the local `docs/workflows/git-rebase-workflow.md`, then `agents/workflows/git-rebase-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/git-rebase-workflow.md). Read the selected workflow before attempting a rebase helper.

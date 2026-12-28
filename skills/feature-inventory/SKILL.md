@@ -5,4 +5,4 @@ description: Create or refresh an editable, sourced inventory of what a product 
 
 # Feature Inventory
 
-Use the local `docs/workflows/feature-inventory-workflow.md`, then `agents/workflows/feature-inventory-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/feature-inventory-workflow.md`, then `agents/workflows/feature-inventory-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/feature-inventory-workflow.md).

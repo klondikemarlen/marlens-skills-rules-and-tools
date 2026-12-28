@@ -5,4 +5,4 @@ description: Use when capturing durable lessons from user corrections or recent 
 
 # Learn
 
-Use the local `docs/workflows/learn-workflow.md`, then `agents/workflows/learn-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/learn-workflow.md`, then `agents/workflows/learn-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/learn-workflow.md).

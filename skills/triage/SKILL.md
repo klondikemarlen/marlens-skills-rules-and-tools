@@ -5,4 +5,4 @@ description: Use for evidence-backed ticket assessment, backlog ranking, periodi
 
 # Triage
 
-Use the local `docs/workflows/ticket-triage-workflow.md`, then `agents/workflows/ticket-triage-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/ticket-triage-workflow.md`, then `agents/workflows/ticket-triage-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/ticket-triage-workflow.md).

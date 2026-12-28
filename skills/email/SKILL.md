@@ -5,4 +5,4 @@ description: Use when drafting or revising professional emails, including replie
 
 # Email
 
-Use the local `docs/workflows/email-workflow.md`, then `agents/workflows/email-workflow.md`; otherwise use the [packaged workflow](workflow.md). For release announcements, use [Release Notes](../release-notes/SKILL.md).
+Use the local `docs/workflows/email-workflow.md`, then `agents/workflows/email-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/email-workflow.md). For release announcements, use [Release Notes](../release-notes/SKILL.md).

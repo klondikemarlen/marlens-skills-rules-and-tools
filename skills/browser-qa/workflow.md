@@ -1,76 +1,31 @@
 # Browser QA Workflow
 
-Use when validating user-visible behavior in a browser or preparing actual-product captures for a listing or release preview.
+Read the [packaged Browser QA Workflow](../../docs/workflows/browser-qa-workflow.md) from this installation. Resolve the link from this file’s directory, not the target project. Do not restart local workflow lookup.
 
 ## Browser Opening Modes
 
-Distinguish a user-led opening from automated QA before choosing a browser or profile. Unless the task or project explicitly requires another engine, use ordinary Firefox for pages and handoffs involving the user. Prefer compatible, already-installed Playwright with Firefox for automation; Chrome/Chromium is acceptable for unattended headless agent-only work, not as a substitute user-facing window. This preference does not change OS browser associations or authorize dependency installation.
-
-- **User-led review:** open the requested URL through regular Firefox, for example `firefox --new-window '<url>'` on Linux, without a profile override or private-window flag. If the normal Snap launcher cannot start from the agent shell, see [Hand Off to the Desktop's Firefox Launcher](../../docs/references/browser-qa-techniques-reference.md#hand-off-to-the-desktops-firefox-launcher). Do not substitute a disposable WebDriver session, attach automation, copy cookies/profiles, or restart the personal browser. Report opening the URL separately from verifying authentication or application UI.
-- **Automated QA/capture:** use an owned isolated profile, headless by default, with the project's maintained tooling. Discover a compatible installed Firefox route before declaring it unavailable; the Playwright preference does not require replacing a working project binding or installing another runtime. A visible login/MFA handoff remains separately agreed and isolated.
+[Browser Opening Modes](../../docs/workflows/browser-qa-workflow.md#browser-opening-modes)
 
 ## Process
 
-1. For automated QA, identify the exact user flow, setup state, and expected outcomes. Select the engine under [Browser Opening Modes](#browser-opening-modes); default to an isolated, headless automation instance, not the user's personal browser. Retain ownership of its process/profile for scoped cleanup.
-   Before declaring control unavailable or switching engines, use [Browser Control Discovery](../../docs/references/browser-qa-techniques-reference.md#browser-control-discovery): inspect already-installed project tooling and Firefox/Geckodriver where applicable, prefer maintained bindings, and distinguish startup from actual control, authentication, and UI evidence.
-   For local feature-worktree data preparation, follow [Reusable Preview Data](../worktree/workflow.md#reusable-preview-data) before browser interaction. A copied dataset or ready server is setup evidence, not UI verification.
-   If the run includes explicitly authorized writes to a live account, start [Live Record Closeout](#live-record-closeout) before the first write.
-2. Prefer user-equivalent actions: navigate, click, type, upload, scroll, and wait for visible state.
-3. Use backend shortcuts only when the user explicitly approves them or the task is not UI validation.
-4. Verify labels and controls from the browser or source before writing QA notes.
-5. Record exact scenarios exercised, visible outcomes, screenshots if useful, and blockers.
-   Complete any required live-record checks before reporting cleanup complete or releasing the access needed to verify it.
-6. For PR screenshot capture or upload, follow [Upload Pull Request Screenshots](../../docs/workflows/upload-pr-screenshots-workflow.md), starting with its capture preflight for the requested browser, application access/data, and supported image capture. Then use its separate GitHub authentication, installed batch upload, saved-body/rendered-placement checks, and owned-session cleanup. Apply [UI Screenshots at Readiness](../../docs/workflows/pull-request-management-workflow.md#ui-screenshots-at-readiness) separately from optional supporting QA images.
-7. For product listing or release preview media, follow [Product Listing and Release Preview Captures](#product-listing-and-release-preview-captures). Reuse the capture preflight, not the GitHub PR upload steps.
+[Process](../../docs/workflows/browser-qa-workflow.md#process)
 
 ## Product Listing and Release Preview Captures
 
-Run [Capture Preflight](../../docs/workflows/upload-pr-screenshots-workflow.md#capture-preflight) before opening a session or preparing data. Capture only the authorized running product and surfaces, using an owned, isolated demo or QA setup with publishable sample data. A media request does not authorize use or capture of a personal browser or desktop session. A screenshot or demo must show the real user action or its visible result. Label diagrams, mockups, and editorial illustrations as such and keep them supplemental; they do not fill a screenshot or demo slot.
-
-Use one still if the visible result tells the story. Use paired before/after stills with the same setup and comparable framing when the state change is enough; caption what changed and what action connects the images. Use a short recording when the sequence, timing, or automatic response is the point. Video is not a requirement for every listing.
-
-**Example: Terminal-to-browser pairing.** To show which tab is paired with each terminal, use two real captures framed alike: Terminal A active with Tab A selected, then Terminal B active with Tab B selected. To show that switching terminals *automatically* selects the corresponding browser tab, record the terminal switch and the tab selection together in one continuous clip, without an intervening browser click. The stills show the endpoints; they do not show how the transition happened.
-
-Keep captures private until publication to the specific listing, release preview, or other destination is authorized. Capture permission and approval to post to a PR do not authorize reuse elsewhere. Before any authorized publication, inspect the final images or play back the full clip, including audio if present, for private data or unintended surfaces; check filenames, captions, and metadata too. If the real product cannot be captured, report the missing prerequisite rather than substituting an illustration.
+[Product Listing and Release Preview Captures](../../docs/workflows/browser-qa-workflow.md#product-listing-and-release-preview-captures)
 
 ## Rules
 
-- Do not print credentials or secrets.
-- This package does not install browser automation dependencies. Use OMP's browser tool or the target project's documented browser QA setup; do not add browser automation solely for QA unless requested.
-- A disposable Firefox profile does not inherit profile-local add-ons. Before a user handoff that expects OMP Send Context, disclose whether that integration is available; a Firefox executable or native-host install is not add-on-to-OMP delivery proof. The supported noninterfering native-host consent/start path remains an open dependency in [#860](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/issues/860), not a solved setup recipe. This guidance does not authorize extension installation, personal-profile reuse, shared-manifest redirection, or consent bypass; the current GNOME companion is not a Firefox fallback.
-- For automated QA/capture startup and manual GitHub sign-in, follow the [Default Browser and Login Handoff](../../docs/workflows/upload-pr-screenshots-workflow.md#default-browser-and-login-handoff): headless owned automation, a temporary isolated login/MFA window when needed, then headless continuation. Never restart or terminate the personal browser, kill by browser name, or infer authorization to control it from “normal Firefox.” Explicit existing-session requests retain the [Interactive Sign-In Preference](../../docs/workflows/upload-pr-screenshots-workflow.md#interactive-sign-in-preference) exception and project-managed QA requirements.
-- A Firefox engine request alone does not authorize a visible automation window. Before a necessary visible login/MFA handoff, explain the separate window and obtain agreement; denial, cancellation, or an unavailable handoff leaves the affected phase blocked without a visible launch. Leave window switching to the user. Preserve explicitly requested visible QA and return routine automation to headless mode after authentication.
-- For a browser handoff, use [Authorization Preview](../../docs/references/authorization-preview-reference.md) to show structured context before an explicit **Continue** opens the supplied HTTPS destination. The page explains the redirect; it does not certify destination safety or authorize the described operation. Select its user-facing browser under [Browser Opening Modes](#browser-opening-modes); the OS-default opener may select another browser. This is not permission to attach automation to a personal profile. Use `--demo` to inspect the experience with sample data and no external redirect.
-- Do not rely on logs or database state as proof of UI behavior.
-- When interaction input handling changes, exercise a representative real sensor path for each affected supported input class, including successful release, cancellation, and invalid release. Observe the consumer-visible result and no-save cancel/invalid behavior. Synthetic event-only checks or mouse events renamed as touch are not real touch/fallback evidence; report an unavailable sensor as unverified, not passed. Follow the existing [Interaction-Contract Activation](../plan/workflow.md#interaction-contract-activation); do not expand to an exhaustive device matrix or unrelated input capabilities.
-- Before the first screenshot, select one private run directory through [Screenshot Staging](../../docs/workflows/upload-pr-screenshots-workflow.md#screenshot-staging): ordinary accessible host `/tmp` or the verified, OS-managed Firefox Snap runtime route. Keep all captures and variants together, verify browser file access, and follow owned-directory cleanup; do not silently use persistent Downloads staging. Keep screenshots out of the repository unless explicitly requested.
-- If authentication or an external service blocks automation, state the exact blocker and what remains unverified without including local paths or profile/session details.
-- Before expanding scenarios that claim real-authenticated coverage, follow the canonical [Real-Authentication E2E Preflight](../test-guide/workflow.md#real-authentication-e2e-preflight); report smoke/mock and authenticated coverage separately for each environment.
-- For a preview backed by an external service, verify the action against [the actual provider resource](../test-guide/workflow.md#provider-resources-in-integration-previews), not just the screen that lists it.
-- Keep personal usernames, absolute home paths, local browser profile/session paths, credentials/tokens, and workstation-specific locations out of all published GitHub QA records, including issue/review/QA comments and screenshot contents, filenames, and metadata. Keep local operational paths and profile/session details in local notes only; legitimate repository-relative source/test paths and reviewer-facing app routes may remain.
-- Before publishing a screenshot, inspect its contents and use a neutral filename and reviewer-facing caption. For screenshot upload and public-safe examples, follow [Upload Pull Request Screenshots](../../docs/workflows/upload-pr-screenshots-workflow.md).
+[Rules](../../docs/workflows/browser-qa-workflow.md#rules)
 
 ## Live Record Closeout
 
-Use this checklist only for explicitly authorized writes to a live account. It does not grant permission to write or delete. Read-only QA and disposable isolated environments do not need this checklist. An isolated browser profile does not isolate the live account's data.
-
-1. **Track every write that may create a record.** Before each attempt, note the live account, target collection, and how you will identify every record it may create. Record each exact ID linked to the write or use a unique ownership marker that lets you find the record again. Include setup, early probes, retries, and the main test, including records created as side effects. Keep timed-out or ambiguous attempts open until a fresh service read resolves whether they created records. Do not start a write if you cannot reliably account for its records.
-2. **Confirm ownership before deleting.** Read from the live service and match each candidate to the recorded write by exact ID or unique marker in the correct account and collection. Delete only confirmed disposable records within the authorized cleanup scope. Leave user-owned data, intentionally retained fixtures, and records with uncertain ownership untouched. If the read fails, do not delete that record.
-3. **Verify every final disposition.** Make a fresh read from the live service after any deletion. Use an authoritative lookup by ID or a complete query for the recorded marker, covering the correct collection, filters, date ranges, and all pages as applicable. A successful delete response, cached view, or empty partial result is not proof of absence. Account for every entry before reporting cleanup complete. If a read fails, ownership remains uncertain, or a record still exists unexpectedly, report what remains unresolved and why. Report intentionally retained fixtures separately from removed records. Keep sensitive evidence in private QA notes.
-
-For example, an early calendar probe creates appointment `probe-42` and the later smoke test creates `smoke-87` in a different week. Verifying `smoke-87` is gone does not cover `probe-42`, even if the current week's view is empty. Confirm each appointment belongs to the run before deleting it, then verify both are absent with fresh reads that cover their exact IDs or recorded markers. If the probe lookup fails, report the probe as unresolved even if the main scenario and its cleanup passed.
+[Live Record Closeout](../../docs/workflows/browser-qa-workflow.md#live-record-closeout)
 
 ## Disputed Interaction Behavior
 
-When an interaction claim is disputed, prefer a focused experiment in the running interface using the relevant input before asserting library behavior or recommending a dependency upgrade. Reuse the project's ready UI harness when available; do not require unrelated end-to-end infrastructure or promise that runtime investigation is always faster. Preserve the task's browser-control authorization and setup boundaries.
-
-Observe the actual outcome for the claimed path: pointer click, keyboard activation, and form submission are different paths. For a loading button, test the disputed gesture while work is pending and observe whether the action, navigation, or submission occurs. A CSS pointer restriction can affect clicks without establishing keyboard or form behavior; a programmatic handler call does not prove a browser interaction.
-
-Use source inspection alongside or after the experiment to explain the result, including component logic, CSS, browser semantics, and the installed version. Report observed paths separately from source-derived conclusions and untested paths. If the interface or relevant input is unavailable, state that limit and keep the behavioral claim unverified rather than recommending an upgrade from incomplete evidence. This does not require removing submission guards or changing dependencies.
+[Disputed Interaction Behavior](../../docs/workflows/browser-qa-workflow.md#disputed-interaction-behavior)
 
 ## External Protocol Links
 
-- Before clicking a link that may dispatch outside the browser, inspect its resolved `href` and decode encoded destination values for inspection only. Identify `mailto:`, `tel:`, and custom schemes without navigating to discover the destination.
-- Treat an external protocol launch as a side effect requiring explicit QA scope. A visible link or headless session does not make launching a desktop application routine UI validation.
-- An automated click requires a supported interception/blocking mechanism that the current run has verified prevents the external launch. Installing a page-level override or observing an empty capture alone is not proof of prevention.
-- If prevention cannot be verified, stop before clicking and report the blocker and unverified behavior. Non-launching destination inspection is not end-to-end click validation; do not attribute an interception failure to a browser-runtime cause without separate evidence.
+[External Protocol Links](../../docs/workflows/browser-qa-workflow.md#external-protocol-links)

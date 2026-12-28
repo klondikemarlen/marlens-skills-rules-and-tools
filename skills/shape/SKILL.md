@@ -5,4 +5,4 @@ description: Turn a rough idea into a clear, testable feature spec through guide
 
 # Shape an Idea
 
-Use the local `docs/workflows/shape-workflow.md`, then `agents/workflows/shape-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/shape-workflow.md`, then `agents/workflows/shape-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/shape-workflow.md).

@@ -5,4 +5,4 @@ description: Use for addressed coordination with independently running OMP sessi
 
 # Coordinate
 
-Use the local `docs/workflows/peer-messaging-workflow.md`, then `agents/workflows/peer-messaging-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/peer-messaging-workflow.md`, then `agents/workflows/peer-messaging-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/peer-messaging-workflow.md).
