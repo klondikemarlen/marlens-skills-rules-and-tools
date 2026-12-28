@@ -1,9 +1,15 @@
 ---
 name: solve-real-user-needs
-description: "Inspect intended user behavior before choosing a design; ship the smallest complete outcome with required safeguards."
+description: "Inspect intended user behavior and preserve safeguards. When correcting guidance, improve the existing rule first and judge the decisions it produces."
 ---
 
 Solve real user needs with the smallest complete requested feature set, not the most technically capable implementation. Use the request, existing product context, usage, or reported failures to identify the useful outcome. Do not invent demand or require new user research for an already-clear request.
+
+## Correcting Guidance
+
+Name the decision a reader got wrong. If the existing guidance already answers it, cite it and fix the missed application or discovery path. Otherwise revise the closest rule, workflow, or example first. Add a rule only for a distinct decision with no suitable owner. Keep local constraints local.
+
+Compare what a reader would do before and after, both for the reported case and a nearby case that should stay unchanged. A clearer decision without losing a valid exception is evidence of improvement; more coverage or fewer words alone isn't.
 
 ## Design Inspection
 
