@@ -20,11 +20,17 @@ omp plugin install github:OWNER/REPOSITORY#FULL_COMMIT_HASH --force
 
 A release tag may be useful when the project explicitly asks for that release, but it is not the routine install default. Do not describe an unpinned GitHub reference as a versioned release unless the plugin manager documents that guarantee.
 
+## Reload Local Extension Changes
+
+On [OMP 19.8.15 or later](https://github.com/can1357/oh-my-pi/blob/v19.8.15/packages/coding-agent/CHANGELOG.md#19815---2026-12-27), use `/reload keep` in the current development session after changing the local extension it loads. This refreshes extensions, their shortcuts, and standalone custom tools without restarting the conversation. If the agent is replying, reload waits for it to yield. After reload, exercise the specific change rather than treating command acceptance as proof.
+
+A load failure is reported and leaves the last working version active. Read the error, correct the local source, reload again, and look for an observable result that distinguishes the new code from the old. Reload does not install a package or update other sessions. For a released artifact, use [Released-Plugin QA](#released-plugin-qa) instead.
+
 ## Released-Plugin QA
 
 Within an authorized plugin release/install task, verify the released remote artifact, discover the installed plugin's exact identifier and installed CLI's uninstall syntax, uninstall only that selected package, then install the released artifact through the project's documented route. Record its observed installed version/source. Do not remove unrelated packages or alter model/provider configuration. Installation alone is not identity or behavioral proof.
 
-Start a new OMP process: existing processes retain extension modules loaded at startup. Exercise the changed behavior and real command/argument autocomplete where that surface exists. For interactive command QA, record three distinct observations using the tested OMP version's actual behavior:
+Start a fresh OMP process after verifying the install. Reloading a development session is not a substitute: it can keep the last working extension after a load error. Exercise the changed behavior and real command/argument autocomplete where that surface exists. For interactive command QA, record three distinct observations using the tested OMP version's actual behavior:
 
 1. **Selection:** Use real keys, observe the rendered suggestions, and confirm the intended completion in the editor. A menu, inserted command, or prompt echo proves neither submission nor execution.
 2. **Execution:** Submit a safe command in the owned test session. Wait for the command-specific result or observable effect and, for asynchronous work, the matching settlement before advancing. Use the version's supported result or settlement signal rather than a fixed delay, a generic redraw, or a prompt acknowledgment.

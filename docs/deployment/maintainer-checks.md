@@ -27,4 +27,4 @@ omp plugin link /path/to/marlens-skills-rules-and-tools
 claude --plugin-dir /path/to/marlens-skills-rules-and-tools
 ```
 
-Restart OMP after changes before testing locally loaded behavior. A local link does not verify the remote release; see [release verification](../maintainer/release-workflow.md).
+For a compatible OMP version, [reload local extension changes](../references/omp-plugin-install-reference.md#reload-local-extension-changes) in the current development session; otherwise start a fresh session. A local link or reload does not verify the remote release; see [release verification](../maintainer/release-workflow.md).
