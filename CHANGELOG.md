@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2505) - 2026-12-28
+
+### Changed
+
+- Revise existing guidance first and check that the correction changes the intended decision without breaking valid exceptions.
+
 ## [7.1.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2502) - 2026-12-28
 
 ### Changed
