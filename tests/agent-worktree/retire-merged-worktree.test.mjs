@@ -35,7 +35,7 @@ function createRepository(t) {
 
   const env = {
     HOME: sandbox,
-    PATH: "/usr/bin:/bin",
+    PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`,
     LC_ALL: "C",
   }
   const options = {
@@ -217,7 +217,7 @@ test(
     // Assert
     assert.notEqual(unavailable.status, 0)
     assert.equal(unavailable.stdout, "")
-    assert.equal(refused.status, 1)
+    assert.equal(refused.status, 1, refused.stderr)
     assert.match(
       refused.stderr,
       /requires an operator terminal|cannot authorize administrator repair/u
