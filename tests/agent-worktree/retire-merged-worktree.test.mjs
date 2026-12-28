@@ -63,7 +63,11 @@ function createRepository(t) {
     return spawnSync(process.execPath, [command, "repair-ownership", target], options)
   }
 
-  return { primary, worktreeRoot, git, retire, repair }
+  function runHandoff(line) {
+    return spawnSync("/bin/sh", ["-c", line], { ...options, cwd: sandbox })
+  }
+
+  return { primary, worktreeRoot, git, retire, repair, runHandoff }
 }
 
 test("when a linked worktree is writable, retirement removes only that worktree", { skip }, (t) => {
@@ -179,12 +183,12 @@ test(
 )
 
 test(
-  "when the operator repairs permissions outside the helper, the same noninteractive retry removes the worktree",
+  "when retirement is blocked, the quoted repair handoff reaches the helper without a package PATH",
   { skip },
   (t) => {
     // Arrange
-    const { worktreeRoot, git, retire } = createRepository(t)
-    const target = path.join(worktreeRoot, "merged topic")
+    const { worktreeRoot, git, retire, runHandoff } = createRepository(t)
+    const target = path.join(worktreeRoot, "merged topic's $directory")
     const lockedDirectory = path.join(target, "generated")
     const sibling = path.join(worktreeRoot, "keep.txt")
     git("worktree", "add", "-b", "merged-topic", target)
@@ -194,20 +198,34 @@ test(
 
     // Act
     const blocked = retire(target)
+    assert.equal(blocked.status, 1, blocked.stderr)
+    assert.ok(blocked.stderr.includes(JSON.stringify(lockedDirectory)), blocked.stderr)
+    const handoff = blocked.stderr.split("Run in your own terminal:\n")[1]?.trimEnd()
+    assert.ok(handoff, blocked.stderr)
+    const unavailable = runHandoff("command -v retire-merged-worktree")
+    const refused = runHandoff(handoff)
     const registeredWhileBlocked = git("worktree", "list", "--porcelain", "-z")
       .split("\0")
       .includes(`worktree ${target}`)
     chmodSync(lockedDirectory, 0o755)
+    const writable = runHandoff(handoff)
+    const registeredAfterRepair = git("worktree", "list", "--porcelain", "-z")
+      .split("\0")
+      .includes(`worktree ${target}`)
     const resumed = retire(target)
 
     // Assert
-    assert.equal(blocked.status, 1, blocked.stderr)
-    assert.ok(blocked.stderr.includes(JSON.stringify(lockedDirectory)), blocked.stderr)
+    assert.notEqual(unavailable.status, 0)
+    assert.equal(unavailable.stdout, "")
+    assert.equal(refused.status, 1)
     assert.match(
-      blocked.stderr,
-      /Git removal has not started.*repair-ownership.*in your own terminal/u
+      refused.stderr,
+      /requires an operator terminal|cannot authorize administrator repair/u
     )
     assert.equal(registeredWhileBlocked, true)
+    assert.equal(writable.status, 0, writable.stderr)
+    assert.equal(writable.stdout.trim(), "Already writable. Worktree kept.")
+    assert.equal(registeredAfterRepair, true)
     assert.equal(resumed.status, 0, resumed.stderr)
     assert.equal(existsSync(target), false)
     assert.ok(
