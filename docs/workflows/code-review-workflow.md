@@ -13,6 +13,7 @@ Apply [Work Levels](hands-off-agentic-coding-workflow.md#work-levels) to review 
 **Decision Rules:**
 
 - Lead with behavior, contracts, data safety, security, and missing verification.
+- For new or changed verification contracts, apply [Progressive Coverage](../references/rules-and-verifications-reference.md#design-and-review-progressive-coverage). Check what each tier can prove and ensure a partial result cannot satisfy a required full review.
 - Before judging added or changed JavaScript or TypeScript test assertions, including small PR follow-ups, use [Test Assertion Preflight](../references/test-alignment-verifier-reference.md#test-assertion-preflight).
 - When tests are added, moved, or rewritten, review the choice of [default test harness](../references/test-alignment-verifier-reference.md#default-test-harness) and check [Scenario Inputs in Arrange](../references/test-alignment-verifier-reference.md#scenario-inputs-in-arrange) even if the assertions did not change.
 - Configuration diagnostics follow [Safe Configuration Diagnostics](hands-off-agentic-coding-workflow.md#safe-configuration-diagnostics): selective context-approved output and credential status, not broad local env/tool dumps.
