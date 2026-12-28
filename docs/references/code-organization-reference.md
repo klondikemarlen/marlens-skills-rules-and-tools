@@ -2816,6 +2816,14 @@ Use the package name—not a project-root alias—for public package/library imp
 
 For runtime file paths, define one application/source root and derive paths from it instead of traversing from each caller. In Ruby/Rails, use framework-managed autoloaded constants instead of relative `require` traversal, and use `Rails.root.join` for application-root file paths. Do not treat a runtime path constant as module-resolution configuration: each environment still needs its own supported import resolver.
 
+### Clean Cutovers Through the Last Consumer
+
+When a change replaces an internal entry point or name, trace the old path and binding through production imports and calls, tests, and barrel re-exports before accepting a forwarding module or same-value alias. An affected caller still using the old name is work to migrate, not evidence of a compatibility obligation. Move migratable consumers to the supported owning entry point and remove the obsolete export and forwarder in the same change. Verify the affected behavior through that entry point; for an error rename, for example, the thrower, handler, and tests must still refer to the same runtime constructor.
+
+Keep an intentional public name that expresses an API contract; alias syntax alone does not make it obsolete. If documented public compatibility or a staged rollout requires the old path, preserve the supported behavior, mark the old path deprecated, and name the removal version, date, or verifiable milestone. Do not retain it indefinitely on the strength of a hypothetical caller.
+
+Review against the accepted cutover scope and the actual before/after comparison. Cite the obsolete path or affected use and the material consumer evidence. If the supplied scope does not establish whether a material consumer can migrate or whether a compatibility obligation still applies, name that gap instead of declaring the cutover complete or widening the review. See [Clean Cutover and Public Deprecation](../../examples/cohesive-module-review.md#clean-cutover-and-public-deprecation) for contrasting cases.
+
 ### Sibling Services Through the Owning Barrel
 
 Use the configured project-root alias to import a sibling collaborator by name from the existing owning service barrel when that is the clearer stable entry point and the evaluated dependency graph never reads a cyclic binding before initialization. A named re-export is appropriate for an independently meaningful collaborator that belongs in that service API; do not export an unrelated private helper or make every sibling an export. This exception is for service barrels only, not model barrels.

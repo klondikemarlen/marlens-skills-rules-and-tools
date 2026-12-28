@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.27](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2478) - 2026-12-28
+
+### Changed
+
+- Review replaced entry points through their last production caller, test, and barrel export while preserving documented public deprecation windows.
+
 ## [7.0.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2476) - 2026-12-28
 
 ### Changed

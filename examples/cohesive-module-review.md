@@ -171,6 +171,18 @@ Here the callers supply the appropriate response attributes. The named domain er
 | The code uses a supported shared constraint identifier (not a message), or matches the existing structured identity without a new import. | `PASS` when changing only diagnostic wording leaves classification unchanged. Do not require deleting legitimate shared invariant constants. |
 | The caller's match is visible, but the supplied source does not establish what the imported value represents or how the error is produced. | `BLOCKED` on the producer contract needed to distinguish invariant identity from diagnostic text; do not expand into unrelated dependencies. |
 
+### Clean Cutover and Public Deprecation
+
+In an invoice total refactor, `invoice-validation-error` only re-exports the shared `ServiceValidationError` as `InvoiceValidationError`. The calculator reaches it through the invoice barrel, and the tests import the forwarding file directly. Both are internal and can move in the same change. The re-export preserves constructor identity. A passing test through the old name does not establish a compatibility requirement.
+
+| Evidence | Review Decision |
+| --- | --- |
+| The refactor keeps the legacy file and barrel export to avoid updating those internal consumers. | Flag the incomplete cutover. Migrate the calculator and tests to the shared owner and remove the forwarding file and obsolete barrel export. Keep the arithmetic and recognized error unchanged. |
+| The callers and tests use the shared constructor, and neither the old file nor its invoice re-export remains. | Accept the cutover when the affected behavior is preserved. The shared constructor and its supported imports are not shims. |
+| A published package supports `LegacyValidationError` until its documented next major release. The deprecated name still resolves to the same constructor. | Accept the temporary public adapter within that window. Migrate internal consumers now and retain the supported public path until the announced removal. |
+| An owning barrel exposes the concise `CreationAttributes` type as an intentional part of its API, not as a former name. | Keep the meaningful public alias. The rule applies to obsolete paths, not every export that renames a binding. |
+| The comparison shows the forwarding export but omits the public compatibility contract or a material caller needed to decide whether removal is safe. | Name the missing evidence. Neither require removal nor declare the cutover complete from the alias alone. |
+
 ### Sibling Service Through Its Owning Barrel
 
 Run this example with Node v24.14.0 or later. It sets up the project-root `#/` alias using Node's package import map, then starts a new process that resolves the barrel and calls the affected service. The barrel deliberately re-exports `BulkCreateService` first.
