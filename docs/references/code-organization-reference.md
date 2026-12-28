@@ -1837,141 +1837,17 @@ Use structure as evidence, not a numeric proxy. Do not impose line-count, functi
 
 ## Scenario-Oriented Verification
 
-Verification code should expose each independently observable contract through a named scenario. Keep literal fixture data beside the scenario it explains. Share only repeated mechanics, such as writing a file or invoking a command, when their names clarify the setup; do not create a generic fixture builder.
+**Name the behavior and its owner.** Name files and scopes for the subject whose result is asserted, not a rendered child. Estimated and actual travel workflows can change independently even when setup matches. Share established factories, infrastructure and tests of genuinely shared invariants, not a generic builder or one parameterized suite per component family. No file-per-source quota.
 
-Name test files and `describe` scopes for the actual subject whose result is asserted: a test of `SummaryHeaderPanel` belongs in `SummaryHeaderPanel.test.ts`, not a file named for a child it happens to render. Estimated and actual travel workflows may look alike today but have independent reasons to change; keep their scenarios independently owned. Share infrastructure, established factories, and genuinely shared invariant tests, not helpers or component-family parameterization justified only by coincidentally similar setup. This is not a requirement to create a test file for every source file.
-
-For controller suites, preserve any outer source-path scopes, use the bare controller class (`SyncController`, not `TravelDeskTravelRequests.TravelDeskBookingEvents.SyncController`), and name endpoint scopes exactly `#action - METHOD - /url-pattern`, with both separators. For example:
-
-```typescript
-describe("api/controllers/travel-desk-travel-requests/sync-controller.ts", () => {
-  describe("SyncController", () => {
-    describe("#create - POST - /api/travel-desk-travel-requests/:id/sync", () => {
-      // Keep each scenario's setup, request, and response assertions local.
-    })
-  })
-})
-```
-
-Resolve the action against the actual controller method and routing declaration; retain the real verb, URL pattern, and outer scopes. Apply an accepted naming correction across equivalent added/changed controller suites in the authorized review scope, not just the selected example. Do not rename production classes or impose endpoint naming on unrelated subjects. For query transport, use [Structured Controller Query Inputs](#structured-controller-query-inputs).
-
-Prefer separate explicit tests with concrete setup and literal expectations for distinct behavioral scenarios, even when their Act and assertion shapes match. Three missing-association scenarios should each name and omit their concrete relationship, not assign `travelOrderEvent[association]` and interpolate an error message. Different control flow, such as commit versus rollback, also needs self-contained tests. Intentional duplicate setup is clearer than scenario flags, conditional Acts, or computed expected-data bundles.
-
-Apply the [Naming Test Scenarios rule](../../rules/human-readable-code.md#naming-test-scenarios) when choosing between a table and standalone tests.
-
-For example, if `"  BOOK-7  "` → `"BOOK-7"` is the only remaining row of a private `test.each` for `normalizeBookingReference`, name the plain test `when the reference has surrounding whitespace, trims it`. Put `"  BOOK-7  "` in Arrange and still assert `"BOOK-7"` against the actual result. Keep a table with additional meaningful whitespace cases for the same rule, or one shared by the booking form and import path to verify the same supported references.
-
-For example, these workflow-sharing failures have the same click and snackbar assertion shape, but `condition` is prose used only for the title. In these illustrative excerpts, the shared harness provides `user` and the request mock, and `ApiOperationError` takes an HTTP status and a server message:
-
-```typescript
-const forbiddenError = new ApiOperationError(403, "You cannot share this workflow.")
-const networkError = new AxiosError("Network Error", "ERR_NETWORK")
-
-test.each([
-  {
-    condition: "the server refuses permission",
-    rejection: forbiddenError,
-    expectedMessage: "You cannot share this workflow.",
-  },
-  {
-    condition: "the request fails on the network",
-    rejection: networkError,
-    expectedMessage: "Could not share the workflow. Try again.",
-  },
-])("shows a failure message when $condition", async ({ rejection, expectedMessage }) => {
-  mockShareRequest.mockRejectedValueOnce(rejection)
-  render(WorkflowSharing)
-
-  await user.click(screen.getByRole("button", { name: "Share" }))
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(expectedMessage)
-})
-```
-
-Write each behavior directly. Preserve both the server's refusal explanation and the local fallback for a network error with no usable response:
-
-```typescript
-test("shows the server's refusal explanation when sharing is forbidden", async () => {
-  mockShareRequest.mockRejectedValueOnce(
-    new ApiOperationError(403, "You cannot share this workflow.")
-  )
-  render(WorkflowSharing)
-
-  await user.click(screen.getByRole("button", { name: "Share" }))
-
-  expect(await screen.findByRole("alert")).toHaveTextContent("You cannot share this workflow.")
-})
-
-test("shows local retry feedback when the sharing request fails on the network", async () => {
-  mockShareRequest.mockRejectedValueOnce(new AxiosError("Network Error", "ERR_NETWORK"))
-  render(WorkflowSharing)
-
-  await user.click(screen.getByRole("button", { name: "Share" }))
-
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Could not share the workflow. Try again."
-  )
-})
-```
+In controller suites retain outer source-path scopes, then the bare class (`SyncController`), then `#action - METHOD - /url-pattern`, e.g. `#create - POST - /api/travel-desk-travel-requests/:id/sync`. Verify the method, verb and pattern against the controller and router. Apply accepted corrections across equivalent changed suites in scope, not production names or unrelated tests. See [Structured Controller Query Inputs](#structured-controller-query-inputs).
 
 Keep each test's meaningful Arrange, Act, and Assert visible, rather than moving the same scenario choices behind a helper or flags. Share the harness and other repeated infrastructure where useful. See the [contrasting scenario examples](../../examples/test-assertion-focus.md#meaningful-scenarios-and-independent-ownership).
 
-By contrast, several inputs demonstrating the same whitespace-trimming rule make a readable utility table. The title interpolates the actual `input` passed to the subject, not a separate description. Place an appropriate single-use literal table directly at its runner call rather than declaring a detached constant:
+**One rule or separate scenarios?** Follow [Naming Test Scenarios](../../rules/human-readable-code.md#naming-test-scenarios). Separate missing associations, commit versus rollback, and a server refusal versus a network fallback. Name the concrete relationship or failure and assert literal outcomes, even if the click and snackbar look identical. Avoid scenario flags, conditional Acts and computed expectations.
 
-```typescript
-test.each([
-  {
-    input: " Whitehorse",
-    expected: "Whitehorse",
-  },
-  {
-    input: "Vancouver ",
-    expected: "Vancouver",
-  },
-  {
-    input: " Toronto ",
-    expected: "Toronto",
-  },
-])("trims surrounding whitespace from '$input'", ({ input, expected }) => {
-  expect(trimCityName(input)).toBe(expected)
-})
-```
+Use a table for multiple inputs to one rule. Interpolate actual inputs, not title-only prose. For a private table reduced to one whitespace case, write a plain test: “when the reference has surrounding whitespace, trims it”, with `"  BOOK-7  "` in Arrange and `"BOOK-7"` expected. Keep genuinely shared tables and independently meaningful data named. Inline single-use literal tables at the runner call (including `describe.each`); preserve typing, order, titles, callback identity, evaluation and registration timing. Keep valid `test.each` and `test.for` uses.
 
-Apply the same placement to `describe.each` when it owns the cases. When moving a valid table, preserve supported typing, case order, titles, callback identity, and evaluation and registration timing. Genuinely reused tables and independently meaningful fixture data may stay named; do not inline shared setup or hide complex scenario behavior in the table. Keep valid `test.each` and `test.for` uses; do not rewrite unrelated tests.
-
-Keep the configuration and environment values that select the behavior in each test's Arrange section. Show deliberate absence, blank values, or resets when they matter; omitting an override is not the same as clearing a setting. Call the supported fixture directly when it reads clearly, even if keys repeat. Let shared support own applying overrides, restoring prior state, and setting up invariants that do not distinguish scenarios. If several tests need a clearer interface, improve the fixture at its shared owner without hiding the scenario inputs at the call site. Do not change a fixture API just to save lines.
-
-For example, the test name says the cache directory is blank, but a file-local wrapper makes readers look elsewhere to learn which variable is set and how:
-
-```typescript
-function stubCacheEnvironment({ cacheDirectory = "" } = {}) {
-  vi.stubEnv("CACHE_DIRECTORY", cacheDirectory)
-}
-
-test("uses an in-memory cache when the cache directory is blank", () => {
-  stubCacheEnvironment()
-
-  const cacheMode = resolveCacheMode()
-
-  expect(cacheMode).toBe("memory")
-})
-```
-
-Call Vitest's fixture directly so Arrange shows that `CACHE_DIRECTORY` is set to an empty string, not unset. In both versions, the shared `afterEach` hook restores the prior environment through the same fixture; reuse configured cleanup if the runner already provides it.
-
-```typescript
-afterEach(() => {
-  vi.unstubAllEnvs()
-})
-
-test("uses an in-memory cache when the cache directory is blank", () => {
-  vi.stubEnv("CACHE_DIRECTORY", "")
-
-  const cacheMode = resolveCacheMode()
-
-  expect(cacheMode).toBe("memory")
-})
-```
+**Environment and time.** Call the supported fixture directly: `vi.stubEnv("CACHE_DIRECTORY", "")` shows why memory mode is expected; `stubCacheEnvironment()` hides the blank default. Distinguish absence, blank, reset and omitted overrides. Share application and restoration of overrides, not scenario choices. Improve shared support only when multiple callers need clarity.
 
 Control the clock explicitly in time-dependent tests rather than relying on wall time or fixed fixture dates alone. With Vitest, use `vi.useFakeTimers()` and `vi.setSystemTime(...)`; use `await vi.advanceTimersByTimeAsync(...)` when scheduled callbacks are the behavior. Restore real timers through the suite's cleanup owner. For integration tests needing only application-date control while network/database timers must progress, use `vi.useFakeTimers({ toFake: ["Date"] })`. This does not freeze the database server's clock; choose fixtures or a supported database-time mechanism for that separate boundary.
 
@@ -1987,18 +1863,9 @@ For example, a final-destination service file with only missing-departure and mi
 
 For SQL `LIKE` escaping, include literal input containing the production dialect's metacharacters and a plausible wildcard-shaped distractor. Assert the intended literal match and exclusion of the distractor through the actual query boundary; ordinary input alone cannot detect missing escaping. Preserve the query's case, collation, and escape-character contract.
 
-For an access-filtered category listing, keep these as separately arranged scenarios:
+For access filters, arrange membership and assert the member sees the category. Separately give only someone else membership and assert the requester sees none. The latter catches a query that ignores the user.
 
-| Scenario                                                     | Relevant Setup                                             | Expected Result                                                   |
-| ------------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| Allowed user sees an accessible category.                    | Alice is a member of category X.                           | Listing as Alice returns X.                                       |
-| Otherwise plausible user cannot see another user's category. | Only another user is a member of X; Bob has no membership. | Listing as Bob returns no categories under the isolated fixtures. |
-
-The second case fails if the query ignores the requesting user, even when the first passes. Keep each scenario's persisted setup explicit; do not mutate the positive fixture into the negative scenario.
-
-Before tightening an expected-log filter, identify the failure the scenario needs. When testing failed job delivery, inject a known failure at the job's collaborator boundary while keeping the real delivery and reconciliation under test. Prefer stable scenario-controlled text to an accidental module-loader error, absolute path, or `Require stack`. Keep an external diagnostic in the match only when it is part of the behavior under test.
-
-Put expected-log filters first in the test's Arrange, before fixtures and actions. Keep consecutive filters together and leave one blank line between the last filter and the next setup statement, even when there is only one filter. Do not add a blank line before a closing brace. When the full message identifies the expected diagnostic, use the project's test-scoped helper with full string equality or an anchored, escaped literal. If a field cannot reasonably be made deterministic, constrain only that field:
+**Expected logs.** Inject the failure at the collaborator, keeping real delivery and reconciliation. Avoid incidental loader messages, paths or require stacks. Register test-scoped filters first in Arrange, together, one blank line before subsequent setup, none before a closing brace. Prefer equality or anchored escaped literals; constrain only genuinely variable fields:
 
 ```typescript
 // Arrange
@@ -2008,23 +1875,13 @@ suppressExpectedLog(/^Directory job job-[0-9]+ exhausted retries\.$/)
 const directoryJob = await directoryJobFactory.create()
 ```
 
-Use the existing helper's actual matching and cleanup contract. `Directory connection failed. Check permissions.` and `Directory job job-17 exhausted retries unexpectedly.` remain visible. Keep suppression local and restore normal logging after the scenario. Suppression is not an assertion: assert wording separately when it is part of the contract.
+Use the existing helper's matching and cleanup contract. An incidental wrapper may vary around a unique injected cause, not a broad phrase like “connection failed”. Match contractual wording in full and assert it separately; suppression is not proof. If teardown emits the message, keep suppression alive through fixture dependencies while registering the message locally. Check that the expected teardown log is suppressed, nearby unexpected diagnostics remain visible and normal logging resumes.
 
-Match a distinctive, stable cause instead of the full message when the wrapper is incidental and the cause cannot plausibly identify an unrelated diagnostic in that scenario. For example, a test that injects `Error("Directory fixture deliberately failed.")` can use `/Directory fixture deliberately failed\./` to match either wrapper around that cause; a separate `Directory connection failed.` remains visible. If a phrase such as `connection failed` can match unrelated errors, use enough surrounding context or the full message. Keep full-message matching when wording is itself a contract. Use the existing helper; no new matcher API is needed.
+**Permanent coverage.** Identify the user behavior or maintained invariant, check existing consumer coverage and weigh uncovered risk against setup, runtime and upkeep. Drive a replacement action and verify its outcome, not merely the old control's absence. Retain meaningful negatives (denial, cancellation, prohibited writes, empty states). Keep investigation probes disposable. Explain what a technical proxy such as request count protects; update nonbinding assertions when the mechanism changes without weakening binding contracts. See [workflow actions](../workflows/outcome-first-planning-workflow.md#example-current-workflow-actions-without-duplicate-reads).
 
-If asynchronous fixture teardown can emit a scenario's expected log, keep the fixture dependency that keeps suppression active through teardown, but register the specific message in the consuming test's Arrange. For example, a paused-worker fixture can depend on the suppression fixture so releasing a queued failure during teardown still uses the test's filter. The fixture establishes lifetime; the test says which message it expects. Check the teardown diagnostic and a nearby unexpected message rather than assuming the dependency order from the test body.
+Test application behavior, not standard dependency mechanics like factory sequence progression. Keep checks for local hooks, permissions, adapters and observed integration regressions; imports alone never justify deletion. For unchanged logic, prefer consumer tests plus a disposable compatibility check if sufficient. Upstream proof applies to its tested version, not a newly installed version or the application's database and custom integration. Keep a focused regression for an uncovered local risk, not a duplicate upstream suite.
 
-Assert user-visible behavior or a binding boundary contract. When a focused technical regression checks request counts or another implementation-level invariant, name the concrete risk it guards rather than calling it a product requirement. Preserve binding technical contracts; when a replacement achieves the same outcome without the same mechanism, deliberately update non-binding technical assertions to protect the remaining risk without weakening behavioral coverage. See [the workflow actions example](../workflows/outcome-first-planning-workflow.md#example-current-workflow-actions-without-duplicate-reads).
-
-Permanent tests prove current user behavior or maintained invariants, not merely that a retired implementation/control is gone. Keep current-state investigation probes disposable. Before adding or retaining a test, identify the user-observable behavior or meaningful maintained invariant it protects, inspect existing consumer coverage, and weigh setup, runtime, and maintenance cost against the risk reduced. For a replacement interaction, drive the current action and assert its visible or persisted result instead of retaining an absence-only test of the old control. Preserve meaningful negative contracts—authorization denial, cancellation, prohibited writes, meaningful empty states—and regressions tied to an accepted current invariant; negative assertions themselves are not the problem.
-
-Test the application's contract, not the dependency's standard API. Before adding or retaining a dependency-related suite, name the application-owned invariant or concrete compatibility risk and inspect existing consumer coverage. Ordinary builds, persistence, association reuse, and sequence progression belong to the dependency's upstream tests, even when exercised with application models, fixtures, or a real database. Application-owned access helpers, post-save role hooks, category-scoping rules, adapters, and observed integration regressions remain locally testable; external imports alone are not grounds to reject or delete a test. When correcting a test plan, distinguish ownership and uncovered risk before removing meaningful coverage. Do not invent unusual interactions merely to justify another test.
-
-For dependency adoption, extraction, or upgrades with unchanged application logic, prefer existing application-consumer tests plus a disposable compatibility smoke when those cover the concrete local risk; an unchanged helper already covered by its consumers does not automatically need a second suite. Reuse versioned upstream package/type/runtime compatibility evidence without copying its suite downstream or mistaking it for proof of the application's actual database, access rules, or custom integration. Keep evidence for the prior version separate from verification of the newly selected version; unchanged upstream implementation does not turn old results into installed-version proof. Retain a focused local regression for an observed unusual interaction that existing coverage does not protect. This is an ownership and risk decision, not a ban on integration testing.
-
-At an SDK boundary, ask which change to the application would make the test fail. Supply the dependency outcome and call the production code responsible for handling it; do not translate the outcome in the test. For example, make destination listing reject with a gateway error, run the folder copy service, and assert that its rejection identifies destination listing and reports HTTP 502. A test that catches and wraps the SDK error itself can pass even if the copy service stops providing that attribution.
-
-Keep the real library when its behavior helps verify application configuration, request construction, or a compatibility workaround. For example, arrange an already-aborted deadline signal and an otherwise successful HTTP response through an isolated adapter. Call the application client and assert that Axios reports `ERR_CANCELED`. If the application stops forwarding the signal, the request succeeds instead. The test protects the application's deadline wiring, not Axios's cancellation implementation.
+Ask what production change would break the test. Supply a gateway rejection and assert the copy service attributes HTTP 502 to destination listing; don't wrap the error in the test. Keep real library behavior when it exercises application wiring: an aborted signal with an otherwise successful isolated response should yield Axios `ERR_CANCELED` only if the client forwards the signal.
 
 For component tests, drive application-owned behavior through user actions and assert the resulting visible content or records, rather than merely reasserting framework model props, pagination arithmetic, or built-in widget behavior. Keep integration assertions for a concrete application-owned contract; component props and accessibility assertions remain appropriate when they express one. If sensitivity is uncertain, use the bounded diagnostic in [Bounded Mutation Spot-Checks](#bounded-mutation-spot-checks); mutation testing is not required for every scenario.
 
@@ -2034,64 +1891,15 @@ Keep component mount options and scenario-specific API response setup visible in
 
 Share router construction if useful, but default to declaring only the route records a scenario needs in Arrange. For a routed page with route-derived inputs, use real parameter-to-prop forwarding rather than static props that bypass the binding. Register real destinations whose resolution the scenario asserts; unrelated navigation UI need not require its destinations in every test. A shared route fixture is valid when scenarios exercise the same multi-route flow and sharing makes that flow clearer. See [Scenario-Owned Router Records](../../examples/factory-traits-and-service-shape.md#scenario-owned-router-records).
 
-Before repeating API-module, configuration, and authentication mocks solely to arrange responses, inspect the project's shared API-response test support and reuse it when its request/response contract fits. If that infrastructure support is missing and repeated scaffolding is needed, add a small shared request/response support helper at the existing test-support owner rather than copying the infrastructure into each component test. Share interception and environment mechanics, not scenario data, mount options, expected results, or the production operation being tested.
+**HTTP setup.** Reuse matching project handlers or place repeated interception, configuration and authentication mechanics at the shared support boundary. Keep the typed responses, queries, deferred timing and failures in Arrange. For example, register populated and empty `GET /widgets` responses in their respective tests. Retain isolation and live acceptance checks.
 
-For a project whose existing `mockApiResponse(method, path, body)` helper accepts a literal response and whose `WidgetsList` consumes `GET /widgets`, a populated scenario can keep this Arrange excerpt local:
+Prefer [additive routes](../../examples/factory-traits-and-service-shape.md#composable-http-get-routes) over replacing the client with a URL ladder. Support single routes and maps where needed. Return payloads; only the transport adds an envelope. Define exact matching, duplicate precedence, unmatched behavior and reset lifecycle. Preserve unrelated mocks and propagate errors. A URL map cannot distinguish [same-URL queries](../../examples/factory-traits-and-service-shape.md#query-deferred-and-failure-scenarios): register distinct matcher/response pairs rather than branching in the scenario handler. Shared matchers may branch.
 
-```typescript
-mockApiResponse("GET", "/widgets", [{ id: 7, name: "Compass" }])
-const wrapper = mount(WidgetsList)
-```
+Control external I/O, not the behavior being asserted. Feed literal responses to the real grouping operation and assert independent literal groups. Rebuilding grouping in a mock misses production ordering regressions. If the boundary prevents testing, expose only an already cohesive operation, not a wrapper solely for tests. Preserve consumer coverage.
 
-An independently arranged empty-result scenario uses the same support without another API/configuration/authentication mock block:
+**Asynchronous work and discovery.** Inspect installed synchronization helpers before writing waits. Reuse a helper that actually relays work and drains both queue and outbox; retain real workers and explicit assertions. An intentional failure may need its own wait if successful drainage cannot expose it.
 
-```typescript
-mockApiResponse("GET", "/widgets", [])
-const wrapper = mount(WidgetsList)
-```
-
-These are alternative Arrange excerpts, not a helper API or response shape to impose on other projects. Keep each scenario's actions and visible-result assertions in its test, use the actual API types, and preserve the runner's established isolation and cleanup. Focused collaborator mocks remain valid when the tested contract needs them; this does not mandate a library, global scenario fixtures, or replacing live acceptance verification with mocks.
-
-For several mocked HTTP endpoints, prefer additive route registration over replacing the whole client's implementation with a scenario-specific URL ladder. Reuse project-native handlers when they fit; otherwise use small shared support with equivalent single-route and map registration. Callbacks return payloads directly; only the transport boundary supplies an envelope such as Axios's `{ data: payload }`. Keep config/query decisions, deferred responses, and failure behavior local. Specify exact matching, duplicate precedence, unmatched behavior, and the configured implementation-reset lifecycle; preserve unrelated shared mocks and propagate errors rather than substituting empty success. See [Composable HTTP GET Routes](../../examples/factory-traits-and-service-shape.md#composable-http-get-routes) for researched alternatives, a narrow delegation example, and behavioral checks. Do not impose its illustrative names, client, or dependency on another project.
-
-For distinct query configurations of the same URL, register separate matcher/response definitions rather than dispatching with `if` inside a scenario response handler. Keep query matchers, payloads, deferred timing, and failures visible in Arrange; shared support owns request matching. Use supported native registrations, preserving precedence and unmatched-request behavior. The URL-only map example cannot distinguish same-URL query variants; see [Separate Query Responses](../../examples/factory-traits-and-service-shape.md#query-deferred-and-failure-scenarios) for an existing-adapter example. This does not prohibit conditional logic in shared matching infrastructure or require splitting homogeneous case tables.
-
-Treat testability as a production-design concern. When test setup reproduces a production algorithm or reconstructs the behavior being protected, inspect production ownership and the test boundary before expanding the mock. Prefer exercising the real operation with controlled I/O, such as supplying a literal API response while retaining the real loader/grouping path. If the existing boundary prevents that, expose only an already cohesive, meaningful operation for direct testing; do not extract a trivial wrapper or invent an abstraction solely for the test framework.
-
-Keep expected outcomes literal and independent of the implementation, and retain consumer-visible regression coverage when removing copied behavior. Collaborator mocks remain appropriate for external or volatile dependencies when they do not replace the behavior under test. This does not require every test to be an integration test or prohibit useful mocks.
-
-For example, a page test supplying controlled API responses to the real grouping operation can assert literal groups and catch a production ordering regression. A mocked composable that rebuilds grouping from the same steps can keep passing when the production grouping operation is broken: it protects its copied test algorithm instead of the consumer contract.
-
-Before manually relaying work, polling, waiting for events, or checking queue completion, inspect installed test-support synchronization helpers and their implementations. Reuse one only when its contract covers the scenario's success and drain conditions; its name alone is not evidence. Keep setup and expected outcomes explicit, preserve real worker coverage, and retain a specialized wait for an intentional failure or state the helper does not expose. Do not add a helper merely to satisfy this preference.
-
-For example, when an existing `allQueuedJobsCompleted` helper relays pending work and waits for queue and database-outbox drainage, replace a successful recovery test's manual sequence:
-
-```ts
-await relayPendingWork()
-const job = await queue.getJob(jobId)
-if (!job) throw new Error("Expected queued recovery job")
-
-await job.waitUntilFinished(queueEvents)
-```
-
-Keep the success assertion visible after the existing helper:
-
-```ts
-await allQueuedJobsCompleted()
-expect(await readRecoveryResult()).toEqual({ status: "recovered" })
-```
-
-A separate intentional-provider-failure scenario may still need `await waitForFailedJob(jobId)` and an assertion on the failure because successful drainage does not expose that transition. These names illustrate already-available support, not a requested helper API or permission to replace real worker execution with mocks.
-
-For ongoing suite classification, prefer a supported glob or declarative metadata convention over a hand-maintained catalog of individual test paths. Preserve the complementary suite's discovery and required service setup/isolation. A fixed path list remains reasonable for a deliberately bounded one-off check.
-
-| Selection Purpose               | Per-File Catalog                                                             | Convention-Based Selection                                                                                           |
-| ------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Ongoing service-free suite      | Add each utility test to `unitTestFiles` whenever it is created or moved.    | Select `tests/unit/**/*.test.ts` through the runner's supported glob, or use supported service-free metadata.        |
-| Complementary integration suite | Keep a second independent list that can miss new files or overlap the first. | Discover the runner's normal test set, exclude the service-free selection, and retain required database/queue setup. |
-| One-off regression check        | Explicitly run the two named affected files.                                 | Keep that bounded selection; it is not an ongoing suite catalog.                                                     |
-
-Prove discovery with disposable files: add a matching utility test and an integration test outside that convention; run the runner's supported discovery/setup probe and confirm each reaches exactly its intended suite, with service setup retained only where required. Remove the probes afterward. The paths are illustrative, not a universal layout or framework API.
+For ongoing suites use supported globs or metadata, not individual path catalogs. Exclude service-free tests from the complementary integration suite; preserve service setup and isolation. Use disposable matching and nonmatching probes to confirm each is discovered exactly once with appropriate services, then remove them. Fixed lists suit bounded one-off checks.
 
 Apply the shared [exactly-one-expect non-controller default](test-alignment-verifier-reference.md#assertion-quality-requires-review) without synthetic assertion-summary objects. Preserve meaningful native matchers, direct real-result comparisons, [direct assertions for one spy delivery sequence](test-alignment-verifier-reference.md#direct-assertions-for-one-spy-delivery-sequence), the explicit controller exception, and native `node:assert` tests. Give independent saves focused tests with API spies and concrete payloads; keep required transition, race, and rollback setup in each scenario that needs it. Do not hide assertions in Arrange, Act, hooks, or helpers or bundle independent effects to meet the count. Report genuine project-local policy conflicts in their owner.
 
@@ -2101,50 +1909,9 @@ When the user explicitly designates another project as the testing reference, in
 
 Use a fresh fixture when a scenario needs a different starting state. A failing scenario must not be mutated into a clean scenario, because that couples independent behavior and obscures the clean contract.
 
-Create persisted scenario records explicitly in each test's Arrange section, even when their attributes are identical across the suite; do not move that creation into shared `beforeEach` hooks. Preserve environment hooks such as fake-timer setup/teardown and reusable opt-in factory traits called from each scenario. Intentional duplication keeps the persisted starting state visible.
+**Persisted fixtures.** Use project factories and opt-in traits in each Arrange, even for identical records. Keep explicit preloads, identities and relationships. Avoid unrelated production services except in feature tests or when testing that service. Share environment hooks, not scenario records. Where local rules permit, a hook may create and sign in a fresh user if every test needs the same incidental authentication baseline. Keep actors local when identity, role, ownership or state determines the result.
 
-When project rules allow it, a suite-scoped `beforeEach` may create and sign in a fresh current user for each test if every test in that scope needs the same authentication baseline and the actor is not part of the expected behavior. For example, an endpoint suite that asserts only how explicitly arranged records are serialized may share ordinary sign-in setup. In a suite that checks which records an owner versus another user can see, create the relevant actors and their ownership relationships explicitly in each test's Arrange section. Keep the actor local whenever identity, role, relationships, or state affects the expected result, even if the same actor attributes recur. Explicit sign-in setup remains valid; this exception does not require moving it into a hook or overriding stricter local rules.
-
-For homogeneous repeated fixtures within one scenario, prefer a short local loop or collection iteration over individually numbered factory declarations and manually enumerated input IDs. Keep the count, associations, and varying attributes visible in Arrange. Reuse existing iteration utilities when appropriate, without adding a dependency or generic fixture builder. For example, replace 25 otherwise identical numbered creation calls with:
-
-```typescript
-const workflowPlayers = []
-
-for (let number = 1; number <= 25; number += 1) {
-  const workflowPlayer = await workflowPlayerFactory.create({
-    workflow,
-    title: String(number),
-  })
-
-  workflowPlayers.push(workflowPlayer)
-}
-
-const selectedWorkflowPlayerIds = workflowPlayers.map((workflowPlayer) => workflowPlayer.id)
-```
-
-Use the actual factory contract, title format, selected membership, and ordering; the example assumes all 25 created records are selected in creation order. Preserve awaited persistence and sequential creation when the scenario depends on them; do not substitute unawaited async `forEach` or introduce concurrency as a readability change. Generating fixture inputs or collecting IDs is not permission to derive expected business outcomes from production logic: keep those expectations independently specified. Preserve explicit records with meaningful authorization, deletion, ordering, or other scenario differences, and keep persisted generation out of shared hooks.
-
-Distinct, meaningful records should expose named attributes instead of positional tuple tables used only to compress setup. Replace:
-
-```typescript
-for (const [claimType, amount] of [
-  ["meal", 25],
-  ["lodging", 140],
-] as const) {
-  await claimFactory.create({ travelRequest, claimType, amount })
-}
-```
-
-With the same sequential persisted setup:
-
-```typescript
-await claimFactory.create({ travelRequest, claimType: "meal", amount: 25 })
-await claimFactory.create({ travelRequest, claimType: "lodging", amount: 140 })
-```
-
-A supported factory/collection API is also suitable when each record's named attributes remain clear. Preserve values and factory lifecycle; this does not ban homogeneous loops, Lodash iteration, factory list APIs, or input/output case tables.
-
-Arrange data through the project's factories rather than unrelated production services. Service calls remain appropriate when that service is the subject under test or the scenario is a feature test. Reuse opt-in relationship traits for repeated setup; keep scenario-specific values, identities, deletion states, ordering, and explicit preloads visible and preserved. This does not prohibit mocked collaborators or introduce a new factory library.
+For 25 interchangeable records, a short local loop can show the count, associations and varying attributes, then collect selected IDs. Preserve selection, order and awaited sequential creation; don't introduce concurrency or async `forEach`. Keep expected business results independent. For records distinguished by access, deletion or ordering, show named attributes rather than positional tuples. Existing collection APIs are fine when those distinctions and factory lifecycles remain clear.
 
 ### Test Doubles
 
@@ -3236,421 +3003,71 @@ Do not move validation, duplicate checks, or introduce a wrapper just to change 
 
 ### Internal Errors, Public Messages, and Logs
 
-Keep the original cause and relevant diagnostic context available for authorized debugging through the existing error path. At the existing public boundary, select an informative, operation-specific message safe for the audience. Apply this both to immediate HTTP responses and to job status or other messages persisted for display. Expose only deliberately public fields; do not serialize the error or expose arbitrary exception messages, stacks, or causes. Preserve the existing classification, HTTP status, job failure and retry behavior, and disclosure restrictions. No new hierarchy or global handler is required.
+Keep the original cause and relevant context on the existing internal error path for authorized debugging. At the existing HTTP or deferred-display boundary, expose only deliberately public fields and choose a safe, operation-specific message. Preserve classification, status, job failure/retry behavior, and disclosure restrictions; do not serialize errors, stacks, or causes into public output.
 
-Once the boundary identifies a trusted error type with an explicit public message contract, use that message unchanged. For an application-owned error designed for public display, put the approved text in `Error.message` instead of duplicating it in a parallel `publicMessage` property. The type and construction contract establish what may be disclosed; neither a property name nor a registry of approved wording establishes provenance. Preserve binding external error and response contracts. Unknown and third-party exceptions use the boundary's existing safe fallback unless explicitly translated to a recognized public error type.
+**Public text.** Use a recognized error type's explicitly public message unchanged. For application-owned public errors, put approved wording in `Error.message`, not a redundant `publicMessage`; preserve binding external contracts. The type and its construction contract establish provenance, not a property name or a list of approved strings. Unknown or third-party exceptions get the existing safe fallback unless explicitly translated. For deferred display, only writers that select safe text may populate the public storage path. Readers use that proven value unchanged or fall back on failed records without it. Legacy or mixed text is not public even if it matches today's wording. This does not mandate a field or migration. See the [public error message exercise](../../examples/scoped-readability-review.md#public-error-message-provenance).
 
-Establish the same distinction when writing a message for later display. Use an existing public-only field or another storage contract that distinguishes deliberately public text from diagnostics and legacy values of unknown provenance. Only writers that select public text may populate that public path. Readers use the proven public value unchanged and use the safe fallback for a failed record without one, even when its legacy text happens to equal current public wording. Do not promote mixed historical values by matching English strings. This does not prescribe a field name, schema, or migration strategy. See the [public error message exercise](../../examples/scoped-readability-review.md#public-error-message-provenance).
+Describe validation and conflicts in terms of the user's action or product rule: “You have already responded to this step,” not “Only one active response is allowed” when “active” merely means not soft-deleted. Name states that change the outcome, and give only supported recovery steps. For known temporary contention, give the exact retry interval when supplied or a useful approximation (“Maintenance is already running. Please try again in a few minutes”). Do not promise when a lock will clear or suggest retrying unexplained failures by default; respect write-retry safety. Keep external system names when useful (“SharePoint folder record not found”). Omit the application name unless it matters; use existing canonical branding, not a mutable literal or a new abstraction.
 
-For validation and conflicts shown to end users, explain what happened in terms of their action or the product rule. Name the state when it changes the outcome or next step, and tell users how to recover when the product offers a way forward.
+**Diagnostic safety.** For a failed SharePoint copy, keep the original cause internally; return or persist “Could not copy the attachment to SharePoint” on the existing failure path. The existing logging owner reports “SharePoint attachment copy failed” once with approved context only. Logs are their own disclosure boundary: use audience- and retention-appropriate allowlisting or redaction. When translating a provider error, build its public `message` and a separate logging view. Validate values, not just types: a documented request ID matching `/^req_[0-9]+$/u` may yield `{ "providerRequestId": "req_1042" }`; omit unrecognized values. Pass the view, never the error object, raw provider response, auth headers, or sensitive URLs. Keep causes out of the logger's and other serializers' traversal; non-enumerability alone is not proof. Check actual logs with synthetic sensitive input.
 
-Omit the application name when it adds no useful context. For example, “SharePoint folder record not found” identifies the affected integration without naming the application. Keep external system names when they identify where the problem occurred or where the user should act. When the application's identity matters, such as in a notification read outside the app, use its existing canonical branding configuration rather than repeating a mutable product-name literal in the message. Do not add a branding abstraction for copy that works without the name.
-
-For example, when backend validation rejects a second response to the same workflow step, say “You have already responded to this step,” not “Only one active response is allowed.” Here, “active” merely distinguishes records that have not been soft-deleted; it is not a product state the user needs to interpret. Keep the uniqueness rule unchanged. If the product lets users edit their existing response, tell them how to do that; otherwise, do not suggest editing or retrying the same submission.
-
-For known temporary contention, say what prevented the action and give a useful retry interval when one is supported. Use an exact interval when the system supplies it. Otherwise, prefer a reasonable approximation over either “later” or a made-up precise wait: “Maintenance is already running. Please try again in a few minutes.” The approximation is guidance, not a promise about when a lock will be released. Do not recommend retrying an unexplained internal failure by default, and preserve existing safety rules for retrying writes.
-
-For example, when SharePoint rejects an attachment copy:
-
-- **Internal error:** Preserve the failed copy operation, the original cause, and relevant provider metadata such as its error code and request ID for authorized debugging.
-- **Immediate HTTP failure:** The controller or existing middleware returns "Could not copy the attachment to SharePoint" with the application's established failure status.
-- **Deferred failure:** If a background job performs the copy instead, its existing failure path persists that safe message in the status the attachment panel displays, not the original error.
-- **Diagnostic log:** The existing logging owner writes "SharePoint attachment copy failed" with approved, sanitized fields such as the provider error code and request ID. Do not log the raw error object, raw provider response, authorization headers, or sensitive URLs.
-
-Logs are a separate disclosure boundary. Use the existing logger and allowlisted or redacted context appropriate to its audience and retention policy. Keeping a cause internally does not make it safe to interpolate or serialize, and preserving useful diagnostics does not require capturing a raw provider response. Do not duplicate events when another boundary already owns reporting.
-
-When an application-owned error serves both audiences, construct its approved `message` and an allowlisted logging view when translating the provider failure. Validate values for disclosure, not merely their types. For example, suppose a provider failure includes a signed URL in its message and the provider documents IDs of the form `req_` followed by digits:
-
-```javascript
-function makeAttachmentCopyError(providerFailure) {
-  const requestId = providerFailure.requestId
-  const debugContext = {}
-  if (typeof requestId === "string" && /^req_[0-9]+$/u.test(requestId)) {
-    debugContext.providerRequestId = requestId
-  }
-
-  return new AttachmentCopyError("Could not copy the attachment to SharePoint", debugContext)
-}
-```
-
-Here the existing `AttachmentCopyError` stores the approved message and `debugContext`. For request ID `req_1042`, the logging view serializes as `{"providerRequestId":"req_1042"}`; an unrecognized value is omitted. Pass the view, not the error object, to the actual logger. If authorized debugging needs the original cause, keep it out of what the logger and other serializers traverse; a non-enumerable `cause` alone is not proof. Verify actual logging output with synthetic sensitive input. Keep the safe fallback for unknown errors and the project's existing error representation.
-
-When a later check contradicts an established handoff assumption, an internal diagnostic should name the attempted operation, what the earlier checkpoint established, and what the later check found. State only what those checks establish, not a guessed cause.
-
-- **Ordinary denial:** The withdrawal policy denies the request. Use the existing denial path; do not claim an earlier authorization or a failed service recheck.
-- **Failed handoff:** The withdrawal policy authorized the request, but the service's existing eligibility recheck under lock found the requester ineligible and stopped before any write. An internal diagnostic can say: “Withdrawal stopped: the request passed policy authorization, but the service recheck under lock found the requester ineligible.” The recheck does not establish that an assignment was removed or an account was deactivated. Keep the checkpoint details internal and use the existing safe withdrawal failure response at the public boundary.
-
-Describe the earlier checkpoint only when it is known for this invocation or guaranteed by the caller contract. Reuse the existing authorization, error and logging paths; this guidance does not add checks, strengthen locks, require a new error class, or choose an HTTP status.
+When a later check contradicts a handoff, name the operation, what the known or caller-guaranteed earlier checkpoint established, and what the later check found. Ordinary policy denial uses its existing denial path. If withdrawal passed policy but an under-lock recheck found the requester ineligible before any write, report those facts internally, not a guessed cause such as account deactivation; keep the safe public response. Do not add a check, lock, class, handler, or status to produce this diagnostic.
 
 ### Explicit Fixed-Family Error Types
 
-Keep a base or intermediate error directly constructible when it can represent a complete failure, such as the generic `RequestError` in [Public Class Methods Before Private Helpers](#public-class-methods-before-private-helpers). Use a subtype when callers need a distinct classification or recovery path. Make the base abstract when it cannot meet the contract on its own, for example if each concrete HTTP error must supply a status and no generic status is valid.
+Use a shared core base to distinguish deliberate application errors from foreign or unexpected failures, not to mark everything locally recoverable. Keep a base or intermediate class constructible if it represents a complete failure (see `RequestError` in [Public Class Methods Before Private Helpers](#public-class-methods-before-private-helpers)); make it abstract when no valid generic instance exists. Choose concrete types by classification and recovery, not wording or HTTP status: submitting a closed invoice and cancelling a settled one can both throw `InvoiceStateError` with different messages; a 409 payment conflict requiring reconciliation needs distinct identity. Throw the concrete type when an intermediate `InvoiceConflict` only classifies the family. Name the actual failure, not a vague response or unproven vendor source; do not wrap every foreign error. See [Mapping Expected Service Failures](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures).
 
-For a small fixed domain failure family, prefer named errors with identity, message, and HTTP status visible together over one code-selected constructor. A useful shared base preserves existing classification. Before, for an illustrative established contract:
+For a small fixed family, prefer `new SearchExpiredError()` with `super("expired", "Search expired.", 410)` over `new SearchSessionError("expired")` with separate message and status tables. Migrate in-scope throw sites together; preserve the closed code set, base classification, exact messages/statuses, names, serialization, causes, and catch/translation contracts. This is not a ban on lookup tables or dynamic provider translation, nor one file per error. Remove a discriminator such as `stage: "token-acquisition"` only if consumers actually receive the equivalent `TokenAcquisitionError` identity and do not need the field. Keep useful correlation, stage context and codes used by clients, dashboards, or retry policy.
 
-```typescript
-const searchErrorMessages = {
-  expired: "Search expired.",
-  mismatch: "Search does not match.",
-  capacity: "Search capacity reached.",
-  unavailable: "Search unavailable.",
-  deadline: "Search deadline exceeded.",
-}
-const searchErrorStatuses = {
-  expired: 410,
-  mismatch: 409,
-  capacity: 429,
-  unavailable: 503,
-  deadline: 504,
-}
-type SearchErrorCode = keyof typeof searchErrorMessages
+**Placement.** Group an owner's local error family in its `errors/` directory (e.g. `api/errors/`), not among endpoints or in a global bucket. Keep a cross-owner base with its actual owner; migrate affected imports and docs without requiring a directory per isolated error or a new barrel. For response-recognizing classes, use pure concrete static predicates such as `ChallengeError.isChallengeResponse(response)` and `UnexpectedHtmlResponseError.isUnexpectedHtmlResponse(response)`, not vague uniform names without a polymorphic contract. Transport calls them in explicit precedence before constructing the selected error, without storing raw responses. Shared inspection belongs in a protected helper on the narrowest response-owning base (static when needed); retain [explicit helper inputs](#private-helper-inputs), not instance state or response logic on unrelated types.
 
-class SearchSessionError extends Error {
-  readonly status: number
+**Configuration.** Validate required connection configuration at the integration client or its existing initialization boundary, not in each service. Check the guarantee for the relevant path before removing a guard; retain initialization timing, failure contracts and optional integrations without eager connections or a new framework. A sync service using a client that already validates Sequelize configuration still owns genuine operation inputs and query-error translation; a familiar locator shape alone is not a validation contract. Check missing configuration at its owner, valid configuration reaching the operation, accepted unmatched lookups, operation invariants, and runtime connection/query propagation and recovery.
 
-  constructor(readonly code: SearchErrorCode) {
-    super(searchErrorMessages[code])
-    this.status = searchErrorStatuses[code]
-  }
-}
-```
+**Recovery.** Transport classifies and throws typed failures; it neither imports presentation state nor opens recovery UI. Model/data-access composables likewise do not invoke toasts or snackbars; the dedicated adapter and UI-owned calls are valid, and named instances alone prove nothing about ownership. Fix swallowed failures so they reach the owning UI or existing framework boundary. See [Model-Mirror Composables and Editor Ownership](vue-component-authoring-reference.md#model-mirror-composables-and-editor-ownership) for loading/error state, watcher awaits, cancellation and return contracts.
 
-After, retaining the closed code type, base classification and all five code/message/status combinations:
+In a local catch, handle only positively recognized categories the operation owns, never a catch-all toast with exceptions. Forward unexpected failures to the established owner before local logging: rethrow to an observing caller/framework or use [Detached Operation Failure Forwarding](#detached-operation-failure-forwarding). Preserve `finally` cleanup. Where the catch owns reporting, name the failed operation and use [permitted structured diagnostics](#internal-errors-public-messages-and-logs). Apply accepted corrections to equivalent touched catches, not unrelated code. See [Background Job Diagnostics](engineering-techniques-reference.md#background-job-diagnostics) for duplicate job events, and [Intermediary Responses to JSON Requests](engineering-techniques-reference.md#intermediary-responses-to-json-requests) for HTML in place of JSON, metadata-only diagnostics, listener lifecycle, and uncertain writes.
 
-```typescript
-type SearchErrorCode = "expired" | "mismatch" | "capacity" | "unavailable" | "deadline"
+- **Reads:** Cancellation stays silent with cleanup. Expected handled failures may retain needed local state and operation logs. Use the existing presentation/logging path for routine lookup failures; remove fields and inline bindings that only duplicate it, not state required for contextual retry, validation or synchronization. Preserve saved data, loading cleanup, and unexpected-error propagation.
+- **Saves:** Reject to the owning form; remove log-and-rethrow catches but keep genuine local recovery, accepted error state, pending cleanup/ownership, and abort/listener lifetimes. For a routine expected failure the form can show “Save failed. Please try again” through its existing snackbar and leave Save available after cleanup. Keep edits; do not auto-retry or add persistent alerts, Reload actions, or error-state gating solely for this failure. Validation, synchronization recovery, and uncertain-write/idempotency rules still govern retry. Do not notify twice if a parent owns feedback. Common ownership does not require identical read/save behavior or new universal helpers, frameworks, or handlers.
+- **Distinct misses:** A missing local `SharePointFolder` record is not a vanished remote folder. Both can return 404, but only `RemoteSharePointFolderMissingError` (`remote_share_point_folder_missing`) enables `isRemoteSharePointFolderMissing` recovery. Keep names, codes, messages, callers and recovery state distinct; verify both misses and ordinary failures. Do not qualify names without a competing resource identity.
 
-class SearchSessionError extends Error {
-  constructor(
-    readonly code: SearchErrorCode,
-    message: string,
-    readonly status: number
-  ) {
-    super(message)
-  }
-}
+**HTTP responses.** Keep HTTP failure decisions in the controller action or established boundary. If a CSV/PDF service cannot produce required content, it should throw its existing error, not return `undefined` so each format helper invents an HTTP response. For buffered downloads, finish fallible preparation before setting success headers; verify each format's failure reaches the boundary without those headers and both successes retain their semantics. Preserve statuses, streaming contracts, valid empty results and optional misses, as well as format validation, authorization, attribute filtering, and filename/header safety.
 
-class SearchExpiredError extends SearchSessionError {
-  constructor() {
-    super("expired", "Search expired.", 410)
-  }
-}
-
-class SearchMismatchError extends SearchSessionError {
-  constructor() {
-    super("mismatch", "Search does not match.", 409)
-  }
-}
-
-class SearchCapacityError extends SearchSessionError {
-  constructor() {
-    super("capacity", "Search capacity reached.", 429)
-  }
-}
-
-class SearchUnavailableError extends SearchSessionError {
-  constructor() {
-    super("unavailable", "Search unavailable.", 503)
-  }
-}
-
-class SearchDeadlineError extends SearchSessionError {
-  constructor() {
-    super("deadline", "Search deadline exceeded.", 504)
-  }
-}
-```
-
-Replace `new SearchSessionError("expired")` with `new SearchExpiredError()` and migrate in-scope throw sites together. Preserve the actual project's exact strings, statuses, names/serialization, causes, and catch/translation contract; these literals are not defaults to adopt. Do not require one file per error, ban ordinary lookup tables, or remove genuinely dynamic provider-error translation.
-
-When an intended consumer reliably receives the concrete identity, omit an internal discriminator that only repeats it. If the logger records `TokenAcquisitionError`, a `stage: "token-acquisition"` field that serves only to name that failure adds nothing. Keep independently useful correlation or stage context and stable codes consumed by clients, dashboards, or retry policy. Verify what the consumer actually receives before removing a field.
-
-Choose error types by what a caller must distinguish, not by how many messages an operation can produce. If `InvoiceConflict` exists only to classify client-safe conflicts, throw its concrete domain type `InvoiceStateError`, not the base. Submitting a closed invoice and cancelling a settled invoice can both throw `InvoiceStateError` with different, operation-specific messages: the handler need not parse either string. A payment conflict that instead requires reconciliation needs distinguishable identity even if its HTTP status is also `409`. This does not require a subtype per message or forbid constructing an error the project deliberately defines as concrete. See [Mapping Expected Service Failures](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures) for the policy, service and controller boundaries.
-
-Validate required integration connection configuration at the integration client or its existing initialization boundary, not repeatedly in consuming business services. Inspect that boundary before adding a caller guard; remove redundant checks only when the client already guarantees the prerequisite for the relevant call path. Preserve the accepted initialization timing and failure contract, including legitimately optional integrations; do not introduce eager connection attempts or a new configuration framework.
-
-For example, if an integration's database client already rejects missing required database, username, password, and host values before constructing Sequelize, a synchronization service should not repeat those checks. The service still validates inputs required by its actual operation contract; a record locator needs format validation only if that contract requires it, not merely because typical locators have a familiar shape. Retain domain-owned query-error translation. A configured client can still fail at runtime: preserve connection/query failure propagation and recovery behavior. Verify required configuration fails at its owner, valid configuration reaches the operation, accepted unmatched lookups return no matches, and genuine operation invariants and runtime errors remain enforced.
-
-API/HTTP transport classifies failures and throws typed errors; it must not import presentation state or open recovery UI. UI consumers or existing application/framework error boundaries own recovery presentation. When intermediate callers swallow a failure needed there, correct their propagation rather than introducing UI side effects in transport. Preserve ordinary local handling and cleanup without mandating a new global handler or layer.
-
-Model/data-access composables likewise do not import or invoke snackbar/toast presentation. Their dedicated notification adapter and UI-owned calls are valid; named-instance style alone does not establish ownership. Follow [Model-Mirror Composables and Editor Ownership](vue-component-authoring-reference.md#model-mirror-composables-and-editor-ownership) for sibling loading/error state, watcher awaits, cancellation and returned operation contracts.
-
-For reads, distinguish cancellation, positively recognized expected operation errors and unexpected failures using the existing project classification/boundary. Cancellation stays silent with cleanup intact. Expected handled errors may retain accepted local state and operation logs. Forward unexpected errors to the existing application boundary before any local logging, so its logging owner does not receive an already-logged failure. Do not add catch-all notifications, duplicate logs, a universal helper name, or a new cancellation/error framework.
-
-Save failures must reject to the owning form's existing feedback/recovery path; remove catches whose only work is logging and rethrowing. Preserve genuine local recovery and `finally` cleanup, accepted error state, abort/listener lifetimes and pending-request ownership. Consistent read/save ownership does not require identical read/save behavior or removal of needed state.
-
-For routine mutation failures, the owning form uses its established snackbar feedback and leaves the ordinary save/action available for user retry. Do not add persistent error alerts, dedicated Reload actions, or error-state gating solely for these failures. Preserve the user's unsaved edits and pending-operation cleanup; do not retry automatically. Independently required validation, synchronization recovery, and uncertain-write/idempotency safety still govern whether retry is safe.
-
-For example, an existing UI-owned save action uses the application's notification adapter and error classification:
-
-```typescript
-async function saveChanges() {
-  try {
-    await save()
-  } catch (error) {
-    rethrowUnexpectedError(error)
-    snack.error("Save failed. Please try again.")
-  }
-}
-```
-
-Here `save` preserves its existing pending state and rejects; the existing Save control remains the retry path after pending cleanup. Use the project's actual expected-error classification and notification API, without duplicate notifications if a parent already owns them. In contrast, storing this routine failure in `saveError`, rendering a persistent Reload alert, and disabling Save until reload adds an unrequested recovery workflow and may discard edits. Retain such contextual recovery only when the accepted workflow independently requires it.
-
-When a local persistence record and its corresponding remote object can be absent independently, distinguish them across error names, machine-readable codes, callers, messages, and recovery state using the application's vocabulary. For example, a missing local `SharePointFolder` record remains the local-record 404, while `RemoteSharePointFolderMissingError` carries `remote_share_point_folder_missing` for an existing record whose remote folder is gone. Only the latter enables `isRemoteSharePointFolderMissing` recovery. Both may legitimately use HTTP 404; a different status or global error hierarchy is not required.
-
-Verify both misses independently: a missing local record does not offer remote-folder recovery, a missing remote object does, and ordinary failures retain their existing handling. Do not add qualifiers where there is no competing resource identity.
-
-For routine lookup and resource-read failures, use the application's established snack/logging feedback path rather than retaining store error fields or inline error bindings solely to duplicate that feedback. Let failures reach the existing presentation owner; remove redundant state and bindings only when no accepted consumer needs them. Preserve loading cleanup, already-saved data, and unexpected-error propagation when removing such state. Keep persistent error state when the accepted workflow needs contextual retry, validation feedback, or synchronization status; this is not a ban on resource errors, recovery UI, or caching, and does not add a global handler or presentation path.
-
-For expected-JSON requests affected by intermediary HTML, apply [Intermediary Responses to JSON Requests](engineering-techniques-reference.md#intermediary-responses-to-json-requests): classify at transport, recover through the existing UI boundary, preserve uncertain-write safety and listener lifecycle, and prefer metadata-only diagnostics over optional untrusted previews.
-
-On the server, keep HTTP failure decisions visible in the public controller action or established error boundary. A service that cannot produce its required result should throw through that boundary, not return an `undefined` failure sentinel solely for format-specific helpers to turn into separate HTTP errors. CSV/PDF helpers prepare successful content; complete fallible preparation before setting download headers. Preserve accepted statuses and existing error handling, including streaming contracts; do not introduce a universal status or error hierarchy. Valid empty collections and optional misses remain valid values under their actual contracts.
-
-Here both format services return `{ contentType, filename, body }` or throw their existing errors. The parent forwards failures to established HTTP middleware before setting successful download headers:
-
-```ts
-async function createDownload(format, attributes, services, response, next) {
-  let download
-
-  try {
-    if (format === "csv") {
-      download = await services.csv.perform(attributes)
-    } else {
-      download = await services.pdf.perform(attributes)
-    }
-  } catch (error) {
-    return next(error)
-  }
-
-  response.setHeader("Content-Type", download.contentType)
-  response.attachment(download.filename)
-  return response.send(download.body)
-}
-```
-
-Format validation, authorization, attribute filtering, and filename/header safety remain with the project's request/response contracts; the example assumes a validated CSV/PDF format and buffered content. Verify each service failure reaches the parent boundary without success headers, and both successful formats retain their response semantics.
-
-For navigation and authentication recovery, prefer an explicit `await` in a valid async handler over `void`-discarding a promise when it makes the operation clearer. A framework caller not awaiting callbacks, or no later statement needing sequencing, does not alone make `await` inappropriate. Preserve callbacks that must return synchronously and intentional concurrency. Readability and rejection ownership are separate: neither `await` nor returning a promise guarantees an external caller handles rejection; retain the established error boundary.
-
-Use a shared core base for application-created error types so deliberate application failures remain distinguishable from unexpected third-party, transport, or unknown failures. Preserve concrete subtypes for distinct failure/recovery contracts; base membership alone does not mean locally recoverable. Name errors for their actual failure contract, not a vague response or an unproven vendor source. Do not wrap every foreign failure just to force it into that hierarchy.
-
-For a custom error hierarchy with response-recognition rules, prefer pure static predicates on the concrete error classes so each category owns its recognition. Name each boolean predicate for the condition it recognizes, such as `ChallengeError.isChallengeResponse(response)` and `UnexpectedHtmlResponseError.isUnexpectedHtmlResponse(response)`, rather than a vague `isThisError` or a uniform `matchesResponse` name without an actual polymorphic contract. Prefer explicit call-site meaning even when the names are longer. The HTTP boundary invokes those predicates in explicit precedence order, then constructs and throws the selected error type. Classification should not require constructing an error or retaining a raw transport response. Do not prescribe classifiers for unrelated errors or introduce a classification framework.
-
-When protocol inspection is genuinely shared by subclasses, put the helper on the narrowest response-owning base as a protected method, static when needed by static predicates, rather than leaving a standalone helper beside one subclass. Do not push response-specific behavior into unrelated operation or authentication error types. Preserve [explicit helper inputs](#private-helper-inputs) when the caller already has the values; moving behavior into a class is not a reason to retain raw transport responses or invent instance state.
-
-When an owning layer has a family of custom error types, group its shared local base and concrete modules in that owner's `errors/` directory, such as `api/errors/`, rather than scattering them among endpoint clients or placing them in an unrelated global bucket. Keep a cross-owner core base with its actual owner. Preserve behavior and migrate all affected imports and applicable documentation; do not require a folder for every isolated error or introduce a new barrel.
-
-In a local catch, consume only positively recognized categories the operation actually handles. Rethrow the rest if the caller or framework owns the rejection; otherwise apply the [detached-operation boundary](#detached-operation-failure-forwarding) when the operation itself owns forwarding. Do not enumerate exceptional errors to escape an otherwise catch-all toast. Keep `finally` cleanup on every path. When this catch owns reporting, name the failed operation and include useful, permitted structured diagnostics under [Internal Errors, Public Messages, and Logs](#internal-errors-public-messages-and-logs). Apply accepted corrections to equivalent touched catches, not unrelated code.
-
-For reducing duplicate background-job events while preserving useful permitted payloads, follow [Background Job Diagnostics](engineering-techniques-reference.md#background-job-diagnostics).
+In navigation/auth recovery, prefer explicit `await` to `void` when clearer and valid. A framework ignoring a callback's promise does not by itself rule out `await`. Preserve synchronous callback contracts and intentional concurrency. Neither `await` nor returning a promise guarantees an external rejection handler; retain the established boundary.
 
 ### Simple TypeScript Error Tuples
 
-When handling success and failure as ordinary values makes a TypeScript call site clearer, Marlen's preferred lightweight option is [`@maxmorozoff/try-catch-tuple`](https://github.com/maxmorozoff/try-catch-tuple). Mention it when asked or when it fits the code. Keep the project's existing conventions and ordinary `try/catch` where they read better; this preference does not call for installing the package, migrating existing code, or using its optional compiler/editor plugin.
+When treating success/failure as values clarifies the call, Marlen prefers [`@maxmorozoff/try-catch-tuple`](https://github.com/maxmorozoff/try-catch-tuple). Mention it when asked or when it fits; keep existing conventions and `try/catch` where clearer. This is not approval to install, migrate, or use the optional compiler/editor plugin.
 
 ```typescript
-import { tryCatch } from "@maxmorozoff/try-catch-tuple"
+const [user, error] = await tryCatch.async(() => loadUser(id))
+if (error instanceof UserNotFoundError) return showUserNotFound()
+if (error !== null) throw error
 
-async function openUser(id: string) {
-  const [user, error] = await tryCatch.async(() => loadUser(id))
-  if (error instanceof UserNotFoundError) {
-    return showUserNotFound()
-  }
-
-  if (error !== null) {
-    throw error
-  }
-
-  return showUser(user)
-}
+return showUser(user)
 ```
 
-The helper returns `[data, null]` on success and `[null, error]` on failure, so check the error slot before using the data; a successful result can itself be `null` or otherwise falsy. This example recovers only from an expected error and leaves other failures to the existing boundary. Without the optional operation name, the helper preserves an existing `Error` instance but wraps non-`Error` rejections in an `Error` with the original value as `cause`. Keep `try/catch` if callers rely on the raw rejection, or if it better expresses existing cleanup or failure propagation.
+Check the error slot: `[data, null]` can contain falsy or null data; failure returns `[null, error]`. Without an optional operation name, the helper preserves existing `Error` identity but wraps non-`Error` rejections with the original as `cause`. Keep `try/catch` when callers need the raw value or when it expresses cleanup or propagation better.
 
-If adoption is separately approved, pin the source that was actually reviewed. Use either a controlled fork pinned to its full reviewed commit SHA, not a branch or tag, or an exact reviewed npm release with the generated lockfile committed. For example, if review selected npm release `0.1.2`, the dependency entry would be `"@maxmorozoff/try-catch-tuple": "0.1.2"`, not `^0.1.2`, `~0.1.2`, or `latest`. The example number illustrates the manifest shape; it is not a review or a recommendation of that release.
-
-Use the project's frozen install command (for npm, `npm ci`) to verify the manifest and lockfile reproduce the reviewed resolution. Record which artifact or commit was reviewed. Pinning and a lockfile preserve identity; neither proves that review happened. Treat an upgrade as a new review of the changed source and resolved dependencies before accepting the new pin and lockfile.
+If separately approved, pin the actual reviewed source: a controlled fork at the full commit SHA (not a branch/tag), or an exact npm release with its generated lockfile (e.g. `"0.1.2"`, not `"^0.1.2"`, `"~0.1.2"`, or `"latest"`; not a version recommendation). Verify resolution with the project's frozen install, e.g. `npm ci`; record the reviewed artifact or commit. Pinning preserves identity, not evidence of review. Review changed source and resolved dependencies before accepting an upgrade.
 
 ### Detached Operation Failure Forwarding
 
-If an intentionally detached operation already decides which failures to handle locally, prefer forwarding the rest to the existing application or framework boundary from that same catch. Use a direct invocation so the operation and its inputs stay visible; do not add `await` at the launch site if the follow-up should start without waiting. Forward the original error once, without logging it again or wrapping it. Preserve when cleanup runs relative to delivery, including `finally` work that originally completed before a caller's rejection handler saw the error.
+For an intentionally detached operation that already handles selected failures locally, prefer direct invocation and forward other failures from the same catch to the existing boundary. Do not await at launch when the follow-up must proceed without waiting. Deliver the original error once, unwrapped and without duplicate logging, after any cleanup that previously preceded rejection delivery.
 
-This illustrative polling excerpt is based on [WRAP #836](https://github.com/icefoganalytics/wrap/pull/836). It assumes classification, transient-failure reporting, timer operations, and the error boundary do not throw or return rejected promises. Before, the catch handles transient failures but the launch site forwards other rejections:
+In the polling example from [WRAP #836](https://github.com/icefoganalytics/wrap/pull/836), `setTimeout(pollFolderStatus, pollingDelay)` can replace a timer callback attaching `.catch(forwardToApplicationErrorBoundary)` only if no failures escape the operation. The poll catch reports a recognized transient failure and continues to schedule the next poll. On a terminal failure, stop polling, forward the original error, and return without rescheduling. This assumes classification, reporting, timer work and forwarding cannot throw or reject. Keep an outer guard wherever it covers failing cleanup, follow-up work or argument evaluation; do not move forwarding ahead of required `finally` work. Keep rejection observable when callers need it for recovery, sequencing or a public promise contract. Direct calls, `void`, and ignored promises are not rejection handlers.
 
-```typescript
-setTimeout(() => {
-  pollFolderStatus().catch(forwardToApplicationErrorBoundary)
-}, pollingDelay)
-
-async function pollFolderStatus() {
-  try {
-    await refreshFolderStatus()
-  } catch (error) {
-    if (!isTransientPollFailure(error)) {
-      stopPolling()
-      throw error
-    }
-
-    reportTransientPollFailure(error)
-  }
-
-  scheduleNextPoll()
-}
-```
-
-After, the same catch decides whether to keep polling or stop and forward. The timer still invokes the poll without waiting for it, transient failures still schedule the next poll, and the terminal path stops polling before delivering the original error:
-
-```typescript
-setTimeout(pollFolderStatus, pollingDelay)
-
-async function pollFolderStatus() {
-  try {
-    await refreshFolderStatus()
-  } catch (error) {
-    if (!isTransientPollFailure(error)) {
-      stopPolling()
-      forwardToApplicationErrorBoundary(error)
-      return
-    }
-
-    reportTransientPollFailure(error)
-  }
-
-  scheduleNextPoll()
-}
-```
-
-Use the actual operation's classifications, cleanup, and boundary API; do not add a new handler to match the names here. If a caller needs the rejection for recovery, sequencing, or a public promise contract, keep it rejecting to that owner. A direct call, unary `void`, or an unobserved promise is not a rejection handler. Keep the outer boundary if it covers possible throws or rejections outside the operation's catch, including failing cleanup, follow-up work, or argument construction that was inside the guard. Do not move forwarding into a catch ahead of cleanup that callers or the boundary depend on.
-
-A dispatcher invoking callbacks it does not own has a different responsibility. For example, WRAP's channel listener registration keeps Vue's `callWithAsyncErrorHandling` around each subscriber callback: the dispatcher cannot assume a subscriber handles its own synchronous throws or promise rejections. Keep that broader guard, callback timing, and teardown; one callback's internal catch does not establish the contract for all callbacks.
-
-Check that a pending operation does not delay the launcher, a handled failure stays local, and a forwarded failure reaches the boundary once with the original error after any required prior cleanup. Exercise dispatcher callbacks that throw synchronously and reject asynchronously, and keep the caller's rejection observable wherever that is the accepted contract.
-
-These checks establish who receives each failure; they do not require a new error class, timer helper, or error boundary.
+A dispatcher with callbacks it does not own needs its broader guard: keep Vue's `callWithAsyncErrorHandling` around channel subscribers, their callback timing and teardown. One subscriber's catch establishes nothing about others. Check launch does not wait, handled failures stay local, terminal delivery happens once after cleanup with original identity, and dispatcher callbacks' synchronous throws and asynchronous rejections are both observed. Use existing classifiers and boundaries; no new class or timer helper is needed.
 
 ### Typed Provider Failures
 
-Keep request orchestration and the choice to recover, translate, or rethrow at the integration boundary. Positively recognize the failure category before constructing the application error, preserving precedence for concrete types with distinct recovery behavior. Let unrecognized rejections pass through unchanged. Use the real provider contract: if the boundary also recognizes plain response bodies, preserve that recognition rather than assuming every rejection is an SDK error instance.
+The integration boundary orchestrates requests and decides whether to recover, translate, or rethrow. Positively identify the category before constructing the chosen error, preserving specific recovery precedence. Recognize the actual provider contract, including plain response bodies if supported; propagate unrecognized rejections unchanged.
 
-Once the type is selected, use ordinary construction when the inputs already express the local error: initialize its message and fields, and preserve the untouched rejection through the language or framework's cause convention. When the input needs nontrivial interpretation, such as reading provider-specific shapes, validating diagnostic fields, or deciding how they appear in the message, use a source-named conversion owned by the error type or family. The conversion prepares local values for a simple constructor. A named factory can both convert and construct; it need not choose the type. Do not add one just to forward prepared values. Language-supported constructor variants are also valid when the input representation is clear and initialization stays simple.
+Construct directly with prepared local values and preserve the untouched rejection using the existing cause convention. For nontrivial provider interpretation, use a source-named conversion owned by the error type or family (or a named factory that converts and constructs, or a clear constructor variant with simple initialization). Keep classification separate from conversion; do not add a factory just to pass through prepared values. Avoid unpacking or mutating causes in the catch and do not copy raw provider text or bodies into messages. Only permitted diagnostics may appear in exposed fields or formatted messages; keeping a cause does not authorize logging or disclosure.
 
-Keep classification distinct from conversion. Read only permitted diagnostics into exposed fields or formatted messages. Do not unpack or mutate the cause at the catch site, copy raw provider text or bodies into the message, or serialize the cause into user-visible output. Preserving the cause does not authorize logging or exposing it.
+For an SDK-only Microsoft Graph upload contract, pass non-`GraphError` rejections through. Select `GraphUploadNameConflictError` for `nameAlreadyExists` before the general `GraphUploadError`; the subtype lets callers recover. `detailsFromGraphError(message, cause)` prepares the message and retains only an integer HTTP status in `100..599` for monitoring, alongside the untouched cause. The constructor accepts those prepared details or a local `{ message, cause }` directly. Use standalone labels at each boundary (“Failed to create the Microsoft Graph upload session” vs. “Failed to send file content to Microsoft Graph”), not a stage enum used only for wording. Keep structured fields with actual recovery, monitoring, or machine-readable consumers.
 
-If the operation label only helps a reader understand what failed, supply it as a plain-language message at that operation's failure boundary. The message should make sense on its own, without a stage enum or string union. Keep structured values with actual consumers, such as a subtype used for recovery, a provider status used by monitoring, or a stage code required by an established machine-readable contract.
-
-For example, this upload adapter translates SDK `GraphError` instances, preserving a name conflict as a distinct type for caller recovery and retaining only the HTTP status used by monitoring. Other rejection shapes are not recognized by this example's contract. Before, ordinary construction hides provider interpretation in the constructor:
-
-```typescript
-import { GraphError } from "@microsoft/microsoft-graph-client"
-
-class GraphUploadError extends Error {
-  readonly providerStatus: number | undefined
-
-  constructor(operationMessage: string, { cause }: { cause: GraphError }) {
-    const status = cause.statusCode
-    if (Number.isInteger(status) && status >= 100 && status <= 599) {
-      super(`${operationMessage} (Microsoft Graph HTTP ${status}).`, {
-        cause,
-      })
-      this.providerStatus = status
-    } else {
-      super(`${operationMessage}.`, {
-        cause,
-      })
-      this.providerStatus = undefined
-    }
-  }
-}
-```
-
-After, the error family exposes `detailsFromGraphError` for the conversion. Its constructor initializes prepared inputs and retains the original cause. A caller with an already-prepared local message and cause can use `new GraphUploadError({ message, cause })` directly without going through the provider conversion.
-
-```typescript
-import { GraphError } from "@microsoft/microsoft-graph-client"
-
-interface GraphUploadErrorDetails extends ErrorOptions {
-  message: string
-  providerStatus?: number
-}
-
-class GraphUploadError extends Error {
-  static detailsFromGraphError(
-    operationMessage: string,
-    cause: GraphError
-  ): GraphUploadErrorDetails {
-    const providerStatus = cause.statusCode
-    if (Number.isInteger(providerStatus) && providerStatus >= 100 && providerStatus <= 599) {
-      return {
-        message: `${operationMessage} (Microsoft Graph HTTP ${providerStatus}).`,
-        providerStatus,
-        cause,
-      }
-    }
-
-    return {
-      message: `${operationMessage}.`,
-      cause,
-    }
-  }
-
-  readonly providerStatus: number | undefined
-
-  constructor(details: GraphUploadErrorDetails) {
-    super(details.message, details)
-    this.providerStatus = details.providerStatus
-  }
-}
-
-class GraphUploadNameConflictError extends GraphUploadError {
-  static reportsNameConflict(cause: GraphError): boolean {
-    return cause.code === "nameAlreadyExists"
-  }
-}
-
-interface UploadOperations<Session> {
-  createSession(): Promise<Session>
-  transferContent(session: Session, content: Uint8Array): Promise<void>
-}
-
-async function upload<Session>(uploads: UploadOperations<Session>, content: Uint8Array) {
-  let session: Session
-  try {
-    session = await uploads.createSession()
-  } catch (cause) {
-    if (!(cause instanceof GraphError)) {
-      throw cause
-    }
-
-    const message = "Failed to create the Microsoft Graph upload session"
-    let UploadErrorType = GraphUploadError
-    if (GraphUploadNameConflictError.reportsNameConflict(cause)) {
-      UploadErrorType = GraphUploadNameConflictError
-    }
-
-    const details = UploadErrorType.detailsFromGraphError(message, cause)
-    throw new UploadErrorType(details)
-  }
-
-  try {
-    await uploads.transferContent(session, content)
-  } catch (cause) {
-    if (!(cause instanceof GraphError)) {
-      throw cause
-    }
-
-    const message = "Failed to send file content to Microsoft Graph"
-    let UploadErrorType = GraphUploadError
-    if (GraphUploadNameConflictError.reportsNameConflict(cause)) {
-      UploadErrorType = GraphUploadNameConflictError
-    }
-
-    const details = UploadErrorType.detailsFromGraphError(message, cause)
-    throw new UploadErrorType(details)
-  }
-}
-```
-
-Use the existing application error base, diagnostics allowlist, and recovery and presentation boundaries in the actual integration. Check each operation's message by itself, preservation of conflict classification and cause identity, unchanged propagation of unrecognized rejections, and that a failed session creation prevents transfer. This example assumes an existing translation contract. If the contract instead logs and rethrows the original rejection, keep it as shown in [Effect-Oriented Method Slices](#effect-oriented-method-slices); operation-specific wording alone is not a reason to introduce wrapping.
+Check each message alone, conflict identity, original cause identity, unchanged unrecognized rejection, and no transfer after failed session creation. Use the existing error base, diagnostics allowlist and recovery/presentation boundaries. If the existing contract logs and rethrows unchanged, preserve it as in [Effect-Oriented Method Slices](#effect-oriented-method-slices); better wording is not a reason to wrap.
 
 ## Text Validation Ownership
 
@@ -3791,35 +3208,7 @@ Keep useful outcomes of the action itself: `const { repairedCount } = await repa
 
 ### Effect-Oriented Method Slices
 
-Describe a multi-effect workflow in a short sequence of human-readable effects, then extract cohesive private methods before proliferating services. Roughly seven narrative lines is a comprehension heuristic, never a line-count limit. Query construction, validation, ranking, persistence and lifecycle mechanics should not obscure the narrative. Use effect names, not `step1`, `process`, or same-value aliases of `this.session`.
-
-Before, an entry method can remain a wall of mechanics after splitting files:
-
-```typescript
-async perform() {
-  await this.budget.reserve(this.session.id, this.batchSize)
-  return this.lease.withLock(this.session.id, async () => {
-    this.signal.throwIfAborted()
-    const workflows = await this.workflows.findAll({
-      where: {
-        sessionId: this.session.id,
-        isEligible: true,
-      },
-    })
-    const matches = await this.matcher.match(workflows, this.signal)
-    const retainedMatches = matches.filter((match) => match.isRetained)
-    retainedMatches.sort(compareRank)
-    const progress = await this.progress.determine(this.session, retainedMatches)
-    this.signal.throwIfAborted()
-    return this.database.transaction(async (transaction) => {
-      await this.results.replace(this.session.id, retainedMatches, { transaction })
-      return this.sessions.publish(this.session.id, progress, { transaction })
-    })
-  })
-}
-```
-
-After, cohesive private slices preserve the same operations:
+Make a multi-effect entrypoint read as orchestration: guard, derive domain values, perform effects, return the result. Extract cohesive private steps before adding services; roughly seven narrative lines is a heuristic, not a limit. Name the decision or effect (`recipientsEligibleForDelivery`, `enqueueEmailDelivery`), not the mechanics (`processList`, `finish`) or a same-value alias of `this.session`. Leave a clearer inline branch, trivial transform, or single effect such as `return this.sessions.expire(this.session.id)` alone. Do not hide unrelated queries, permissions, aggregate boundaries, or transactions behind a helper.
 
 ```typescript
 async perform() {
@@ -3834,319 +3223,64 @@ async perform() {
     return this.publishAtomically(retainedMatches, progress)
   })
 }
-
-private loadEligibleWorkflows() {
-  return this.workflows.findAll({
-    where: {
-      sessionId: this.session.id,
-      isEligible: true,
-    },
-  })
-}
-
-private rankRetainedMatches(matches: Match[]) {
-  const retainedMatches = matches.filter((match) => match.isRetained)
-  retainedMatches.sort(compareRank)
-  return retainedMatches
-}
-
-private publishAtomically(retainedMatches: Match[], progress: Progress) {
-  return this.database.transaction(async (transaction) => {
-    await this.results.replace(this.session.id, retainedMatches, { transaction })
-    return this.sessions.publish(this.session.id, progress, { transaction })
-  })
-}
 ```
 
-Name a step that only returns a derived value for what it computes: `rankRetainedMatches` returns a ranked selection without changing the input or publishing results. Use `extract` for a simple extraction or a more precise domain verb such as `rank` here. Reserve `capture` for taking an actual snapshot or recording observations for later use. `publishAtomically` names the step that does write; the distinction does not require another method or a fixed method count.
-
-Precharged work remains outside both lock and publication transaction; the awaited lock callback retains its lease through consumer reads, matching, progress and publication. Preserve cancellation checkpoints, comparator behavior, error propagation/translation, evaluation order, lazy work, concurrency, and returned promise/result. Do not move precharging into a transaction, release the lease before consumers finish, or add error wrapping merely to extract methods. Use actual local types/APIs and retain existing error translation where present.
-
-Counterexample: `perform() { return this.sessions.expire(this.session.id) }` already expresses one effect. Leave it intact; an `expireSession()` forwarding wrapper adds navigation without meaning. Review whether readers can explain the workflow without mentally executing its mechanics, not method length.
-
-When effects already have distinct failure boundaries, supply the diagnostic label at the boundary of the operation that failed. A mutable label used only by an outer catch duplicates the execution order and can become stale when an effect moves. Keep shared log formatting in one place if useful, but preserve the existing failure propagation, including the original error object when the contract is to rethrow it. Keep real workflow state that drives behavior or is intentionally reported as progress; do not add wrappers just to label an operation that can already supply its identity.
-
-For example, creating an upload session and transferring its content have separate rejection boundaries. Their labels stay with the corresponding operations, and content transfer cannot run if session creation fails. This example uses async methods that always return promises; when an existing operation can throw synchronously, retain the boundary that catches those throws too.
-
-Save this block as `upload-diagnostics.test.mjs` and run `node --test upload-diagnostics.test.mjs`:
-
-```javascript
-import assert from "node:assert/strict"
-import { mock, test } from "node:test"
-
-async function upload(uploads, content, logFailure) {
-  const session = await uploads.createSession().catch((error) => {
-    logFailure("create upload session", error)
-    throw error
-  })
-
-  return uploads.transferContent(session, content).catch((error) => {
-    logFailure("transfer upload content", error)
-    throw error
-  })
-}
-
-test("session creation failure is reported without starting a transfer", async () => {
-  const failure = new Error("session unavailable")
-  const uploads = {
-    createSession: async () => {
-      throw failure
-    },
-    transferContent: mock.fn(async () => {}),
-  }
-  const logFailure = mock.fn()
-
-  await assert.rejects(upload(uploads, "file content", logFailure), (error) => error === failure)
-  assert.equal(uploads.transferContent.mock.callCount(), 0)
-  assert.equal(logFailure.mock.callCount(), 1)
-  assert.equal(logFailure.mock.calls[0].arguments[0], "create upload session")
-  assert.equal(logFailure.mock.calls[0].arguments[1], failure)
-})
-
-test("content transfer failure is reported after creating the session", async () => {
-  const failure = new Error("transfer unavailable")
-  const session = {
-    id: "upload-1",
-  }
-  const uploads = {
-    createSession: async () => session,
-    transferContent: mock.fn(async () => {
-      throw failure
-    }),
-  }
-  const logFailure = mock.fn()
+Here `rankRetainedMatches` filters and sorts a selection without mutating the input or writing; `publishAtomically` replaces results and publishes progress in one transaction. Use `extract` for simple extraction, a domain verb for richer derivation, and `capture` for an actual snapshot or recorded observation. Keep precharging outside the lock and transaction, and hold the lease through all consumers and publication. Preserve evaluation order, laziness, comparator behavior, concurrency, cancellation checkpoints, error translation/propagation, and returned promises/results using the local APIs and types.
 
-  await assert.rejects(upload(uploads, "file content", logFailure), (error) => error === failure)
-  assert.equal(uploads.transferContent.mock.callCount(), 1)
-  assert.equal(uploads.transferContent.mock.calls[0].arguments[0], session)
-  assert.equal(uploads.transferContent.mock.calls[0].arguments[1], "file content")
-  assert.equal(logFailure.mock.callCount(), 1)
-  assert.equal(logFailure.mock.calls[0].arguments[0], "transfer upload content")
-  assert.equal(logFailure.mock.calls[0].arguments[1], failure)
-})
+**Failure attribution.** Check both the operation named and the error propagated. If session creation fails, log `create upload session` with the original error, rethrow it unchanged under a log-and-rethrow contract, and never start transfer. Only a failed transfer warrants `transfer upload content`. Success returns the transfer result without a diagnostic.
 
-test("successful upload returns the transfer result without a diagnostic", async () => {
-  const receipt = {
-    id: "receipt-1",
-  }
-  const uploads = {
-    createSession: async () => ({
-      id: "upload-1",
-    }),
-    transferContent: async () => receipt,
-  }
-  const logFailure = mock.fn()
+Keep attribution at each operation, not in mutable outer catch state. Share formatting, not wrappers solely for labels. Retain real progress state. A promise `.catch` misses synchronous throws while obtaining the promise; catch both when both are possible.
 
-  assert.equal(await upload(uploads, "file content", logFailure), receipt)
-  assert.equal(logFailure.mock.callCount(), 0)
-})
-```
+**Method order.** Put the entrypoint before private helpers, helpers in first-use order, and cohesive subhelpers directly below their caller. Likewise put an owning sibling function before its delegators (`loadPage` before `nextPage` and `previousPage`), even if public. Do not reorder independent operations, initialized bindings, constructors, or framework registration in conflict with lifecycle or stronger local conventions. Apply accepted corrections across the scoped diff, not unrelated files. For Ruby callable-base reuse and entrypoints see [Ruby Callable Actions](#ruby-callable-actions); other languages and callbacks retain their conventions.
 
-A service or use-case top-level method should read like orchestration: guard, derive domain-relevant values, perform side effects, and return the result. Extraction helps only when a named helper makes one step more visible. For Ruby action entrypoints and existing callable-base reuse, use [Ruby Callable Actions](#ruby-callable-actions); other languages and framework-required callbacks retain their own conventions.
+**Construction.** Keep service/use-case constructors assignment-only. If the contract requires canonical caller input, `perform` checks the existing predicate and rejects with the existing error before locks, queries, or writes. For example, store a booking reference unchanged, reject a noncanonical reference at action entry, and pass a canonical reference unchanged to the existing import. Check the real producer sends canonical input; preserve async/error semantics and producer-owned [Text Validation Ownership](#text-validation-ownership). Do not invent a grammar, change intentional normalization into rejection, or override required framework lifecycles.
 
-Place the action entry point, such as `perform`, before its private implementation helpers. Order helpers by first use, with a helper's cohesive subhelpers immediately beneath their caller, so the reader can follow the action down the file rather than jump through alphabetical or append-only declarations. Preserve constructor/framework requirements, initialization-sensitive declaration order, and stronger local conventions. Apply accepted corrections across the in-scope review diff without changing method behavior or reorganizing unrelated files.
+Keep implementation helpers private to their owning service (e.g. `ResolveWorkflowIdsService`'s `workflowIdsQuery(sourceIds, sourceType)`, with explicit inputs and unchanged query). Keep independently owned pure functions, shared query definitions, schemas, and domain rules with their owners even with one caller. Do not manufacture a schema abstraction, mandate classes, or move unrelated code by caller count; see [Primary Operations and Local Implementation](#primary-operations-and-local-implementation).
 
-Apply the same reading order to sibling function declarations when one owns the work and the others delegate, even if the convenience functions are public. For example, in a composable, declare `loadPage` before `nextPage` and `previousPage` when both call it. This is not an order for independent operations or a reason to move initialized bindings, change framework registration order, or reorder unrelated functions. Keep stronger local conventions.
+A direct delegate is useful if it adds domain context at the call site: `assertArrangementHasContiguousGroups(arrangement)` before `replaceArrangement(arrangement)` can forward to the shared `assertContiguousGroups(arrangement)` without relocating its rule. Preserve inputs, validation before mutation, errors, effects, meaningful returns, and asynchronous awaiting/rejection. Leave an already-clear external call inline; `runService` only adds a hop. Compare against the actual PR base before judging restored wiring as new abstraction; see [Forwarding Helpers in a Workflow](../../examples/scoped-readability-review.md#forwarding-helpers-in-a-workflow).
 
-Keep service/use-case constructors assignment-only: store supplied inputs without parsing, normalization, validation, queries, or mutations. Execute the action in `perform()` (or the established entry point). When the accepted contract requires canonical caller input, reject noncanonical input at action entry before locks, queries, or writes; preserve producer-owned normalization under [Text Validation Ownership](#text-validation-ownership). Do not invent a grammar or replace an intentionally normalizing contract with rejection. Framework constructors and other class lifecycles retain their required behavior.
+**Preloads.** For association serialization plus sorting or another transformation, check required preloads at the parent entrypoint, then pass narrowed inputs to a descriptive private serializer method. Use the associated model's supported collection serializer, name its result, and transform on a separate line. Preserve values, ordering, errors, and explicit inputs. Do not extract one-step fields or create shared code solely to move an expression. See [Serializer Model Ownership](express-light-rail-backend-concepts-reference.md#serializer-model-ownership).
 
-For example, where the existing `isCanonicalBookingReference` predicate and `ValidationError` own the accepted contract:
+**Write ownership.** Keep operation-specific decisions and short writes in the owning use case; matching lines or state do not imply shared ownership. Reuse independently contracted capabilities (access lookup, lock, audit), with the caller deciding when to invoke them and what stays protected. For differing recovery policies see [Lock Contention Policy at the Caller](#lock-contention-policy-at-the-caller).
 
-```typescript
-class ImportBookingService {
-  constructor(private bookingReference: string) {}
+For example, two ticket services both write `status: "open"` under a ticket lock. One confirms a closed ticket has a customer reply needing response; the other confirms failed verification still applies to the resolution that closed it. Each writes directly and passes its own audit reason and the lock-owned transaction to the audit writer. Neither calls the other nor extracts a generic setter. If every reopen must atomically clear the resolution and change status, share that invariant while leaving the decision to reopen with each caller.
 
-  perform() {
-    if (!isCanonicalBookingReference(this.bookingReference)) {
-      throw new ValidationError("Booking reference must be canonical.")
-    }
+If extracting bulk replacement, give its validation and persistence to the sub-service; keep related effects such as notification-preference transitions with the orchestrator. Preserve transaction, rollback, safety invariants, and effect order across the call. Prepare replacement data before deleting existing records, then keep delete/recreate together so preparation can fail without destruction. Prefer direct orchestration over trivial wrappers.
 
-    return importBooking(this.bookingReference)
-  }
-}
-```
+**Partial updates.** At the PATCH boundary omit optional association replacement keys unless requested. Do not derive them from embedded response associations on ordinary saves. Preserve absent/present/empty semantics: verify unrelated saves omit the key, explicit edits send it, and an empty list clears it. Check backend filtering and local saves before replacing a supported whole-record spread; PATCH does not always require sparse scalars.
 
-Construction stores even noncanonical input unchanged; the first action step rejects it. Here `importBooking` represents the existing domain operation, not a new wrapper to introduce. Check the real producer sends the canonical value, invalid input fails before effects, and valid input reaches the action unchanged, preserving error/async semantics.
+Use `create` for required-new records; unexpected duplicates should fail via normal constraints and transaction. Do not use ORM `findOrCreate` for convenience or change an accepted unchanged-state path into creation or repair. If reuse is intentional, prefer an owning-domain `EnsureService` that looks up the record and delegates missing-record creation to its `CreateService`. Preserve lookup identity, creation policy, uniqueness, concurrency, and failure behavior; a lookup alone does not prevent a race.
 
-When a helper implements an existing service's own responsibility, prefer a private method of that service rather than a standalone function beside the class. For example, a `workflowIdsQuery(sourceIds, sourceType)` that implements only `ResolveWorkflowIdsService`'s source-to-workflow lookup belongs below its calling action as a private method with those explicit inputs and unchanged query behavior. Keep a genuinely shared query definition, schema, domain rule, or independently owned pure function with its actual owner, even with one current caller. Do not invent a schema abstraction solely to relocate a service implementation detail, mandate classes for standalone functions, or move unrelated helpers based on caller count. Apply the [primary-operation distinction](#primary-operations-and-local-implementation) within the requested authoring or review scope.
+**Transactions.** In Sequelize 7 projects with configured automatic propagation and nested reuse, put multi-write orchestration in `db.transaction(async () => ...)` in `perform`, not transaction parameters threaded solely for ordinary queries. Preserve standalone atomicity and enclosing rollback; inspect the installed version, settings, and neighboring services, retaining explicit passing without those guarantees. See the [CRUD service slice](../templates/backend/express-sequelize-crud/resource-rail-template.md#service-slice). Ordinary reads and single-action handoffs need no wrappers.
 
-When an association projection composes serialization with sorting or another transformation, put that multi-step work in a descriptively named local private serializer method. Inside it, delegate field mapping to the associated model's dedicated serializer using its supported collection entrypoint, store the result in a named local, then sort or transform on a separate line rather than nesting the calls. Check required preloads at the parent entrypoint before output preparation, and pass narrowed inputs to composition helpers under [Serializer Model Ownership](express-light-rail-backend-concepts-reference.md#serializer-model-ownership). Preserve response values, ordering, errors, and explicit helper inputs. Do not extract every one-step field or introduce a shared abstraction merely to move the expression.
+For commit-bound effects, the transaction-owning lock supplies its managed handle to the protected callback; pass it to the relevant helper rather than rediscovering it through ambient context. For example, inside `WithLockService.perform(record, async (transaction) => { ... })`, await the order write, then call `publishOrderAfterCommit(record.id, transaction)`, which registers `transaction.afterCommit(() => publishOrderChanged(recordId))` rather than publishing inline. Verify the hook belongs to the lock's transaction and publication occurs only on successful commit, never before it or on rollback. Use actual lock, hook, and async error contracts; do not add a lock layer or thread handles through ordinary queries for this exception. Preserve [Thin Persistence Lifecycle Handoffs](#thin-persistence-lifecycle-handoffs): a handle does not make transient publication atomic or durable.
 
-Prefer this shape:
+**Cancellation.** Propagate cancellation signals to I/O that already rejects pre-abort and cancels active work, without duplicate guards. For example, WRAP passes `signal: this.options.signal` to `Workflow.findByPk` instead of duplicating SQL hook and MSSQL cancellation. Check the installed client's behavior before removing checks. Keep guards protecting non-cancellable work, caller cancellation reasons, cleanup, ownership after awaits, or race/publication boundaries; preserve lock and error-reason handling.
 
-```text
-perform():
-  return if notification disabled
-  recipients = recipientsEligibleForDelivery()
-  notification = createInAppNotification(recipients)
-  enqueueEmailDelivery(recipients)
-  return notification
-```
+If the app already accepts a shared update-return default, configure it at the database-client owner. Check ORM version, production dialect, configuration, and supported lifecycle; a generic query default does not establish UPDATE behavior. Verify required generated fields materialize without reload, preserve overrides and distinct instance, bulk, and affected-count contracts, and prove relevant operations before removing call-site options/comments. Do not mandate `returning: true`, a universal hook, or a new default.
 
-This is useful because each helper names a domain step and the service action remains visible.
+**Queries.** Where rails permit, keep ordinary collection reads in controllers using the mapped model API. Policy scoping, narrow filters, stock `count`/`findAll`, distinct joined counts, ordering, pagination, and serializer projection do not alone justify an `IndexService`. Preserve those contracts and transactions; keep meaningful domain decisions, complex search, batching, and nontrivial orchestration in services. Decide the boundary before naming it; established nested `IndexService` naming beats generic `List` only when a service is warranted. Inspect adjacent endpoints and stay in scope. See [Model Collection Queries](express-light-rail-backend-concepts-reference.md#model-collection-queries) for thin finders and bounded traversal versus total synchronization memory.
 
-Avoid this shape:
+Prefer supported ORM includes and owning serializers over manual child queries, ID maps, and association assignment. Keep specialized batching where needed. For Sequelize, replace `model: User, as: "creator"` with `association: "creator"` only when `creator` is actually registered; preserve attributes, optional joins, deletion predicates, nested includes, ordering, and scopes. Remove the unused model import only if it has no remaining runtime or type use. Verify equivalent records and exclusions in the installed ORM and production dialect, including projection, authorization, optional associations, cancellation/soft deletion, complete parent pagination and counts, computed ordering, and batching semantics. A running query or shorter selector proves neither equivalence nor permission to change table mappings, unrelated behavior, or consumer contracts.
 
-```text
-perform():
-  data = loadEverything()
-  processList(data)
-  finish(data)
-```
+**Inputs.** Read constructor-backed inputs in `perform`; pass IDs, models, and actor context directly to private functional helpers without aliases. Stateful helpers may use state inherently bound to the object. For new or revised positional APIs, keep subject and operation data first, actor next, optional options last, matching constructor and class-level `perform`: `UpdateService.perform(workflow, attributes, currentUser)` or `NotifyService.perform(workflow, message, currentUser, { channel })`. Do not add actors/options, change fixed signatures, or migrate unrelated callers for uniformity.
 
-This is worse because the helper names hide queries, decisions, side effects, and ownership.
+In new or revised in-process contracts, reuse loaded authorized models and authenticated actors instead of reducing them to IDs and re-querying. If the existing lock supports supplied-model reload, refresh under lock before state checks. For attribution, `CreateService.perform(this.currentUser)` can persist `createdById: currentUser.id`, not the actor model. Preserve authorization, transactions, and loading contracts without forcing changes to established ID APIs or adding locks. Check required caller-loaded associations at action entry before effects, as developer preconditions distinct from business validation; inline a simple presence guard rather than naming it as an async loader.
 
-Extraction is warranted when the helper name captures a cohesive domain decision or side-effect step, such as `recipientsEligibleForEmailDelivery`, `deliverInAppNotifications`, or `shouldNotifyRecipient`.
+**Results.** Return a serializer-ready mutation result. Preserve the loaded graph; do not reload unnecessarily or restore a single association manually. If needed, extend the service's final reload with the complete required nested and sibling includes and existing options rather than reloading again in the controller. For example, merge `passengerNameRecordDocument` into `ApproveService`'s existing final reload if already required by its response. Preserve locking/transaction boundaries, authorization, and soft-delete visibility. Controllers serialize directly and own HTTP status and ordinary show/collection reads; serializers do not query.
 
-Extraction is not warranted for a trivial one-line transform, direct delegation that adds no meaningful domain-step clarity, a short branch that is clearer inline, or a helper that hides unrelated database queries, aggregate boundaries, transactions, or permissions.
+**Service names and exports.** Use accurate CRUD-style names for new or revised services (`Update...Service` rather than `Set...Service` for changing existing state), not misleading CRUD names for domain actions. Search-index lifecycle names include `Index` in class and file even inside an index directory (`UpdateIndexService`, `update-index-service.ts`); unrelated operations do not. See [Function Action Names](#function-action-names) for job/service vocabulary and `Enqueue` fan-out; names do not change scheduling or delivery ownership.
 
-Keep operation-specific decisions and short writes in the service that owns the use case. Matching lines or the same resulting state do not establish a shared operation. Reuse capabilities with an independent contract, such as looking up access, holding a lock, or recording an audit event. The use case decides when to invoke them, what to do with their results, and which effects belong in the protected scope.
+Group actual service barrels, not every `index.ts`, omitting absent groups:
 
-When callers need different recovery behavior for a shared lock, apply [Lock Contention Policy at the Caller](#lock-contention-policy-at-the-caller).
-
-For example, two support-ticket operations can both set `status` to `open`:
-
-- **Reopen on Customer Reply:** Under the ticket lock, verify that the ticket is still closed and has received a reply that needs a new response. Save `status: "open"` in this service, then record that a customer reply reopened the ticket.
-- **Reopen After Failed Verification:** Under the ticket lock, verify that the failed check applies to the resolution that closed the ticket and is still in effect. Save `status: "open"` in this service, then record that verification failed.
-
-Both use the same ticket-lock capability and audit writer, passing the audit reason and the lock-owned transaction to the writer. Neither calls the other or moves the one-field write into a generic mutation helper. If the domain instead requires every reopening to clear the previous resolution and save the status together, that atomic change has its own invariant and can have one reusable owner. Callers would still decide why reopening is appropriate; shared infrastructure and genuinely shared invariants should not be duplicated.
-
-A private method may delegate directly when its name makes a domain decision or effect easier to understand in the caller than the inline call. Read the enclosing sequence both ways: what can a reader tell about the step without navigating, and what useful ownership or behavior would the inline call make more visible? One extra hop can be worthwhile; a vague alias such as `runService` costs a hop and hides the effect. When preserving or restoring an established flow, compare the caller and helper against the actual PR base before treating them as a new abstraction. See [Forwarding Helpers in a Workflow](../../examples/scoped-readability-review.md#forwarding-helpers-in-a-workflow).
-
-For example, a private `assertArrangementHasContiguousGroups` step may delegate to the existing `assertContiguousGroups` owner without copying its rules or relocating the shared validator. Within an existing service whose replacement operation and `Arrangement` type are already defined:
-
-```typescript
-perform() {
-  const arrangement = this.proposedArrangement
-  this.assertArrangementHasContiguousGroups(arrangement)
-  return this.replaceArrangement(arrangement)
-}
-
-private assertArrangementHasContiguousGroups(arrangement: Arrangement): void {
-  assertContiguousGroups(arrangement)
-}
-```
-
-Keep the validation at the same point before mutation, pass the same inputs, and preserve thrown errors and side effects. This example delegates a synchronous assertion with no result; retain meaningful return values and existing asynchronous awaiting and rejection behavior when applicable. The private step names the service's role in orchestration; the shared validator still owns the rule. Leave an already-clear external call inline instead of wrapping it for uniformity.
-
-When extracting a bulk replacement operation, let the sub-service own that operation's validation and persistence while the higher-level action continues to orchestrate related side effects, such as notification-preference transitions. Preserve the existing transaction boundary, rollback and safety invariants, and required side-effect order across that call. Prefer straightforward existing orchestration over combining responsibilities or adding machinery without a concrete gain; this does not require extracting trivial forwarding steps.
-
-At the client/API partial-update boundary, preserve omission of optional association assignment/replacement keys when the caller has not requested that operation. Do not synthesize replacement attributes from embedded response associations during an ordinary PATCH save. Keep explicit replacement and empty-list clearing with the caller that owns the edit, under the API's actual absent/present/empty contract. Inspect backend filtering and established save conventions before replacing a supported whole-record spread with a hand-maintained projection; PATCH does not universally require sparse scalar payloads. Prove that an unrelated save omits replacement attributes while explicit replacement and clearing still reach transport.
-
-Prepare replacement attributes or content before deleting existing records, then keep destructive delete/recreate calls together. Prefer an explicit prepare-then-mutate sequence so preparation can fail before existing state is destroyed. Preserve the existing transaction boundary, required consistency, rollback behavior, and side-effect order; do not add a helper or abstraction just to perform this reorder.
-
-Do not introduce `findOrCreate` as convenience provisioning. When the lifecycle invariant says a record must be new, use direct `create` and let an unexpected existing record fail through the normal constraints and transaction rather than silently reusing or repairing it. Keep explicitly accepted unchanged-state behavior separate; this preference does not authorize changing that path into creation or repair.
-
-When the lifecycle intentionally permits reuse, prefer an owning-domain `EnsureService` over ORM `findOrCreate`: explicitly look up the record, return it when present, and delegate missing-record creation to that domain's `CreateService`. Keep lookup identity and creation policy with their existing owners. Preserve uniqueness, concurrency, and failure semantics; an explicit lookup alone is not a concurrency guarantee. Do not replace required-new creation or accepted unchanged-state behavior with ensure/repair.
-
-In Sequelize 7 projects configured for automatic transaction propagation and nested reuse, put multi-write orchestration inside `db.transaction(async () => ...)` in `perform()` instead of threading transaction objects through service constructors and helpers solely for ordinary ORM queries. Called services and queries use the active context; preserve each service's standalone atomicity and rollback of its writes when an enclosing transaction fails. Inspect the installed version, project settings, and neighboring services before assuming propagation or reuse; retain explicit transaction passing where those guarantees are unavailable. See the existing [CRUD service slice](../templates/backend/express-sequelize-crud/resource-rail-template.md#service-slice); this does not require wrappers around ordinary reads or single-action lifecycle handoffs.
-
-Commit-bound side effects need a separate handoff even when ordinary queries propagate automatically. When a transaction-owning lock service protects the action, supply its managed transaction to the protected callback and pass that handle through the relevant helper to publication or commit-hook registration. Do not rediscover the owner transaction through an ambient getter when it is already available at that boundary. This exception does not require transaction parameters throughout ordinary services and queries, or a new locking layer.
-
-For example, with an existing lock service and a transaction API supporting `afterCommit`:
-
-```javascript
-await WithLockService.perform(record, async (transaction) => {
-  await applyRequestedOrder(record, requestedOrder)
-  publishOrderAfterCommit(record.id, transaction)
-})
-
-function publishOrderAfterCommit(recordId, transaction) {
-  transaction.afterCommit(() => publishOrderChanged(recordId))
-}
-```
-
-The helper registers publication; it does not publish before commit. Use the project's actual lock, commit-hook, and async error contracts rather than adding a wrapper just to match these illustrative names. Verify with the installed ORM that the hook belongs to the lock-owned transaction, no publication occurs before commit, successful commit publishes, and rollback suppresses publication. Preserve existing durable-delivery requirements under [Thin Persistence Lifecycle Handoffs](#thin-persistence-lifecycle-handoffs); an explicit handle does not make transient publication atomic or durable.
-
-Let the configured I/O boundary own abort checks it already enforces. Before adding explicit `signal.throwIfAborted()` guards around an awaited call, inspect the installed client's cancellation contract: when it already rejects pre-aborted signals and cancels active work, propagate the signal and omit guards that add no distinct protection. For example, WRAP's document query retains `signal: this.options.signal` on `Workflow.findByPk` rather than duplicating the SQL hook's pre-abort rejection and MSSQL connection cancellation. Preserve guards with a separate purpose — stopping non-cancellable work, preserving the caller's cancellation reason, or coordinating cleanup — and keep signal propagation, publication/race safeguards, and existing lock or error-reason handling. This is not a blanket prohibition on `throwIfAborted` or post-await ownership checks; verify the client's actual pre-abort and active-cancellation behavior before removing a guard.
-
-When an application accepts a shared update-return default, configure it at the existing database-client owner rather than repeating infrastructure options and explanatory comments in services. Inspect the installed ORM, production dialect, client configuration, and supported lifecycle mechanisms first: a generic query default is not proof that generated UPDATE statements inherit it. Verify that updated instances materialize required database-generated fields without an unnecessary reload. Preserve intentional per-call overrides and distinct instance-update, bulk-update, and affected-count contracts; prove the relevant operations before removing redundant call-site options or comments. Do not prescribe `returning: true`, a universal hook, or a new default for projects without that accepted contract.
-
-For an ordinary collection read, use the mapped model's normal query API directly in the controller when project rails permit it, not a pass-through service. Policy scoping, request-filter narrowing, stock `count`/`findAll` queries (Sequelize examples, not an ORM requirement), distinct joined counts, ordering, pagination, and serializer projection do not by themselves justify an `IndexService`. Preserve authorization, filters, count semantics, ordering, pagination, serializers, and established transaction behavior. Keep services for meaningful domain decisions, complex search, batching, or nontrivial orchestration; do not move those responsibilities into controllers. Choose the service boundary before its name: an established nested `IndexService` convention wins over generic `List` naming only when a service is warranted. Inspect adjacent endpoints and respect explicit local architecture; this does not authorize repository-wide refactoring.
-
-For thin model finders and potentially large synchronization reads, apply [Model Collection Queries](express-light-rail-backend-concepts-reference.md#model-collection-queries): use supported collection APIs without custom forwarding methods, and distinguish bounded source traversal from total operation memory.
-
-When a response needs existing model associations, prefer the ORM's supported eager-loading/include contract and let owning serializers project them, rather than separately querying children, building ID maps, and manually assigning association arrays. Verify the actual dialect query and preserve authorization, optional associations, soft-delete/cancellation filtering, complete parent pagination/counts, and computed ordering. Keep specialized batching when a demonstrated constraint requires it; this is not one query at any cost. Update consumers only if the accepted response contract changes.
-
-For a registered Sequelize association, prefer its supported named selector, such as `association: "creator"`, over restating `model: User, as: "creator"`. Use the actual registered association name, not an inferred class or table name. Preserve every other include option, including attributes, optional joins, deletion predicates, nested includes, ordering, and scopes. Remove a replaced model import only if it has no remaining runtime or type use. Verify selector support and equivalent returned records with the installed ORM and production dialect; a shorter selector is not proof of query equivalence.
-
-For example, when `creator` is the registered association, only its selector changes:
-
-```typescript
-const creatorIncludeBefore = {
-  model: User,
-  as: "creator",
-  attributes: ["id", "name"],
-  required: false,
-  where: { deletedAt: null },
-  include: [{ association: "organization", required: false }],
-}
-
-const creatorInclude = {
-  association: "creator",
-  attributes: ["id", "name"],
-  required: false,
-  where: { deletedAt: null },
-  include: [{ association: "organization", required: false }],
-}
-```
-
-When refactoring a query through an ORM, preserve its existing projection, predicates (including cancellation and deleted-record filtering), ordering, and batching semantics. Verify the returned records and exclusions, not just that the replacement query runs. This preference does not authorize changing a downstream table mapping or unrelated query behavior.
-
-In service classes whose constructor stores values for an action, keep reads of those constructor-backed instance attributes in `perform`; pass required IDs, models, and actor context explicitly to private functional helpers. Direct expressions such as `this.currentUser` passed from `perform` are fine; do not add local aliases just to pass them along. Keep stateful helpers that own or coordinate object state separate from functional helpers, and do not invent parameters for state inherently bound to the object.
-
-For a new or deliberately revised positional service API, put the subject and required operation data first, then the acting user. Only an optional options object follows the actor. Keep the constructor and class-level `perform` call in the same order: for example, `UpdateService.perform(workflow, attributes, currentUser)` matches `constructor(workflow, attributes, currentUser)`. For a notification service with delivery options, use `NotifyService.perform(workflow, message, currentUser, { channel })`, with `options` last in its constructor. Omit the options argument when it is not needed. This is a readability default, not a reason to add an actor or options bag, reorder an externally fixed signature, or migrate unrelated positional calls.
-
-When a controller has already loaded and authorized the model needed by an action service, prefer passing that model instead of discarding it for an ID and querying it again. If the existing lock helper supports supplied-model reloads, pass the model through it so refresh occurs after lock acquisition and before business-state checks. Preserve transactions, authorization, and required association-loading contracts. This is conditional reuse of project rails, not a mandate to change every ID-taking API or add a locking abstraction.
-
-The same preference applies to a loaded, authenticated actor in a new or revised in-process action contract, even when the service needs only an ID to record attribution. For example, the controller calls `CreateService.perform(this.currentUser)` and the service supplies `createdById: currentUser.id` to persistence. Do not re-query the user, include the model in a persisted or serialized payload, or change established ID-based interfaces merely to follow this preference. Preserve authorization at its existing boundary.
-
-Treat required caller-loaded associations as developer preconditions: check them at the start of `perform`, before queries, transactions, or mutations, so broken controller/include setup fails immediately. Keep these guards distinct from business-state validation. If the helper would only inspect an already-loaded association and throw when absent, inline that guard at its call site rather than naming it as an async loader.
-
-Preserve the caller's loaded association graph when returning an updated instance. Avoid an unnecessary reload followed by manually restoring one association. If reload is necessary, use the normal loading contract with the complete required include graph; restoring one parent association does not preserve nested or sibling preloads.
-
-The owning mutation service returns a record ready for the accepted serializer. When the response genuinely needs reloading, perform that loading as the service's final return step with the complete required association graph, preserving the established transaction/locking boundary, authorization, and soft-delete visibility. Extend an existing final reload rather than adding another response reload in the controller. If the result is already ready, return it without reloading; controllers serialize the returned result directly.
-
-For example, if `ApproveService` already ends with `return workflow.reload()` and its controller then calls `workflow.reload({ include: ["passengerNameRecordDocument"] })`, move that required include into the service's existing final reload and remove the controller reload. Merge it with all required nested and sibling preloads and existing options rather than replacing them with this one association. The example assumes that association is part of the accepted response; it does not add response fields or bypass visibility.
-
-This return contract applies to mutation services that already own the action. Ordinary controller-owned show and collection reads remain valid; serializers still do not query, and HTTP status handling stays in the controller.
-
-Prefer CRUD-style operation names for new or refactored services when they accurately describe the action; use `Update...Service` over `Set...Service` for changes to existing state. Do not force unrelated domain actions into misleading CRUD names. For search-index lifecycle services, explicitly include `Index` in the class and file name (for example, `UpdateIndexService` and `update-index-service.ts`), even when a containing directory already names the index. Do not apply index naming to unrelated document or workflow operations.
-
-For job/service operation vocabulary and the fan-out meaning of `Enqueue` names, apply [Function Action Names](#function-action-names). Naming does not change scheduling ownership or delivery semantics.
-
-Group service barrel exports in this order, omitting absent groups:
-
-1. Unlabeled basic CRUD/read exports. Keep operations in the resource's established CRUD/controller order: `CreateService`, `UpdateService`, then `DestroyService` when those are the available operations, not Create/Destroy/Update alphabetically. Place existing reads according to that controller convention; do not fabricate missing operations. Independently owned read-only definitions and values remain in this initial group, alphabetized with other non-operation entries rather than given a one-off category.
-2. **State Management** for lifecycle transitions, such as approve or cancel.
-3. **Special Actions** for other operations, such as building an overview or reordering; do not invent an overview-only section.
+1. Unlabeled basic CRUD/read in the resource's established controller order (e.g. Create, Update, Destroy), including existing reads without inventing operations. Independent read-only definitions/values stay here, alphabetized with other non-operation entries.
+2. **State Management** for transitions such as approve or cancel.
+3. **Special Actions** for other operations such as overview or reorder.
 4. **Bundled Exports** for existing nested namespaces.
 
-Alphabetize non-CRUD exports within their groups, not globally across groups. Re-export a service and its accompanying public types together in one declaration from their owning module, retaining inline `type` markers. Place that declaration by the service's role instead of sorting its companion types independently into CRUD/read. Do not combine declarations from different source modules. Keep named exports, namespace imports, and default-export object keys aligned with the applicable groups and operation order. Separate groups with one blank line and the established section labels, leaving the initial group unlabeled. Preserve stronger project-local conventions, exported names, and runtime behavior; do not require empty groups or reorganize unrelated barrels.
+Alphabetize non-CRUD exports within groups. Export a service and its companion types together, with inline `type` markers, from their single owning module (e.g. `export { ReorderService, type ReorderRequest } from "./reorder-service"` in Special Actions). Align named exports, namespace imports, and default-object keys; use one blank line and the established labels between groups. Use the closest maintained local barrels: accept variants such as **Stateful Services**, **Special Services**, **Sub-resource Services**, serializer **Bundles**, or **Namespaced services**. Homogeneous barrels need no artificial sections. Preserve names, aliases, contracts, meaningful ordering, initialization, and stronger local conventions; do not reorganize unrelated barrels.
 
-Apply this semantic grouping to actual barrels, not every file named `index.ts`. Recover the closest maintained local barrels and vocabulary before assessing mixed standard actions, stateful actions, special helpers, and sub-resource/namespace bundles. Accept established heading variants such as **Stateful Services**, **Special Services**, **Sub-resource Services**, **Bundles** in serializers, or **Namespaced services** at the service layer; do not replace them with universal headings. A simple homogeneous barrel needs no artificial sections. Preserve export names, companion type aliases, public contracts, meaningful ordering, and initialization behavior.
-
-The scoped-readability semantic contract reviews grouping and descriptive labels with file-specific findings citing the applicable local example. It complements, and does not replace or weaken, the executable `marlens-rules:barrel-only-indexes` structural check. Structural PASS cannot establish semantic grouping. Missing required local source/convention evidence or unavailable tooling is `BLOCKED`, not a grouping violation or an inferred PASS.
-
-For a resource that already exports the following symbols, lifecycle transitions remain separate from other special actions, and each service retains its companion types:
-
-```ts
-export { CreateService } from "./create-service"
-export { UpdateService } from "./update-service"
-export { DestroyService } from "./destroy-service"
-export { type IndexStatus } from "./index-status"
-
-// State Management
-export { ApproveService } from "./approve-service"
-export { CancelService } from "./cancel-service"
-
-// Special Actions
-export { BuildOverviewService } from "./build-overview-service"
-export { ReorderService, type ReorderRequest } from "./reorder-service"
-
-// Bundled Exports
-export * as Attachments from "./attachments"
-```
+Scoped readability findings on grouping or labels cite the applicable local example. The executable `marlens-rules:barrel-only-indexes` check is structural: PASS does not prove semantic grouping. Missing required local evidence or unavailable tooling is `BLOCKED`, not a violation or inferred PASS.
 
 ### Create-Service Input Boundaries
 
@@ -4367,124 +3501,25 @@ This preference applies to resource-change signals, not every event payload. Eve
 
 ## Guarded Computations
 
-When one predicate gates multiple related computed fields or a multi-line computation, prefer explicit branching with a descriptively named helper and early return when that makes the normal path easier to follow and removes repeated conditions or nesting.
+Prefer explicit branches in authored or meaningfully changed code, including simple type checks, conditional extraction, and fallback selection. If one predicate gates related fields or several steps, test it once and use an early return in a named helper when that clarifies the normal path. For fuzzy expansion allowed through length 8, guard on `length > 8`, return both empty fields, and otherwise compute trigrams before transpositions. Preserve the exact boundary, result shape, single evaluation, branch laziness, order, side effects, and errors.
 
-Keep the predicate's exact boundary, result shape, evaluation order, side effects, and excluded-case behavior unchanged. Use `if`, `if`/`else`, or an early return by default, including for simple type checks, conditional extraction, and absent-value selection. Do not extract a wrapper solely to eliminate a ternary.
+When one branch keeps the input and the other converts it, initialize the local with the input and assign the conversion conditionally; preserve identity and lazy conversion. A dedicated normalizer can instead guard and return directly. Keep setup outside a logical fork, but repeat the call inside its branches if they express different operations or choices. If both branches just restate the callee's default, forward the option unchanged when omission and `undefined` are equivalent. If the recipient tests key presence, omit the key for no change and send `null` to clear it where specified; a present `undefined` is not omission.
 
-When one branch preserves the original input and only the other converts it, initialize the local with the input and assign the conversion in one branch. Preserve identity and lazy conversion. If a dedicated normalizer returns directly, a guard and two returns can already be clearer.
-
-```typescript
-let headers = input
-if (!(headers instanceof Headers)) {
-  headers = new Headers(headers)
-}
-```
-
-Prefer explicit logical forks over a shared call with a ternary argument when the branches represent different operations or choices. Repeat the branch-local call in `if`/`else` when that makes the distinction clear, while reusing shared dependencies and common setup outside the fork. Do not force a single call solely to avoid duplication, extract a wrapper solely to remove syntax, or mechanically eliminate every concise scalar ternary.
-
-Forward an option directly when both branches call the same operation and the fork only repeats a default the callee owns. For example, when `uploadFile` defaults `recoverInterruptedUploads` to `false` and treats an omitted option and an explicit `undefined` alike:
-
-```typescript
-// Before: the caller repeats the callee's choice.
-if (recoverInterruptedUploads === true) {
-  await uploadFile(name, sourcePath, { recoverInterruptedUploads: true })
-} else {
-  await uploadFile(name, sourcePath)
-}
-
-// After: the upload operation still owns the default.
-await uploadFile(name, sourcePath, { recoverInterruptedUploads })
-```
-
-Keep the presence decision explicit when the recipient distinguishes an absent key from a present key. For example, if a patch handler checks `Object.hasOwn(patch, "label")`, omit `label` to leave it unchanged and include `label: null` to clear it; do not send a present `label: undefined` in place of omission.
-
-Review conditional expressions in authored or meaningfully changed code under this default. For example, prefer explicit extraction when the absent value follows from a type check:
-
-```typescript
-let providerCode: string | undefined
-
-if (error instanceof ProviderError) {
-  providerCode = error.code
-}
-```
-
-Retain a ternary only as a rare exception when a familiar, side-effect-free value mapping reads materially clearer at a glance. For a comparator with an already computed numeric result, `return descending ? -comparison : comparison` keeps the sign flip and its unchanged counterpart together. Fewer lines, a scalar result, or formatter acceptance alone are not evidence of clarity.
-
-An accepted in-scope correction requesting explicit branches controls that case. Cite the expression and a concrete branch remediation, or explain the exact readability gain of an exception. Do not confuse `??` or `?.` with ternaries or sweep untouched code. Preserve single evaluation of predicates, lazy branch execution, values, order, and errors.
-
-For example, a fuzzy-search term may only be expanded up to a length bound. The same limit gates both generated fields:
-
-```ts
-const MAX_FUZZY_TERM_LENGTH = 8
-
-interface FuzzyQueryTerm {
-  trigrams: string[]
-  transpositions: string[]
-}
-
-function trigramsFor(term: string): string[] {
-  const padded = `  ${term} `
-  return Array.from({ length: Math.max(0, padded.length - 2) }, (_, index) =>
-    padded.slice(index, index + 3)
-  )
-}
-
-function adjacentTranspositionsFor(term: string): string[] {
-  return Array.from(
-    { length: Math.max(0, term.length - 1) },
-    (_, index) => `${term.slice(0, index)}${term[index + 1]}${term[index]}${term.slice(index + 2)}`
-  )
-}
-
-// Before: the same length predicate and excluded result are repeated.
-function buildFuzzyQueryTermBefore(term: string): FuzzyQueryTerm {
-  return {
-    trigrams: term.length <= MAX_FUZZY_TERM_LENGTH ? trigramsFor(term) : [],
-    transpositions: term.length <= MAX_FUZZY_TERM_LENGTH ? adjacentTranspositionsFor(term) : [],
-  }
-}
-
-// After: one named decision owns both related computations.
-function buildFuzzyQueryTerm(term: string): FuzzyQueryTerm {
-  if (term.length > MAX_FUZZY_TERM_LENGTH) {
-    return { trigrams: [], transpositions: [] }
-  }
-
-  return {
-    trigrams: trigramsFor(term),
-    transpositions: adjacentTranspositionsFor(term),
-  }
-}
-```
-
-The strict `>` guard preserves the inclusive `<= 8` boundary. The helper returns the same object shape, computes trigrams before transpositions on included inputs as the object literal did, and skips both computations when excluded.
-
-Apply the explicit-branch default and rare mapping exception above. For repeated-field or multiline gated shapes, use a branch or helper when it reduces duplicate gating or nesting; do not introduce a wrapper merely to remove ternary syntax.
+**Ternaries.** Keep a ternary only when a familiar, side-effect-free mapping is materially clearer, e.g. `return descending ? -comparison : comparison` with an already computed comparison. Shortness, a scalar result, and formatter acceptance are not reasons. Cite the expression and a concrete branch rewrite in review, or explain the exact readability gain of the exception. Honor an accepted in-scope correction. Do not extract wrappers just to remove syntax, treat `??` or `?.` as ternaries, or sweep untouched code.
 
 ## Defensive Checks and Supported Context
 
-Before adding, retaining, or removing a defensive branch, identify what it protects and where that protection belongs: a supported lifecycle or concurrency contract, an external-input boundary, an invariant, or an evidenced failure. Use project guidance, actual callers and lifecycle ownership, relevant tests, or a concrete risk to establish that context. Prefer the simpler path when a fallback only handles a hypothetical state outside the application contract; do not add support for that state just to justify the guard. Preserve required authorization and other security checks, validation of untrusted input at its owning boundary, and safeguards for supported concurrency and lifecycle behavior. A credible security risk does not need a prior incident to justify protection.
+Locate the contract and its owner before adding, keeping, or removing a guard: supported lifecycle or concurrency, external input, invariant, or evidenced failure. Check guidance, real callers, ownership, tests, or concrete risk. Don't invent support for hypothetical states. Preserve authorization, security, untrusted-input validation at its boundary, and safeguards for supported lifecycle and concurrency. Credible security risks need no prior incident.
 
-In the [WRAP API-response error plugin review](https://github.com/icefoganalytics/wrap/pull/836/changes#diff-539a87de5d096b2e126ac762cf2da9d598db427354097d6de740f3eb3e36c2b4R17), the unmount callback cleared a module-level application reference. The guard `if (registeredApplication !== application) return` handled a second application registering before the first unmounted, an overlap not supported by that WRAP integration. Clearing the reference on unmount was sufficient; forwarding without a registered error handler still had to throw the original error. In a host that supports overlapping registrations, by contrast, unmounting the older application must not clear the newer application's registration. Preserve the ownership check or use application-scoped state there. The distinction is the host's lifecycle contract, not a Vue-wide single-application rule.
+In [WRAP's error plugin](https://github.com/icefoganalytics/wrap/pull/836/changes#diff-539a87de5d096b2e126ac762cf2da9d598db427354097d6de740f3eb3e36c2b4R17), overlapping registrations were unsupported: clear the reference on unmount and still throw the original error without a handler. In a host that supports overlap, keep an ownership check or application-scoped state so older teardown cannot clear the newer registration. This is a host contract, not a Vue rule. Verify registration, teardown, and no-handler behavior; test survival across overlap only where supported.
 
-Review and verify the behavior the contract requires, not the number of guards. For the WRAP example, check registration and teardown and the error behavior without a handler; do not demand a test that makes overlapping applications a new requirement. Where overlap is supported, check that the newer registration survives the older application's teardown.
-
-When a framework type is broader than the value from a configured producer, verify the concrete producer and its contract before removing a runtime type check. Prefer the producer's precise type. If the framework does not expose that type, use one assertion at the boundary and document what makes it valid.
-
-- In [WRAP's copy-lock connection](https://github.com/icefoganalytics/wrap/pull/972/commits/ea12e42f25), Sequelize exposed `AbstractConnection` even though WRAP configured `MsSqlDialect` with its default Tedious driver. A documented `as MsSqlConnection` at the callback replaced `instanceof EventEmitter`; handling `end` and removing the listener still mattered. Recheck the contract before carrying that assertion to a different dialect or driver override.
-- In [WRAP's lock result](https://github.com/icefoganalytics/wrap/pull/972/commits/ba50d89b4d), the query selects a SQL `int`, which that driver decodes as a JavaScript `number` when present. The query and driver establish the type, not `db.query<T>`. The guard still handles a missing row (`undefined`), a `null` result, and negative lock return codes. A result of `0` means success.
-
-By contrast, if request JSON requires `quantity` to be a positive integer, validate it at the input boundary: accept `42` and reject `"42"`. An `as number` assertion does not make the string a number or reject it. Likewise, check the shape of untrusted provider metadata and narrow caught errors at runtime before relying on their fields.
+**Runtime evidence.** Before removing a runtime type check, verify the configured producer, not just a generic type. Prefer the concrete type or one documented assertion at the boundary when the framework can't expose it. [WRAP's connection](https://github.com/icefoganalytics/wrap/pull/972/commits/ea12e42f25) is `MsSqlConnection` because of its configured Tedious driver; still handle `end` and remove the listener, and recheck if the dialect or driver changes. [Its lock query](https://github.com/icefoganalytics/wrap/pull/972/commits/ba50d89b4d) selects a SQL `int` decoded as a JS number, not because of `db.query<T>`; keep handling missing rows, `null`, and negative codes, and accept `0` as success. An assertion is not validation: check untrusted request JSON (`42`, not `"42"`, for a positive integer), provider metadata, and caught errors before relying on their fields.
 
 ## Guard Clauses and Exceptional Responses
 
-Name the question the caller needs answered, not every comparison. A file recovery may need two answers: “Is this the expected empty file?” and “Can this version be replaced conditionally?” Give each question a predicate if that lets the caller act on the answers without interpreting file metadata. One caller is enough. If a missing candidate cannot qualify, reject it before inspecting its fields.
+Name predicates after decisions callers need to make, even for one caller: “expected empty file” and “can replace this version conditionally” are different questions. Reject a missing candidate before reading fields. Keep comparisons inline when the enclosing function already owns the question, such as checking a status range in a status extractor.
 
-Keep the comparisons inline when the enclosing function already names and owns the question. A function that extracts a valid HTTP status can check its numeric range directly; two comparisons are not a reason to create another helper.
-
-In generated or touched JavaScript and TypeScript, a guard may use one line when both the condition and the exit are easy to scan: `if (!input) return null` and `if (!isRetryable(error)) throw error` are simple exits. Prefer multiline braces for a complex condition, a return or throw expression that takes explanation, or a body with several operations. Readability, not a line-count limit, determines the layout. Follow the project's formatter, linter, and explicit style rules.
-
-The short-exit exception does not cover a diagnostic, a conditional assignment (even with a simple condition and no other statement), or a branch that chooses a substantive result rather than checking a precondition. Use braced multiline branches. For example, `if (shouldClear) selectedId = null` puts the decision and mutation on one line:
+**Exit or action?** In touched JS/TS, a simple precondition and exit can share a line: `if (!input) return null`. An assignment is an action, not an exit. Keep multiline braces even for a short condition:
 
 ```typescript
 if (shouldClear) {
@@ -4492,282 +3527,25 @@ if (shouldClear) {
 }
 ```
 
-Likewise, use a braced body when a compound condition gates a state-changing call; keep its condition on one line when it reads clearly. Use braces throughout an action chain even if each individual condition and action is short. Compare the independent early exit with the mutually exclusive branches in [Producer-Owned ID Collections](#producer-owned-id-collections): readers need to see the order of the whole decision, not just the length of each line. Keep independent branches independent: a validator that reports two problems must still be able to report both.
+Use multiline braces for complex conditions or exits, diagnostics, state changes, substantive results and entire action chains. A readable compound condition can stay on one line. Follow local style, attach `else` to the closing brace and omit blank lines before closing braces. Compare the ordered alternatives in [Producer-Owned ID Collections](#producer-owned-id-collections) with independent checks that must both run, such as reporting two validation problems.
 
-When adjacent guards reject alternatives of one decision and take the same exit, prefer one multiline condition. Preserve the original short-circuit order. Keep distinct prerequisites separate even when their exits match, and leave one blank line after consecutive short guards before the next step.
+**Related guards.** Combine consecutive guards that reject alternatives of one decision with the same exit into one multiline condition, preserving short-circuit order. Keep separate prerequisites separate even when they share an exit; leave a blank line after consecutive short guards before the next step. Don't move a guard across the computation it depends on. A no-change return and a missing-value error are distinct. Layout edits preserve conditions, exits, errors, and evaluation; stay in scope.
 
-```typescript
-if (
-  exportStatus === WorkflowExportStatus.COMPLETED ||
-  exportStatus === WorkflowExportStatus.FAILED
-) {
-  return
-}
-```
+Make required-input checks visible before a collection transform: use an inexpensive `some` then `map` with the same match predicate rather than setting a validation flag inside the mapper. Keep a single pass for streaming, validation that depends on transformed values, or material cost. If Lodash is present, `get(entry, "method[0]") === "expand"` can collapse missing, inapplicable, and nonmatching entries when their outcomes agree. Check allowed shapes: a string yields its first character, so a one-character discriminator is unsafe here. Narrow explicitly for different outcomes or typed follow-on access.
 
-Here the checks answer separate prerequisite questions before fetching the document:
+**Absence.** If a missing object selects a fallback or exit, guard that object before reading its property, and keep any separate property fallback: no segment and no departure can both return `stopDate`. Preserve fallback timing and property-read effects and count. In identity/freshness checks, decide absence on each side: `startedAt?.getTime() !== scheduledAt` compares a missing start as `undefined`, not `null`. If an absent schedule disables the check, test that first; otherwise require a start and compare timestamps. Zero is present. Keep intentional absence comparisons, unambiguous literal checks, and optional chaining for simple optional output access.
 
-```ts
-if (skipFetch) return
-if (isNil(folderId)) return
-if (isNil(documentId)) return
+**Optional work.** Use a positive conditional for optional work inside a shared operation; an inverted early return is for a precondition of the whole operation. For example, disabling search maintenance must not skip the relay or heartbeat. Preserve registration APIs, order, awaiting, and exactly what is gated.
 
-await fetchDocument(folderId, documentId)
-```
+**Type predicates.** Use established named predicates in TypeScript wherever they clarify the contract and preserve runtime values and narrowing, including helpers and response readers as well as external boundaries. When Lodash is already available, prefer `isUndefined` for undefined-only checks and `isNil` for null-or-undefined. Don't broaden a null-only check if `undefined` means omitted update, or use truthiness when `0`, `false`, or `""` is valid. Keep safe `typeof` checks for potentially undeclared bindings, ordinary boolean checks, and explicit contrary user or project guidance. Add no dependency for these preferences.
 
-Only group guards that are already consecutive. In `parseTimestamp`, a missing-input guard precedes `const timestamp = Date.parse(input)`; the invalid-timestamp guard depends on that declaration. Keep the parse between the two guards.
+Check actual producers: Lodash `isString`, `isBoolean`, and `isNumber` accept boxed values; `isObjectLike` accepts arrays. For decoded JSON responses, check object shape (exclude arrays), property presence, string type, then emptiness. Nonempty permits whitespace; for nonblank inputs, test blankness separately and forward the original if trimming is only a test. See [Express admission](../templates/backend/express-light-rail/controller-template.md#protected-request-admission) and [Commit a Validated Field Draft](vue-component-authoring-reference.md#commit-a-validated-field-draft). For an optional JSON boolean, allow omission/`undefined`, reject `null`, and accept `false`; keep a primitive-only type check if other supported callers can supply boxed booleans and the contract rejects them.
 
-When only changing guard layout, keep early exits, conditions, errors, and evaluation semantics unchanged; this is layout, not new validation. Keep `else` attached to its closing brace, and do not add a blank line before an enclosing block's end. Apply in the requested scope, not a repository-wide snippet sweep.
+**Emptiness and endpoints.** With Lodash present, prefer `isEmpty`/`!isEmpty` for equivalent emptiness checks on known strings; keep `=== ""` where `null` must stay distinct and `.length` for counts, indexing, and limits. Prefer named `first`/`last` for endpoints, not genuine positions or arbitrary indexes. Follow import conventions; preserve existing missing-item behavior (both helpers return `undefined` for an empty array), including any guards. For derived completeness, name the predicate and check the actual absent value for each input (`""`, nil, or both) rather than casting joined fields to boolean. Presence isn't format validity. Apply accepted corrections to analogous in-scope cases, including relevant tests, without broadening the contract.
 
-By contrast, a no-change exit and a validation error are distinct steps:
+**Dates and times.** When Luxon already owns date parsing, use shallow type and `isValid` guards rather than a separate regex validity check. Keep independently required syntax restrictions, accepted forms, zones, parser options, and invalid-input behavior. For date/time extraction prefer parsed values and explicit formats over ISO slices. Keep calendar-date and timestamp paths distinct: for a contract accepting complete `yyyy-MM-dd` and `yyyyMMdd` dates and their ISO timestamps, use `fromISO(...).isValid` for validity and `fromFormatExplain(input, format).rawMatches !== null` for date-only syntax. The latter avoids invalid `DateTime` probes under `Settings.throwOnInvalid`; ISO validity alone proves neither time presence nor the required grammar (e.g. time-only input). Format the date explicitly and return `null` time only for date-only input, not midnight (`"00:00"`). Preserve the actual zone policy: `setZone: true` retains an explicit offset; don't change the configured zone for offset-free input or remove intentional conversion. Adapt recognition before applying this example to other accepted formats, such as reduced, expanded, week or ordinal dates or named zones. Check installed Luxon and focused cases for accepted syntax, invalid dates/times, and offsets that cross UTC dates; source inspection is not compatibility proof. See Luxon's pinned [API](https://github.com/moment/luxon/blob/4262a38ded7762e22608a9feb9f117b40d338ced/src/datetime.js), [format parser](https://github.com/moment/luxon/blob/4262a38ded7762e22608a9feb9f117b40d338ced/src/impl/tokenParser.js), and [ISO parser](https://github.com/moment/luxon/blob/4262a38ded7762e22608a9feb9f117b40d338ced/src/impl/regexParser.js).
 
-```ts
-if (oldValue === newValue) return
-
-if (isNil(value)) {
-  throw new Error("value is required")
-}
-
-applyChange(value)
-```
-
-Keep a required-input check visible before a straightforward collection transformation. Prefer an inexpensive `some` followed by `map` over setting a validation flag inside the mapper and checking it afterward. Use the same match predicate for both. Keep a single pass when required for streaming, when validation depends on the transformed result, or when a separate pass would be materially expensive.
-
-If Lodash is already in use, `get` can read a nested discriminator when missing, inapplicable, and nonmatching entries intentionally have the same outcome. For example, for a list whose permitted method values are strings and tuples, test for an `"expand"` tuple with `get(entry, "method[0]") === "expand"`. Check the permitted shapes: a string can yield its first character, so a one-character discriminator would not safely distinguish a tuple. Keep explicit narrowing when shapes have distinct outcomes or subsequent access needs the narrowed type; do not add Lodash for this purpose.
-
-```typescript
-function enableExpand(entries: readonly MethodEntry[]): MethodEntry[] {
-  if (!entries.some(isExpandMethod)) {
-    throw new Error("An expand method is required")
-  }
-
-  return entries.map((entry) => {
-    if (!isExpandMethod(entry)) return entry
-
-    return { ...entry, enabled: true }
-  })
-}
-
-function isExpandMethod(entry: MethodEntry): boolean {
-  return get(entry, "method[0]") === "expand"
-}
-```
-
-When an optional input object's absence selects a return or fallback path, prefer an explicit nil guard before deriving a property local. Guard the input object, then read the property directly after narrowing it; testing only a possibly absent derived value hides that input branch.
-
-In equality and inequality checks for identity or freshness, decide what absence means on each side. A missing receiver in `startedAt?.getTime() !== scheduledAt` yields `undefined`: that is unequal to `null` but equal to `undefined`. If an absent schedule means no freshness check, but a present schedule requires a matching start, separate those decisions. Use a nil check, not truthiness: zero is a valid timestamp.
-
-```typescript
-if (!isNil(scheduledAt)) {
-  if (isNil(startedAt)) return
-  if (startedAt.getTime() !== scheduledAt) return
-}
-```
-
-Do not rewrite intentional absence comparisons or unambiguous literal checks. Preserve evaluation order and when the optional receiver is read.
-
-For an existing date projection that falls back to `stopDate` for a missing segment or departure value, replace:
-
-```typescript
-const departingAt = firstTravelSegment?.departureAt
-if (isNil(departingAt)) {
-  return stopDate
-}
-
-return departingAt
-```
-
-With an explicit object guard while retaining the property fallback:
-
-```typescript
-if (isNil(firstTravelSegment)) {
-  return stopDate
-}
-
-const departingAt = firstTravelSegment.departureAt
-if (isNil(departingAt)) {
-  return stopDate
-}
-
-return departingAt
-```
-
-Use the project's actual types and existing nil/presence predicate; this example's `isNil` means only null or undefined, not truthiness. An existing object does not prove its property is present. Preserve null-property fallback, result values, fallback timing, and property-read effects/counts; do not add validation or dependencies for the example. Apply an accepted correction to analogous helpers, such as departure and return projections, within the requested review scope. Keep optional chaining for simple optional output access; this preference does not authorize a blanket ban or unrelated refactoring.
-
-When a predicate controls one optional block inside shared orchestration, prefer a positive wrapping conditional rather than an inverted function-return guard. Keep unrelated work outside the block so disabling the feature does not exit the surrounding operation or hide which registrations remain unconditional. Preserve the predicate, registration order, awaiting, and exact work gated; a short early return remains appropriate for a genuine whole-operation precondition.
-
-For example, this scheduler always registers the relay and heartbeat, while only search maintenance is optional:
-
-```javascript
-function registerScheduledWork() {
-  registerOutboxRelay()
-
-  if (searchEnabled) {
-    registerSearchMaintenance()
-  }
-
-  registerHeartbeat()
-}
-```
-
-Use the project's existing registration APIs; this example does not require another scheduler wrapper or change the lifetime or behavior of any registered work.
-
-Prefer named Lodash `isUndefined(value)` when Lodash is already available and the check is specifically for `undefined`. Do not add a dependency for this preference or substitute `isNil`, truthiness, or another check with different semantics. Preserve safe `typeof` checks for possibly undeclared bindings, and follow explicit contrary user or project-local instructions.
-
-For a combined null-or-undefined absence check, prefer the existing `isNil(value)` predicate when available instead of repeating `value === null || value === undefined`. Keep `isUndefined` for undefined-only contracts and preserve valid falsy values such as `0`, `false`, and `""`; do not add Lodash solely for this spelling.
-
-Likewise, replace `bookingEvent === null` with `isNil(bookingEvent)` when the missing-record contract treats both null and undefined as absence and the predicate is already available. Keep `bookingEvent === null` when undefined means something different, such as an omitted update; keep undefined-only checks narrow. Do not broaden a contract merely to use the preferred predicate.
-
-Throughout TypeScript, prefer the project's established named predicate when it clarifies the check and preserves both the accepted runtime values and TypeScript narrowing. Apply that decision in internal helpers and response readers as well as at controller, admission, and service boundaries. For example, `isString(recordLocator)` can narrow a controller query value before forwarding it unchanged. Inspect actual producers and predicate semantics: Lodash `isString`, `isNumber`, and `isBoolean` also accept boxed values, and `isObjectLike` accepts arrays. Preserve deliberate primitive-only contracts, safe `typeof` checks for possibly undeclared bindings, and ordinary boolean checks such as `if (!isReady)`. Do not add dependencies or change existing rejection or fallback behavior. See [Commit a Validated Field Draft](vue-component-authoring-reference.md#commit-a-validated-field-draft) for numeric input constraints after narrowing.
-
-For a frontend response classifier whose producer is decoded JSON, use separate shape, type, and emptiness checks. This example assumes the project already uses Lodash:
-
-```typescript
-function readResponseMessage(response: unknown): string | undefined {
-  if (!isObjectLike(response) || isArray(response) || !("message" in response)) {
-    return undefined
-  }
-
-  const { message } = response
-  if (!isString(message) || isEmpty(message)) {
-    return undefined
-  }
-
-  return message
-}
-```
-
-An array, a missing message, a nonstring, and an empty string do not supply a message. A whitespace-only string does when the contract is nonempty, not nonblank. If non-JSON producers can supply boxed strings, keep a primitive-only check for `message` rather than relying on `isString` alone.
-
-A string predicate does not establish nonblankness. Where the input must be nonblank, test blankness separately after narrowing; if trimming is only for that test, pass the original value onward. See the [Express admission example](../templates/backend/express-light-rail/controller-template.md#protected-request-admission) for a required identity that must be rejected rather than defaulted.
-
-For example, a service validating an optional `requireAllPlayers` attribute from a JSON request can use the project's existing Lodash predicates. In this contract, an absent or `undefined` value is allowed, `null` is rejected, and both boolean values are valid:
-
-```js
-function validateRequireAllPlayers(requireAllPlayers) {
-  if (isUndefined(requireAllPlayers)) return
-
-  if (!isBoolean(requireAllPlayers)) {
-    throw new Error("requireAllPlayers must be a boolean")
-  }
-}
-```
-
-The service can pass the original value onward, including `false`. A truthiness guard would skip `false` and other falsey values, and `isNil` would also skip `null`; neither expresses this contract. Lodash `isBoolean` accepts boxed booleans such as `new Boolean(false)`, which JSON cannot represent. Check all supported callers, including direct service calls. If a boxed value can reach a boundary that intentionally accepts only primitive booleans, retain `typeof requireAllPlayers !== "boolean"` for the rejection check and keep the optionality guard unchanged.
-
-When Lodash is already available, prefer `isEmpty(value)` or `!isEmpty(value)` over equivalent comparisons used solely to test emptiness. For an already-known string, use `isEmpty(name)` instead of `name === ""` or `name.length === 0`, and `!isEmpty(name)` instead of `name !== ""`. A whitespace-only string is still nonempty. Retain `name === ""` for a nullable input when `null` must stay distinct; Lodash treats `null` as empty. Apply an accepted correction to equivalent in-scope checks regardless of spelling. Keep `.length` for counts, indexing, or length limits, and do not add a dependency solely for this preference.
-
-When Lodash is already installed, prefer named `first(workflowSteps)` and `last(workflowSteps)` for endpoints over `workflowSteps[0]` and `workflowSteps[workflowSteps.length - 1]`. Follow existing import conventions and retain explicit missing-item guards:
-
-```typescript
-const firstWorkflowStep = first(workflowSteps)
-const lastWorkflowStep = last(workflowSteps)
-
-if (isNil(firstWorkflowStep) || isNil(lastWorkflowStep)) {
-  return
-}
-
-connectEndpoints(firstWorkflowStep, lastWorkflowStep)
-```
-
-Both return undefined for an empty array; preserve the original missing-item result/error and do not silently add a guard where absence meant something different. Apply accepted corrections to equivalent endpoint reads, including relevant tests, within review scope. Keep indexing for genuine positional contracts and arbitrary indexes; add no dependency solely for this spelling and rewrite no unrelated code.
-
-Express derived completeness or availability with a meaningful predicate and explicit value checks, not a truthiness cast of field values. For string form inputs whose missing value is `""`, replace `Boolean(pickUpDate.value && pickUpTime.value && dropOffDate.value && dropOffTime.value)` with:
-
-```typescript
-const isScheduleComplete = computed(() => {
-  return (
-    pickUpDate.value !== "" &&
-    pickUpTime.value !== "" &&
-    dropOffDate.value !== "" &&
-    dropOffTime.value !== ""
-  )
-})
-```
-
-Use checks matching the actual types: nullable inputs need nil checks; `!isNil("")` does not detect an empty string. Reuse existing predicates without adding dependencies. Presence is not format validity: this example adds no date validation, and does not ban Boolean conversion or require wrapping every boolean expression.
-
-When Luxon already owns date parsing, use its `isValid` result in shallow guards instead of a parallel regex date-validity authority. For an existing ISO timestamp contract that preserves the supplied offset:
-
-```typescript
-if (typeof value !== "string") {
-  throw new Error("Expected an ISO timestamp.")
-}
-
-const timestamp = DateTime.fromISO(value, { setZone: true })
-if (!timestamp.isValid) {
-  throw new Error("Invalid ISO timestamp.")
-}
-
-return timestamp
-```
-
-Keep the actual parser options, configured timezone, and accepted syntax; this offset-preserving example is not a universal timezone policy. Preserve distinct calendar-date and timestamp paths, including necessary input-type narrowing or independently required syntax restrictions. Do not add Luxon where absent or prohibit regex for unrelated text contracts.
-
-When Luxon is available, prefer meaningful parsed values and explicit formats to ISO timestamp `slice(0, 10)` / `slice(11, 16)` extraction. Use Luxon's format parser to recognize the supported date-only forms, separately from ISO validity. This illustration assumes an existing boundary has narrowed `startValue` to a string with this grammar:
-
-- A complete four-digit-year calendar date, either `yyyy-MM-dd` or `yyyyMMdd`.
-- The same date followed by `T` or `t` and an ISO time accepted by the installed Luxon version: hours alone, hours/minutes, or hours/minutes/seconds with optional fractional seconds, using its supported basic or colon-separated forms. The timestamp may be offset-free or end with `Z`/`z` or a numeric offset accepted by that parser.
-- Reduced dates, signed expanded years, week/ordinal dates, time-only strings, bracketed named zones, and space-separated SQL timestamps are outside this illustrative grammar. These are example bounds, not new restrictions to impose on consumers.
-
-For that contract, preserving the supplied wall-clock offset:
-
-```typescript
-const startDateTime = DateTime.fromISO(startValue, { setZone: true })
-if (!startDateTime.isValid) {
-  throw new Error("Invalid start date.")
-}
-
-const isCalendarDate = ["yyyy-MM-dd", "yyyyMMdd"].some((format) => {
-  const explanation = DateTime.fromFormatExplain(startValue, format)
-  return explanation.rawMatches !== null
-})
-const startDate = startDateTime.toFormat("yyyy-MM-dd")
-if (isCalendarDate) {
-  return { startDate, startTime: null }
-}
-
-return { startDate, startTime: startDateTime.toFormat("HH:mm") }
-```
-
-`fromFormatExplain` reports whether the whole input matches a date-only format; its `rawMatches` is syntax evidence, not calendar validity. `fromISO(...).isValid` remains the validity authority, but cannot establish time presence because date-only input also parses successfully. This approach neither tests string contents nor mistakes an hour value of zero for absence. It also avoids constructing deliberately invalid date-only `DateTime` probes for timestamp inputs when `Settings.throwOnInvalid` is enabled. Preserve that setting and the existing invalid-input policy; the shown explicit error assumes the usual invalid-result setting.
-
-For example, `2026-11-13` and `20261113` return `{ startDate: "2026-11-13", startTime: null }`; `2026-11-13T00:00:00Z` returns the same date with `"00:00"`, not null. `20261113t142530.123+0530` returns the date with `"14:25"`, and `2026-11-13T00:30:00+14:00` stays on November 13 rather than shifting to the preceding UTC date. Invalid calendar dates such as `2026-02-30` and invalid times such as `2026-11-13T25:00` follow the rejection path.
-
-Keep existing input narrowing, syntax restrictions, and every accepted form before adopting this illustration. If consumers accept reduced/basic/expanded dates, week or ordinal dates, named zones, or other forms beyond these bounds, preserve them and adapt the Luxon date-only recognition and focused cases first; do not silently reject them or misclassify them as timestamps. A valid `fromISO` result alone does not enforce the illustrative grammar: for example, a time-only string is not a supported calendar-date/timestamp input here. `setZone: true` preserves an explicit input offset rather than converting to the machine's zone; retain the actual configured zone for offset-free inputs and any intentional conversion instead of adopting this example's zone policy.
-
-The immutable [Luxon API implementation](https://github.com/moment/luxon/blob/4262a38ded7762e22608a9feb9f117b40d338ced/src/datetime.js), [format-parser implementation](https://github.com/moment/luxon/blob/4262a38ded7762e22608a9feb9f117b40d338ced/src/impl/tokenParser.js), and [ISO-parser implementation](https://github.com/moment/luxon/blob/4262a38ded7762e22608a9feb9f117b40d338ced/src/impl/regexParser.js) establish these API and parsing claims. Check the consuming project's installed Luxon version, accepted grammar, timezone settings, and invalid behavior with focused executable cases; source inspection alone is not compatibility proof.
-
-```ts
-// Before
-if (composable === undefined) throw new Error("Expected workflow composable scope.")
-await flushPromises()
-
-// After (when Lodash is already available)
-if (isUndefined(composable)) {
-  throw new Error("Expected workflow composable scope.")
-}
-
-await flushPromises()
-```
-
-When an error condition requires an exceptional response, return it in an explicit guard and leave the ordinary error response on the normal path. Do not choose between exceptional and ordinary status/message values with a ternary and funnel both through one response branch. Preserve existing behavior unless a correction is requested; apply an accepted correction to all matching in-scope cases, not untouched consumers.
-
-```ts
-// Before
-return response.status(error instanceof ServiceUnavailableError ? 503 : 500).json({
-  message: error instanceof ServiceUnavailableError ? "Service is unavailable." : "Request failed.",
-})
-
-// After
-if (error instanceof ServiceUnavailableError) {
-  return response.status(503).json({ message: "Service is unavailable." })
-}
-
-return response.status(500).json({ message: "Request failed." })
-```
-
-Use explicit guards for exceptional control flow. Elsewhere, follow the [explicit-branch default and its rare exception](#guarded-computations), not a mechanical rewrite.
+**Error responses.** Return exceptional responses in an explicit guard and leave the ordinary error response on the normal path: e.g. return 503 with the unavailable message for `ServiceUnavailableError`, then return the ordinary 500. Don't select the status and message with ternaries in a shared response. Preserve behavior except for accepted corrections, and follow the [explicit-branch default and rare exception](#guarded-computations) elsewhere.
 
 ## Cleanup Necessity
 
