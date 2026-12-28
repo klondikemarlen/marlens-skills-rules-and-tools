@@ -80,26 +80,9 @@ Use when adding or changing a backend feature in a Node.js + Express + TypeScrip
 
 ## Action-Specific Permitted Attributes
 
-Inspect the existing policy before adding a model validator for request editability. A create-only request field belongs in the create allowlist and not the update allowlist. For example, under an existing `pick`-based policy:
+Let the policy own request editability, not a new model validator. For example, create permits `pick(attributes, ["fundingPeriodId", "name"])`; update permits only `pick(attributes, ["name"])`. Authorize each action and pass only its filtered result, never the raw body. Forward already-restricted fields without a second allowlist; separate orchestration inputs as in [Service Write Field Projections](../templates/backend/express-light-rail/service-template.md#service-write-field-projections). Preserve independent model invariants.
 
-```typescript
-permittedAttributesForCreate() {
-  return pick(this.attributes, [
-    "fundingPeriodId",
-    "name",
-  ])
-}
-
-permittedAttributesForUpdate() {
-  return pick(this.attributes, [
-    "name",
-  ])
-}
-```
-
-Use the project's actual policy API and authorization checks; the names above illustrate the action boundary, not a new policy base. Both controller actions pass only their action-filtered attributes to the service. Do not merge the raw request back into that payload or replace its type with an assertion.
-
-Regression scenario: create an authorized record in funding period A; submit an update containing funding period B and a changed name; reload the record and prove that its funding period remains A while the permitted name changes. Also retain a successful create proving the field is accepted there. Use the application's actual rejection contract instead if disallowed fields are rejected rather than stripped. Independently required model-owned invariants still protect direct writes: request editability alone does not justify introducing or deleting domain validation.
+Test both actions: create in period A, then submit period B and a new name. Reload and expect A with the new name, or assert the project's intentional rejection instead.
 
 ## Download Filenames
 

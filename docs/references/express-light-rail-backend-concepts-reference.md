@@ -902,9 +902,9 @@ For example, an expenses badge can request an approved-expenses page with a page
 
 ## Optional Collection Summaries
 
-Add collection summaries only when a current caller needs an aggregate over the complete authorized, filtered population. An ordinary policy-scoped list with no aggregate consumer stays unchanged, including an ordinary read in its controller. Do not add unused fields, aggregate queries, an `IndexService`, a base class, or a runtime helper merely to match this example. A real aggregate/orchestration need can use the project's existing collection-service pattern.
+Return a summary only for a current consumer of the full authorized, filtered result. Put matching cost beside the collection, each expense's cost on its record and ranking configuration in metadata. Keep the actual resource key. Leave ordinary controller reads alone; use existing collection services for real orchestration.
 
-Keep collection aggregates distinct from record fields and non-aggregate metadata. A total matching cost belongs alongside the collection; an individual expense's cost belongs on that record; a configured ranking weight is metadata, not an aggregate. When needed, use a typed `{ records, totalCount, summaries }` response, retaining the project's actual resource key instead of mechanically renaming it to `records`.
+A stored invoice total instead belongs to the invoice. After [validated line replacement](../templates/backend/express-light-rail/service-template.md#service-write-field-projections), `sumActiveLines(invoice, transaction)` computes `SELECT COALESCE(SUM(amount), 0) FROM invoice_lines WHERE invoice_id = :invoiceId AND active` in the same transaction as replacement and parent update. Bind the authorized invoice ID and retain all applicable scope. Here no rows means zero; preserve the actual empty-result and exact decimal contract. Don't load unbounded rows for a scalar or requery unsaved inputs or an already-loaded, complete bounded set.
 
 ### Worked Population and Permission Contract
 

@@ -3208,6 +3208,8 @@ Keep useful outcomes of the action itself: `const { repairedCount } = await repa
 
 ### Effect-Oriented Method Slices
 
+When input selects different workflows, dispatch once after common prerequisites. In [Invoice PATCH](../templates/backend/express-light-rail/service-template.md#service-write-field-projections), `updateMetadata` owns a simple write; `replaceLines` owns validation, replacement and recalculation together. Share rules, not interleaved orchestration. A little repetition is fine. Preserve required atomicity; branch inside the transaction for decisions based on its reads. Keep trivial variations inline.
+
 Make a multi-effect entrypoint read as orchestration: guard, derive domain values, perform effects, return the result. Extract cohesive private steps before adding services; roughly seven narrative lines is a heuristic, not a limit. Name the decision or effect (`recipientsEligibleForDelivery`, `enqueueEmailDelivery`), not the mechanics (`processList`, `finish`) or a same-value alias of `this.session`. Leave a clearer inline branch, trivial transform, or single effect such as `return this.sessions.expire(this.session.id)` alone. Do not hide unrelated queries, permissions, aggregate boundaries, or transactions behind a helper.
 
 ```typescript
