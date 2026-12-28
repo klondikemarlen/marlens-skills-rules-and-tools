@@ -24,7 +24,7 @@ A release tag may be useful when the project explicitly asks for that release, b
 
 On [OMP 19.8.15 or later](https://github.com/can1357/oh-my-pi/blob/v19.8.15/packages/coding-agent/CHANGELOG.md#19815---2026-12-27), use `/reload keep` in the current development session after changing the local extension it loads. This refreshes extensions, their shortcuts, and standalone custom tools without restarting the conversation. If the agent is replying, reload waits for it to yield. After reload, exercise the specific change rather than treating command acceptance as proof.
 
-A load failure is reported and leaves the last working version active. Read the error, correct the local source, reload again, and look for an observable result that distinguishes the new code from the old. Reload does not install a package or update other sessions. For a released artifact, use [Released-Plugin QA](#released-plugin-qa) instead.
+Check the whole reload report. It can say **Reloaded** and still list a failed extension whose last working version remains active. Use the reported file and log details to correct the source, reload again, and exercise behavior that distinguishes the new code from the old. Reload does not install a package or update other sessions. For a released artifact, use [Released-Plugin QA](#released-plugin-qa) instead.
 
 ## Released-Plugin QA
 
