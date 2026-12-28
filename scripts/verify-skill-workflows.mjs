@@ -598,12 +598,7 @@ for (const [name, workflow, anchor] of [
   ],
   [
     "code review workflow",
-    read("docs/workflows/code-review-workflow.md"),
-    "keyed-frontend-request-coalescing",
-  ],
-  [
-    "packaged code review workflow",
-    read("skills/code-review/workflow.md"),
+    read("docs/references/code-review/frontend-behavior.md"),
     "keyed-frontend-request-coalescing",
   ],
 ]) {
@@ -612,13 +607,30 @@ for (const [name, workflow, anchor] of [
   }
 }
 
-const codeReviewWorkflow = read("docs/workflows/code-review-workflow.md")
-const codeReviewFallbackWorkflow = read("skills/code-review/workflow.md")
-for (const [name, workflow] of [
-  ["authoritative code review workflow", codeReviewWorkflow],
-  ["packaged code review workflow", codeReviewFallbackWorkflow],
-]) {
-  if (!workflow.includes("#function-calls-before-construction), including its documented exceptions")) {
+verifyCodeReviewWorkflow()
+
+function verifyCodeReviewWorkflow() {
+  const name = "code review workflow"
+  const procedure = read("docs/workflows/code-review-workflow.md")
+  const directory = "docs/references/code-review"
+  const sections = readdirSync(path.join(root, directory)).filter((file) => file.endsWith(".md"))
+  for (const file of sections) {
+    if (!procedure.includes(`](../references/code-review/${file})`)) {
+      fail(`Code Review must route to ${file}`)
+    }
+  }
+  const workflow = [procedure, ...sections.map((file) => read(`${directory}/${file}`))].join("\n")
+  const [fallback] = skillContract(read, "code-review").packaged
+  const index = read("skills/code-review/workflow.md")
+  if (
+    fallback?.uri !== "../docs/workflows/code-review-workflow.md" ||
+    !index.includes(`](${fallback.relativePath})`)
+  ) {
+    fail("Code Review and its direct workflow URI must reach the same packaged procedure")
+  }
+  if (
+    !workflow.includes("#function-calls-before-construction), including its documented exceptions")
+  ) {
     fail(`${name} must honor the exceptions to Function Calls Before Construction`)
   }
   if (
