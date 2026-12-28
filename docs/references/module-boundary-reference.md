@@ -27,6 +27,8 @@ For a private forwarding step, apply [Service Orchestration Readability](code-or
 
 For implementation-file layout, library barrels, lifecycle APIs, and component-owned support modules, follow [Implementation File Boundaries](code-organization-reference.md#implementation-file-boundaries). Those existing policies remain part of the review alongside the module-ownership criteria here.
 
+When reviewing a replaced entry point or name, apply [Clean Cutovers Through the Last Consumer](code-organization-reference.md#clean-cutovers-through-the-last-consumer). Distinguish actual migration constraints from old imports that are still in scope to change.
+
 ### Ownership Before Extraction
 
 Apply the canonical implementation-file policy above by identifying one primary operation or class and its supporting implementation, not by counting declarations. Before extending or splitting a touched module:
