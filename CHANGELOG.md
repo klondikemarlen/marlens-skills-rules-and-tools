@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2475) - 2026-12-28
+
+### Fixed
+
+- Preserve stale local topics with undelivered submodule revisions even when Git is configured to hide submodule changes.
+
 ## [7.0.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2473) - 2026-12-28
 
 ### Changed
