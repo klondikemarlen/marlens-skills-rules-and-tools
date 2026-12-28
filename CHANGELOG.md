@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2472) - 2026-12-28
+
+### Fixed
+
+- Print an ownership-repair command that works in an ordinary terminal without adding the plugin to `PATH`.
+- Report a delivered detached checkout separately from its stale local topic and offer a tip-pinned branch-only cleanup when the topic’s changes are accounted for.
+
 ## [7.0.22](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2468) - 2026-12-24
 
 ### Fixed

@@ -396,25 +396,28 @@ if (args[0] === "api") {
   }
 }
 
-function inspectFixture(fixture) {
+function inspectFixture(fixture, head = fixture.head) {
+  return runRetirementCli(fixture, [
+    "inspect",
+    fixture.target,
+    "--pr",
+    "14",
+    "--branch",
+    "issue-current",
+    "--base",
+    "main",
+    "--head",
+    head,
+  ])
+}
+
+function runRetirementCli(fixture, args) {
   const env = connectCliFixture(fixture)
-  const execution = spawnSync(
-    process.execPath,
-    [
-      command,
-      "inspect",
-      fixture.target,
-      "--pr",
-      "14",
-      "--branch",
-      "issue-current",
-      "--base",
-      "main",
-      "--head",
-      fixture.head,
-    ],
-    { cwd: fixture.primary, env, encoding: "utf8" }
-  )
+  const execution = spawnSync(process.execPath, [command, ...args], {
+    cwd: fixture.primary,
+    env,
+    encoding: "utf8",
+  })
 
   return { exitCode: execution.status, report: JSON.parse(execution.stdout) }
 }
@@ -477,6 +480,135 @@ test(
     assert.equal(report.worktree.status, "retained")
     assert.equal(fixture.git(fixture.target, "rev-parse", "HEAD"), fixture.head)
     assert.match(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /detached/u)
+  }
+)
+
+function deliverRebasedDetached(fixture) {
+  const { baseHead, git, head, primary, target } = fixture
+  git(primary, "commit", "--allow-empty", "-m", "Advance main before rebase")
+  const advancedBase = git(primary, "rev-parse", "HEAD")
+  git(target, "switch", "--detach", head)
+  git(target, "rebase", "--onto", advancedBase, baseHead)
+  const rebased = git(target, "rev-parse", "HEAD")
+  git(primary, "merge", "--no-ff", "-m", "Merge the rebased topic", rebased)
+  fixture.deliver(rebased, git(primary, "rev-parse", "HEAD"))
+  return rebased
+}
+
+test(
+  "when a detached delivery has an equivalent pre-rebase topic, only the local ref is retired",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const delivered = deliverRebasedDetached(fixture)
+    const localRef = "refs/heads/issue-current"
+    writeFileSync(join(fixture.target, "keep.txt"), "User data\n")
+
+    // Act
+    const inspection = inspectFixture(fixture, delivered)
+    const headAfterInspection = fixture.git(fixture.primary, "rev-parse", localRef)
+    const [, ...args] = inspection.report.localBranch.nextCommand
+    const result = runRetirementCli(fixture, args)
+
+    // Assert
+    assert.equal(inspection.exitCode, 0)
+    assert.equal(headAfterInspection, fixture.head)
+    assert.equal(inspection.report.inspection.state, "pending standalone retirement")
+    assert.equal(inspection.report.localBranch.equivalence, "rebase patch equivalence")
+    assert.equal(result.exitCode, 0, result.report.reason)
+    assert.equal(result.report.localBranch.status, "removed")
+    assert.equal(fixture.git(fixture.primary, "for-each-ref", localRef), "")
+    assert.equal(fixture.git(fixture.origin, "rev-parse", localRef), fixture.head)
+    assert.equal(fixture.git(fixture.target, "rev-parse", "HEAD"), delivered)
+    assert.match(fixture.git(fixture.primary, "worktree", "list", "--porcelain"), /detached/u)
+    assert.equal(readFileSync(join(fixture.target, "keep.txt"), "utf8"), "User data\n")
+  }
+)
+
+test(
+  "when a stale local tip gains a unique commit after inspection, it is kept independently of the checkout",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const delivered = deliverRebasedDetached(fixture)
+    const inspection = inspectFixture(fixture, delivered)
+    const [, ...args] = inspection.report.localBranch.nextCommand
+    const other = join(fixture.root, "temporary-topic")
+    fixture.git(fixture.primary, "worktree", "add", other, "issue-current")
+    writeFileSync(join(other, "unique.txt"), "Only on the local topic\n")
+    fixture.git(other, "add", "unique.txt")
+    fixture.git(other, "commit", "-m", "Preserve unique changes")
+    const moved = fixture.git(other, "rev-parse", "HEAD")
+    fixture.git(fixture.primary, "worktree", "remove", other)
+
+    // Act
+    const refused = runRetirementCli(fixture, args)
+    const refreshed = inspectFixture(fixture, delivered)
+
+    // Assert
+    assert.equal(refused.exitCode, 1)
+    assert.match(refused.report.localBranch.reason, /tip has changed/u)
+    assert.equal(refreshed.report.inspection.state, "pending standalone retirement")
+    assert.equal(refreshed.report.localBranch.nextCommand, undefined)
+    assert.match(
+      refreshed.report.localBranch.reason,
+      /commits without verified ancestry or exact patch equivalence/u
+    )
+    assert.equal(fixture.git(fixture.primary, "rev-parse", "refs/heads/issue-current"), moved)
+  }
+)
+
+test(
+  "when an equivalent topic is checked out elsewhere after inspection, branch retirement leaves it in use",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const delivered = deliverRebasedDetached(fixture)
+    const inspection = inspectFixture(fixture, delivered)
+    const [, ...args] = inspection.report.localBranch.nextCommand
+    const other = join(fixture.root, "in-use-topic")
+    fixture.git(fixture.primary, "worktree", "add", other, "issue-current")
+
+    // Act
+    const refused = runRetirementCli(fixture, args)
+    const refreshed = inspectFixture(fixture, delivered)
+
+    // Assert
+    assert.equal(refused.exitCode, 1)
+    assert.match(refused.report.localBranch.reason, /still checked out/u)
+    assert.equal(refreshed.report.inspection.state, "pending standalone retirement")
+    assert.equal(refreshed.report.localBranch.nextCommand, undefined)
+    assert.equal(fixture.git(other, "rev-parse", "HEAD"), fixture.head)
+  }
+)
+
+test(
+  "when an old patch differs from the delivered patch only in whitespace, inspection preserves it",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    fixture.git(fixture.target, "switch", "--detach", fixture.head)
+    writeFileSync(join(fixture.target, "one.txt"), " one.txt\n")
+    fixture.git(fixture.target, "add", "one.txt")
+    fixture.git(fixture.target, "commit", "--amend", "--no-edit")
+    const delivered = fixture.git(fixture.target, "rev-parse", "HEAD")
+    fixture.deliver(delivered)
+
+    // Act
+    const { report } = inspectFixture(fixture, delivered)
+
+    // Assert
+    assert.equal(report.inspection.state, "pending standalone retirement")
+    assert.match(report.localBranch.reason, /without verified ancestry or exact patch equivalence/u)
+    assert.equal(report.localBranch.nextCommand, undefined)
+    assert.equal(
+      fixture.git(fixture.primary, "rev-parse", "refs/heads/issue-current"),
+      fixture.head
+    )
   }
 )
 

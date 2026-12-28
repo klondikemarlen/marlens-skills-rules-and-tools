@@ -16,6 +16,7 @@ const usage = `Usage:
   retire-merged-worktree merge <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [--method merge|squash|rebase|queue] [disposition options]
   retire-merged-worktree closeout <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA [disposition options]
   retire-merged-worktree inspect <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA
+  retire-merged-worktree retire-local-topic <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA --local-head SHA --disposable
   retire-merged-worktree repair-ownership <absolute-worktree-path>
   retire-merged-worktree <absolute-worktree-path>
   retire-merged-worktree inspect-artifact <absolute-artifact-path> [--compose-clean]
@@ -29,6 +30,9 @@ Run from the surviving primary checkout as an ordinary Linux user.
             or retries a recorded partial retirement of that exact checkout.
   inspect   Reads the exact PR, current origin base, worktree and topic refs.
             Reports the next action without fetching, merging or deleting.
+  retire-local-topic
+            Rechecks the inspected local tip and its delivery, then deletes
+            only the disposable, unchecked-out local ref. The checkout remains.
 
 Disposition options:
   --disposable       Confirm the exact task ownership and that external users,
@@ -45,7 +49,7 @@ merged worktrees are reported but never removed by another task's closeout.
 Keep the checkout and its ancestors trusted and quiescent until the checkpoint
 finishes. Path checks cannot detect mounts hidden in another mount namespace.
 
-If Docker ownership blocks removal, use repair-ownership in your own terminal.
+If Docker ownership blocks removal, copy the printed repair command into your own terminal.
 It lists the blocking directories, requests sudo authorization, and leaves the
 worktree registered. It does not run Git removal.
 
@@ -100,7 +104,7 @@ async function main(args) {
     if (result.result !== "removed") process.exitCode = 1
     return
   }
-  if (!["merge", "closeout", "inspect"].includes(mode)) throw new Error(usage)
+  if (!["merge", "closeout", "inspect", "retire-local-topic"].includes(mode)) throw new Error(usage)
 
   const options = parseDeliveryOptions(mode, rest)
   const primary = primaryCheckout()
@@ -110,7 +114,11 @@ async function main(args) {
     createGitHubRetirementTransport(primary)
   )
   console.log(JSON.stringify(result))
-  if (result.merge.state !== "merged" || result.inspection?.state === "unverified") {
+  if (
+    result.merge.state !== "merged" ||
+    result.inspection?.state === "unverified" ||
+    (mode === "retire-local-topic" && result.localBranch.status === "retained")
+  ) {
     process.exitCode = 1
   }
 }
@@ -124,6 +132,7 @@ function parseDeliveryOptions(mode, args) {
       branch: { type: "string" },
       base: { type: "string" },
       head: { type: "string" },
+      "local-head": { type: "string" },
       method: { type: "string" },
       disposable: { type: "boolean" },
       "source-reviewed": { type: "boolean" },
@@ -135,6 +144,7 @@ function parseDeliveryOptions(mode, args) {
     },
   })
   const { pr, branch, base, head, method, disposable, handoff, retain } = values
+  const localHead = values["local-head"]
   const target = positionals[0]
   const sourceReviewed = Boolean(values["source-reviewed"])
   const composeClean = Boolean(values["compose-clean"])
@@ -169,6 +179,24 @@ function parseDeliveryOptions(mode, args) {
   ) {
     throw new Error("inspect does not accept disposal or review authorization options.")
   }
+  if (mode === "retire-local-topic") {
+    if (
+      !isObjectId(localHead) ||
+      !disposable ||
+      sourceReviewed ||
+      handoff ||
+      composeClean ||
+      generated.size ||
+      copied.size ||
+      retain !== undefined
+    ) {
+      throw new Error(
+        "retire-local-topic requires --local-head SHA and --disposable; it does not accept checkout disposition options."
+      )
+    }
+  } else if (localHead !== undefined) {
+    throw new Error("--local-head is only for retire-local-topic.")
+  }
   if (handoff !== undefined && (sourceReviewed || !isExactPath(handoff))) {
     throw new Error("Use either --source-reviewed or --handoff with one exact absolute path.")
   }
@@ -191,6 +219,7 @@ function parseDeliveryOptions(mode, args) {
     branch,
     base,
     head,
+    localHead,
     method: method ?? "merge",
     disposable,
     sourceReviewed,
