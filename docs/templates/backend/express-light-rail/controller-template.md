@@ -169,7 +169,9 @@ When a parent is required context for a child write, keep create and update unde
 
 When the action already loads the parent model for a policy or service, pass it explicitly to the child loader and use its ID in the lookup. Keep existing visibility predicates and required preloads. If the lookup and policy can use the route ID, do not load a parent model just to pass that model around.
 
-In a class controller that already builds policies for distinct records, keep construction in private builders named for the record each authorizes. Keep the permission checks visible in the actions, with the same policy classes, user, and records. An unambiguous `buildPolicy` is fine for a single-policy controller; functional handlers do not need this abstraction. Do not add a separate parent check when the resource policy already owns it.
+In class controllers, name private policy builders for the records they authorize. Keep permission checks visible in the action. A single policy can use `buildPolicy`; functional handlers need no builders. Don't duplicate a parent check the child policy already owns.
+
+Check the action as well as the policy. Where standard actions on narrower policies are the convention, a draft-only parent preflight calls `draftPolicy.update()`, not `generalPolicy.canEditDraft()`. Keep the draft predicate private and leave general updates available to other callers. Return the required `403` before child lookup, then check the child's distinct permission on success. Preserve deliberate actions such as `publish()`.
 
 For example, bind `POST /projects/:projectId/members` to `create` and `PATCH /projects/:projectId/members/:projectMemberId` to `update`. This excerpt assumes an existing authenticated controller base whose route adapter forwards thrown errors to middleware. `ProjectMembershipPolicy` governs membership operations on a `Project`; `ProjectMemberPolicy` governs an individual member. The existing action-specific allowlists accept `role`, not `projectId`.
 
@@ -260,6 +262,33 @@ class ProjectMembersController extends BaseController<ProjectMember> {
   }
 }
 ```
+
+**Alternative create policy.** Only if `ProjectMemberPolicy.create()` needs an unsaved member with its project, replace the parent-policy block above after loading the route project. The private builder prepares the record, not the decision:
+
+```typescript
+private buildProjectMember(project: Project): ProjectMember {
+  const member = ProjectMember.build({ projectId: project.id })
+  member.project = project
+  return member
+}
+```
+
+In `create()`, keep the response and serialization after this handoff:
+
+```typescript
+const member = this.buildProjectMember(project)
+const policy = this.buildProjectMemberPolicy(member)
+if (!policy.create()) {
+  return this.response
+    .status(403)
+    .json({ message: "You are not authorized to create project members" })
+}
+
+const permittedAttributes = policy.permitAttributesForCreate(this.request.body)
+const projectMember = await CreateService.perform(project, permittedAttributes)
+```
+
+Neither variant accepts a body-supplied parent. On denial, neither filters attributes nor calls the service.
 
 Test the nested PATCH through the actual router. In this example, department membership grants permission to update roles in that department. Arrange the caller, both projects, and the member in the same department so neither policy would independently deny the update. A member of the other project must produce the same response as an absent member under the route project:
 

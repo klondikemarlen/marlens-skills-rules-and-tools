@@ -1669,7 +1669,7 @@ For example, an unreleased PostgreSQL draft stored `draft_response` on `workflow
 DROP INDEX workflow_steps_draft_response_idx;
 
 ALTER TABLE workflow_steps
-  DROP COLUMN draft_response;
+DROP COLUMN draft_response;
 ```
 
 With the maintainer's authorization, this removes the draft response values even when populated. It retains the existing workflow steps and all their other data. Do not reset the database to get back to the baseline.
@@ -1683,17 +1683,16 @@ CREATE TABLE workflow_step_responses (
 );
 
 ALTER TABLE workflow_steps
-  ADD COLUMN response_id bigint,
-  ADD CONSTRAINT workflow_steps_response_id_fk
-    FOREIGN KEY (response_id) REFERENCES workflow_step_responses (id);
+ADD COLUMN response_id bigint,
+ADD CONSTRAINT workflow_steps_response_id_fk FOREIGN KEY (response_id) REFERENCES workflow_step_responses (id);
 ```
 
 The revised `down` removes the dependency before the referenced table. It discards the revised draft's response links and rows, not the workflow step rows:
 
 ```sql
 ALTER TABLE workflow_steps
-  DROP CONSTRAINT workflow_steps_response_id_fk,
-  DROP COLUMN response_id;
+DROP CONSTRAINT workflow_steps_response_id_fk,
+DROP COLUMN response_id;
 
 DROP TABLE workflow_step_responses;
 ```
@@ -1791,23 +1790,32 @@ For example, suppose `documents.owner_department_key` is nullable, references `d
 
 ```sql
 UPDATE documents
-SET owner_department_key = 'unresolved'
-WHERE owner_department_key IS NULL;
+SET
+  owner_department_key = 'unresolved'
+WHERE
+  owner_department_key IS NULL;
 
 ALTER TABLE documents
-  ALTER COLUMN owner_department_key SET NOT NULL;
+ALTER COLUMN owner_department_key
+SET NOT NULL;
 ```
 
 The migration does not set a database default. An insert omitting the key must still fail. The authorization policy must exclude `unresolved` regardless of membership; the following illustrates the ownership predicate for authenticated account `7`:
 
 ```sql
-SELECT documents.id
-FROM documents
-WHERE documents.owner_department_key <> 'unresolved'
+SELECT
+  documents.id
+FROM
+  documents
+WHERE
+  documents.owner_department_key <> 'unresolved'
   AND EXISTS (
-    SELECT 1
-    FROM department_memberships
-    WHERE department_memberships.department_key = documents.owner_department_key
+    SELECT
+      1
+    FROM
+      department_memberships
+    WHERE
+      department_memberships.department_key = documents.owner_department_key
       AND department_memberships.account_id = 7
   );
 ```
@@ -3002,6 +3010,8 @@ Describe missing or invalid caller-supplied values using the receiving function'
 Do not move validation, duplicate checks, or introduce a wrapper just to change a diagnostic. Preserve the existing validation and failure contracts and apply [Shared Environment Defaults](#shared-environment-defaults) at the configuration layer.
 
 ### Internal Errors, Public Messages, and Logs
+
+For new or corrected HTTP controllers without an intentional status contract, default to `422` for recognized validation failures with explicitly public messages and `500` with fixed, operation-specific text for unexpected failures. Don't map every exception to `422`. Preserve established denial, concealment and conflict outcomes. Reuse existing error types and middleware; no new hierarchy or unrelated retrofit. See [Mapping Expected Service Failures](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures).
 
 Keep the original cause and relevant context on the existing internal error path for authorized debugging. At the existing HTTP or deferred-display boundary, expose only deliberately public fields and choose a safe, operation-specific message. Preserve classification, status, job failure/retry behavior, and disclosure restrictions; do not serialize errors, stacks, or causes into public output.
 
