@@ -613,6 +613,57 @@ test(
 )
 
 test(
+  "when Git is configured to ignore submodules, a unique gitlink still prevents local topic retirement",
+  { skip },
+  (t) => {
+    // Arrange
+    const fixture = createDelivery(t, { startOpen: true })
+    const { primary, target, git, baseHead, head } = fixture
+    const gitlink = "vendor/renderer"
+    git(primary, "update-index", "--add", "--cacheinfo", `160000,${baseHead},${gitlink}`)
+    git(primary, "commit", "-m", "Record the original submodule revision")
+    git(target, "rebase", "main")
+    const delivered = git(target, "rev-parse", "HEAD")
+    git(target, "update-index", "--cacheinfo", `160000,${head},${gitlink}`)
+    git(target, "commit", "--amend", "-m", "Deliver the same text with a different submodule")
+    const localHead = git(target, "rev-parse", "HEAD")
+    git(target, "switch", "--detach", delivered)
+    fixture.deliver(delivered)
+    git(primary, "config", "diff.ignoreSubmodules", "all")
+    git(primary, "config", "diff.submodule", "log")
+
+    // Act
+    const inspection = inspectFixture(fixture, delivered)
+    const direct = runRetirementCli(fixture, [
+      "retire-local-topic",
+      target,
+      "--pr",
+      "14",
+      "--branch",
+      "issue-current",
+      "--base",
+      "main",
+      "--head",
+      delivered,
+      "--local-head",
+      localHead,
+      "--disposable",
+    ])
+
+    // Assert
+    assert.equal(inspection.report.inspection.state, "pending standalone retirement")
+    assert.equal(inspection.report.localBranch.nextCommand, undefined)
+    assert.equal(direct.exitCode, 1)
+    assert.match(
+      direct.report.localBranch.reason,
+      /without verified ancestry or exact patch equivalence/u
+    )
+    assert.equal(git(primary, "rev-parse", "refs/heads/issue-current"), localHead)
+    assert.equal(git(target, "rev-parse", "HEAD"), delivered)
+  }
+)
+
+test(
   "when a detached checkout is not at the exact merged PR head, inspection gives no removal command",
   { skip },
   (t) => {
