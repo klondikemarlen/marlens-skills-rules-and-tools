@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.30](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2495) - 2026-12-28
+
+### Changed
+
+- Shorten the Code Organization guidance on test scenarios, error handling, service methods, and guards while keeping existing section links.
+
 ## [7.0.29](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2491) - 2026-12-28
 
 ### Changed
