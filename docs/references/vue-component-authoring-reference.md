@@ -133,85 +133,9 @@ Editable drafts, input normalization, dirty comparisons, and reusable or complex
 
 ## Branch-Specific Display Copy
 
-Prefer explicit template branches when short, distinct messages are only used by that template. Put the fixed wording next to its markup and interpolate only the dynamic values. A little repeated markup can make each alternative easier to read than one block driven by a computed label.
+For short template-only alternatives, keep fixed wording in each branch and interpolate dynamic values. A little repeated markup can be clearer than a computed label. Preserve branch order: a finished step with a performer shows that performer first. For a current step with a checklist, show “All assignees must complete” when all are required, otherwise “Any {{ requiredCompletionCount }} must complete”. Both show completed versus required counts. Fall back to assignees when neither branch applies.
 
-In this workflow-step summary, the template shows the performer when available on a finished step, a progress summary for a current multi-user step, and the assignees otherwise. The computed label hides which wording goes with each progress variant:
-
-```vue
-<template>
-  <div>
-    <slot
-      v-if="props.isFinished && props.performerId != null"
-      name="performer"
-    />
-    <template v-else-if="hasPlayerChecklist">
-      <span>{{ completionRequirement }}</span>
-      <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
-    </template>
-    <slot
-      v-else
-      name="assignees"
-    />
-  </div>
-</template>
-
-<script setup lang="ts">
-import { computed } from "vue"
-
-const props = defineProps<{
-  isFinished: boolean
-  isCurrentStep: boolean
-  requireAllPlayers: boolean
-  assigneeCount: number
-  completedPlayerCount: number
-  performerId?: number | null
-  minimumCompletionCount?: number | null
-}>()
-
-const requiredCompletionCount = computed(() => {
-  if (props.requireAllPlayers) return props.assigneeCount
-
-  return props.minimumCompletionCount ?? 1
-})
-
-const hasPlayerChecklist = computed(
-  () => props.isCurrentStep && (props.requireAllPlayers || requiredCompletionCount.value > 1)
-)
-
-const completionRequirement = computed(() => {
-  if (props.requireAllPlayers) return "All assignees must complete"
-
-  return `Any ${requiredCompletionCount.value} must complete`
-})
-</script>
-```
-
-Use the template below and remove only `completionRequirement` from setup. Keep the performer branch first, the checklist condition on both progress branches, and the assignee fallback:
-
-```vue
-<template>
-  <div>
-    <slot
-      v-if="props.isFinished && props.performerId != null"
-      name="performer"
-    />
-    <template v-else-if="hasPlayerChecklist && props.requireAllPlayers">
-      <span>All assignees must complete</span>
-      <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
-    </template>
-    <template v-else-if="hasPlayerChecklist">
-      <span>Any {{ requiredCompletionCount }} must complete</span>
-      <span>{{ props.completedPlayerCount }} of {{ requiredCompletionCount }} done</span>
-    </template>
-    <slot
-      v-else
-      name="assignees"
-    />
-  </div>
-</template>
-```
-
-Keep meaningful derived data such as `requiredCompletionCount` with its existing owner: here it drives both checklist eligibility and displayed progress. Call existing shared formatters where their formatted values are displayed, and keep localized messages (including interpolation and plural rules) in the project's translation system rather than splitting them into literal fragments. Retain shared markup when duplicating it would obscure the alternatives or remount stateful descendants that must stay mounted.
+Keep shared derivations: the required count (all assignees or the configured minimum, defaulting to one) drives both progress and checklist eligibility (current and either all required or count above one). Call shared formatters at display sites. Keep localized messages, interpolation and plurals intact. Share markup when repetition obscures the alternatives or branching would remount stateful descendants.
 
 ### Pre-Action Help and Action Feedback
 
@@ -542,230 +466,53 @@ An empty-looking value is not necessarily unused. For a snackbar action button, 
 
 ## One Template Root and Existing Components
 
-Keep exactly one top-level rendered root in reusable components, even where Vue permits fragments. Only a page registered with Vue Router and named with a `Page` suffix may render multiple roots; neither the suffix nor directory placement alone establishes page ownership. A routed component without that suffix is not eligible for this exception. Prefer a single root for eligible pages too when an existing suitable container can own auxiliary content safely; fragment eligibility is not a preference for fragments. Do not promote a reusable component into a route solely to permit a fragment.
+Reusable components render exactly one top-level root, even where Vue permits fragments. Only Vue Router–registered pages with a `Page` suffix may render multiple roots; a suffix, directory, or route registration alone is insufficient. Even for eligible pages, prefer an existing suitable container; retain multiple roots if nesting would change the contract. Do not add arbitrary wrappers or promote a component to a route to satisfy root count.
 
-For reusable components, static footer controls and informational content belong inside the existing root rather than as simultaneous sibling roots. For drag containers, use the supported row selector or slot contract so only intended rows are draggable; static content must remain non-draggable. Preserve existing route/component responsibilities, layout, and interaction behavior.
+Keep static controls and information inside a reusable component's root; use a drag container's supported row selector or slot so only intended rows are draggable. For a page dialog, use an existing card's supported slot only if placement, conditional mounting, teleport/overlay behavior, ref, handlers, layout, lifecycle, and interactions remain intact. Check this during authoring and review.
 
-For example, nest a page's existing `CentreCreateDialog` inside its `HeaderActionsCard` rather than leaving it as a sibling root when the card's supported content slot preserves the dialog's ref, created handler, layout, lifecycle, and interaction behavior. Inspect slot placement, conditional mounting, and overlay/teleport behavior before moving it. Retain multiple page roots when containment would meaningfully change those contracts; do not add arbitrary wrappers or force unsafe nesting to meet a root count. Check this preference during authoring and review.
+For distinct wrapper alternatives, prefer complete `v-if`/`v-else` branches over repeating one condition across styling and semantics. They still render one root. Keep slot content and spacing consistent; put `role` or `aria-label` only where needed. Branch changes can remount descendants: prefer a stable root with conditional bindings when clearer or needed for state and lifecycle. Check the actual accessibility contract and use project utilities and scoped-style conventions.
 
-Prefer complete `v-if`/`v-else` wrapper branches over repeating one condition across coordinated styling and semantic attributes when they express distinct alternatives. These mutually exclusive branches still produce one rendered root. Keep shared slot content and spacing consistent, and put branch-specific attributes such as `role` or `aria-label` on the branch that needs them. This is not a ban on ternaries or conditional class bindings when they express the contract more clearly.
+Inspect shared components and nearby usage before building custom informational UI. Reuse a stock component that fits; names are project-local. For tables, inspect established newer patterns, including server data tables, and adopt them only when they preserve filters, refresh, role-specific visibility, and actions. Recency alone does not justify migration; neither server pagination nor unrelated table, API, or dependency changes are required.
 
-For example, both branches preserve the slot and gap while only one applies status semantics:
+Prefer `<Model|Parent><Type><TopLevelComponent>`: model or owner first, optional purpose next, semantic root last (`div` → `Div`, `v-card` → `Card`, `v-row` → `Row`). Use `WorkflowStepRow` for a `v-row` root and `WorkflowStepsEditCard` rather than a verb-first name. Inspect nearby conventions for other roots; route naming and stronger project conventions win. Apply accepted corrections to analogous components in scope, updating names, filenames, imports, templates, refs, and callers together without changing behavior.
 
-```vue
-<template>
-  <div
-    v-if="isLabeled"
-    class="d-flex align-center ga-2"
-    role="status"
-    aria-label="Status message"
-  >
-    <slot />
-  </div>
-  <div
-    v-else
-    class="d-flex ga-2"
-  >
-    <slot />
-  </div>
-</template>
-```
+Derive component refs in camelCase from the final component name: `WorkflowStepsEditCard` → `ref="workflowStepsEditCard"`, matching script binding and existing `workflowStepsEditCard.value?.refresh()` caller. Preserve the supported Vue ref API, exposed operations and availability checks, descriptive native-element refs, and distinctions between repeated instances. Leave unrelated refs alone.
 
-Switching `v-if` branches can unmount and remount slot descendants. Preserve required descendant state and lifecycle behavior; a stable root with conditional attributes/classes may be more appropriate when separate branch roots are unnecessary. Inspect the actual wrapper/accessibility contract rather than assuming the structures are behaviorally equivalent. Reuse the project's existing utilities and scoped-style conventions; the example's classes are illustrative.
+For persisted records, reuse a neighboring model-specific searchable input or implement one for the owning model; small fixed sets such as roles can stay ordinary selects. The input owns debounced server search, bounded pagination, autocomplete rendering, loading, and selected-record hydration so labels survive result changes. Do not filter server-filtered results again. Keep contextual filters, hints, and model bindings in the parent; preserve authorization, selection/clearing, and visibility-triggered loading. Use existing APIs and component contracts; no new search features, unrelated migrations, trivial wrappers, or dependencies.
 
-Before writing custom informational UI, inspect shared components and nearby usage. Reuse the stock component when it serves the need; keep specific component names project-local.
-
-When authoring or rewriting a table, inspect the application's existing table components, including server data tables, and nearby newer usage before retaining or recreating a client-side table. Prefer the application's established newer table pattern when it supports the affected table's contract. For example, an existing server data table may be the appropriate replacement when it preserves the table's filters, refresh behavior, and role-specific visibility and actions. Keep a different implementation when the newer pattern conflicts with those requirements; recency alone does not establish compatibility. This is a component-reuse preference, not a universal server-pagination requirement or authorization to migrate unrelated tables, change backend APIs, or add dependencies.
-
-Prefer component names in `<Model|Parent><Type><TopLevelComponent>` order: model or owning parent first, variant or purpose next when needed, and the actual semantic root element/component type last. A `div` root uses `Div`, a `v-card` root uses `Card`, and a `v-row` root uses `Row`: rename `WorkflowStepRowDiv` to `WorkflowStepRow` when its root is `v-row`. An ordinary workflow-steps edit card follows `WorkflowStepsEditCard`, not a verb-first name. Inspect nearby app conventions for other root types rather than inventing a universal suffix mapping; preserve route-level naming contracts and stronger project-local conventions.
-
-Apply an accepted naming correction to analogous components within the affected change, not just the highlighted filename. Update component names, filenames, imports, template consumers, and affected component refs/callers together, preserving behavior and unrelated existing code.
-
-Prefer camelCase component names for component template refs. For an existing `LiveStepsDiv`, use `liveStepsDiv`; for an existing `EditWorkflowStepsCard`, use `editWorkflowStepsCard`. If the component itself is renamed under the naming convention above, derive its ref from the final component name. For example, with an existing `WorkflowStepsEditCard` exposing `refresh`, pair `<WorkflowStepsEditCard ref="workflowStepsEditCard" />` with the script binding `workflowStepsEditCard` and its existing caller `workflowStepsEditCard.value?.refresh()`. Keep the project's supported Vue ref API; align the template ref string, script binding, and callers without changing the exposed operation or its availability checks. Retain descriptive native-element refs and meaningful distinctions between repeated component instances; do not sweep unrelated refs.
-
-For persisted-record selection, prefer a reusable model-specific searchable input rather than making each form own resource lookup. Inspect neighboring domain inputs first: reuse a suitable input, or implement the owning-model input when it is missing. Small fixed option sets, such as roles, may remain ordinary selects; do not add wrappers for trivial controls.
-
-The model input owns debounced server-side search, bounded pagination, autocomplete rendering, and selected-record hydration so a selected label survives changes to the current results. Avoid duplicate client filtering of server-filtered results. Adapt to the project's supported APIs and component contract; this does not authorize new backend search features, unrelated picker migrations, or dependency installation. Keep contextual filters, model bindings, and contextual hints in the parent; preserve loading, authorization, selection/clearing, and visibility-triggered loading behavior.
-
-For example, with the page's existing bindings and a model input supporting its funding-period filter, a persisted category and a fixed role are different controls:
-
-```vue
-<template>
-  <CategorySearchableAutocomplete
-    v-model="categoryId"
-    :funding-period-id="fundingPeriodId"
-  />
-  <v-select
-    v-model="role"
-    :items="roles"
-    label="Role"
-  />
-</template>
-```
-
-For routine fetch failures, prefer the application's established shared request-error feedback path over adding error flags/messages to every lookup control. The existing UI/application boundary owns toast/snackbar presentation, not low-level HTTP transport; follow [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery). Keep loading and selection state in the model input. Preserve component-local validation or accepted contextual recovery when it serves the workflow; removing redundant inline feedback does not authorize replacement feedback infrastructure or hiding failures.
-
-Inside that model input, an existing Vuetify autocomplete can retain its model/results/loading bindings without routine request-error bindings when shared feedback owns those failures:
-
-```vue
-<v-autocomplete
-  v-model="categoryId"
-  :items="categories"
-  :loading="isLoadingCategories"
-  item-title="title"
-  item-value="id"
-  no-filter
-/>
-```
-
-These excerpts illustrate ownership, not a new universal prop or data-access API. Use the input's existing search, hydration, and supported clearing contracts.
-
-When one field's value updates another field within a particular form or card, keep that dependency in a watcher owned by that form or card. Keep a shared picker focused on selection rather than adding form-specific behavior or events to it. Follow local reactive patterns; do not rewrite unrelated shared components.
+Use established shared feedback for routine lookup failures. The UI/application boundary, not HTTP transport, owns toasts/snackbars; see [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery). Preserve local validation or accepted contextual recovery; removing duplicate feedback must not hide failures or create replacement infrastructure. Keep form/card-specific field dependencies in a watcher owned by that form/card, not in the shared picker's behavior or events. Follow local reactive patterns; leave unrelated components alone.
 
 ### Test-Support Components Are Not Fixture Data
 
-A Vue wrapper that renders UI or observes a model binding is an executable test-support component, not fixture data. Keep it in the test tree's established common component location, with a component name rather than a misleading `Fixture` suffix. For example, where the project already uses `web/tests/components/common`, prefer `common/CurrencyInputModel.vue` over `fixtures/CurrencyInputModelFixture.vue`:
-
-```vue
-<template>
-  <div>
-    <CurrencyInput v-model="amount" />
-    <output data-testid="amount">{{ amount }}</output>
-  </div>
-</template>
-
-<script setup lang="ts">
-import { ref } from "vue"
-import CurrencyInput from "@/components/CurrencyInput.vue"
-
-const amount = ref<number | null>(null)
-</script>
-```
-
-The wrapper lets a test observe the parent model after interaction with the real input. Adapt imports and the model type to the actual input contract. When realigning an existing helper, move/rename it and update its imports and test consumers together; do not promote test-only rendering into production components. Follow the project's existing ownership and directory conventions rather than mandating this example's path. Actual fixture data remains valid, inline test wrappers need not be extracted, and unrelated support files need not move.
+A Vue wrapper that renders UI or exposes the parent model after interacting with a real input is executable test support, not fixture data. Use the project's test-component location and a component name: e.g., `common/CurrencyInputModel.vue` rather than `fixtures/CurrencyInputModelFixture.vue` where `web/tests/components/common` already exists. Match the actual input contract, and update imports and test consumers with any move/rename. Keep test-only rendering out of production; actual fixture data and inline wrappers remain valid, and unrelated helpers stay put.
 
 ## Disclosures at the Ends of an Ordered List
 
-Keep the earlier-rows control above its group and the later-rows control below its group, whether expanded or collapsed. For example, suppose you are designing a list of 15 steps and want to show steps 5–11 by default. Use these four layouts as design targets:
-
-| Earlier Steps | Later Steps | Intended Reading Order                       |
-| ------------- | ----------- | -------------------------------------------- |
-| Collapsed     | Collapsed   | Show earlier steps · 5–11 · Show later steps |
-| Expanded      | Collapsed   | Hide earlier steps · 1–11 · Show later steps |
-| Collapsed     | Expanded    | Show earlier steps · 5–15 · Hide later steps |
-| Expanded      | Expanded    | Hide earlier steps · 1–15 · Hide later steps |
-
-Wire each button to its own group so a reader can expand both ends without interrupting the sequence. Keep actions for an individual row, including its own disclosure, with that row.
+Keep the earlier control above its group and the later control below its group, expanded or collapsed. For 15 steps with 5–11 visible by default: neither expanded shows 5–11; earlier only shows 1–11; later only shows 5–15; both show 1–15. Each button independently switches Show/Hide for its group without interrupting reading order. Row actions, including row disclosures, stay with their row.
 
 ## Controls in Existing Action Slots
 
-When an existing actions slot already hosts the controls, render them directly in that slot rather than extracting a component or adding a DOM wrapper solely to apply flex/gap spacing. Reuse the slot's supported layout contract or appropriate spacing on the controls themselves; a spacing-only shell is not a new component responsibility.
+Render controls directly in an existing actions slot; use its layout contract or spacing on the controls rather than a wrapper or component solely for flex/gap. Inspect the slot and verify rendered spacing, alignment, and responsive layout in scope; compilation and another product's gap are not layout evidence. Preserve order, handlers, activation guards, and keyboard/accessibility behavior. For busy presentation, see [Loading and Disabled State](#loading-and-disabled-state).
 
-For example, with existing action handlers and busy state, keep both controls in the card's actions slot:
+Use direct method bindings when forwarding arguments is intentional: `@click="refresh"` passes a native event that a parameterless handler ignores, and `@selected="openInvoice"` passes emitted arguments. Keep explicit calls to adapt arguments or evaluate another expression: `@click="openInvoice(invoice.id)"` supplies an ID; `@click="refreshInvoices()"` omits the event for an optional-filter handler. Inspect both sides before removing parentheses.
 
-```vue
-<v-card>
-  <template #actions>
-    <v-btn
-      :loading="isBusy"
-      @click="reviewStep"
-      >Review</v-btn
-    >
-    <v-btn
-      :loading="isBusy"
-      @click="sendBackStep"
-      >Send Back</v-btn
-    >
-  </template>
-</v-card>
-```
-
-Preserve control order, handlers, actual busy restrictions, and keyboard/accessibility behavior. The example assumes `isBusy` represents pending work; use [Loading and Disabled State](#loading-and-disabled-state) for presentation without weakening activation guards. Inspect the actual slot contract and verify the rendered spacing, alignment, and relevant responsive layouts; compilation alone does not prove layout, and a successful gap in one product does not prescribe a universal pixel value. Check equivalent occurrences within the affected authoring or review scope, not unrelated components.
-
-Prefer a direct Vue method binding when forwarding the arguments preserves the handler's behavior. `@click="refresh"` forwards the native click event, which a parameterless `refresh` ignores; a component binding such as `@selected="openInvoice"` forwards the emitted arguments to `openInvoice`. Keep an explicit call when the binding adapts arguments or needs another expression: `@click="openInvoice(invoice.id)"` supplies an ID instead of a click event, and `@click="refreshInvoices()"` deliberately omits the event if `refreshInvoices` accepts an optional filter. Check the handler and event contract rather than removing parentheses mechanically.
-
-Retain wrappers that own evidenced semantics, accessibility, lifecycle, or interaction behavior. This preference removes a spacing-only boundary, not every wrapper or meaningful action component. Genuinely reusable components still follow [One Template Root and Existing Components](#one-template-root-and-existing-components); controls passed into an existing slot do not authorize converting them into fragment-root components.
+Retain wrappers with evidenced semantics, accessibility, lifecycle, or interaction responsibilities. Reusable components still follow [One Template Root and Existing Components](#one-template-root-and-existing-components); an existing slot does not authorize fragment-root components.
 
 ## Vuetify Form Grid Layout
 
-In Vuetify forms, place fields inside `v-row` and `v-col`, including full-width and read-only fields, rather than leaving some fields directly in the form card while their neighbors use the grid. Preserve meaningful field groups and existing responsive widths; this is not one row per field.
-
-For example, inside an existing form card's content, keep a full-width read-only field and the responsive age group in the grid:
-
-```vue
-<v-row>
-  <v-col cols="12">
-    <v-text-field
-      v-model="category.name"
-      :rules="nameRules"
-      label="Category name"
-    />
-  </v-col>
-  <v-col cols="12">
-    <v-text-field
-      :model-value="fundingPeriodName"
-      label="Funding period"
-      readonly
-      append-inner-icon="mdi-lock"
-    />
-  </v-col>
-  <v-col cols="12" md="6">
-    <v-number-input
-      v-model="category.minimumAge"
-      label="Minimum age"
-    />
-  </v-col>
-  <v-col cols="12" md="6">
-    <v-number-input
-      v-model="category.maximumAge"
-      label="Maximum age"
-    />
-  </v-col>
-</v-row>
-```
-
-Use the installed project's supported inputs and breakpoints; the example does not introduce an input dependency. During scoped authoring and review, preserve field bindings, validation, grouping, and the existing form-card action slots. Do not move actions into the grid or rewrite unrelated forms, and do not add Vuetify to projects using another layout system.
+Put fields, including full-width and read-only fields, inside `v-row`/`v-col`. Preserve meaningful groups and responsive widths (e.g., `cols="12"` for a read-only field, `cols="12" md="6"` for each field of a responsive pair), not one row per field. Use installed inputs and breakpoints; preserve bindings, validation, and form-card action slots outside the grid. Do not rewrite unrelated forms, add input dependencies, or introduce Vuetify to another layout system.
 
 ## Readable Locked Value Fields
 
-When users still need to read a value that cannot currently be edited, prefer a readable read-only control with a lock icon over disabled low-contrast styling. Preserve the existing condition that permits editing: when it becomes true, remove the lock and restore the supported editing interactions.
+Prefer a readable read-only value with a lock icon to low-contrast disabled styling. Preserve edit permission: when allowed, remove the lock and restore editing. For a native-input-backed `datetime-local` field, bind `readonly` to the locked state and `clearable` to the editable state. [Native input](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) read-only blocks typing and native picker changes, but skips browser constraint validation. Preserve local date/time format (no timezone conversion), application and required domain/backend validation, configured icons, and any explanation of the lock.
 
-For an existing schedule field using Vuetify's native-input-backed text field:
-
-```vue
-<v-row>
-  <v-col cols="12">
-    <v-text-field
-      v-model="rentalCar.pickupAt"
-      type="datetime-local"
-      label="Pickup date and time"
-      :readonly="!canEditSchedule"
-      :clearable="canEditSchedule"
-      :append-inner-icon="canEditSchedule ? undefined : 'mdi-lock'"
-    />
-  </v-col>
-</v-row>
-```
-
-Here `readonly` reaches the [native input](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly); it prevents user changes through typing and the native date/time picker, while disabling clear affordances when locked. Keep the existing local-date/time value format and application validation; native read-only inputs do not participate in browser constraint validation, so preserve required domain/backend checks. This is not a timezone conversion. Use the project's configured icon set, and preserve any explanation of why the field is locked.
-
-Inspect the installed component contract before applying this to a custom picker: its `readonly` may protect only the text input, not its menu, picker selection, or clear action. Use its supported read-only/picker controls to block every user edit path, including an already-open picker when the condition changes; preserve any existing guarded update handler. Verify locked typing, opening/selection/clearing, readable contrast, and the transition back to editing. Keep unavailable-action presentation separate from locked-value fields; follow [Loading and Disabled State](#loading-and-disabled-state) rather than assuming disabled styling is required.
+Inspect custom pickers: `readonly` may protect only text. Use supported controls to block all edit paths, including menu selection or clearing in an already-open picker when permission changes; preserve guarded updates. Verify locked typing, opening/selection/clearing, contrast, and return to editing. For unavailable actions rather than locked values, see [Loading and Disabled State](#loading-and-disabled-state).
 
 ## Related-Record Descriptions
 
-In ordinary user-facing descriptions, prefer a related record's readable name over its internal identifier. When a descriptive label is unavailable after the existing loading/error handling, use `Unknown` rather than stringifying the identifier. Preserve available labels and the existing data flow; intentional technical identifier displays remain valid. For example, with an existing description primitive's `label` and `value` props:
+Show a related record's readable label rather than its internal ID in ordinary descriptions; when no label is available after existing loading/error handling, show `Unknown`. Keep intentional technical ID displays and the existing data flow. Already-resolved values need no wrapper.
 
-```vue
-<DescriptionElement label="Fiscal year" :value="fundingPeriod?.fiscalYear ?? 'Unknown'" />
-```
-
-When only a stable related-record ID is available and the description needs a lookup, reuse a model-specific description wrapper, or compose the existing description primitive in one. The wrapper accepts that ID, uses the existing model-access composable, and owns the lookup and loading presentation. Keep the contextual label in the consuming page rather than duplicating the lookup there. For example, a page using its project's category-description wrapper:
-
-```vue
-<CategoryDescriptionElement :category-id="record.categoryId" label="Category" />
-```
-
-Component, prop, and model names are illustrative; follow the project's actual contracts. The wrapper presents the resolved category name, with the missing-label fallback above, while preserving existing errors, authorization, and reactive ID/lifecycle ownership. Already-resolved values do not require a new wrapper. Apply accepted corrections to equivalent descriptions within the requested scope, not unrelated identifier displays; do not add caches, new data-access mechanisms, persistence changes, or elaborate recovery states for this presentation preference.
+When a stable ID requires a lookup, reuse a model-specific description or compose the existing description primitive in one. The wrapper accepts the ID, uses the existing model-access composable, and owns lookup, loading, and the missing-label fallback; the consuming page supplies the contextual label. Follow actual component contracts and preserve existing errors, authorization, and reactive ID/lifecycle ownership. Apply equivalent corrections in scope; do not add caches, new data access, persistence changes, or elaborate recovery.
 
 ## Inferred Static Template Refs
 
@@ -868,1043 +615,232 @@ Use the project's real API, not a new `requestContext` wrapper just for this exa
 
 ## Resource-Bound Component Selection
 
-For saved resource-bound components using the accepted store architecture, pass the resource identifier and let the child select its saved model and related collections through the existing reactive stores. This boundary applies even when the stores are global: do not make parents select and thread saved models or model arrays through props merely to supply resource-bound children. The child owns resource selection. With reset-on-entry state, the routed page owns [initialization](#page-owned-current-resource-initialization); with an [idempotent shared active context](#idempotent-shared-active-context), every consumer uses the same context-request API.
+Under the accepted store architecture, pass the saved resource ID (e.g. `:workflow-step-id="workflowStep.id"`), not the saved model or related arrays. The child selects from existing reactive stores, even global ones. With reset-on-entry state, the routed page owns [initialization](#page-owned-current-resource-initialization) and existing owners retain resets and background updates. With an [idempotent shared active context](#idempotent-shared-active-context), every consumer uses the same request API without resetting repeated same-context requests.
 
-When multiple resource-bound consumers repeat the same selection, put it behind a scoped composable. Accept a reactive identifier, select from the existing shared collection internally, and return the selected ref and any status the consumer needs. Do not hand each component a finder to call inside its own `computed`. Keep collection-level access for consumers that actually need the collection, and do not extract a shared API for a one-off selection merely to move a lookup.
+Extract repeated selection to a scoped composable: accept a reactive ID (e.g. `toRef(props, "workflowStepId")`), derive the selected ref or subset from the existing collection, and return it with any needed load status. Don't return a finder for each consumer's `computed`, extract one-off lookups, or remove collection access from consumers that need it. Use project types, APIs, and authorized storage scope; selection must follow ID changes and updated or replaced records/collections. Collection status alone does not establish a completed lookup for the ID. Preserve missing, loading, error, authorization, and lifecycle behavior.
 
-For example, a `WorkflowStepActCard` supplies `<WorkflowStepReadCard :workflow-step-id="workflowStep.id" />` rather than passing the saved step and assignee-model array. The detail and related-player composables use the existing read-only collection interfaces:
-
-```typescript
-import { computed, type Ref } from "vue"
-
-export function useSavedWorkflowStep(workflowStepId: Readonly<Ref<number>>) {
-  const { workflowSteps, isLoading, isErrored } = useSavedWorkflowSteps()
-  const workflowStep = computed(() =>
-    workflowSteps.value.find((step) => step.id === workflowStepId.value)
-  )
-
-  return { workflowStep, isLoading, isErrored }
-}
-
-export function useSavedWorkflowStepPlayers(workflowStepId: Readonly<Ref<number>>) {
-  const { workflowStepPlayers, isLoading, isErrored } = useSavedWorkflowStepPlayerCollection()
-  const selectedPlayers = computed(() =>
-    workflowStepPlayers.value.filter((player) => player.workflowStepId === workflowStepId.value)
-  )
-
-  return { workflowStepPlayers: selectedPlayers, isLoading, isErrored }
-}
-```
-
-In the read card's setup, pass a ref to the prop, not its current value:
-
-```typescript
-const workflowStepId = toRef(props, "workflowStepId")
-const {
-  workflowStep,
-  isLoading: isStepLoading,
-  isErrored: isStepErrored,
-} = useSavedWorkflowStep(workflowStepId)
-const {
-  workflowStepPlayers,
-  isLoading: arePlayersLoading,
-  isErrored: arePlayersErrored,
-} = useSavedWorkflowStepPlayers(workflowStepId)
-```
-
-Use the project's identifier types, collection APIs, and authorized storage scope. Keep selection reactive to identifier changes and replaced or updated store records and collections. The returned status belongs to the existing collection load; it does not prove that a missing record or empty subset is a completed read for the selected ID. Preserve existing missing-resource, loading, error, authorization, and lifecycle handling.
-
-Internal selection does not by itself authorize duplicate fetches, subscriptions, or another fetching/store framework. Under reset-on-entry ownership, keep page-entry resets and background updates with their existing owners; under an idempotent active-context contract, children may request that context just like other consumers without resetting repeated same-context requests. This preference does not prohibit scalar/presentation props, neutral presentation components that receive already-resolved values, or intentionally owned local editor drafts; it concerns saved resource-bound components, not every component prop.
-
-The identifier boundary also works when the resource access path makes a request. For example, `<WorkflowStepPlayerList :workflow-step-id="workflowStep.id" />` lets the list request or select the authorized players for that step through its existing composable. Use the project’s shared load if it already owns that request. Do not lift the fetch and thread records through a parent just because the child needs them. If production measurements show that loading there causes a slowdown and the parent can supply the same scoped records, the record-taking variant is `<WorkflowStepPlayerAttributesList :workflow-step-players="workflowStepPlayers" />`; it does not fetch those players again. See [Simple Props and Domain Attributes](#simple-props-and-domain-attributes).
-
-During review, inspect equivalent resource-bound callers and children within the affected change, migrating the identifier interface and internal selection together. Do not rewrite unrelated components or change accepted edit/Cancel/save contracts merely to apply the boundary.
+The child can request scoped records through the existing composable; reuse shared loads rather than duplicating fetches/subscriptions or adding a framework. Don't lift the load just to pass records down. If production measurements show a slowdown and the parent already can supply the same scoped records, use a record-taking variant (e.g. `WorkflowStepPlayerAttributesList`) that doesn't refetch. See [Simple Props and Domain Attributes](#simple-props-and-domain-attributes). Scalar/presentation props, neutral components receiving resolved values, and explicitly owned drafts remain valid. Review equivalent affected callers and children together without unrelated rewrites or changes to edit/Cancel/save contracts.
 
 ## Scoped Related Collections
 
-Keep the parent's established detail composable for the selected record and use bounded fields already in its [accepted detail response](express-light-rail-backend-concepts-reference.md#detail-responses-and-association-visibility). For an independently filtered or paginated related collection, prefer the related resource's existing data composable. Send both the parent identifier and the screen's subset filters with the request rather than using an embedded collection or fetching a broader list and filtering it in the browser. This is about what the request loads, not how a component [selects records already in a store](#resource-bound-component-selection). It does not call for a separate request for every association. Use the project's existing request-skip behavior when the parent ID or required scope is unavailable.
+Retain the parent's detail composable and bounded fields in the [accepted detail response](express-light-rail-backend-concepts-reference.md#detail-responses-and-association-visibility). For an independently filtered or paginated relation, use its existing data composable and send both parent ID and subset filters. Don't substitute an embedded collection or download a broader list to filter locally. This governs request scope, not [selection from an existing store](#resource-bound-component-selection), and doesn't require a separate request for every association. Use the project's request-skip behavior when the ID or required scope is unavailable.
 
 ### Worked Example: Editing Estimated Travel Segments
 
-In the [Trip Details correction](https://github.com/icefoganalytics/travel-authorization/pull/464), the estimates editor keeps `useTravelAuthorization` for the parent. This setup excerpt uses the project's existing props and imports:
+The [Trip Details correction](https://github.com/icefoganalytics/travel-authorization/pull/464) retains `useTravelAuthorization` for the parent and uses `useTripDetailsTravelSegments` over `useTravelSegments` for the draft's source: `where.travelAuthorizationId` plus `where.isActual: false`. Actuals request `isActual: true`; seed from estimates only after a successful empty actuals lookup, never failure or incomplete loading.
 
-```typescript
-const { travelAuthorizationId } = toRefs(props)
-const { travelAuthorization, save } = useTravelAuthorization(travelAuthorizationId)
+`travelSegmentEstimatesAttributes` replaces the estimate subset: saving the first page can delete unchanged later rows. Here `perPage: -1` means a maximum of 1,000, not unlimited; load additional pages with stable order and identical filters until the matching `totalCount` is reached. Follow the actual API contract; displays and individual-row writes needn't load every page.
 
-const {
-  travelSegments: estimatedTravelSegments,
-  isInitialized: segmentsLoaded,
-  isErrored: segmentsErrored,
-  retry: retryLoadingSegments,
-} = useTripDetailsTravelSegments(travelAuthorizationId, {
-  isActual: false,
-})
-```
-
-The Trip Details composable uses `useTravelSegments` to request `where.travelAuthorizationId` and `where.isActual: false` together. The estimate draft starts from those segments, not an array on `travelAuthorization`. The actuals editor requests `isActual: true`; its separate estimate-seeding rule applies only after a successful empty actuals lookup, never after a failed or incomplete lookup.
-
-Saving `travelSegmentEstimatesAttributes` replaces the estimates for that authorization. If the editor saves only the first page, even an unchanged draft could remove later segments. In this example, `perPage: -1` selects the server's maximum page size (1,000), not an unlimited result. The composable loads additional pages with the same filters and stable order until the accumulated row count reaches the matching `totalCount`. Use the actual collection API's pagination contract; paginated displays and writes that update individual rows do not need to fetch every page.
-
-Initialize the editable draft and allow a replacement save only after the complete matching result succeeds for the current parent and subset. Use completion for that scope, not an idle spinner, as the save gate, including when a parent calls the editor's save action. Distinguish an empty success from a failed or partial load: if a later page fails or pagination cannot establish completeness, offer Retry and keep replacement disabled. When the scope changes or a request is superseded, follow [Record-Scoped Async Ownership](#record-scoped-async-ownership): late rows and errors must not affect the new context, and a draft loaded for the old scope must not be submitted for the new one.
-
-Review the actual request and replacement payload. Check a subset larger than one page (unchanged later rows survive), a later-page failure (no write; Retry can recover), an empty success, and a scope switch with an older response still pending. Check that rows outside the replacement scope are unaffected.
+Initialize the draft and permit replacement (including parent-triggered saves) only after complete success for the current ID and subset, not merely an idle spinner. Empty success is valid; failed or unverifiably incomplete pagination offers Retry and disables replacement. On scope change or supersession, follow [Record-Scoped Async Ownership](#record-scoped-async-ownership): reject late rows/errors and don't submit an old draft for a new scope. Check the actual request and payload for multi-page preservation, later-page failure and Retry, empty success, a pending scope switch, and no changes outside the replacement subset.
 
 ## Optional Live-Update Composition
 
-Compose optional live-update behavior between the routed page and the existing base component: the page renders the feature wrapper, and the wrapper renders the base component. Reserve the `Page` suffix for route-level components; feature components sit below pages rather than wrapping an existing page.
+Use routed page → live feature wrapper → existing base component. Reserve `Page` for route-level components; don't wrap an existing page. Keep model-backed editors in their families and reuse models, composables, and clients. The wrapper owns subscriptions and refresh coordination under existing lifecycle rules; the base owns ordinary editing and works independently. Review unnecessary moves/scope expansion; preserve routes, permissions, ownership, descendant lifecycle, and active edits. This doesn't mandate feature directories/wrappers for ordinary UI, override stronger local rules, or combine distinct capabilities.
 
-Keep normal model-backed editors in their established component families. Reuse existing models, resource composables, and API clients rather than relocating or reimplementing them to introduce the capability. The wrapper owns live subscriptions and refresh coordination through the project's existing lifecycle mechanisms; the base component keeps its ordinary editing responsibilities and remains usable without live behavior.
-
-During authoring and review, ask whether introducing the capability unnecessarily moved existing base components or broadened the PR. Preserve existing route contracts, permissions, record/state ownership, and required descendant lifecycle behavior; changing composition is not permission to reset an active editor. This boundary does not mandate feature directories or wrappers for ordinary UI work, override stronger local ownership conventions, or collapse legitimate separate interaction capabilities.
-
-Name collaboration-specific composables for their multi-user live-editing purpose rather than only calling them current resources. For example, a live collaborative editor may use `useCollaborativeWorkflow`, while an independent draft or read-only screen keeps its established `useWorkflow` resource path even though both display workflows. Names are project-local examples, not required API spellings. Do not select collaboration solely because the model matches, ban ordinary current-resource state, require collaboration for normal editors, or prescribe OT/CRDT technology.
+Name multi-user editing for its purpose (`useCollaborativeWorkflow` vs ordinary `useWorkflow` for an independent draft or read-only screen). These names are illustrative: a shared model doesn't require collaboration, rule out ordinary current-resource state, or dictate OT/CRDT.
 
 ## State-Specific Content Owners
 
-When application states own different instructions or controls, prefer separate, explicitly named components over a boolean mode prop that combines their content. Accept modest duplicated presentation when it keeps each state's wording and actions directly readable. Reuse genuinely shared, context-neutral presentation primitives, but do not move the state switch into another wrapper.
-
-For a parent whose status is already known to be either draft or published:
-
-```vue
-<template>
-  <DraftGuidanceCard v-if="status === 'draft'" />
-  <PublishedGuidanceCard v-else />
-</template>
-```
-
-Each card owns its state's instructions and controls without an `isDraft` mode prop; the parent selects the state explicitly. Preserve the existing instructions, controls, layout, and required descendant state/lifecycle when changing that selection. Ordinary dynamic visibility, a button's loading state, and genuinely neutral shared components do not justify separate state-specific owners. This is not a boolean-prop ban or permission to split unrelated components.
+When states have different instructions or controls, the parent selects explicitly named owners (`DraftGuidanceCard` vs `PublishedGuidanceCard`), not an `isDraft` mode prop or another wrapper hiding the switch. Accept modest duplication; reuse neutral primitives. Preserve instructions, controls, layout, and descendant state/lifecycle. Ordinary visibility, button loading, and neutral components don't warrant a split; this isn't a ban on booleans or permission to split unrelated UI.
 
 ## Failed Loads and Empty Data
 
-When a table has no usable current results after a failed load, prefer its supported error/empty-data slot for standard error presentation and Retry rather than replacing the entire table. Keep failure distinct from a successful empty result, and do not present invalidated rows as current. Inspect the installed table contract: an empty-data slot may run only when there are no displayed items and loading has finished.
+If failure leaves no usable current results, prefer the table's supported error/empty-data slot over replacing the table. Check the installed contract: Vuetify's `no-data`, for example, may require zero displayed items and finished loading. Hide invalid rows and conditionally render standard error UI and Retry in the slot; leave successful-empty presentation unchanged. The load owner publishes failure, ends loading, and clears the error on success (including empty Retry). Preserve pending and stale-request guards; invalidate corresponding totals, selections, and row actions too, especially for server tables.
 
-For example, when the view cannot use its rows after a failed load, Vuetify's `no-data` slot can own the error branch:
-
-```vue
-<template>
-  <v-data-table
-    :items="tableRecords"
-    :loading="isLoading"
-  >
-    <template
-      v-if="isErrored"
-      #no-data
-    >
-      <v-empty-state title="Unable to load records">
-        <template #actions>
-          <v-btn
-            :loading="isLoading"
-            @click="reloadRecords"
-          >
-            Retry
-          </v-btn>
-        </template>
-      </v-empty-state>
-    </template>
-  </v-data-table>
-</template>
-
-<script setup lang="ts">
-const tableRecords = computed(() => {
-  if (isErrored.value) return []
-
-  return records.value
-})
-</script>
-```
-
-The conditional slot leaves the table's normal successful-empty presentation unchanged. The explicit error branch makes the empty displayed collection an error presentation, not a claim that loading succeeded; do not reduce this to an empty-items binding without error feedback and recovery. Reuse the application's actual standard error UI, imports, data owner, and retry operation. The load owner must publish failure and end loading so the slot is reachable, and clear the error on a successful retry, including a successful empty response. Preserve existing pending/retry guards and stale-request ownership. Keep totals, selection, and row-dependent actions consistent with unavailable current results, especially for server tables; hiding rows alone must not leave stale records actionable.
-
-If the failed load leaves no usable results and there is no appropriate supported slot, retain a dedicated error `v-if` branch with normal content in `v-else`. Preserve recovery actions and required descendant state/lifecycle when changing mounted branches. This is not a mandate to use Vuetify, a requirement for local error flags on every lookup, or permission to replace established shared request-error feedback; retain [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery).
+Without a suitable slot, use a dedicated error `v-if` and normal-content `v-else`, preserving recovery and required descendant state/lifecycle. Don't mandate Vuetify or local flags, or replace established shared feedback; retain [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery).
 
 ### Replacing Collection Results
 
-When refreshing or paging a loaded collection in the same resource and authorization context, keep the last successful rows and their result metadata visible while the replacement loads. Let the fetch own request-specific loading and errors. For example, keep page A visible while page B is pending, then replace the rows and metadata (such as the matching total) together when B succeeds. A successful empty result still replaces A. A failed read is not an empty success; preserve normal error feedback and recovery where they can be seen even with rows present. Choose the first page for a new query when appropriate without clearing still-valid results just to start the request. On the first load there is no prior result to retain, so show the initial pending state rather than an empty result.
+On same-context refresh or paging, keep the last successful rows and matching metadata until the replacement succeeds; swap both together, even for empty success. Keep request-specific pending/error handling with the fetch, with visible failure and recovery even when rows remain. A new query can start on page one without clearing still-valid results; first load shows pending, not empty.
 
-When the resource or authorization context changes and invalidates A, remove its rows, metadata, and row actions at the boundary that owns the change. A parent keyed by workflow or folder ID may already remount the list and discard its local result. If the existing boundary does not remove the invalid results and actions, invalidate them explicitly at their owner. In either case, follow [Record-Scoped Async Ownership](#record-scoped-async-ownership) so obsolete reads cannot publish into the new context.
-
-Before proposing a reset, compare a [sibling collection](#model-mirror-composables-and-editor-ownership), trace what triggers the watcher, and check the actual parent's key and mount conditions. Verify that a same-context replacement keeps A visible until B succeeds, and that a context change removes A's actions through the real parent or route. Swapping a child's props in isolation does not establish a need for a reset if the app remounts that child.
+When the resource or authorization context invalidates the result, remove rows, metadata, and row actions at the owning boundary. The actual parent's key/mount behavior may already discard them; otherwise invalidate explicitly. Follow [Record-Scoped Async Ownership](#record-scoped-async-ownership) to reject obsolete reads. Before adding resets, compare a [sibling collection](#model-mirror-composables-and-editor-ownership), trace the watcher trigger and parent mount/key, and verify both same-context retention and action invalidation through the real route or parent. Isolated prop swaps don't establish a need if the app remounts the child.
 
 ### Equivalent Non-Urgent Status Messages
 
-When changing accessibility semantics for one list status, check every sibling status in that same UI. If a failed load uses `role="status"` on its message, give equivalent non-urgent loading and no-results messages the same semantics. Keep the change local to the messages; preserve data rows, interactive controls, and genuinely urgent alerts. Checking the rendered roles verifies markup consistency, not live announcements. If announcements are required, exercise the actual transitions with the supported browser and assistive technology.
+If a non-urgent list failure uses `role="status"`, apply equivalent semantics to sibling loading and no-results messages in that UI. Leave rows, controls, and genuinely urgent alerts alone. Rendered roles establish markup consistency; verify required announcements through real transitions with the supported browser and assistive technology.
 
 ### Record-Availability Branches
 
-For a record-bound form, guard record-dependent rendering with the project's supported nil predicate, not a request-loading flag. Loading describes pending work, not whether the editor has a usable record. Use one missing-record branch followed by available-record permission branches without repeating record truthiness:
-
-```vue
-<template>
-  <section>
-    <template v-if="isNil(category)">
-      <CategoryLoadError
-        v-if="isErrored"
-        @retry="reloadCategory"
-      />
-      <CategoryLoading v-else-if="isLoading" />
-      <CategoryNotFound v-else />
-    </template>
-    <CategoryEditForm
-      v-else-if="policy?.update"
-      :category="category"
-    />
-    <CategoryReadCard
-      v-else
-      :category="category"
-    />
-  </section>
-</template>
-```
-
-Use existing components, request/recovery bindings, and the actual record policy; the read-only branch illustrates an accepted record-specific permission alternative, not a new access-denial requirement. Here `isNil` checks `null` and `undefined` and must retain the project's supported template type narrowing; pass the original narrowed record without casts or changing its model/source nil types. A nil record alone does not justify an indefinite skeleton: retain distinct pending, failed/retry, and settled-absent states. If a refresh keeps an available record, preserve its existing pending/error feedback and stale-data policy rather than dropping that feedback because the example's missing branch is bypassed. During review, check missing and available records separately from loading, including failure/recovery and permitted/restricted record actions. Access presentation still follows the [existing owning boundary](#permission-restricted-navigation-and-access-presentation).
+Guard record-dependent content with the project's narrowing nil predicate (`null` and `undefined`), not loading. Use one missing-record branch with failure/Retry, pending, and settled-not-found states, then available-record permission branches (`v-else-if="policy?.update"`, then the accepted alternative). Pass the original narrowed record without casts or changing model nil types. A read-only alternative is an example, not a new denial requirement. Refresh with a retained record still needs existing pending/error feedback and stale-data policy. Verify availability independently from loading, failure and recovery, and permitted/restricted actions. Follow the [existing owning boundary](#permission-restricted-navigation-and-access-presentation) for access presentation.
 
 ### Recovery Messages and Action Names
 
-When several public messages explain the same outcome, resolve their precedence once and render the selected text through one presentation element. Keep the source state with its existing owners. A confirmed copy failure and an inability to read the latest copy status answer different questions and may need different recovery actions.
+Resolve public message precedence once and render through one element per outcome without merging source state or changing operation-specific handling or announcements. In [Screen-Owned Visibility and Recovery Polling](#screen-owned-visibility-and-recovery-polling), an unknown current outcome takes precedence over a prior saved failure. For confirmed failure, prefer the current copy/attempt's public retry error, then its saved public explanation, then a safe fallback. Use only [deliberately public text](code-organization-reference.md#internal-errors-public-messages-and-logs), never raw errors or legacy text of unknown provenance.
 
-In the failed-copy screen used in [Screen-Owned Visibility and Recovery Polling](#screen-owned-visibility-and-recovery-polling), the unknown-outcome branch takes precedence over a previously saved failure. The failed branch prefers the current retry's public error, then the saved public explanation, then a safe fallback:
-
-```vue
-<template>
-  <section>
-    <template v-if="isCopyOutcomeUnknown">
-      <p role="status">Could not check the current copy status.</p>
-      <button
-        type="button"
-        @click="checkCopyStatus"
-      >
-        Check copy status
-      </button>
-    </template>
-    <template v-else-if="hasCopyFailed">
-      <p role="status">{{ failedCopyMessage }}</p>
-      <button
-        type="button"
-        @click="retryCopy"
-      >
-        Retry copy
-      </button>
-    </template>
-  </section>
-</template>
-
-<script setup lang="ts">
-const failedCopyMessage = computed(() => {
-  if (publicRetryError.value) {
-    return publicRetryError.value
-  }
-  if (savedPublicFailureExplanation.value) {
-    return savedPublicFailureExplanation.value
-  }
-
-  return "The attachments could not be copied."
-})
-</script>
-```
-
-Use only [deliberately public text](code-organization-reference.md#internal-errors-public-messages-and-logs), never raw exceptions or legacy text of unknown provenance. Scope the retry error to the current copy and attempt so a stale error cannot override a new saved explanation. Consolidate presentation without combining the sources in storage, erasing their operation-specific handling, or changing the existing announcement behavior.
-
-Name the control, visibly and accessibly, for the action it performs in the current state. **Check copy status** reads the existing result (`GET`); **Retry copy** submits another copy request (`POST`) and may then reconcile it with a read. A change in loading or appearance alone does not change the action name. Verify the accessible name and handler against the resulting request: the check must send the status read and no retry submission; retry must send the restart request, not just refresh. The two branches illustrate distinct actions, not a requirement for two components or two buttons.
-
-Before labeling another entry point, compare its scope and effect with existing controls. If a row menu and a detail page both let the user withdraw their own response, reuse the established **Revert** label in both. If a separate action reopens the entire workflow for everyone, label it **Reopen workflow**. Match equivalent actions, not merely similar verbs; this does not require centralizing every string.
+Match visible and accessible names to the current action, not appearance or loading: **Check copy status** sends a read (`GET`), never a restart; **Retry copy** restarts (`POST`), optionally followed by reconciliation. Verify accessible name, handler, and actual request; separate controls aren't required. Compare scope and effect across entry points: withdrawing your response is **Revert** in both row and detail actions, while reopening for everyone is **Reopen workflow**. No need to centralize every string.
 
 ## Task-Focused Help and Supplemental Table Information
 
-Before adding or polishing explanatory UI, identify the end-user task or decision it supports. Keep QA-only ranking mechanics, count explanations, and verification notes in testing instructions or reviewer evidence, not the product. When feedback questions a panel's value or existence, reconsider removing it before improving its layout. Preserve administrative counts and help that serve an evidenced user need.
+Tie help to an evidenced user task or decision. Put QA-only rankings, count explanations, and verification notes in reviewer/test evidence; preserve genuinely useful administrative counts/help. If a panel's value is questioned, consider removing it before polishing it. Explain verified actions and outcomes in plain language (e.g. dragging a step outside its group, not gutter geometry); don't prescribe a gesture, ordering policy, or universal wording from an example.
 
-Write help in plain language using recognizable actions and outcomes, not unexplained implementation geometry. If the supported interaction is dragging a step outside its group, explain that action rather than saying "The left gutter ungroups a step in place." Verify the actual behavior and visible labels before choosing wording; this example does not prescribe a gesture or ordering policy.
+Before activation, distinguish selected content, merge vs replacement, and draft vs immediate persistence. If both choices are draft-only, e.g. **Merge with mine** and **Use their version**, give one shared explanation naming the actual Save action. Check wording against real sources and effects; don't introduce autosave or explain self-evident controls unnecessarily.
 
-For editing choices, make the selected content/version and persistence effect clear before activation. Label the content choice or operation rather than relying on ambiguous storage terms. If a choice only updates a local draft, explain that near the controls and identify the actual Save action required to persist it; if it saves immediately, communicate that different effect accurately.
+At the narrowest supported width, users must identify items before acting: wrap names or let keyboard and touch users reveal the full name, preserving distinguishing suffixes/extensions (`.csv` vs `.pdf`). Hover-only tooltips aren't enough; nonidentifying text may stay compact.
 
-For example, when both conflict choices only update the draft, use "Merge with mine" and "Use their version" with one shared explanation: "These choices only update your draft. Select Save to save your changes." Check the copy against the actual selected source, merge/replacement behavior, and persistence boundary; do not turn a wording correction into autosave or another behavior change.
-
-During authoring and review, verify that the user can distinguish the chosen content and draft-only versus persisted effects before acting. Reuse the project's actual labels and controls; the example is not mandatory wording across products. Ordinary self-explanatory controls do not need redundant explanatory text.
-
-At the narrowest supported width, can someone tell which item they are about to open or change? `quarterly-report-final.csv` and `quarterly-report-final.pdf` are indistinguishable if both render as `quarterly-report…`. Wrap identifying names, or provide a keyboard- and touch-accessible way to reveal the full name before acting. Keep the distinguishing suffix and extension readable; a tooltip available only on hover is not enough. Other text can stay compact when it isn't needed to identify the item.
-
-Review nearby page-level help before adding another blurb. Consolidate overlapping explanations for the same reader need into one coherent guide using the existing informational component, preserving necessary assignment, saving, and other task instructions. Keep distinct contextual help separate when it serves different tasks; this is not a one-card quota.
-
-Place useful supplemental table explanations below the complete table, including pagination, following stronger project-local conventions. Match nearby pages' vertical gaps, edge alignment, and surrounding padding, not only their component choice. Warnings, required controls, and task-critical instructions may need a different position.
-
-Verify settled desktop and narrow-screen layouts: pagination remains usable, help wraps without overflow, and spacing/alignment match the page's conventions. Component names and spacing values stay project-local. Guidance review does not establish rendered application behavior; changes to a consuming UI still require actual-surface verification.
+Consolidate nearby help for the same task in the existing informational component, preserving necessary assignment/save instructions; distinct tasks may merit distinct help. Put useful supplemental explanations below the complete table, including pagination, unless stronger local conventions or warning/control/task-critical placement call for otherwise. Match local spacing, edge alignment, and padding. Verify settled desktop and narrow layouts for usable pagination, wrapping, overflow, and alignment on the real surface; guidance review alone doesn't establish rendered behavior.
 
 ## Creation Drafts and Named Ref Inputs
 
-For model-backed creation forms, inspect the user-designated or nearby new-page precedent before choosing state, types, and initial values. Prefer one descriptively named attributes draft typed from the existing API/model creation contract, such as `Partial<CategoryCreationAttributes>` when that API accepts a validated partial payload. Bind ordinary inputs directly to its fields and submit the validated draft through the existing API client instead of rebuilding it from parallel field refs. Use the required validated shape when the accepted API does not support a partial payload; do not submit server-owned response metadata or weaken backend validation.
+Follow the designated or nearby new-page precedent. Use a descriptively named attributes draft typed from the existing creation contract (`Partial<CategoryCreationAttributes>` only if the API accepts a validated partial). Bind ordinary inputs directly and submit the validated draft through the existing client, not a reconstruction from parallel refs. Use the required validated shape otherwise; don't send response metadata or weaken backend validation. Preserve omitted/undefined/null distinctions, numbers, and exact decimal strings. Keep independent UI state separate; retain dependent-field resets and accepted edit/save/reset lifecycles without rewriting existing editor storage.
 
-For example, with the existing `CategoryCreationAttributes`, API client, form ref, and title-validation rules:
-
-```ts
-const categoryAttributes = ref<Partial<CategoryCreationAttributes>>({
-  title: "",
-})
-
-async function createCategory() {
-  const validation = await categoryForm.value?.validate()
-  if (!validation?.valid) {
-    return
-  }
-
-  await categoriesApi.create(categoryAttributes.value)
-}
-```
-
-```vue
-<v-form ref="categoryForm" @submit.prevent="createCategory">
-  <v-text-field
-    v-model="categoryAttributes.title"
-    :rules="titleRules"
-    label="Title"
-  />
-  <v-btn type="submit">Create</v-btn>
-</v-form>
-```
-
-Keep independent UI state separate from model attributes. Retain form-owned dependent-field resets and established edit/save/reset lifecycles; this creation-form preference is not a storage rewrite for existing editors. During authoring and review, preserve the consuming contract's omitted/undefined/null distinctions, numeric values, and exact decimal strings rather than normalizing them for the draft. These excerpts assume the existing API's validated partial-payload contract; adapt their names and required fields to the designated source.
-
-Declare caller-owned ref inputs in a descriptive `const` before passing the same ref to a composable or other consumer. Do not hide its construction inside the call, such as `useFundingPeriods(ref({ perPage: 1 }))`. With the existing bindings, make the query state visible:
-
-```ts
-const fundingPeriodsQuery = ref({
-  perPage: 1,
-})
-
-const { fundingPeriods } = useFundingPeriods(fundingPeriodsQuery)
-```
-
-Keep the existing ref type, initializer, identity, and query lifecycle. This preference concerns caller-owned ref definitions, not ordinary inline literals, default parameter expressions, or established reactive-state return patterns; do not add state-management helpers or sweep unrelated code.
+Declare caller-owned ref inputs in a named `const` before passing the same ref (`const fundingPeriodsQuery = ref({ perPage: 1 })`, then `useFundingPeriods(fundingPeriodsQuery)`). Preserve type, initializer, identity, and query lifetime. Ordinary literals, default parameter expressions, and established reactive return patterns are unaffected; no new helpers or unrelated sweep.
 
 ### Required Selections and Nullable Drafts
 
-A required selection should normally not offer a clear action; retain its required validation so an initially blank draft still cannot be submitted. Inspect the supported input's actual event contract before making a selection handler or emitted selection payload non-null. Removing `clearable` alone does not prove that a reusable input never emits `null` during reset, model synchronization, or another supported interaction. Narrow only the interaction that guarantees a value; do not assert away nullability or silently drop legitimate clear events.
-
-For example, assume the existing `CitySelect` has a verified `selected` event carrying a numeric city ID for a committed choice, independently of its nullable model value. With the form's existing `cityRules` and request-loading state:
-
-```vue
-<template>
-  <CitySelect
-    :model-value="destinationCityId"
-    :clearable="false"
-    :rules="cityRules"
-    @selected="selectDestinationCity"
-  />
-</template>
-
-<script setup lang="ts">
-const emit = defineEmits<{
-  selected: [cityId: number]
-}>()
-
-const destinationCityId = ref<number | null>(null)
-
-function selectDestinationCity(cityId: number) {
-  if (isLoading.value) return
-
-  destinationCityId.value = cityId
-  emit("selected", cityId)
-}
-</script>
-```
-
-Use the input's actual event name and contract; this example does not add a `selected` event to a reusable input or claim all `update:modelValue` events are non-null. Blank-draft storage and absent/loading resource guards remain valid and nullable; this is not a schema migration or permission to remove the request-loading guard. Optional selections may legitimately clear and retain `number | null` update events, as do required controls whose supported event contract remains nullable. During authoring and review, check required selectors for contradictory clear affordances, retain required validation, and verify committed selection, optional clearing, blank-draft rejection, and loading behavior separately.
+Normally remove the clear affordance for required selectors but retain required validation for a blank draft. Inspect actual events: disabling `clearable` doesn't prove `update:modelValue` can't emit `null` during reset or sync. Narrow only a verified non-null interaction (e.g. committed `selected` numeric ID with an independently nullable model). Don't invent an event, assert away nullability, drop legitimate clears, migrate the schema, or remove absence/loading guards. Optional selectors and required controls with nullable event contracts retain nullable updates. Verify committed selection, optional clearing, blank rejection, and loading separately.
 
 ## Nullable Numeric Input Boundaries
 
-When a field accepts a list of rules, compose existing compatible rules for independent constraints. Use the value passed to the rule, not another ref or a parallel computed value. For a count requiring a whole number of at least two, pair a strict whole-number rule with the project's existing minimum rule:
+Compose compatible rules for independent constraints using the supplied value, not another ref. For a count ≥2, use a strict numeric integer rule (`typeof value === "number" && Number.isInteger(value)`) and the existing minimum rule. `1` fails minimum, `2.5` fails integer, `2` passes, `true` isn't numeric. Check input domains and error order without assuming short-circuiting or borrowing coercion. Keep coupled checks together and leave parsing/backend enforcement with their owners.
 
-```typescript
-function validateWholeCount(value: unknown): true | string {
-  if (typeof value === "number" && Number.isInteger(value)) {
-    return true
-  }
-
-  return "Enter a whole number."
-}
-
-const countRules = [validateWholeCount, minimumCount(2)]
-```
-
-Here `minimumCount(2)` is the project's lower-bound rule, safe on the same input domain and responsible only for the minimum. Check the supported rule API and error order; do not assume it short-circuits before an incompatible validator. `1` fails the minimum, `2.5` fails the integer rule, `2` passes, and `true` is not a number. Do not borrow coercion from a different field. Keep genuinely coupled checks together, and leave parsing and backend enforcement with their current owners.
-
-When a reusable numeric input accepts values for a nullable numeric model, normalize the cleared value at that input boundary before emitting the parent update. Keep the contract explicit as `number | null`: an empty input emits `null`, while numeric values—including `0`—remain numbers. Vue's [`v-model.number` modifier](https://vuejs.org/guide/essentials/forms.html#number) parses numeric input, but preserves an empty string when the field is cleared; it does not supply this nullable contract on its own.
-
-Reuse a suitable supported input first; add a small wrapper only when needed. For an input contract that accepts valid numeric text, the conversion can remain visible:
-
-```vue
-<template>
-  <input
-    type="number"
-    :value="props.modelValue ?? ''"
-    @input="updateValue"
-  />
-</template>
-
-<script setup lang="ts">
-const props = defineProps<{
-  modelValue: number | null
-}>()
-
-const emit = defineEmits<{
-  "update:modelValue": [value: number | null]
-}>()
-
-function updateValue(event: Event) {
-  const input = event.target as HTMLInputElement
-  emit("update:modelValue", input.value === "" ? null : Number(input.value))
-}
-</script>
-```
-
-The conversion is representation handling, not business validation. Keep accepted-value rules, authorization, and persisted constraints with their existing owners. Define the component's accepted input contract rather than prescribing malformed or intermediate input behavior; preserve precision, and retain financial decimal-string representations. During authoring and review, check that clearing emits `null`, accepted numeric values remain numbers, and zero remains `0`. Remove duplicated empty-string-to-null repair only from affected downstream save or model-access paths once the input owns that conversion; do not broaden the cleanup.
+At the reusable numeric input boundary, emit `number | null`: clear becomes `null`, accepted values stay numeric, including `0`. Vue's [`v-model.number` modifier](https://vuejs.org/guide/essentials/forms.html#number) preserves `""` on clear. Reuse a suitable supported input first; wrap only when needed (for valid numeric text: `value === "" ? null : Number(value)`). Define accepted input rather than prescribing malformed/intermediate behavior. Preserve precision and financial decimal strings; representation handling doesn't own business validation, authorization, or persisted constraints. Verify clear, numeric values, and zero; remove redundant empty-to-null repairs only in affected downstream paths after the input owns conversion.
 
 ## Explicit Derived-Field Bindings
 
-Prefer a readonly `computed` → `:model-value` → named `@update:model-value` handler pipeline for derived form fields. Keep writes visible in the handler rather than a computed setter or watcher-mirrored copy of derived state. Separate state declarations, computed blocks, and handlers with blank lines. Preserve the form's accepted edit/save lifecycle and genuine form-owned dependent-field watchers; this preference does not mandate a draft-storage design.
+Use readonly `computed` → `:model-value` → named `@update:model-value` for derived fields, not a computed setter or watcher-mirrored copy. Separate state, computeds, and handlers with blank lines. Write through the actual available record, types, and accepted edit/save operation; retain genuine form-owned dependent-field watchers without prescribing draft storage.
 
-For an already-available record whose established edit contract permits this field assignment:
+For object models publishing replacements, replace only the owned field (`preferences.value = { ...preferences.value, pageSize }`). With `defineModel`, this publishes the ordinary update and retains sibling values. Use the current model at commit time, not defaults or a pre-validation snapshot; don't mutate a bound nested property in place. Explicit Reset or mode change can replace more under its own contract.
 
-```vue
-<template>
-  <v-select
-    :model-value="selectedTagIds"
-    @update:model-value="updateSelectedTagIds"
-  />
-</template>
-
-<script setup lang="ts">
-const selectedTagIds = computed(() => record.value.tagIds)
-
-function updateSelectedTagIds(tagIds: string[]) {
-  record.value.tagIds = tagIds
-}
-</script>
-```
-
-The example shows binding and ownership only; reuse the project's actual record availability, types, and write/save operation rather than copying an assignment into an incompatible contract.
-
-For an object-valued model that publishes replacements, don't rebuild sibling values from defaults or mutate the bound object's nested property in place. Change only the field the control owns:
-
-```typescript
-function updatePageSize(pageSize: number) {
-  preferences.value = { ...preferences.value, pageSize }
-}
-```
-
-For `preferences` declared with `defineModel`, this uses the ordinary model update event and preserves the caller's non-default sort and other fields. An explicit Reset or mode change may replace more fields when its separate contract says so. Use the current model at commit time, not a copied set of defaults or a stale object captured before validation.
-
-For a directly editable field that also triggers update effects, prefer `:model-value` and one named `@update:model-value` handler instead of combining `v-model` with an additional update listener. Assignment and dependent effects belong in that handler in their intended order; a readonly computed wrapper is not needed for a direct field.
-
-For example, replace `v-model="rentalCar.matchFlightTimes"` plus `@update:model-value="requestFlightScheduleMatch"` with:
-
-```vue
-<template>
-  <v-switch
-    :model-value="rentalCar.matchFlightTimes"
-    :disabled="!canUpdateFlightMatching || isMatchingFlightTimes"
-    @update:model-value="updateMatchFlightTimes"
-  />
-</template>
-
-<script setup lang="ts">
-function updateMatchFlightTimes(matchFlightTimes: boolean | null) {
-  if (!canUpdateFlightMatching.value || isMatchingFlightTimes.value) return
-
-  rentalCar.value.matchFlightTimes = matchFlightTimes === true
-  requestFlightScheduleMatch()
-}
-</script>
-```
-
-This excerpt assumes an available record with a boolean field and a Vuetify switch that can emit `null`; use the actual control's payload and the existing domain operation. The matching operation reads the newly assigned flag and preserves its existing on/off behavior, availability guards, and pending-update policy; do not drop accepted queued/latest-update behavior in favor of the example's reject-while-pending guard. Avoid a second implicit assignment or duplicate matching listener. Ordinary `v-model` without an extra update listener remains appropriate, as do legitimate form-owned dependent-field watchers. Apply this correction only to affected bindings, not unrelated forms.
+For a direct field with effects, use `:model-value` and one named update handler: guard, assign, then run the operation that reads the new value (e.g. flight matching). No readonly computed is needed for a direct field; don't combine implicit `v-model` assignment with another update listener. Respect actual payload (e.g. nullable switch), availability, on/off behavior, and pending policy; don't replace queued/latest updates with rejection. Ordinary `v-model` without a second listener remains appropriate. Change only affected bindings.
 
 ## State-Driven Dialogs and Recovery
 
-Application error handlers/plugins update shared recovery/error state, through its ordinary writable refs or meaningful state operations, rather than imperative dialog `show`/`hide` commands. The presentation component derives visibility from error presence and owns display lifecycle. Preserve genuine close/recovery policies and the [transport/UI error boundary](code-organization-reference.md#error-ownership-and-local-recovery); do not add a new store or trivial setter layer.
+Error handlers/plugins update shared state through writable refs or meaningful operations, not imperative dialog show/hide commands. Presentation derives visibility from error presence and owns display lifecycle. Preserve close/recovery policy and the [transport/UI error boundary](code-organization-reference.md#error-ownership-and-local-recovery); don't add a store or trivial setter.
 
-When a dialog already has a supported visibility model, do not add an outer `v-if` solely to duplicate show/hide state. Keep conditional inner content for transient availability, and retain an outer mount guard when an independent lifecycle requirement actually needs it. Verify observable closure/hidden content, not mandatory DOM removal from a dialog whose supported contract keeps hidden nodes mounted.
-
-If a URL reflects runtime-only recovery, make state ownership and synchronization direction explicit instead of maintaining competing URL/runtime truth through paired reconciliation watchers. Preserve actual route, navigation, and dismissal contracts; do not impose a universal URL mirror or hide a legitimate close policy.
+Don't duplicate a supported visibility model with an outer `v-if`. Keep inner availability conditions and independent outer lifecycle guards where required. Verify observable closure, not DOM removal when hidden nodes remain mounted. If a URL reflects runtime-only recovery, make ownership and synchronization direction explicit instead of competing URL/runtime truth via paired watchers. Preserve navigation and dismissal; no universal URL mirror.
 
 ### Reset Reused Editors on Open
 
-For a reused editor that should start fresh each time, initialize the draft and clear the previous validation state when a new editing session opens, before showing the dialog. Dismissal clears the selection or closes the dialog; it does not reset the form during the closing transition. Keep independent close-time cleanup and any accepted draft-retention policy.
-
-```typescript
-function openEditor(record: EditableRecord) {
-  draft.value = buildDraft(record)
-  resetValidation()
-  selectedRecord.value = record
-}
-
-function closeEditor() {
-  selectedRecord.value = null
-}
-```
-
-Here the selection controls visibility: clearing it hides the editor, and selecting the same or a different record again starts clean. If a route or parent can also open the dialog, use the same initialization path for that opening; a watcher that reacts to closing as well as opening does not own the reset.
+When each session should start fresh, build the draft and clear validation before showing, for the same or a different record and for every opening path, including route/parent. Close by clearing selection or visibility, not resetting during transition. Retain independent close cleanup and accepted draft retention. A watcher reacting to both opening and closing doesn't own the reset.
 
 ### Route-Query State Placement
 
-When the URL already owns UI state, group its `useRouteQuery` declarations immediately after props and emits, before ordinary local state. Leave a blank line after the group. Keep a genuine initialization prerequisite before any binding that needs it. For example, a disclosure can use `showFilters=1` for open and remove the parameter on close:
-
-```typescript
-const props = defineProps<{ workspaceId: string }>()
-const emit = defineEmits<{ applied: [filter: string] }>()
-
-const showFiltersQuery = useRouteQuery<string | null>("showFilters", null)
-
-const filterDraft = ref("")
-```
-
-Here the view opens the disclosure when `showFiltersQuery === "1"` (the ref is unwrapped in the template). The draft remains local; declaration placement does not change what belongs in the URL.
+When the URL already owns UI state, group `useRouteQuery` declarations after props/emits and before ordinary local state, followed by a blank line. Keep real initialization prerequisites first. For example, `showFilters=1` opens the disclosure and removing it closes; the filter draft stays local.
 
 ### URL-Owned Dialog Selection
 
-Where the URL already owns dialog selection and the project has a supported query-state pattern, use one query-backed ref rather than a local selected-ID ref plus custom query watchers/router writes. For a project with `useRouteQuery` and its existing `integerTransformer`, an illustrative setup excerpt is:
-
-```typescript
-const emit = defineEmits<{
-  updated: []
-}>()
-
-const workflowStepId = useRouteQuery("showReAssign", null, {
-  transform: integerTransformer,
-})
-
-function open(workflowStepIdToOpen: number) {
-  workflowStepId.value = workflowStepIdToOpen
-}
-
-function close() {
-  workflowStepId.value = null
-}
-```
-
-Reuse the project's supported imports, converter signature, nullable type, and query removal behavior; this excerpt assumes its existing transformer accepts the nullable query contract, not a new helper or dependency. Presentation, validation, draft lifecycle, and meaningful lifecycle watchers remain separate. Review direct URL entry, changed selection, close/removal, preservation of unrelated query parameters, and accepted draft/Cancel behavior. Do not make every dialog URL-driven.
+For existing URL-owned selection and a supported query pattern, use one nullable query-backed ref instead of local selection plus query watchers/router writes. Set the ID to open and clear to close (e.g. `useRouteQuery("showReAssign", null, { transform: integerTransformer })` if that project supports the nullable transform). Reuse actual imports, converter signature, nullable type, and removal behavior without new dependencies. Keep presentation, validation, draft lifecycle, and meaningful lifecycle watchers separate. Verify direct entry, selection changes, close/removal, unrelated parameters, and draft/Cancel behavior. Don't make every dialog URL-driven.
 
 ## Component-Tree State Sharing
 
-Choose the state owner, consumers, and lifetime from the actual component tree before selecting a sharing mechanism. Prefer `provide`/`inject` for simple shared values, such as a display-density setting. For shared object collections, such as an editable array of records, prefer an appropriate existing composable or store rather than making injection the default collection API.
-
-Keep component-tree state scoped to its owning tree when that is its lifetime; choosing a composable or store does not make the state application-global. Independent editor trees must retain their intended isolation, while consumers within one tree share the intended instance. Use application-wide ownership only when the actual contract calls for it. Preserve model-access and editor ownership described below rather than creating another canonical collection.
-
-This is a maintainability preference, not a universal prohibition on providing collections, a requirement to use Pinia, or permission to add a dependency or migrate unrelated state. Respect stronger project-local contracts and genuine existing injection boundaries.
+Choose owner, consumers, and lifetime from the actual tree. Prefer `provide`/`inject` for simple shared values (e.g. density), and an appropriate existing composable/store for shared editable collections. A composable/store needn't be application-global: share within the owning tree, isolate independent editors, and use global ownership only when required. Preserve model/access/editor ownership and one canonical collection. Respect stronger local and genuine injection contracts; no universal injection ban, Pinia requirement, new dependency, or unrelated migration.
 
 ### Store Definitions and Instances
 
-For application-owned public store functions, use a lower-camel resource noun such as `<resource>Store`, a matching kebab-case `<resource>-store.ts` module, and default imports. The callable's name describes the resource, without a `build` prefix; its returned refs and actions are the values consumers use:
+For application-owned public store callables, prefer a lower-camel resource noun (`workflowStepsStore`), matching kebab-case `workflow-steps-store.ts`, and default imports. Destructure reactive state/getter refs and bound actions directly from the call, without consumer-side `storeToRefs`. Preserve writable/readonly contracts and reactivity over replacement/updates, bound actions, and shared identity/lifetime; no snapshots, unbound methods, or new underlying store per call. Reuse supported mechanisms rather than prescribing a wrapper or library.
 
-```typescript
-import workflowStepsStore from "@/stores/workflow-steps-store"
-
-const { commit } = workflowStepsStore()
-```
-
-Expose state and getters as reactive refs alongside callable, correctly bound actions so consumers can destructure directly without a separate consumer-side `storeToRefs` step. Preserve each field's accepted writable or read-only contract and its connection to the existing model owner when values are replaced or updated. Returning one-time property values, unbound methods, or a new underlying store per call does not satisfy that interface. Reuse the project's supported reactive/framework mechanisms internally; this contract does not prescribe a new wrapper, state library, or implementation algorithm.
-
-When correcting this pattern, align the affected public functions, modules, default exports/imports, consumers, tests, and examples together. During review, flag superseded build-prefixed public callables/modules, PascalCase factory aliases, named-only imports for this pattern, or abbreviations such as `stepsStore` that discard resource context. Preserve store identity, lifetime, reactivity, action binding, and component-tree sharing; naming and ref returns do not create another store or change state ownership.
-
-This preference concerns application-owned public APIs in the requested authoring/review scope. Do not rename third-party APIs such as Pinia's `defineStore`, replace genuine `use` composables, sweep unrelated code, or infer a required internal definition name or universal ban on `current`. Follow stronger project-local naming contracts.
+Align affected callables, modules, exports/imports, consumers, tests, and examples. Remove superseded build-prefixed names, PascalCase factory aliases, named-only imports for this pattern, and abbreviations losing resource context. Follow stronger local naming; don't rename third-party APIs or real `use` composables, sweep unrelated code, dictate internal names, or ban `current` universally.
 
 ### Model-Owned Stores and Form-Facing Editing
 
-Within model-store refactors, keep application stores aligned with model boundaries rather than individual dialogs or editor screens. Improve the existing workflow-step model store's editing interface instead of introducing a `WorkflowStepEditorStore` merely to shorten a dialog. Keep route selection, form presentation, validation, and dialog lifecycle with the UI; model state and persistence belong to the existing model owner under its accepted editing contract. This does not prohibit component-local form state or genuine shared composables, require a new store/library, or authorize unrelated migrations.
+Refactor stores along model boundaries, not screens (`WorkflowStepEditorStore` isn't warranted just to shorten a dialog). Keep route selection, presentation, validation, and dialog lifecycle with UI, and persistence/model state with the existing model owner. Local form state and genuine shared composables remain valid; no new dependency or unrelated migration.
 
-Expose a straightforward editable resource model so ordinary fields retain direct `v-model` bindings. Keep accepted snapshots, change tracking, and live reconciliation behind that model store's form-facing editing interface rather than requiring every field to read `effectiveWorkflow` and call `queueChange`. Preserve explicit actions for meaningful domain operations and the existing model-access composable/editor ownership boundary below; do not move all UI workflows into generic data access.
-
-For example, when the existing store exposes the editable workflow:
-
-```vue
-<template>
-  <v-text-field
-    v-if="workflow"
-    v-model="workflow.title"
-    label="Title"
-  />
-</template>
-
-<script setup lang="ts">
-import workflowStore from "@/stores/workflow-store"
-
-const { workflow } = workflowStore()
-</script>
-```
-
-Use the project's actual resource availability, store API, and form controls. Simpler bindings must preserve Cancel isolation, unsaved local edits during remote refresh, and the accepted lifetime and completion behavior of in-flight saves, including navigation. Keep one canonical model owner; do not introduce a separately reconciled model copy or discard pending work merely to simplify the interface. An accepted local editable view or snapshot needs explicit ownership, not a prescribed watcher, proxy, or draft/reconciliation algorithm.
+Expose an editable model so ordinary fields can bind directly (`v-model="workflow.title"` when available), with snapshots, tracking, and live reconciliation behind the form-facing interface, not per-field `effectiveWorkflow` reads and `queueChange` calls. Keep explicit domain actions and the existing model-access/editor boundary; don't absorb UI workflows into generic access. Preserve Cancel isolation, unsaved edits during refresh, and lifetime/completion of in-flight saves including navigation. Keep one canonical model owner, not another reconciled copy; any accepted local editable view/snapshot needs explicit ownership, not a prescribed algorithm.
 
 ## URL-Backed Server Table Options
 
-Use a narrow `useRouteQueriableTableOptions` composition when a server table needs route-backed pagination and sorting together. Compose existing local route-pagination, sort-query encoding and API-order primitives, not a universal table framework or new runtime dependency. The [TravelAuth implementation](https://github.com/icefoganalytics/travel-authorization/blob/55f20a7656f1d6d56e54375c4b252550e4385ade/web/src/use/utils/use-route-queriable-table-options.ts), [tests](https://github.com/icefoganalytics/travel-authorization/blob/55f20a7656f1d6d56e54375c4b252550e4385ade/web/tests/use/utils/use-route-queriable-table-options.test.ts), and [README](https://github.com/icefoganalytics/travel-authorization/blob/55f20a7656f1d6d56e54375c4b252550e4385ade/web/src/use/README.md) are pinned pattern evidence, not adoption by another project.
+When a server table needs both route-backed pagination and sorting, compose existing route-pagination, sort-query encoding, and API-order primitives in a narrow `useRouteQueriableTableOptions`; don't add a framework or runtime dependency. TravelAuth's pinned [implementation](https://github.com/icefoganalytics/travel-authorization/blob/55f20a7656f1d6d56e54375c4b252550e4385ade/web/src/use/utils/use-route-queriable-table-options.ts), [tests](https://github.com/icefoganalytics/travel-authorization/blob/55f20a7656f1d6d56e54375c4b252550e4385ade/web/tests/use/utils/use-route-queriable-table-options.test.ts), and [README](https://github.com/icefoganalytics/travel-authorization/blob/55f20a7656f1d6d56e54375c4b252550e4385ade/web/src/use/README.md) establish the pattern, not adoption elsewhere. Pagination-only and non-route helpers remain valid; this is not retrofit authorization.
 
-Server-fed tables should reuse the application's established query props: API-owned `where` and `filters` types alongside its route-query namespace option. Do not handwrite a restricted shape such as `where?: { centreId?: number; fiscalPeriodId?: number }` when the resource API already exports the contract. Preserve existing prop defaults and query semantics. Use the actual `routeQuerySuffix` or prefix naming already supported by the route primitives, not a new spelling or parallel namespace mechanism.
+Reuse API-exported `where`, `filters`, and query types, not handwritten restricted predicates. Preserve prop defaults and the actual namespace option (`routeQuerySuffix` or local prefix), including setup-only lifecycle where applicable. The helper supplies `page`, `perPage`, and optional `sortBy` refs plus computed API `order`; use local types and signatures. Forward live `where` and `filters` with page, size, and order in a computed query to the existing query-watching data owner. Keep its serialization, filter precedence, fetch, loading, auth, and page-reset behavior; don't add another request watcher or declare disconnected props.
 
-This TypeScript contract excerpt uses Vue's `Ref`/`ComputedRef` and the owning project's `SortItem`/`ModelOrder` types. `MealWhereOptions`, `MealFiltersOptions`, and `MealQueryOptions` stand for the resource API's exported types, and `useMeals` stands for its existing query-watching data owner; use the application's actual exports, imports, and call signature. It is guidance, not an executable shared template:
+Bind `v-model:page`, `v-model:items-per-page`, and `v-model:sort-by` where native two-way updates already own the contract. Keep rows, headers, counts, loading, events, filters, permissions, and rendering. Don't replace guarded handlers with unconditional binding: WRAP's `UsersDataTableServer` guards `updatePage` while loading/waiting and retains its page-reset timing.
 
-```typescript
-const props = defineProps<{
-  where?: MealWhereOptions
-  filters?: MealFiltersOptions
-  routeQuerySuffix?: string
-}>()
+- **Bookmark:** `pageMeals=3&perPageMeals=-1&sortByMeals=traveller.lastName_desc` restores page 3, All, and `[["traveller", "lastName", "DESC"]]` in TravelAuth. Preserve exact keys, nested encoding, multi-column priority, and supported All sizes (here `-1`). Defaults don't overwrite bookmarks.
+- **Isolation:** one namespace covers all three keys; independent tables use distinct namespaces (e.g. `Meals` and `Codings`). Preserve other tables' keys and unrelated params, such as `filter=active`; don't replace the whole query.
+- **Absent/cleared sort:** omitted pagination defaults stay local (TravelAuth: 1 and 10); without sort query or default, `sortBy` and `order` are `undefined`. Clearing an existing sort with `[]` makes `order` `undefined`, without restoring defaults or leaving stale order; preserve the accepted cleared URL representation.
+- **History/reload:** use the existing primitives' back/forward, reload, and history policy, not a setup-only URL read.
 
-type RouteQueriableTableOptions = {
-  page: Ref<number>
-  perPage: Ref<number>
-  sortBy: Ref<SortItem[] | undefined>
-  order: ComputedRef<ModelOrder[] | undefined>
-}
-
-declare function useRouteQueriableTableOptions(options?: {
-  routeQuerySuffix?: string
-  page?: number
-  perPage?: number
-  sortBy?: SortItem[]
-}): RouteQueriableTableOptions
-
-const { page, perPage, sortBy, order } = useRouteQueriableTableOptions({
-  routeQuerySuffix: props.routeQuerySuffix,
-  page: 1,
-  perPage: 25,
-  sortBy: [
-    {
-      key: "traveller.lastName",
-      order: "desc",
-    },
-  ],
-})
-const mealsQuery = computed<MealQueryOptions>(() => ({
-  where: props.where,
-  filters: props.filters,
-  page: page.value,
-  perPage: perPage.value,
-  order: order.value,
-}))
-
-const { meals, totalCount, isLoading } = useMeals(mealsQuery)
-
-const codingsTableOptions = useRouteQueriableTableOptions({
-  routeQuerySuffix: "Codings",
-})
-```
-
-The computed query carries live `where` and `filters` props plus the existing route-owned page, size, and API order into the data owner's request lifecycle. Keep that owner's existing query watching, serialization, fetching, loading, and page-reset behavior; declaring props without forwarding them is not adoption. Do not add a second request watcher or spread/merge filters in a way that changes accepted precedence. The parent can pass `route-query-suffix="Meals"` for this instance; the separate Codings instance retains `"Codings"`. If the application uses a prefix or captures namespace options only at setup, preserve that lifecycle rather than promising reactive namespace changes.
-
-Where native two-way updates already own the table contract, bind the refs using this template excerpt:
-
-```vue
-<v-data-table-server
-  v-model:page="page"
-  v-model:items-per-page="perPage"
-  v-model:sort-by="sortBy"
-/>
-```
-
-This is not a complete table: retain rows, headers, counts, loading, events, filters, permissions and rendering. Never replace guarded handlers with unconditional `v-model`. WRAP's `UsersDataTableServer` intentionally guards `updatePage` while loading/waiting; preserve that handler and page-reset timing during adoption. Fetch/filter/loading/auth ownership is outside this composition.
-
-One suffix identifies all three keys (TravelAuth: `pageMeals`, `perPageMeals`, `sortByMeals`). Give independent tables distinct suffixes; retain existing suffixes, exact query names, nested sort encoding, multi-column order and unrelated parameters during migration. Existing primitives retain history/reload synchronization. Do not rename bookmarks or replace the whole query. Omitted defaults retain local pagination defaults (TravelAuth: page 1, perPage 10); omitted sorting leaves `sortBy` and API `order` unspecified. Clearing sorting must clear previous API ordering, not restore a default or retain stale order. Preserve supported “All” semantics end to end (TravelAuth uses `-1`), not a newly clamped positive size.
-
-- **Bookmark:** `pageMeals=3&perPageMeals=-1&sortByMeals=traveller.lastName_desc` restores page 3, All size and nested order `[["traveller", "lastName", "DESC"]]`. Reject flattened nested keys, clamped All or defaults overwriting bookmarks.
-- **Independent tables:** changing Meals with Codings and `filter=active` present changes only Meals keys. Reject a shared empty suffix or whole-query replacement that changes another table.
-- **Absent sorting:** no sort query/default leaves `sortBy` and API `order` `undefined`. Reject invented mandatory sorting.
-- **Cleared sorting:** setting an existing sort to `[]` makes API `order` `undefined`; preserve the primitive's accepted cleared URL representation. Reject stale ordering or resurrected defaults.
-- **History/reload:** back/forward and reload restore saved state and history policy. Reject reading the URL only during initial setup.
-
-Smaller pagination-only helpers and non-route helpers remain valid when they fit. This contract does not authorize a pagination/sorting retrofit or a generic table framework. During authoring and review, compare query prop types to the API exports, then trace a changed `where`/`filters` prop to the outgoing request and a route namespace to its actual URL keys. Reject disconnected props, handwritten restricted API shapes, or a namespace that silently changes another table's state. ELCC's `CentresDataTableServer` and WRAP's `UsersDataTableServer` are adoption suggestions, not migrated consumers. Adoption requires each project's delivery and runnable checks for bookmarks, independent tables, absent/cleared sorting, All, history/reload and loading/page-reset guards. Published guidance, native project tests, fresh OMP consumption, verifier enforcement and adoption are separate evidence claims.
+Review API prop types, trace a changed prop to the outgoing request, and trace namespace to actual URL keys. ELCC's `CentresDataTableServer` and WRAP's `UsersDataTableServer` are suggestions, not migrated consumers. Adoption requires project delivery and runnable checks of the above cases plus loading/page-reset guards. Published guidance, native project tests, fresh OMP consumption, verifier enforcement, and adoption are separate evidence claims.
 
 ### Query Bindings and Caller-Owned Export Selection
 
-For equivalent component query bindings, prefer the visual order `where`, `filters`, then `order`, retaining expanded multiline attributes. Apply the order to equivalent in-scope call sites without adding absent props merely to complete the sequence. This is a reading convention, not a change to query semantics, predicate precedence, or multi-column sort priority. Preserve binding values and effectful evaluation order/count; do not reorder behavior-sensitive expressions to satisfy visual order.
+Order equivalent in-scope bindings `where`, `filters`, then `order`, retaining expanded multiline attributes. Don't add omitted props or change values, predicate/sort precedence, or effectful evaluation order/count for visual order.
 
-When an export control's existing API-owned `where.id` contract already expresses selected IDs, compose that restriction in the caller alongside its existing predicates. Remove the redundant selected-ID export prop and the child's internal selection/`where` merge together; the export control forwards its established query props unchanged to its existing export request owner. Keep the caller's interactive selection model, and retain separate inputs for operations whose selection is not a query predicate.
+When the export API's existing `where.id` can express selected IDs, compose it in the caller. Remove the redundant selected-ID export prop and child merge together; the child forwards query props unchanged to its existing request owner. Keep the interactive selection model and separate inputs for operations where selection isn't a predicate.
 
-This caller excerpt assumes existing `where`, `filters`, `order`, and `selectedMealIds` refs, Vue's `computed`, and the resource API's `MealWhereOptions` type. In this particular established contract, nonempty selection overrides only `where.id`; clearing selection restores the original `where`, including any original ID restriction. Every other predicate, filter, and order remains unchanged:
-
-```vue
-<template>
-  <MealExportButton
-    :where="exportWhere"
-    :filters="filters"
-    :order="order"
-  />
-</template>
-
-<script setup lang="ts">
-const exportWhere = computed<MealWhereOptions>(() => {
-  if (selectedMealIds.value.length === 0) {
-    return where.value
-  }
-
-  return {
-    ...where.value,
-    id: selectedMealIds.value,
-  }
-})
-</script>
-```
-
-Use the actual API's ID predicate representation; the array here assumes that representation is already supported. Do not copy this overwrite precedence into a contract that intersects selections with an existing ID restriction or gives that restriction priority. Before migrating, trace the original merge and empty-selection behavior through the outgoing export request; retain that exact composition in the caller. Empty selection may mean the current filtered scope, no records, or an unavailable export action—not necessarily export-all. Preserve that accepted scope and any disabling/guard behavior rather than dropping `where.id`, other predicates, or filters to make the new interface simpler. During authoring and review, compare nonempty selection, conflicting existing IDs, and cleared selection against the original query contract.
+Use the API's actual ID representation and preserve the original merge: in an overwrite contract, nonempty selection replaces only `where.id`, and clearing restores the original `where` including its ID restriction. Other contracts may intersect IDs or prioritize an existing predicate. Empty selection can mean filtered scope, no records, or unavailable export; preserve predicates, filters, order, and disabling/guards. Compare outgoing requests for nonempty, conflicting-ID, and cleared selection before and after migration.
 
 ## Model-Mirror Composables and Editor Ownership
 
-Inspect established sibling composables and any user-designated architecture before extending a `use` module. When singular/plural data-access composables mirror the model layer, retain those mirrors while the underlying model exists, even with zero current callers. An editor-specific wrapper does not replace the model mirror. Remove obsolete mirrors when their model is deleted; do not use this exception to preserve arbitrary dead code or invent speculative wrappers.
+Inspect siblings and user-designated architecture first. Keep established singular/plural model mirrors while their model exists, even with no current callers; an editor wrapper doesn't replace a mirror. Remove mirrors with deleted models; don't preserve arbitrary dead code or invent wrappers.
 
-Keep component-specific editing workflows—drafts, queued writes, reconciliation, editor errors, and retry feedback—with the owning editor component, rather than accumulating them in a model-access composable. Preserve genuine shared reactive/lifecycle composables and explicit project ownership contracts; a function starting with `use` is not evidence that it owns every editing operation.
+Use returned reactive model refs directly, not a parallel record map merging fetches or revisions. The editor owns its drafts, pending writes, reconciliation, errors, and retry feedback; preserve genuine shared reactive/lifecycle composables and project ownership contracts. If edits must survive navigation, inspect editor lifetime and framework retention before adding model ownership. Preserve the save/navigation guarantee; neither `KeepAlive` nor a specific draft design is mandatory, and an explicitly contracted detached draft is valid.
 
-Consumers use the composable's returned reactive record/collection refs as the model source. Do not copy them into a parallel record map and watch fetches to merge fields or revision counters. Keep genuine pending commands and failure feedback with the editor. If accepted edits must survive navigation, inspect editor lifetime and supported framework retention before adding parallel model ownership; preserve the accepted save/navigation guarantee. An explicitly contracted detached draft remains valid; neither `KeepAlive` nor a particular draft-storage design is mandatory.
+Normalize in-scope siblings' loading/error transitions, cancellation, direct watcher awaits where needed (keeping the actual rejection boundary), and returned fetch/refresh promises. Keep real differences: a singular resource may skip absent IDs and save; a collection may watch queries and expose counts. Don't add saves or force identical returns for symmetry.
 
-Compare singular/plural siblings within the requested scope for consistent loading/error transitions, cancellation, direct watcher awaits, and returned `fetch`/`refresh` promises. Watchers should directly await fetch completion where needed, preserving the framework's actual rejection boundary. Keep genuine differences: a singular mirror may skip absent ids and expose `save`, while a collection owns query watching and counts. Do not add saves to collections or force identical return values for symmetry.
+A command promising fresh data starts a new read for the valid current scope and returns that read's completion, even with matching work pending; don't add a `force` switch that can defeat the promise. Eligible automatic demand for the same scope may share in-flight work, using the same request owner and transport. Classify by contract, not name; retain commands intentionally defined to reuse work.
 
-A command that promises a fresh load must start a new read for the valid current scope in response to the call and return that read's completion, even if a matching read is already pending. Do not give that command a `force` option that can make it join earlier work. Keep eligible in-flight sharing in the automatic load path, such as initial or watched demand for the same account under the same request scope. Both paths can use the same request owner and transport implementation. This distinction follows the operation's contract, not its name: preserve operations intentionally defined to reuse pending work.
+Test two eligible automatic readers sharing one pending transport, then separately refresh with that read pending: exactly one new transport starts after the command; settling the old read first neither resolves refresh nor publishes obsolete data/errors. Refresh completes on the fresh result under the existing error contract. Follow [Record-Scoped Async Ownership](#record-scoped-async-ownership) for publication, cancellation, and loading cleanup; loading isn't a completion signal.
 
-To verify the distinction, hold an automatic account read pending and start a second eligible automatic reader; both should receive the result of one transport call. In a separate case, hold that shared read pending and request an explicit account refresh. Observe exactly one additional transport call starting after the command, then settle the old read first: the refresh promise must still be pending, and the obsolete read must not publish data or errors. Settle the fresh read and confirm the command completes from its outcome under the existing error contract. Apply [Record-Scoped Async Ownership](#record-scoped-async-ownership) to overlapping publication, cancellation, and loading cleanup; do not use the loading flag as proof of command completion.
-
-Model-access composables expose data, loading/error state needed by accepted consumers, and operations—not snackbar/toast presentation. Apply [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery): unexpected reads reach the existing application boundary before local logging, expected handled failures may retain local state/logs, cancellation stays silent, and cleanup runs on every path. Save failures propagate to the owning form without catch-log-rethrow duplication. Keep the project's actual classification helper, watcher rejection handling, cancellation and lifecycle contract; neither ELCC's helper name nor one cancellation mechanism is a shared API requirement.
-
-- **Unexpected read failure:** accept forwarding to the existing application boundary without a prior local log, with loading cleanup intact. Reject logging then forwarding to another logging owner or substituting empty success.
-- **Expected operation failure:** accept local error/retry state and an operation log where already contracted. Reject removing required state merely because shared feedback exists.
-- **Cancellation:** accept existing recognition, silent exit and lifecycle cleanup. Reject toast/error logging or deletion of abort/listener cleanup.
-- **Save failure:** accept a returned save promise rejecting to the form's feedback owner. Reject catch-log-rethrow or swallowed failures.
-- **Notifications:** accept the dedicated `use-snack` adapter and UI-owned named `snack` instances. Reject singular or plural data mirrors importing `useSnack` and calling `snack.error`.
-
-Named-instance style is separate from ownership: [Named Snackbar Composable Instances](#named-snackbar-composable-instances) does not authorize presentation inside data access.
+Apply [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery) using the project's classifier, watcher rejection behavior, cancellation, and lifecycle. Unexpected reads reach the application boundary without prior local logging or fake empty success. Expected handled failures retain contracted state/retry/logging. Cancellation stays silent; preserve abort/listener cleanup and cleanup on every exit. Save rejection reaches the owning form without swallowing or catch-log-rethrow. Data mirrors expose data, needed state, and operations, not toasts. Use the dedicated `use-snack` adapter and UI-owned named `snack`; [Named Snackbar Composable Instances](#named-snackbar-composable-instances) doesn't move presentation into data access.
 
 ### Refresh from the Data Owner
 
-When a parent owns the resource or query context and coordinates when data is refreshed, let it call the existing data composable's `refresh` directly. Give the rendering child the composable's reactive data and the state it needs to render. Do not expose a child reload method solely to relay the parent's refresh: a rendering child can unmount or be replaced without changing which request owns the result.
-
-For example, a file panel can keep one subscription for the visible record and pass the returned state to its list:
-
-```vue
-<template>
-  <section v-if="props.isVisible">
-    <button
-      type="button"
-      @click="refresh()"
-    >
-      Refresh Attachments
-    </button>
-    <AttachmentFilesList
-      :files="files"
-      :is-loading="isLoading"
-      :error="error"
-    />
-  </section>
-</template>
-
-<script setup lang="ts">
-import AttachmentFilesList from "./AttachmentFilesList.vue"
-import useAttachmentFiles from "@/use/use-attachment-files"
-
-const props = defineProps<{
-  recordId: string
-  isVisible: boolean
-}>()
-
-const { files, isLoading, error, refresh } = useAttachmentFiles(() =>
-  props.isVisible ? props.recordId : null
-)
-</script>
-```
-
-This example assumes the existing composable accepts a reactive getter, treats `null` as no active scope, and owns the request, state, and refresh promise. The list renders those props; it has neither another data source nor a public reload for this panel. Preserve the real composable's visibility and identity inputs, read/error behavior, and any separate parent-owned mutation follow-up. On record change, hide, or disposal, keep the existing cancellation and stale-result protection at the [request owner](#record-scoped-async-ownership): an old request must not replace the current list or publish an obsolete error, including when the same record is shown again.
-
-Do not lift independently owned child data merely to avoid a ref. Keep genuinely component-owned imperative APIs, such as focusing an input, with the component that performs the action.
+A parent that owns resource/query context and refresh timing calls the existing composable's `refresh` and passes reactive data and needed state to the rendering child. Don't add a second subscription or an exposed child reload relay; replacing the list shouldn't change request ownership. Keep actual identity/visibility inputs (e.g. `null` for inactive only if supported), error behavior, refresh promise, and separate parent mutation follow-up. On hide, record change, or disposal, the [request owner](#record-scoped-async-ownership) prevents stale results/errors, including when the same record reopens. Don't lift independently owned child data merely to avoid refs; genuine child actions such as focus stay with the child.
 
 ### Equivalent Controls Across Forms
 
-When separately owned forms support the same editing task, compare the shared controls in both rendered surfaces. Keep equivalent controls consistent in availability, interaction, order, and layout, including the relevant responsive or disabled states. For example, if users can choose a reminder setting during edit and the same setting applies at creation, offer the same control in the same relative position on both forms. A status action that requires a persisted record can remain edit-only.
-
-Reuse an existing shared control when it owns the same behavior. Keep validation, submission, and persistence with their respective forms; matching one setting does not require combining forms or matching unrelated fields.
+Compare both rendered forms: equivalent controls match availability, interaction, relative order, and layout, including responsive and disabled states. A setting that applies on create and edit should appear consistently; a persisted-record action can remain edit-only. Reuse a shared control that owns the same behavior, but keep validation, submission, and persistence with each form; don't combine forms or align unrelated fields.
 
 ### Form-Owned Submission and Public Component APIs
 
-Keep validation, saving state, persistence, and save feedback inside the owning form. Do not expose its raw form ref merely so a parent can validate and save it. Keep page loading, permission gating, and navigation with the parent, and communicate successful completion through the established event or component contract. Reuse the existing model and persistence owner; internal submission does not require another draft, store, or API layer.
+The form owns validation, saving state, persistence, and save feedback; don't expose its raw ref to let a parent save. Keep page loading, permission gating, and navigation in the parent. Reuse the model/persistence owner and actual ref inference, validation result, save/error contract, and completion payload; don't add a draft, store, or API layer. Preserve action-slot placement, authorization, Cancel isolation, pending policy, and save lifetime. Validate, persist, handle failure, and clean up loading; notify completion only after success. Don't replace an intentionally different submission contract.
 
-For an existing workflow form with `workflow`, `titleRules`, `saveWorkflow`, and `reportSaveError` bindings, the form can own submission and emit its existing `saved` event:
+Past-tense `saved`, `created`, or `deleted` signals success; a `save` or `submit` command can ask another owner to do work and must not be relabeled as completed. Update affected emitters and listeners together. For record-specific create/update, include the persisted ID returned by the operation (e.g. `emit("updated", savedWorkflow.id)`), not the current selection, an invented ID, whole model, or second event. A parent can ignore the argument; `dismissed` need not identify a record.
 
-```vue
-<template>
-  <v-form
-    ref="form"
-    @submit.prevent="submit"
-  >
-    <v-row>
-      <v-col cols="12">
-        <v-text-field
-          v-model="workflow.title"
-          :rules="titleRules"
-          label="Title"
-        />
-      </v-col>
-    </v-row>
-    <v-btn
-      type="submit"
-      :loading="isSaving"
-      >Save</v-btn
-    >
-  </v-form>
-</template>
+For ordinary notification, emit after persistence error handling and loading cleanup, not `await props.afterSave?.()` inside the save boundary. Vue `emit` doesn't await async listeners, even with `await emit(...)`. A failed parent refresh/navigation doesn't undo the save; the parent owns follow-up feedback and retry without resubmitting. Review that validation/persistence failures cannot emit success and follow-up failures cannot enter save-failure feedback. Keep genuine function inputs (e.g. a value resolver) and explicit awaited operation contracts where the child needs the result, ordering, or rejection.
 
-<script setup lang="ts">
-const emit = defineEmits<{
-  saved: []
-}>()
+Use named `v-model` for intentionally shared mutable values, not child-owned loading. Keep status private, notify needed transitions, and expose the invokable action. If a parent needs every loading transition, including failure and cleanup in one tick, watch the single boolean with `{ flush: "sync" }` to emit `loadingChanged`; batching can miss both. Expose `refresh`, not a writable loading ref. Idle isn't success.
 
-const form = useTemplateRef("form")
-const isSaving = ref(false)
+Decide API necessity separately from placement: legitimate public actions (e.g. native input focus) stay. Put `defineExpose` last after its definitions, except existing [breadcrumb setup](#setup-priority-and-breadcrumbs) may follow if dependencies and lifecycle permit. Vue's [exposure lifecycle](https://vuejs.org/guide/essentials/template-refs.html#ref-on-component) requires execution before the first top-level `await`; a later handler's `await` doesn't count. Don't change initialization order or remove an accepted API to satisfy placement.
 
-async function submit() {
-  if (isNil(form.value)) return
-
-  isSaving.value = true
-  try {
-    const { valid } = await form.value.validate()
-    if (!valid) return
-
-    await saveWorkflow()
-  } catch (error) {
-    reportSaveError(error)
-    return
-  } finally {
-    isSaving.value = false
-  }
-
-  emit("saved")
-}
-</script>
-```
-
-Use the project's supported imports, ref inference, validation result, save/error handling, and completion payload. Preserve existing action-slot placement, authorization, Cancel isolation, pending-update policy, and save lifetime; the parent may navigate on successful completion, not on an attempted or failed save. This example assumes saving resolves only after persistence succeeds and rejects on failure. It does not replace a deliberately different submission contract.
-
-Use past-tense notifications such as `saved`, `created`, or `deleted` only after the action completes successfully. A `save` or `submit` event may instead be a command asking another owner to perform work; do not rename that command to `saved` before persistence occurs. Keep existing completion payloads and update affected emitters and listeners together when changing an event contract.
-
-For a record-specific create or update, include the saved record's ID when the successful operation returns it. For example, an editor whose `saveWorkflow()` returns the persisted `Workflow` can declare and emit:
-
-```typescript
-const emit = defineEmits<{
-  updated: [workflowId: Workflow["id"]]
-}>()
-
-async function updateWorkflow() {
-  const savedWorkflow = await saveWorkflow()
-  emit("updated", savedWorkflow.id)
-}
-```
-
-A parent that simply refreshes its list can ignore the argument. Use the save result, not a selection that might have changed during the request. Do not manufacture an ID, send the whole model, or add a second event. A signal such as `dismissed` needs no payload when it does not identify a record.
-
-For ordinary post-save notification, reuse that completion event rather than exposing an optional `afterSave` prop and calling `await props.afterSave?.()` inside submission. Awaiting parent refresh or navigation in the child's persistence `try` block can misreport a parent follow-up failure as a failed save. The example emits after the save error boundary and loading cleanup; the parent owns its separate follow-up and error feedback:
-
-```vue
-<template>
-  <WorkflowForm @saved="onSaved" />
-</template>
-
-<script setup lang="ts">
-async function onSaved() {
-  try {
-    await refreshWorkflow()
-  } catch (error) {
-    reportFollowUpError(error)
-  }
-}
-</script>
-```
-
-These parent bindings represent an existing refresh and its feedback owner. Vue component `emit` does not await async listeners; neither `emit("saved")` nor `await emit("saved")` makes parent work part of the save promise or the child's saving state. The record remains saved if refresh or navigation fails; report and retry that follow-up with its parent owner, not by resubmitting persistence. During authoring and review, check that validation and persistence failures cannot emit completion and that parent follow-up failures cannot enter save-failure feedback.
-
-This is not a ban on function-valued props. Preserve genuinely required function inputs, such as an established value resolver, and explicit asynchronous operation contracts whose result or ordering the child must await. An independently required awaited operation is not a completion notification; do not replace it with a fire-and-forget event or discard its rejection/ordering contract.
-
-Choose the public interface by who can change the value. Use a named `v-model` for an intentionally shared mutable value, such as a filter both the parent and child edit. If only the child owns request status, keep the ref private. Notify a parent that needs to react to loading transitions; expose the _action_ the parent can invoke. For a list with an existing reactive `isLoading` ref and `refresh` operation:
-
-```typescript
-const emit = defineEmits<{
-  loadingChanged: [isLoading: boolean]
-}>()
-
-watch(isLoading, (loading) => emit("loadingChanged", loading), { flush: "sync" })
-
-defineExpose({ refresh })
-```
-
-The parent may invoke `refresh()` but cannot set loading. Here it needs both transitions, even if `refresh()` fails and clears the flag in the same tick. A synchronous watcher on this single boolean emits each change; the default batched watcher could miss both. Returning to idle does not mean a save succeeded. Use the successful operation's completion event for that.
-
-Decide whether a public API is needed separately from its placement. Preserve legitimate component APIs, such as an input's imperative focus operation. Place a necessary `defineExpose` last in `<script setup>`, after the definitions it exposes, except that existing page [breadcrumb setup](#setup-priority-and-breadcrumbs) follows it when dependencies and lifecycle permit. For an existing native input with `ref="input"`:
-
-```vue
-<script setup lang="ts">
-const input = useTemplateRef("input")
-
-function focus() {
-  input.value?.focus()
-}
-
-defineExpose({ focus })
-</script>
-```
-
-Respect Vue's [exposure lifecycle](https://vuejs.org/guide/essentials/template-refs.html#ref-on-component): `defineExpose` must execute before the first top-level `await`. If setup awaits, keep exposure and its required definitions before that suspension rather than moving it past `await` to satisfy the last-declaration preference. An `await` inside a later-invoked handler is not a top-level setup suspension. Do not remove an accepted public API or change initialization order merely to apply this convention.
-
-Prefer a plain exposed verb when the component ref already identifies its subject. Use `filesList.value?.refresh()`, not `filesList.value?.refreshFiles()`; the child can expose its existing `refreshFiles` implementation as `refresh`. Keep a qualifier that tells the caller which narrower effect to expect: `form.value?.resetValidation()` clears validation state, not the form's values, so `reset()` would misdescribe that operation. Preserve established public method names and stronger project-local API conventions outside the requested change.
+Prefer `filesList.value?.refresh()` over `filesList.value?.refreshFiles()` when the ref names the subject; alias the implementation if needed. Keep scope-bearing qualifiers: `resetValidation()` doesn't reset form values. Respect established names and stronger local API conventions outside the change.
 
 #### Name Events That Delegate to an Optional Component Ref
 
-When a template event delegates through an optional component ref, bind a script handler named for the user's action. Keep the ref lookup and availability check in that handler so the template shows what the action does. A direct binding to an existing purpose-named handler is sufficient; do not insert another wrapper just to rename it.
-
-For an input that already exposes `focus()`, replace a binding such as `@click="searchInput?.focus()"` with:
-
-```vue
-<template>
-  <section>
-    <button
-      type="button"
-      @click="focusAttachmentSearch"
-    >
-      Focus Attachment Search
-    </button>
-    <AttachmentSearchInput
-      v-if="props.isSearchAvailable"
-      ref="searchInput"
-    />
-  </section>
-</template>
-
-<script setup lang="ts">
-import { useTemplateRef } from "vue"
-
-import AttachmentSearchInput from "./AttachmentSearchInput.vue"
-
-const props = defineProps<{
-  isSearchAvailable: boolean
-}>()
-
-const searchInput = useTemplateRef("searchInput")
-
-function focusAttachmentSearch() {
-  return searchInput.value?.focus()
-}
-</script>
-```
-
-The action still does nothing when the input is not mounted and calls the same public method otherwise. Preserve any existing arguments, receiver, modifiers, and async behavior when naming an event. This is not a ban on template refs, independently owned child actions, or simple inline expressions that already communicate their purpose, such as `@click="isOpen = false"`.
+Bind a purpose-named script handler (`@click="focusAttachmentSearch"`) instead of `@click="searchInput?.focus()"`; the handler keeps the optional lookup (`return searchInput.value?.focus()`). Reuse an existing purpose-named handler without another wrapper. Preserve unmounted no-op, arguments, receiver, modifiers, and async behavior. This doesn't prohibit template refs, independently owned child actions, or clear inline expressions such as `@click="isOpen = false"`.
 
 ### Commit a Validated Field Draft
 
-Let a field render provisional input independently of the last accepted value. If the input registers a framework rule, don't call that rule again in the model setter. Let the framework render its own messages and use the result for the exact draft being committed. Reuse the existing commit point: the example commits on Apply; if an input already publishes results as users type, consume the result paired with that draft instead of adding a second submit or validation path.
+Let provisional input render independently of the accepted value. The framework owns rule messages; don't call its rule again in the setter. At the existing commit point (Apply or live publishing), consume the result for that exact input, not a cached overall-valid flag or a second validation path.
 
-For a page-size input in a project that already uses Lodash, the field's rule can accept the input's actual emitted values (strings, primitive numbers, or `null`). The type predicate does not establish an integer or a permitted range:
+Respect actual emitted types (e.g. string, primitive number, or `null`). A numeric type predicate doesn't establish integer/range: Lodash `isNumber` accepts `NaN`, which fails `Number.isInteger`; retain a primitive-only check if boxed values can arrive. Don't coerce blank to zero or change separate server validation.
 
-```typescript
-function validatePageSize(value: string | number | null): true | string {
-  if (!isNumber(value)) return "Enter a number."
-  if (!Number.isInteger(value)) return "Enter a whole number."
-  if (value < 1 || value > 100) return "Enter a page size from 1 to 100."
-
-  return true
-}
-```
-
-Use an established predicate only if it preserves the input contract; keep a primitive-only check if boxed values can reach the boundary. `NaN` passes Lodash's type test, but not the integer test. Don't convert a blank draft into zero or change the server's independent validation.
-
-For a one-field Vuetify form with an Apply action, use `v-model="pageSizeDraft"` and `:rules="[validatePageSize]"` on the number input, and `validate-on="submit lazy"` and `@submit.prevent="applyPageSize"` on the form. With this single synchronous rule, the framework validates the submitted value and displays feedback at Apply. With `pageSizeDraft` as a `ref<number | null>` and the form owned by the disposable field editor, its handler consumes Vuetify's submit result once:
-
-```typescript
-let disposed = false
-
-onScopeDispose(() => {
-  disposed = true
-})
-
-async function applyPageSize(event: SubmitEventPromise) {
-  const submittedPageSize = pageSizeDraft.value
-  const { valid } = await event
-
-  if (disposed || !valid || submittedPageSize === null) return
-  if (submittedPageSize !== pageSizeDraft.value) return
-
-  updatePageSize(submittedPageSize)
-}
-```
-
-A blank or invalid draft stays visible without replacing the accepted page size. Only validation of the submitted value permits a commit; a newer draft or disposed editor doesn't publish the old result. If the field can disappear while its form stays mounted, bind that guard to the field's lifetime, not the outer form. Use the framework's actual result and its input attribution; an overall valid flag retained from an earlier draft isn't evidence about a new draft.
+For a one-field Vuetify Apply form with a single synchronous rule, bind the draft and `:rules` to the field and use `validate-on="submit lazy"` with `@submit.prevent` on the form. Capture the draft before awaiting the `SubmitEventPromise` once; commit only on valid, nonblank, still-current input while its owner is alive. Leave invalid/blank drafts visible without updating the accepted value. Bind disposal protection to the field if it can disappear independently of the form; use the actual framework result and input attribution.
 
 ### Accepted Form Guards
 
-In loading-controlled create/edit form handlers under this convention, use `if (isNil(form.value)) return` for the template-ref availability guard and remove redundant `isCreating`/`isSaving` early returns. Reuse the project's supported `isNil` import and narrowing for both `null` and `undefined`; do not substitute a null-only or truthiness check. Apply an accepted correction to the relevant sibling create/edit handlers in the PR, including their guards and imports, rather than fixing only the reported line.
-
-This maintainer-accepted form convention supersedes the earlier unresolved guard-removal boundary; it is not contingent on proving that loading blocks every submission path. Keep validation, authorization, error/finally handling, and save ownership intact. Retain genuinely distinct request-ownership/concurrency guards outside these redundant form checks, including an explicitly accepted queued or reject-while-pending operation contract. Do not remove guards from unrelated downloads, lookups, or other workflows by analogy. When interaction safety itself is disputed, verify that behavior separately rather than inventing a universal keyboard guarantee from a style decision.
+In loading-controlled create/edit handlers under this convention, use `if (isNil(form.value)) return` with the supported import/narrowing for null and undefined, not a null-only or truthiness check. Remove redundant `isCreating`/`isSaving` early returns and normalize relevant siblings and imports. This accepted decision supersedes the earlier unresolved boundary and doesn't depend on proving that loading blocks every activation. Preserve validation, authorization, error/finally handling, and save ownership. Keep distinct concurrency or request-ownership guards such as contracted queue/reject-while-pending behavior. Don't apply by analogy to unrelated downloads, lookups, or workflows; verify disputed interaction safety separately.
 
 ### UI-Gated Action Guard Ownership
 
-The accepted guard-ownership convention also covers actions such as retirement, not just create/edit forms. Inspect each changed action's actual template entry points, relevant callers and sibling actions, and existing authorization and concurrency owners. When the accepted template policy visibility and loading presentation already own those UI decisions, omit speculative handler policy/busy early returns rather than repeating them solely because the action changes data.
+Inspect actual entry points, callers, siblings, authorization, and concurrency owners. Where accepted template visibility and loading own the UI decisions, omit speculative handler policy/busy guards. For retirement with `v-if="policy?.destroy"` and `:loading="isDeleting"`, the `retire` handler needn't repeat `if (!policy.value?.destroy || isDeleting.value) return`. Retain confirmation/cancellation, server authorization, validation, request/error propagation, and `finally` cleanup. Apply to equivalent in-scope siblings only.
 
-For the reviewed retirement contract, a button with `v-if="policy?.destroy"`, `:loading="isDeleting"`, and `@click="retire"` invokes a handler that confirms and performs the request without repeating `if (!policy.value?.destroy || isDeleting.value) return`. Retain the existing confirmation (including its cancellation path), server authorization, validation where applicable, request/error propagation, and `finally` cleanup. Apply the accepted correction to equivalent in-scope sibling actions, not to unrelated operations.
-
-Template visibility is not server authorization, and loading is not proof that every activation path is blocked. Preserve independently required authorization, direct-entry safety, and explicitly accepted concurrency contracts, such as a shared command callable outside the gated UI that rejects overlapping requests. Establish those owners from actual callers and operation contracts, not hypothetical invocation paths. If required context is unavailable, report the missing evidence rather than guessing redundancy or deleting guards mechanically. Assess disputed keyboard, form, or direct-call behavior separately under [Loading and Disabled State](#loading-and-disabled-state).
+Visibility isn't server authorization; loading doesn't guarantee all activation is blocked. Keep independently required authorization, direct-entry safety, and explicit concurrency contracts (e.g. a command callable outside gated UI that rejects overlap). Use actual callers/contracts, not hypothetical paths. Report missing evidence rather than deleting guards mechanically. Assess disputed keyboard, form, and direct-call behavior under [Loading and Disabled State](#loading-and-disabled-state).
 
 ### Navigation-Only Cancel Controls
 
-When Cancel only navigates to a known destination, prefer the component's supported router-link `:to` binding over a child `cancel` emit, parent listener, and handler that only calls `router.push`. Remove that relay together, preserving the destination and every route parameter. Keep imperative cancellation when it resets a draft, confirms unsaved changes, closes a dialog, or aborts an operation; a link alone does not perform those actions. Successful-save notifications remain events, not links.
+If Cancel only navigates, use the supported router-link `:to` and remove the redundant emit/listener/`router.push` relay together. Keep the actual destination and every route parameter (including identifier representation), the non-submit control behavior, and the accepted loading presentation shared with Save. Imperative draft reset, unsaved-change confirmation, dialog closure, and abort still need actions; successful-save notifications remain events.
 
-For a form's navigation-only Cancel action, this template excerpt uses the same pending presentation as Save while retaining the existing details destination and string identifier:
-
-```vue
-<v-btn
-  :loading="isSaving"
-  type="button"
-  :to="{
-    name: 'workflow-details',
-    params: {
-      workflowId: props.workflowId,
-    },
-  }"
->Cancel</v-btn>
-```
-
-Use the actual destination, inputs, and busy condition. Loading is the accepted pending presentation for Cancel as well as Save; it is not proof that every link or keyboard path is blocked. Preserve existing route-leave/unsaved-change checks and in-flight save lifetime. If the application independently requires no navigation while saving, retain its supported enforcement, including conditional omission with an explanation when needed; do not invent a restriction for a page that permits navigation. Verify disputed activation behavior against the installed Vue Router/Vuetify version under [Disputed Interaction Behavior](../workflows/browser-qa-workflow.md#disputed-interaction-behavior).
+Preserve route-leave/unsaved-change checks and save lifetime. Loading isn't proof that link or keyboard activation is blocked. Where no navigation while saving is an independent requirement, keep supported enforcement, including conditional omission with an explanation if needed; don't invent a restriction where navigation is allowed. Verify disputed behavior in the installed Vue Router/Vuetify version under [Disputed Interaction Behavior](../workflows/browser-qa-workflow.md#disputed-interaction-behavior).
 
 ### Singular Invocation State and Shared Collections
 
-When `useWorkflowStep(workflowStepId)` has a component-scoped single-record contract, each invocation owns one selected step and its local lifecycle, not a hidden shared `steps: Record<number, StepState>` registry. Two independent callers retain isolated local state; changing one caller's selection or disposing it must not switch or tear down the other's lifecycle. Keep collection-wide saved records/subscriptions with their explicit collection owner and review selection changes and teardown against that contract.
+A component-scoped single-record composable (e.g. `useWorkflowStep(workflowStepId)`) owns one selected record and local lifecycle per invocation, not a hidden shared record registry. One caller's selection change or disposal must not affect another. Keep collection records/subscriptions with their explicit owner and review selection and teardown against that contract.
 
-Singular naming alone is not a ban on shared resources: explicitly shared collections/caches and the accepted [single active context](#idempotent-shared-active-context) have different ownership. Do not infer universal discard-on-navigation behavior or require every singular resource to own an editing draft.
+Singular naming doesn't forbid explicitly shared collections/caches or the accepted [single active context](#idempotent-shared-active-context). Don't infer discard-on-navigation or mandatory drafts from singular naming.
 
 ### Loaded-Resource Projections
 
-Expose reusable reactive projections of loaded records as named computed helpers on the owning resource composable, following neighboring helper names and return sections. With existing saved player refs:
-
-```typescript
-// Inside useWorkflowStepPlayers:
-const asPlayerAttributes = computed(() =>
-  workflowStepPlayers.value.map(({ userId, role }) => ({ userId, role }))
-)
-
-return {
-  workflowStepPlayers,
-
-  // helpers
-  asPlayerAttributes,
-}
-```
-
-The component consumes `const { asPlayerAttributes } = useWorkflowStepPlayers(query)` rather than repeating a component-local `playerAttributesFromSavedPlayers` conversion; ref changes recompute the projection. The fields are illustrative, not creation-payload semantics. Keep component-specific editable drafts, unsaved-state transformations, and editing workflows with their actual owners; not every transformation belongs in data access.
+Expose reusable reactive projections as named computed helpers on the resource owner, following sibling names and return sections. For example, the component consumes `asPlayerAttributes` from `useWorkflowStepPlayers(query)` rather than duplicating a conversion; reactive saved-player changes recompute it. This doesn't specify creation-payload fields. Keep editable drafts, unsaved transformations, and editing workflows with their actual owners.
 
 ## Reactive Identifier Roles
 
-Give composable inputs plain domain names. Use `normalized<FullDomainIdentifier>` for a computed ref that exposes the unwrapped identifier itself. Keep normalization reactive rather than capturing an input once:
+Name an identifier for its lifetime. Don't add or move a capture to satisfy a naming rule.
 
-```typescript
-import { computed, toValue } from "vue"
-import type { MaybeRefOrGetter } from "vue"
-
-function useWorkflow(workflowId: MaybeRefOrGetter<number | null>) {
-  const normalizedWorkflowId = computed(() => toValue(workflowId))
-  return { normalizedWorkflowId }
-}
-```
-
-Use `static<FullDomainIdentifier>` for an existing, meaningful local scalar unwrapped from a reactive identifier and held fixed for one operation or callback evaluation. In a synchronous computed getter, keep the unwrap inside the getter so Vue tracks the read and reevaluates it when the source changes. The scalar is fixed only for that evaluation; the computed ref that returns the ID itself is still `normalizedCategoryId`.
+- **Live input:** use the plain domain name, e.g. `categoryId` (possibly a `MaybeRefOrGetter`). A computed ref exposing the ID itself is `normalizedCategoryId`, not a user selection. Keep genuine selection names.
+- **Fixed scalar:** use `staticCategoryId` for an existing snapshot within one evaluation or operation, not a class member. Match the full domain (`state.workflowId` gives `staticWorkflowId`, not `staticWorkflowStepId`). Preserve capture timing, nil guards, live inputs and meaningful request objects. No new coordination is implied.
+- **Observed value:** use `newWorkflowId` and an accurate previous-value name, including in tuples. Preserve previous-value availability and apply the same correction across analogous [watch handlers](#watch-handler-definition-and-registration).
 
 ```typescript
 const normalizedCategoryId = computed(() => toValue(categoryId))
@@ -1914,53 +850,7 @@ const filteredRows = computed(() => {
 })
 ```
 
-Name an existing capture without adding or moving one solely for naming. In particular, hoisting `toValue(categoryId)` outside the getter would turn a tracked read into a one-time capture.
-
-Normalization is not user selection; genuine selection projections retain meaningful selected-state names. In [watch handlers](#watch-handler-definition-and-registration) prefer `new<DomainName>` for newly observed values, including tuples, and accurate previous-value names:
-
-```typescript
-type WorkflowSelection = [typeof normalizedWorkflowId.value, typeof normalizedWorkflowStepId.value]
-
-function handleObservedSelectionChange(
-  [newWorkflowId, newWorkflowStepId]: WorkflowSelection,
-  [previousWorkflowId, previousWorkflowStepId]: WorkflowSelection
-) {
-  handleSelectionChange(
-    newWorkflowId,
-    newWorkflowStepId,
-    previousWorkflowId,
-    previousWorkflowStepId
-  )
-}
-
-watch([normalizedWorkflowId, normalizedWorkflowStepId], handleObservedSelectionChange, {
-  flush: "post",
-})
-```
-
-The watcher excerpt assumes existing sources and handler; preserve sources, logic, options, and the actual previous-value availability contract when applying a naming correction across analogous in-scope watchers.
-
-The same `static<FullDomainIdentifier>` name applies to an existing async operation's fixed captured identifier:
-
-```typescript
-const staticCategoryId = unref(categoryId)
-if (staticCategoryId == null) return
-
-await categoriesApi.update(staticCategoryId, attributes)
-```
-
-Here the scalar is an operation-start snapshot for narrowing and keeping the operation tied to the same ID across a wait, not a class static member or live input. Match the captured domain: `state.workflowId` becomes `staticWorkflowId`, not `staticWorkflowStepId`. Preserve the capture point, nil guard, and operation behavior; do not replace live inputs, rename meaningful request objects, or introduce coordination mechanisms solely for naming.
-
-In a component handler, read scalar props as `props.field` rather than destructuring several IDs just to shorten their names. Destructuring a nested object for a cohesive operation is a separate choice. When a completion event identifies the item acted on, carry that identity across the wait. For example, pass the clicked step's ID to the handler:
-
-```typescript
-async function completeStep(stepId: number) {
-  await stepsApi.complete(props.responseId, stepId)
-  emit("completed", stepId)
-}
-```
-
-The request reads the current response ID when it starts. If the selection changes while it is pending, the event still names the clicked step. If the event also needs the original response ID, capture it before awaiting rather than rereading the prop afterward.
+Hoisting the scalar outside the getter loses reactive tracking. Across a wait, preserve the identity acted on: after `await stepsApi.complete(props.responseId, stepId)`, emit the clicked `stepId`, not the current selection. Capture the original response ID before awaiting if the event needs it too. Prefer `props.field` to destructuring scalar IDs just for brevity; cohesive nested-object destructuring is separate.
 
 ## Watch Handler Definition and Registration
 
@@ -2010,28 +900,7 @@ Here `validateDraft` is the existing async check, not a second evaluation of an 
 
 Keep hydration local to its owning component or composable. Define the handler beside its registration and use the observed `new<DomainName>` values rather than rereading the outer ref.
 
-For example, replace a watcher-local function that rereads the resource:
-
-```typescript
-function populateScheduleFromRentalCar() {
-  if (isNil(travelDeskRentalCar.value)) return
-
-  schedule.startDate = travelDeskRentalCar.value.startDate
-  schedule.endDate = travelDeskRentalCar.value.endDate
-}
-
-watch(
-  [
-    travelDeskRentalCar,
-    () => travelDeskRentalCar.value?.startDate,
-    () => travelDeskRentalCar.value?.endDate,
-  ],
-  populateScheduleFromRentalCar,
-  { immediate: true }
-)
-```
-
-With a handler that uses the saved-field values delivered by the watcher:
+For field-driven hydration, consume the saved dates supplied by the watcher:
 
 ```typescript
 function populateScheduleFromRentalCar([newStartDate, newEndDate]: [
@@ -2181,392 +1050,82 @@ That adapter doesn't change what the validator returns. Avoid a nullable local m
 
 ## Established Watcher Guards
 
-Before adding a watcher-control option to a composable, inspect the project's existing suppression convention. Where `useWorkflowStep` already supports a `skipWatchIf` predicate, reuse it rather than adding a parallel `watchId` switch. With existing `props`, the `toRefs` import, and that composable, ordinary automatic fetching retains its default:
+Inspect and reuse the project's suppression convention. With `useWorkflowStep(workflowStepId)`, preserve immediate/ID-change fetching and the existing response when a reactive predicate becomes false. A caller that owns the read but only wants automatic fetching while its panel is visible uses `{ skipWatchIf: () => !props.isPanelVisible }`, not a parallel `watchId` switch. Explicit `refresh()` remains available to its owner. A display-only consumer uses the existing owner's read boundary (e.g., passed reviewer roster and loading/error state), not a loading composable with a sentinel ID or always-true skip.
 
-```typescript
-const { workflowStepId } = toRefs(props)
-const { workflowStep, isLoading, refresh } = useWorkflowStep(workflowStepId)
-```
+Guard missing/ineligible selections in watchers and automatic invalidation callbacks before reading; skips are not empty successes. Explicit `fetch()`/`refresh()` with a missing required ID throws before state changes or I/O. Preserve operations that legitimately need no ID and supported absence sentinels for watchers that own the read.
 
-When the caller owns the read but automatic fetching should run only while its panel is visible, pass the actual reactive condition:
+Preserve cancellation and ownership on ID change/clear, suppression, disposal, and obsolete settlement. Obsolete work cannot publish data, policy, or errors. Each request clears a per-request model spinner unconditionally in `finally`, even with a replacement pending; see [Record-Scoped Async Ownership](#record-scoped-async-ownership) for current-view cleanup.
 
-```typescript
-const { workflowStepId } = toRefs(props)
-const { workflowStep, isLoading, refresh } = useWorkflowStep(workflowStepId, {
-  skipWatchIf: () => !props.isPanelVisible,
-})
-```
-
-Preserve ordinary immediate/ID-change fetching for default callers and the existing response to a reactive predicate becoming false. Keep explicit `refresh()` available to the caller that owns the refresh trigger; suppressing the watcher does not disable explicit reads or transfer ownership. A consumer that never initiates the read should use the existing resource owner's read boundary instead of calling the loading composable with a sentinel ID or an always-true skip. For example, the workflow owner can pass its existing reviewer roster and loading/error state to a progress component that only displays them.
-
-For an ID-dependent read, a missing or ineligible selection is normal for automatic callers. Guard it in the watcher and in automatic invalidation callbacks before invoking the read; a skip is not an empty success. An explicit `fetch()` or `refresh()` without its required ID throws before changing state or starting I/O. Preserve operations that legitimately support no ID, and retain supported absent-selection sentinels for watchers that actually own the read.
-
-Retain the composable's accepted cancellation and request-ownership contracts when the ID changes or clears, the guard suppresses watching, the scope disposes, or an obsolete request settles. An older request must not publish data, policy, or errors into a newer context. For a per-request model spinner, each request resets `isLoading` to `false` unconditionally in `finally`, even while a replacement is pending. For loading that represents the current view, follow the separate cleanup rule in [Record-Scoped Async Ownership](#record-scoped-async-ownership).
-
-If callers genuinely need a new configurable skip and the project has no established convention, use an optional named `skip<Step>If` predicate in the options object, defaulted to `() => false`. Omission or `false` keeps ordinary behavior; `true` skips only the named step. `skipWatchIf` suppresses automatic watcher work, not explicit refresh. `skipInitialDelayIf` bypasses the first wait, not the poll. Do not add a second option for a gate the caller already owns, redesign an adequate watcher API, or change when an existing predicate is evaluated.
+If a genuinely needed configurable skip has no project convention, use an optional `skip<Step>If` options predicate, default `() => false`. Omitted/false retains behavior; true skips only that step: `skipWatchIf` skips automatic work, not manual refresh; `skipInitialDelayIf` skips the first wait, not the poll. Don't duplicate a caller-owned gate, redesign an adequate API, or change predicate evaluation timing.
 
 ### Screen-Owned Visibility and Recovery Polling
 
-Keep watched inputs, entry conditions, and synchronous cleanup registration visible at the watcher. Hand a multi-step workflow to a named operation that owns its timing, cancellation mechanics, and error handling. A local operation is enough when it stays cohesive; use a private module when the workflow is a distinct responsibility. Do not extract a pass-through helper for an ordinary guard and awaited refresh.
+Keep watched inputs, entry guards, and synchronous cleanup registration at the watcher. Put multi-step timing, cancellation, and error handling in a named operation: local if cohesive, in a private module for a distinct responsibility. A one-off folder-change refresh can keep its guard and awaited read in the named watcher handler with existing cancellation/error ownership; don't extract a pass-through helper or add it beside the polling watcher.
 
-For a reusable poller, distinguish screen eligibility and an explicitly immediate first check from the [poller's default cadence](code-organization-reference.md#default-safe-lifecycle-apis). Passing a visibility condition or resuming immediately does not make the screen responsible for delays between attempts.
+In [WRAP's attachment copy recovery](https://github.com/icefoganalytics/wrap/pull/918), the screen passes a live `skipRecoveryPollingIf: () => !props.isPanelVisible || documentVisibility.value !== "visible"`; it owns screen eligibility, not the [poller's default cadence](code-organization-reference.md#default-safe-lifecycle-apis). Watch the getter and the composable's nullable `recoveryTarget` before the initial status read settles. The target identifies the copy and recovery window: stable across visibility, replaced for a new failed attempt or reconciliation window after an unreadable retry outcome, cleared when recovery ends. The watcher returns on null/skip; otherwise it starts the operation and synchronously registers its stop callback. Pass `skipInitialDelayIf` only for the same target resuming from a skipped state. Operation eligibility and deadlines stay out of the watcher.
 
-In this example adapted from [WRAP's attachment copy recovery](https://github.com/icefoganalytics/wrap/pull/918), the screen decides whether the attachment panel and browser tab are visible. It passes a live condition for whether to suppress automatic recovery polling, not the panel or document state:
+Normal start delays its first read and schedules only within the retained window. Resuming that window performs one immediate reconciliation even after expiry, without extending the deadline. Stop pending waits and block late publication/rescheduling after stop. Retry eligible read failures within the same window; route unexpected errors to the existing application boundary. Reconciliation must read after the restart request settles; a pre-settlement read cannot establish the new outcome. Unavailable status does not prove failure; use the separate [unknown-outcome presentation](#recovery-messages-and-action-names). These boundaries do not prescribe new APIs.
 
-```typescript
-const {
-  isCopyOutcomeUnknown,
-  hasCopyFailed,
-  publicRetryError,
-  savedPublicFailureExplanation,
-  checkCopyStatus,
-  retryCopy,
-} = useCopyRecovery(copyFolderId, {
-  skipRecoveryPollingIf: () => !props.isPanelVisible || documentVisibility.value !== "visible",
-})
-```
+Reuse existing visibility inputs, watch timing, and recovery state. Don't snapshot reactive eligibility or expect a condition read only in a `watch` callback to retrigger it. If the screen owns the watcher and gate, don't pass a second visibility option. UI composables may read UI state they own.
 
-Before the initial status read settles, the recovery composable registers a watcher on the supplied getter and its own nullable `recoveryTarget`. That target identifies the copy and its recovery window: it stays stable across visibility changes, changes for a new failed attempt or a new reconciliation window after an unreadable retry outcome, and clears when no recovery is needed. Eligibility stays with the operation. The watcher does not inspect screen visibility or compute deadlines:
-
-```typescript
-const updateFailedCopyPolling: WatchCallback<[CopyRecoveryTarget | null, boolean]> = (
-  [newTarget, shouldSkip],
-  [previousTarget, wasSkipped],
-  onCleanup
-) => {
-  if (newTarget === null || shouldSkip) return
-
-  const stopPolling = startFailedCopyRecovery(newTarget, {
-    skipInitialDelayIf: () => newTarget === previousTarget && wasSkipped === true,
-  })
-  onCleanup(stopPolling)
-}
-
-watch([recoveryTarget, skipRecoveryPollingIf], updateFailedCopyPolling)
-```
-
-The operation's entry excerpt shows the distinct scheduling choice. It uses the window's retained deadline, not a new deadline on each watcher run:
-
-```typescript
-function startFailedCopyRecovery(
-  target: CopyRecoveryTarget,
-  {
-    skipInitialDelayIf = () => false,
-  }: {
-    skipInitialDelayIf?: () => boolean
-  } = {}
-) {
-  const polling = createFailedCopyPolling(target)
-  if (skipInitialDelayIf()) {
-    polling.reconcileNow()
-  } else {
-    polling.scheduleNextRead()
-  }
-
-  return () => polling.stop()
-}
-```
-
-The named operations illustrate ownership, not APIs to add. Here the normal start delays its first read and schedules only within the window. Resuming the same window performs one immediate reconciliation read even after expiry; it never extends the deadline. The operation cancels pending waits and prevents stopped runs from publishing late status or scheduling further work. It retries eligible read failures within the same window and propagates unexpected ones through the existing application error boundary. A post-retry reconciliation must read after the restart request settles; a read already in flight cannot establish the new attempt's outcome. An unavailable status read does not prove the copy failed; use the separate [unknown-outcome presentation](#recovery-messages-and-action-names).
-
-By contrast, a screen that only refreshes once when its selected folder changes can keep the read inline in the named watcher handler. Reuse the existing read's cancellation and error ownership; do not add this as a second watcher for the polling path above:
-
-```typescript
-async function refreshSelectedCopyStatus(newCopyFolderId: number | null) {
-  if (newCopyFolderId === null) return
-
-  await readCopyStatus(newCopyFolderId)
-}
-
-watch(copyFolderId, refreshSelectedCopyStatus)
-```
-
-Use the existing visibility inputs, watch timing, and recovery state. Do not snapshot a reactive condition or merely read it inside a `watch` callback and expect it to retrigger the watcher. When the screen already owns the watcher and its gate, pass no second visibility option to the operation. This boundary does not prevent UI-specific composables from reading the UI state they own.
-
-Review the same copy through normal delay, a hidden panel or tab, and resume before and after the deadline. Expect cleanup on hide and one immediate reconciliation read on each resume, without a fresh window. Replace the target or unmount and verify that late work cannot update current state. Contrast a retryable read failure with an unexpected error, and verify that a read started before retry settled cannot reconcile the new attempt. Separately check the current retry error, saved explanation, and fallback in order, then make the latest outcome unknown despite a saved failure and verify the separate message and read-only action.
+Review normal delay, hide by panel/tab, and resume before/after deadline (cleanup on hide; one immediate read each resume; no renewed window). Replace the target or unmount to check late work; contrast retryable and unexpected failures, and reject pre-restart-settlement reads for new-attempt reconciliation. Check current retry error, saved explanation, then fallback; with the latest outcome unknown despite saved failure, check its separate message and read-only action.
 
 ## Mutable Component Workflow Snapshots
 
-Prefer `ref` or an appropriate `reactive` object for mutable component-owned workflow state, including nullable saved snapshots. A snapshot that is replaced and reset to `null` fits a nullable ref. For example, this component script excerpt uses the existing nullable `departureDate` and `departureTime` refs to save the manual schedule before flight matching first replaces it:
+Use `ref` (or appropriate `reactive`) for mutable component-owned state. A replaceable snapshot reset to `null` fits a nullable ref. For manual schedule before flight matching: capture once before the first overwrite, preserve the original across refreshes, restore saved fields before clearing, and keep the existing no-snapshot behavior and reset trigger. Preserve actual field types/nullability, copy depth, timing, restore semantics, and identity requirements. Review every guard/read/write/reset for `.value` in script (or consistent property access for `reactive`) and check capture-once, restore, and reset paths.
 
-```typescript
-const scheduleBeforeFlightMatching = ref<{
-  departureDate: string | null
-  departureTime: string | null
-} | null>(null)
-
-function captureManualSchedule() {
-  if (scheduleBeforeFlightMatching.value !== null) return
-
-  scheduleBeforeFlightMatching.value = {
-    departureDate: departureDate.value,
-    departureTime: departureTime.value,
-  }
-}
-
-function restoreManualSchedule() {
-  const savedSchedule = scheduleBeforeFlightMatching.value
-
-  if (savedSchedule === null) return
-
-  departureDate.value = savedSchedule.departureDate
-  departureTime.value = savedSchedule.departureTime
-  scheduleBeforeFlightMatching.value = null
-}
-
-function resetManualScheduleSnapshot() {
-  scheduleBeforeFlightMatching.value = null
-}
-```
-
-Keep capture at the existing transition before the first matching overwrite, not on every refresh; repeated captures must retain the original manual values until restore/reset. Restore the saved fields before clearing the snapshot, and preserve the existing no-snapshot behavior and reset trigger. In script, update every snapshot guard, read, replacement, and reset to use `.value`; a `reactive` container instead uses its supported property access consistently. Preserve the real field types, nullable contents, copy depth, capture timing, restore behavior, and object-identity requirements rather than adopting this illustrative schedule shape.
-
-Constants and function-local temporary values such as `savedSchedule` stay plain. This component-owned state preference does not require rewriting private composable bookkeeping such as `savedWorkflow` in [Writable State and Reset Operations](#writable-state-and-reset-operations), exposing private state, or making every local reactive. Adding a reactive binding does not authorize extra watchers or new side effects. During authoring and review, inspect all accesses and the capture-once, restore, and reset paths within the requested scope.
+Constants and function-local temporaries stay plain. This does not require exposing or rewriting private bookkeeping like `savedWorkflow` in [Writable State and Reset Operations](#writable-state-and-reset-operations), making all locals reactive, or adding watchers/effects.
 
 ## Writable State and Reset Operations
 
-Follow the established reactive-state plus `...toRefs(state)` return pattern for ordinary writable composable state. Prefer caller-side `error.value = capturedError` over `readonly(error)` plus a trivial `setError` wrapper when no accepted invariant requires the action. Keep meaningful operations, including reset and actions that actually protect invariants; this is not a blanket removal of store actions or permission to rewrite unrelated composables.
+Follow established `reactive` state with `return { ...toRefs(state), reset }`: read/write `state.workflow` directly inside the composable; convert at the public return or genuine ref-consuming boundaries. Keep returned refs writable and reactive, private saved values private, and actual reset/copy semantics intact. Prefer `error.value = capturedError` to a readonly ref plus trivial setter unless an accepted invariant requires the action. Keep meaningful operations, including reset and invariant-protecting actions; don't rewrite unrelated composables. Inspect analogous in-scope composables. This does not ban `toRefs(props)` or consuming public refs.
 
-Internally, read and assign `state.workflow` or `state.isLoading` directly instead of destructuring `toRefs(state)` into internal aliases. Keep ref conversion at public return or genuine ref-consuming boundaries:
+When fields need declared types, prefer a complete object type on `reactive<{ … }>(…)` to individual assertions such as `items: [] as Item[]`. Preserve initial values, writable refs, and runtime ownership; leave accurate inference and necessary assertions alone.
 
-```typescript
-const state = reactive<{
-  workflow: Workflow | null
-  isLoading: boolean
-}>({
-  workflow: null,
-  isLoading: false,
-})
-let savedWorkflow: Workflow | null = null
-
-function reset() {
-  state.workflow = savedWorkflow
-  state.isLoading = false
-}
-
-return { ...toRefs(state), reset }
-```
-
-The private saved value stays private and the public refs remain writable/reactive, not plain snapshots. Preserve actual reset/copy semantics. Inspect analogous in-scope composables when correcting this pattern. This does not ban `toRefs(props)`, consuming another composable's public refs, or refs required at real boundaries; do not expose private state just to spread it.
-
-When writable state fields need declared types, prefer a complete object type on `reactive<{ ... }>(...)` over assertions on individual initializers such as `items: [] as Item[]`. For example, with the existing `Item` type:
-
-```typescript
-const state = reactive<{
-  items: Item[]
-  loading: boolean
-  error: Error | null
-}>({
-  items: [],
-  loading: false,
-  error: null,
-})
-
-return { ...toRefs(state) }
-```
-
-Preserve initial values, writable returned refs, and runtime state ownership. Leave accurately inferred values alone and retain genuinely necessary assertions; this is a scoped typing preference, not a mandate to annotate every value or a blanket assertion ban.
-
-When an operation restores initial/empty state and siblings call that operation `reset`, use `reset` rather than a specialized synonym such as `clearError`. Inspect sibling contracts first and retain names for genuinely different operations. Apply accepted API changes to affected callers and tests together, preserving behavior and required invariant boundaries.
+Use `reset` rather than a synonym such as `clearError` for restoration to initial/empty state when siblings use `reset`. Inspect sibling contracts, keep distinct operation names, and migrate affected callers and tests together without changing behavior or invariant boundaries.
 
 ## Composable-Local Helpers
 
-Prefer declaring private helpers inside the composable whose behavior they implement. A helper can be stateless and still belong there: decide by who owns the behavior, not whether the function closes over reactive state or how many callers it has.
+Default to private helpers inside their owning composable, even if stateless or called more than once. For example, `useAttachmentStatusPolling` owns deadline-capped delay and retry eligibility; reuse a generic `calculateBackoff` without moving it inside or putting retry policy in the scheduler.
 
-For example, keep `nextPollDelay` inside `useAttachmentStatusPolling` when it caps the delay at the time remaining in that operation's polling window. It can call an existing generic `calculateBackoff` utility without moving the reusable calculation into the composable. Likewise, keep the decision about which status-read errors this operation retries inside the polling composable rather than assigning that policy to the scheduler.
-
-Follow [Ownership Before Extraction](module-boundary-reference.md#ownership-before-extraction) for independently owned algorithms and genuinely shared helpers. Keep module-lifetime code at module scope when moving it would change initialization, identity, or state shared across composable instances. Apply the preference to the helper being authored or reviewed; do not move unrelated declarations.
+Follow [Ownership Before Extraction](module-boundary-reference.md#ownership-before-extraction) for independently owned algorithms and genuinely shared helpers. Retain module scope when moving would change initialization, identity, or state shared across instances. Keep unrelated declarations out of scope.
 
 ## Composable Result Type Names
 
-Reuse an existing domain type if the composable exposes that same contract. When the composable owns a distinct named result, name it for the domain concept it exposes, and qualify it only for a caller-visible role. For example, `useCollaborativeInventory` can expose `CollaborativeInventoryItem` instead of `InventoryItemRow` when the same synchronized item is available to list and detail consumers. Use `EditableCollaborativeInventoryItem` if an editor-owned variant has a distinct draft contract.
-
-Keep `Row` for an actual table or storage row contract, not for the way one consumer happens to render the result. If the composable exposes the same serialized payload unchanged, keep the [transport type](code-organization-reference.md#serialized-transport-type-names) rather than renaming it.
+Reuse domain types for identical contracts. Name a distinct result by its domain concept and qualify only a caller-visible role: `CollaborativeInventoryItem` for the same synchronized item in list/detail, `EditableCollaborativeInventoryItem` for a distinct editor draft. Reserve `Row` for actual table/storage contracts, not incidental rendering. Keep the [transport type](code-organization-reference.md#serialized-transport-type-names) for unchanged serialized payloads.
 
 ## Composable Return-Object Sections
 
-Group related returned values so a composable's public API is easy to scan. Inspect nearby composables for meaningful section labels; when following the established `// helpers` pattern, put derived helper values in a separate section after the returned resource functions. This organizes the return object, not declaration order or domain ownership.
-
-With existing state refs, resource functions, and a derived `itemCount`, the returned bindings can be grouped as follows:
-
-```typescript
-return {
-  items,
-  loading,
-
-  fetch,
-  refresh: fetch,
-
-  // helpers
-  itemCount,
-}
-```
-
-Keep the same property names, values, refs, and function identities. Preserve spreads, property precedence, getters, evaluation order, and any order-sensitive consumer behavior; do not mechanically reorder behavior-sensitive entries to obtain the layout. Keep declarations beside their dependencies and direct derived state. Do not add empty or unnecessary sections, move domain logic into a composable, or sweep unrelated modules.
+Group public bindings by role. Follow nearby meaningful labels: with `// helpers`, put derived helpers after resource functions, separate from state. This changes return layout, not declaration placement or ownership. Preserve property names, refs, values, function identities, spreads, precedence, getters, evaluation order, and order-sensitive consumers. Keep declarations beside dependencies/direct derived state; don't add empty/unneeded sections, move domain logic, or sweep unrelated modules.
 
 ### Resource Read Implementation and Alias
 
-For application-owned resource-read composables, name the implementation `fetch`, call `fetch` internally, and return `refresh: fetch` as the same function, not another request path:
-
-```typescript
-async function fetch() {
-  // Existing ID guards, read, publication, and completion ownership stay here.
-  const { workflow, policy } = await workflowsApi.get(normalizedWorkflowId.value)
-  publishCurrentResult(workflow, policy)
-}
-
-watch(normalizedWorkflowId, fetch, existingWatchOptions)
-
-return { fetch, refresh: fetch }
-```
-
-This is a naming/alias excerpt using existing API, watcher, and ownership helpers, not a complete lifecycle implementation. Preserve existing read behavior, manual refresh, caching, and initialization semantics; the naming does not authorize lifecycle changes or renaming component methods/third-party APIs.
+For application-owned resource-read composables, name the implementation `fetch`, call it internally, and return `{ fetch, refresh: fetch }`, not a second request path. Preserve read guards, publication/completion ownership, manual refresh, caching, watcher and initialization semantics. This doesn't rename component methods or third-party APIs.
 
 ## Record-Scoped Async Ownership
 
-Start with the interaction the user can perform and what the view promises. If a user collapses and reopens an attachment list during a read, the reopened list may start a new read. While that read is pending, completion of the old one must neither replace the visible files nor turn off the current list’s loading indicator. A watcher that skips a fetch has learned nothing about the result: do not publish an empty list, mark it loaded, or clear its progress just because the watcher ran.
+Trace the interaction and actual mount, key, parent resets, close/reopen, refresh, and disposal paths. Invalidation belongs to the caller changing the active view; completion belongs to the current fetch. A skipped read reveals nothing: don't publish empty, mark loaded, or clear progress. A reactive ID alone doesn't prove in-place switching:
 
-Keep invalidation with the caller that changes the active view, and completion with the fetch that owns the current result. Follow the actual path through mount, reopen, refresh, and disposal before adding a guard or reset. If that consumer cannot start a replacement request, do not copy request counters or cancellation machinery from one that can. The per-request model-composable flag below serves a different contract; it is not proof that the current view is ready.
+- A card keyed by workflow ID remounts on change. If that's the only target-switch path, don't add an in-place switch guard; retain disposal protection against old shared-state writes and effects.
+- An unkeyed panel that can select B while A reads needs the existing current-request ownership mechanism at the read boundary, not duplicate consumer guards.
+- Same-ID close/disposal still matters. Protect a reopened view if it starts a replacement; this doesn't imply in-place ID switching. Don't add counters or cancellation for replacement that cannot occur.
 
-A reactive ID is not evidence that a mounted consumer can switch records mid-request. Trace the key, mount condition, parent resets, and the state each completion can mutate:
+If the accepted view replaces results with loading, retain the last success in state instead of clearing it in watcher cleanup. While the active selection is loading, hide result-derived content/actions even with retained rows. On selection clear, hide both without calling absence loading or empty success. Publish current success, including genuinely empty results; show the existing error on failure rather than treating retained data as current or showing empty. See [Replacing Collection Results](#replacing-collection-results) when old results remain valid. Use owned pending state; don't add tracking or cancellation just to hide results.
 
-- A route that keys a card by workflow ID replaces the card when that ID changes. If this is the only path to a different target, do not add an in-place target-switch guard to the card. Keep disposal handling that stops old work from publishing to shared state or triggering effects after leave.
-- An unkeyed detail panel that can select B while a read for A is pending needs the current request owner to prevent A's completion from changing the data, error, or progress shown for B. Use the existing ownership mechanism at that boundary rather than duplicate it in each consumer.
-- A card can still collapse or unmount while reading the same ID. Preserve the existing close or disposal handling and protect a reopened view if it starts a replacement read. This does not imply support for switching IDs in the same instance.
+Name owners of records, policy, loading/error, pending edits, and save completion. On read success and failure, check both record/query context and request identity before publishing data, policy, or errors. Choose cleanup by what `isLoading` means, independently of publication guards:
 
-When the accepted view shows loading instead of old results, keep the last successful result in state rather than clearing it in watcher cleanup to drive the UI. With an active selection and a pending read, show loading and hide result-derived content and actions even if state still holds rows. When the selection clears, hide those results and actions without treating absence as loading or as a successful empty result. Publish the current result on success, including a genuinely empty result; on failure, show the existing error state rather than rendering retained data as current or treating the failure as empty. See [Replacing Collection Results](#replacing-collection-results) for the default when the list's previous result is still valid. Use the owned pending state for the view, preserve required stale-result protection, and do not add cancellation or request tracking merely to hide results.
+- **Per-request model spinner:** `finally` clears it unconditionally, including cancellation or supersession. A may turn it off while B is pending; it isn't a counter or a view-ready flag. When clearing a controller, release only your own.
+- **Current-view loading:** `finally` clears it on success or failure only if that request still owns the view flag. A settling while B owns it leaves loading on. Neither abort status nor the record/query publication check decides this cleanup. A latest-request handle used only for identity/cancellation can stay until replacement; clear handles where absence means idle or cleanup releases resources.
 
-For record/list data-access composables, name the owner of fetched records, policy, loading/error state, pending edits, and save completion. Bind data, policy, and error publication to the record/query context that started the read: an obsolete read must not publish these into a newer context. Check both context and request identity on success and failure.
+When the interaction needs cancellation and the transport supports it, prefer native `AbortController`/`AbortSignal` through the existing API and at the owning lifecycle boundary (such as selection clear or scope disposal). Don't add signal parameters or replace adequate stale-result protection just to gain cancellation: see [Solve Real User Needs](../../rules/solve-real-user-needs.md). Retain controller and record/query ownership checks: abort may come late or intermediate work may ignore it. Treat aborted reads as cancellation, but preserve ordinary current failures and the project's handled-error contract, transport shape, missing-ID/query guards, watcher, and accepted pending-operation behavior. Preserve the application boundary for unexpected failures under [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery).
 
-Choose how to clear `isLoading` by what it represents, not its name or whether it lives in a composable:
+Canceling a read doesn't roll back a committed mutation. Save A must settle A's operation without changing B's displayed model or recovery state. If edits/failures/retry survive navigation, give them explicit record-scoped ownership under the existing editor/draft lifetime; don't drop them or create a second canonical model.
 
-- **Per-request model spinner:** each request clears the flag unconditionally in `finally`, including completed, cancelled, and superseded requests. This flag is not an outstanding-request counter: A can clear it while its replacement B is still pending.
-- **Current-view loading:** only the request that still owns the view's loading flag clears it in `finally`, whether it succeeds or fails. After B replaces A, A settling leaves the view loading. This cleanup check is separate from the guards for publishing data, policy, or errors.
-
-When cancellation is needed for the requested interaction and the existing transport supports it, prefer native `AbortController`/`AbortSignal` over a new cancellation abstraction or dependency. Do not add signal parameters or replace an adequate stale-result mechanism merely to gain cancellation; apply [Solve Real User Needs](../../rules/solve-real-user-needs.md). Pass the signal through the existing API client and keep cancellation at the relevant lifecycle boundary, such as selection clear or disposal of the consuming scope. Retain controller and record/query ownership checks around data, policy, and error publication: cancellation may arrive after completion or be unsupported by intermediate work. Treat an aborted read as cancellation without hiding ordinary failures from the current request. Reuse the project's supported cancellation and stale-result mechanisms without changing an independently accepted pending-operation contract.
-
-For example, this model-composable excerpt assumes existing reactive `state` fields, a normalized ID ref, and a signal-capable API. Its `state.error` assignment represents the project's existing handled-read-error contract; retain the established application boundary for unexpected failures under [Error Ownership and Local Recovery](code-organization-reference.md#error-ownership-and-local-recovery).
-
-```typescript
-let currentController: AbortController | null = null
-
-async function fetch() {
-  currentController?.abort()
-  const controller = new AbortController()
-  const workflowId = normalizedWorkflowId.value
-  currentController = controller
-  state.isLoading = true
-  state.error = null
-
-  try {
-    const { workflow, policy } = await workflowsApi.get(workflowId, {
-      signal: controller.signal,
-    })
-    if (
-      controller.signal.aborted ||
-      currentController !== controller ||
-      normalizedWorkflowId.value !== workflowId
-    ) {
-      return
-    }
-
-    state.workflow = workflow
-    state.policy = policy
-  } catch (error) {
-    if (
-      controller.signal.aborted ||
-      currentController !== controller ||
-      normalizedWorkflowId.value !== workflowId
-    ) {
-      return
-    }
-
-    state.error = error
-  } finally {
-    state.isLoading = false
-    if (currentController === controller) {
-      currentController = null
-    }
-  }
-}
-```
-
-Keep the existing missing-ID/query guard, watcher, selection-clear cancellation, and scope-disposal behavior around this operation. The guarded controller cleanup releases only its own controller; it never guards `state.isLoading = false`. Do not adopt this transport signature, error shape, or cancellation mechanism where the project's existing contract differs.
-
-For comparison, this current-view list can start a replacement read and already aborts reads on scope disposal. Its controller is only a replaceable cancellation handle and the identity of the latest request, not a pending flag. The next fetch aborts and replaces it; `finally` clears only the current-view flag and need not reset the handle. Keep clearing handles where absence means idle or cleanup releases resources. Do not introduce cancellation machinery for reads that cannot overlap.
-
-```typescript
-let requestController: AbortController | undefined
-
-async function fetch() {
-  requestController?.abort()
-  const controller = new AbortController()
-  const workflowId = normalizedWorkflowId.value
-  requestController = controller
-  state.isLoading = true
-  state.error = null
-
-  try {
-    const attachments = await attachmentsApi.list(workflowId, {
-      signal: controller.signal,
-    })
-    if (
-      controller.signal.aborted ||
-      requestController !== controller ||
-      normalizedWorkflowId.value !== workflowId
-    ) {
-      return
-    }
-
-    state.attachments = attachments
-  } catch (error) {
-    if (
-      controller.signal.aborted ||
-      requestController !== controller ||
-      normalizedWorkflowId.value !== workflowId
-    ) {
-      return
-    }
-
-    state.error = error
-  } finally {
-    if (requestController === controller) {
-      state.isLoading = false
-    }
-  }
-}
-
-onScopeDispose(() => {
-  requestController?.abort()
-})
-```
-
-As in the model example, the watcher and selection guards are outside the excerpt. Keep those boundaries and the existing error contract; use disposal cancellation only where the consuming scope owns the read. Neither the abort status nor the record/query check decides loading cleanup.
-
-Canceling an obsolete read does not roll back a committed mutation. A save for A finishing while B is displayed must settle A's accepted operation without overwriting B's model or recovery state. If edits/failures/retry must survive navigation, give them explicit record-scoped ownership under the existing editor lifetime/draft contract rather than silently dropping them or creating a parallel canonical model.
-
-Verify controlled completion order: start A, start B, then settle A while B is still pending. Try both a late success and a stale failure from A, even if cancellation was requested. Neither may publish data, policy, or errors. After A settles, expect the per-request model spinner to be off but the current view to still show loading. Then settle B: its success or ordinary failure follows the existing publication/error contract and clears loading. Where selection clear or disposal cancels the read, confirm cancellation is silent and blocks stale publication. Finish save A after selecting B and observe both B's unchanged model/recovery state and A's persisted outcome. Add failed-draft retry only when it is part of the accepted contract. A cited risk or a shared-guidance change is not proof of a reproduced or fixed downstream application defect.
+Verify A then B, with A settling first (late success and stale failure, even after abort). A publishes nothing; the per-request spinner clears but current-view loading stays on. B's success/ordinary failure follows its contract and clears loading. Where clear/disposal cancels, confirm silence and no stale publication. Finish save A after selecting B; observe A's persisted outcome and unchanged B model/recovery. Add failed-draft retry only under the accepted contract. A cited risk or shared-guidance change does not prove a downstream defect was reproduced or fixed.
 
 ### Per-Record UI Pending Flags
 
-When IDs in a Set represent only row-pending booleans, prefer a descriptive ID-keyed boolean record and direct indexed UI reads instead of membership checks:
-
-```typescript
-const isReorderingByWorkflowStepId = reactive<Record<number, boolean>>({})
-
-async function reorder(sourceId: number, destinationId: number) {
-  isReorderingByWorkflowStepId[sourceId] = true
-  isReorderingByWorkflowStepId[destinationId] = true
-  try {
-    await reorderWorkflowSteps(sourceId, destinationId)
-  } finally {
-    delete isReorderingByWorkflowStepId[sourceId]
-    delete isReorderingByWorkflowStepId[destinationId]
-  }
-}
-```
-
-Bind the row's loader directly, for example `:loading="isReorderingByWorkflowStepId[workflowStep.id]"`; absent entries are not pending. Keep the existing operation ownership/concurrency contract and release both affected flags on success or failure. The example assumes the existing contract prevents overlapping owners for those rows; do not change that contract or introduce concurrency mechanisms solely for this representation. Sets remain appropriate for genuine collection membership and deduplication; no entries are required for every row.
+If a Set only represents row-pending booleans, prefer a descriptive ID-keyed reactive boolean record, e.g. `reactive<Record<number, boolean>>({})`, with direct UI reads (`:loading="isReorderingByWorkflowStepId[workflowStep.id]"`). Set source and destination pending and delete both in `finally`; absent entries aren't pending and need no initialization. Preserve operation ownership/concurrency: this example assumes no overlapping owners of those rows; don't add concurrency machinery for the representation. Keep Sets for genuine membership or deduplication.
 
 ## Utility-Style Scoped Presentation
 
@@ -2657,49 +1216,11 @@ During authoring and review, inspect equivalent callers within the affected chan
 
 ## Loading and Disabled State
 
-Keep idle unavailability distinct from work in progress. Use Vuetify's supported `:loading` presentation for every in-flight form action button, including submit, secondary actions, and Cancel router links, rather than `:disabled="isCreating"` or `:disabled="isSaving"`; do not add busy disabled styling alongside loading. Check all action siblings and relevant create/edit forms after an accepted correction, not only the selected submit button. The broader preference is to avoid disabled controls, not to show a false spinner for missing selection, permission, or another idle prerequisite. Use the application's accepted unavailable-action presentation; when that choice is unresolved, conservatively omit the action with an appropriate explanation rather than leave an apparently available action or weaken enforcement. Keep authorization and missing-prerequisite checks with their existing owners; hiding a control alone does not enforce them. Field `readonly`/`disabled` semantics are separate: this action-button convention does not authorize blanket changes to inputs, custom pickers, or unrelated controls.
+- **Busy:** Use Vuetify's supported `:loading` instead of busy disabled styling on all affected create/edit form actions, including secondary and Cancel router links. Check sibling actions and forms. Preserve real preparation states; don't invent props.
+- **Idle but unavailable:** Missing selection or permission isn't loading. Prefer the accepted unavailable presentation; if unresolved, omit the action and explain the prerequisite. Keep independent enforcement. Don't extend button conventions to fields or pickers.
+- **Activation:** Apply [Accepted Form Guards](#accepted-form-guards) to loading-controlled create/edit handlers and [UI-Gated Action Guard Ownership](#ui-gated-action-guard-ownership) elsewhere. Preserve authorization, prerequisites and distinct concurrency contracts. Loading alone doesn't prove keyboard, Enter, direct invocation or router-link safety. Obtain [browser evidence for disputed behavior](../workflows/browser-qa-workflow.md#disputed-interaction-behavior) against the installed version.
 
-For loading-controlled create/edit form handlers under the accepted convention, apply [Accepted Form Guards](#accepted-form-guards); for other accepted UI-gated actions, apply [UI-Gated Action Guard Ownership](#ui-gated-action-guard-ownership), not a blanket requirement to retain duplicate policy/busy checks. Preserve independent authorization, unavailable-action checks, and explicitly different concurrency contracts. Do not assume `loading` blocks keyboard activation, Enter/form submission, direct handler calls, or every router-link path. Vuetify behavior depends on the installed version and component contract; obtain [browser evidence for disputed behavior](../workflows/browser-qa-workflow.md#disputed-interaction-behavior) before claiming activation safety. Preserve genuine preparation/loading states; do not invent props or rewrite unrelated controls.
-
-This example accepts the existing download operation as a prop. With no selection, it omits the idle action and explains the prerequisite instead of showing a spinner. Selecting an item reveals the action; clearing the selection restores the explanation. The handler still enforces the prerequisite and pending guard, including non-click submission paths. Reuse the project's established error boundary; the `finally` restores pending state on success or failure.
-
-```vue
-<template>
-  <form @submit.prevent="downloadSelected">
-    <v-btn
-      v-if="selectedIds.length > 0"
-      type="submit"
-      :loading="pending"
-      >Download</v-btn
-    >
-    <p v-else>Select at least one item to download.</p>
-  </form>
-</template>
-
-<script setup lang="ts">
-import { ref } from "vue"
-
-const props = defineProps<{
-  selectedIds: number[]
-  download: (ids: number[]) => Promise<void>
-}>()
-
-const pending = ref(false)
-
-async function downloadSelected() {
-  if (pending.value || props.selectedIds.length === 0) return
-
-  const selectedIds = [...props.selectedIds]
-  pending.value = true
-
-  try {
-    await props.download(selectedIds)
-  } finally {
-    pending.value = false
-  }
-}
-</script>
-```
+For example, show Download only with a selection. Otherwise explain how to select items. If the handler also owns non-click submission and duplicate prevention, reject empty or pending submissions, snapshot the IDs, set pending, await the download and clear pending in `finally`. Keep the existing error boundary.
 
 ## Workflow-Entry Gating on Known Prerequisites
 
