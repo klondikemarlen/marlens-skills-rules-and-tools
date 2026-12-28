@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2506) - 2026-12-28
+
+### Fixed
+
+- Restore Prettier and Balanced formatting checks for embedded PostgreSQL examples with named parameters.
+
 ## [7.1.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2505) - 2026-12-28
 
 ### Changed
