@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.24](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2473) - 2026-12-28
+
+### Changed
+
+- Explain when `/reload keep` verifies local extension changes and why released plugins still need fresh-process QA.
+
 ## [7.0.23](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2472) - 2026-12-28
 
 ### Fixed
