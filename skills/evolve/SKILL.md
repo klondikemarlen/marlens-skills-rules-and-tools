@@ -5,4 +5,4 @@ description: Deliver a project improvement or a selected backlog, one outcome pe
 
 # Evolve a Project
 
-Use the local `docs/workflows/evolve-workflow.md`, then `agents/workflows/evolve-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/evolve-workflow.md`, then `agents/workflows/evolve-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/evolve-workflow.md).

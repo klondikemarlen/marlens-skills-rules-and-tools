@@ -184,7 +184,7 @@ if (!/scope:\s*['"]tool['"]/u.test(ompTargetRule)) {
   fail("OMP target rule must keep a reusable tool scope")
 }
 
-const { featureWorkflow, packagedFeatureWorkflow } = verifyFeatureProcedures({
+const featureWorkflow = verifyFeatureProcedures({
   read,
   fail,
   alwaysLoadedGuidance,
@@ -314,13 +314,8 @@ for (const manualAskExample of [
     fail(`manual Ask guard must detect: ${manualAskExample}`)
   }
 }
-for (const [name, workflow] of [
-  ["authoritative feature workflow", featureWorkflow],
-  ["packaged feature workflow", packagedFeatureWorkflow],
-]) {
-  if (manualAskBeforeSameOriginDelivery.test(workflow)) {
-    fail(`${name} must not ask before same-origin delivery or release publication`)
-  }
+if (manualAskBeforeSameOriginDelivery.test(featureWorkflow)) {
+  fail("Feature must not ask before same-origin delivery or release publication")
 }
 
 for (const forbiddenText of [
@@ -567,28 +562,13 @@ for (const [name, workflow, anchor] of [
     "safe-worktree-cleanup-in-dockerized-projects",
   ],
   [
-    "packaged feature workflow",
-    read("skills/feature/workflow.md"),
-    "safe-worktree-cleanup-in-dockerized-projects",
-  ],
-  [
     "pull request workflow",
     read("docs/workflows/pull-request-management-workflow.md"),
     "github-asynchronous-merge-for-pr-stacks",
   ],
   [
-    "packaged pull request workflow",
-    read("skills/pr/workflow.md"),
-    "github-asynchronous-merge-for-pr-stacks",
-  ],
-  [
     "testing workflow",
     read("docs/workflows/testing-instructions-workflow.md"),
-    "real-async-runtime-barriers-in-integration-tests",
-  ],
-  [
-    "packaged testing workflow",
-    read("skills/test-guide/workflow.md"),
     "real-async-runtime-barriers-in-integration-tests",
   ],
   [
@@ -620,14 +600,6 @@ function verifyCodeReviewWorkflow() {
     }
   }
   const workflow = [procedure, ...sections.map((file) => read(`${directory}/${file}`))].join("\n")
-  const [fallback] = skillContract(read, "code-review").packaged
-  const index = read("skills/code-review/workflow.md")
-  if (
-    fallback?.uri !== "../docs/workflows/code-review-workflow.md" ||
-    !index.includes(`](${fallback.relativePath})`)
-  ) {
-    fail("Code Review and its direct workflow URI must reach the same packaged procedure")
-  }
   if (
     !workflow.includes("#function-calls-before-construction), including its documented exceptions")
   ) {
@@ -733,13 +705,12 @@ function verifyCodeReviewWorkflow() {
 const sharedCommitGuide = read("COMMITTING.md")
 const packagedCommitGuide = read("skills/commit/COMMITTING.md")
 const commitWorkflow = read("docs/workflows/commit-workflow.md")
-const commitFallbackWorkflow = read("skills/commit/workflow.md")
 
 const commitSkill = read("skills/commit/SKILL.md")
 const orderedCommitFallbackChecks = [
   "Check whether `docs/workflows/commit-workflow.md` exists. If it does, read it.",
   "Otherwise, check whether `agents/workflows/commit-workflow.md` exists. If it does, read it.",
-  "If neither local workflow exists, read `skill://commit/workflow.md`",
+  "If neither local workflow exists, read the [packaged workflow](../../docs/workflows/commit-workflow.md)",
 ]
 let previousCommitFallbackCheck = -1
 for (const check of orderedCommitFallbackChecks) {
@@ -761,9 +732,6 @@ if (!commitSkill.includes("Read repository-local `COMMITTING.md` first when it e
 const normalizeCommitGuide = (guide) => guide.replaceAll("](../../docs/", "](docs/")
 if (normalizeCommitGuide(packagedCommitGuide) !== sharedCommitGuide) {
   fail("packaged commit guide must stay synchronized with the shared commit guide")
-}
-if (commitFallbackWorkflow !== commitWorkflow) {
-  fail("packaged commit workflow must stay synchronized with the authoritative workflow")
 }
 for (const [name, guide] of [
   ["shared commit guide", sharedCommitGuide],
@@ -805,32 +773,26 @@ for (const [name, guide] of [
     fail(`${name} must document the staged file-type boundary check and code-plus-test exception`)
   }
 }
-for (const [name, workflow] of [
-  ["authoritative commit workflow", commitWorkflow],
-  ["packaged commit workflow", commitFallbackWorkflow],
-]) {
-  if (!workflow.includes("skill://commit/COMMITTING.md")) {
-    fail(`${name} must link to the packaged shared commit guide`)
-  }
-  if (!workflow.includes("Warn and stop before creating a `:construction:` commit")) {
-    fail(`${name} must warn before an unsupported :construction: commit`)
-  }
-  if (
-    !workflow.includes(
-      "A standard source-plus-focused-test commit does not use `.commit-scope.json`"
-    ) ||
-    !workflow.includes(
-      "Only after the checker reports a mixed file-type boundary and the user confirms that the group is genuinely inseparable"
-    )
-  ) {
-    fail(`${name} must treat .commit-scope.json as optional exception configuration`)
-  }
+if (!commitWorkflow.includes("skill://commit/COMMITTING.md")) {
+  fail("Commit must link to the packaged shared commit guide")
+}
+if (!commitWorkflow.includes("Warn and stop before creating a `:construction:` commit")) {
+  fail("Commit must warn before an unsupported :construction: commit")
+}
+if (
+  !commitWorkflow.includes(
+    "A standard source-plus-focused-test commit does not use `.commit-scope.json`"
+  ) ||
+  !commitWorkflow.includes(
+    "Only after the checker reports a mixed file-type boundary and the user confirms that the group is genuinely inseparable"
+  )
+) {
+  fail("Commit must treat .commit-scope.json as optional exception configuration")
 }
 for (const [name, workflow] of [
   ["shared commit guide", sharedCommitGuide],
   ["packaged commit guide", packagedCommitGuide],
   ["authoritative commit workflow", commitWorkflow],
-  ["packaged commit workflow", commitFallbackWorkflow],
 ]) {
   if (
     !workflow.includes("Keep commits cohesive and homogeneous") &&
@@ -849,10 +811,6 @@ for (const [name, workflow] of [
   }
 }
 
-function fallbackPath(uri) {
-  return path.join(root, "skills", ...uri.split("/"))
-}
-
 function resolveFirstWorkflow(projectRoot, skillName) {
   const { local, packaged } = skillContract(read, skillName)
   for (const localRelativePath of local) {
@@ -860,9 +818,10 @@ function resolveFirstWorkflow(projectRoot, skillName) {
     if (existsSync(localPath)) return { kind: "local", path: localPath }
   }
 
-  const packagedWorkflow = packaged[0]?.uri
-  if (packagedWorkflow && existsSync(fallbackPath(packagedWorkflow)))
-    return { kind: "fallback", path: `skill://${packagedWorkflow}` }
+  const fallback = packaged[0]
+  if (fallback && existsSync(path.join(root, fallback))) {
+    return { kind: "fallback", path: path.join(root, fallback) }
+  }
 
   return { kind: "missing", path: path.join(projectRoot, local[0]) }
 }
@@ -877,20 +836,7 @@ if (packagedFixture.kind !== "fallback") {
     `Packaged fallback fixture: expected fallback, got ${packagedFixture.kind} (${packagedFixture.path})`
   )
 }
-const commitPackagedFixture = resolveFirstWorkflow(
-  path.join(root, ".missing-local-workflows-fixture"),
-  "commit"
-)
-if (
-  commitPackagedFixture.kind !== "fallback" ||
-  commitPackagedFixture.path !== "skill://commit/workflow.md"
-) {
-  fail(
-    `Commit packaged fallback fixture: expected skill://commit/workflow.md, got ${commitPackagedFixture.kind} (${commitPackagedFixture.path})`
-  )
-}
-
-for (const skill of ["autonomous-merge", "review-and-merge"]) {
+for (const skill of ["commit", "autonomous-merge", "review-and-merge"]) {
   const local = resolveFirstWorkflow(root, skill)
   const authoritativePath = path.join(root, "docs", "workflows", `${skill}-workflow.md`)
   if (local.kind !== "local" || local.path !== authoritativePath) {
@@ -898,7 +844,7 @@ for (const skill of ["autonomous-merge", "review-and-merge"]) {
   }
 
   const packaged = resolveFirstWorkflow(path.join(root, ".missing-local-workflows-fixture"), skill)
-  if (packaged.kind !== "fallback" || packaged.path !== `skill://${skill}/workflow.md`) {
+  if (packaged.kind !== "fallback" || packaged.path !== authoritativePath) {
     fail(`${skill}: expected packaged workflow, got ${packaged.kind} (${packaged.path})`)
   }
 }

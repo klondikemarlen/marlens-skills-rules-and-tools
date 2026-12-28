@@ -5,4 +5,4 @@ description: Use when a frontend page combines routing decisions, async availabi
 
 # Page Flow
 
-Use the local `docs/workflows/layered-page-orchestration-workflow.md`, then `agents/workflows/layered-page-orchestration-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/layered-page-orchestration-workflow.md`, then `agents/workflows/layered-page-orchestration-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/layered-page-orchestration-workflow.md).

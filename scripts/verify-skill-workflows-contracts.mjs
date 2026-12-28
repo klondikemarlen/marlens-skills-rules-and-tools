@@ -6,17 +6,14 @@ export function skillContract(read, skillName) {
   const local = [...text.matchAll(/`((?:docs|agents)\/workflows\/[^`]+)`/g)].map(
     (match) => match[1]
   )
-  const packaged = [...text.matchAll(/\[[^\]]+\]\(([^)]*workflow\.md)\)/g)].map((match) => {
-    const relativePath = match[1]
-    return { relativePath, uri: path.posix.join(skillName, relativePath) }
-  })
+  const packaged = [...text.matchAll(/\[[^\]]+\]\(([^)]*workflow\.md)\)/g)].map((match) =>
+    path.posix.join("skills", skillName, match[1])
+  )
   return { local, packaged }
 }
 
 export function verifyWorkflowContracts({ root, read, fail }) {
-  function fallbackPath(uri) {
-    return path.join(root, "skills", ...uri.split("/"))
-  }
+  const specialistWorkflows = new Set(["agent-test-fixtures", "plan", "pr-stack", "project-docs"])
 
   for (const entry of readdirSync(path.join(root, "skills"), {
     withFileTypes: true,
@@ -39,14 +36,19 @@ export function verifyWorkflowContracts({ root, read, fail }) {
       if (legacy !== preferred.replace("docs/workflows/", "agents/workflows/")) {
         fail(`${entry.name}: legacy local workflow must immediately follow matching docs workflow`)
       }
-    }
+      const indexPath = path.posix.join("skills", entry.name, "workflow.md")
+      const expected = specialistWorkflows.has(entry.name) ? indexPath : preferred
+      if (packaged[index / 2] !== expected) fail(`${entry.name}: expected packaged ${expected}`)
+      if (!existsSync(path.join(root, expected))) fail(`${entry.name}: missing ${expected}`)
 
-    for (const fallback of packaged) {
-      if (!existsSync(path.join(root, "skills", entry.name, fallback.relativePath))) {
-        fail(`${entry.name}: missing packaged fallback ${fallback.relativePath}`)
+      if (
+        index === 0 &&
+        expected === preferred &&
+        existsSync(path.join(root, indexPath)) &&
+        !read(indexPath).includes(`](../../${preferred})`)
+      ) {
+        fail(`${entry.name}: direct workflow must link to ${preferred}`)
       }
-      if (!existsSync(fallbackPath(fallback.uri)))
-        fail(`${entry.name}: missing skill://${fallback.uri}`)
     }
   }
 
@@ -65,7 +67,7 @@ export function verifyWorkflowContracts({ root, read, fail }) {
     }
   }
 
-  const expressWorkflow = read("skills/express-api/workflow.md")
+  const expressWorkflow = read("docs/workflows/express-light-rail-backend-workflow.md")
   if (
     expressWorkflow.includes(
       "Pick only the templates needed from `docs/templates/backend/express-light-rail/`"
@@ -90,29 +92,18 @@ export function verifyWorkflowContracts({ root, read, fail }) {
     }
   }
 
-  const selfImprovementWorkflows = [
-    [
-      "authoritative self-improvement workflow",
-      read("docs/workflows/self-improvement-workflow.md"),
-    ],
-    ["packaged self-improvement workflow", read("skills/tune/workflow.md")],
-  ]
-  for (const [name, workflow] of selfImprovementWorkflows) {
-    if (!workflow.includes("node bin/agent-guidance-audit.js --strict <downstream-root>")) {
-      fail(`${name} must reserve the guidance audit for downstream repositories`)
-    }
+  const workflow = read("docs/workflows/self-improvement-workflow.md")
+  if (!workflow.includes("node bin/agent-guidance-audit.js --strict <downstream-root>")) {
+    fail(`self-improvement workflow must reserve the guidance audit for downstream repositories`)
   }
-
-  for (const [name, workflow] of selfImprovementWorkflows) {
-    for (const requiredText of [
-      "existing compiler, test-runner, bundler, and editor/language-server module-resolution configuration",
-      "deep cross-module relative imports exist",
-      "whether an existing local guidance or lint rule already preserves the chosen style",
-      "do not bulk-rewrite imports solely for style",
-    ]) {
-      if (!workflow.includes(requiredText)) {
-        fail(`${name} must make root-import guidance configuration-aware`)
-      }
+  for (const requiredText of [
+    "existing compiler, test-runner, bundler, and editor/language-server module-resolution configuration",
+    "deep cross-module relative imports exist",
+    "whether an existing local guidance or lint rule already preserves the chosen style",
+    "do not bulk-rewrite imports solely for style",
+  ]) {
+    if (!workflow.includes(requiredText)) {
+      fail(`self-improvement workflow must make root-import guidance configuration-aware`)
     }
   }
 }

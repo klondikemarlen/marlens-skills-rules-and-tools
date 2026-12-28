@@ -5,4 +5,4 @@ description: Use for user-facing feature work that should flow through an issue,
 
 # Feature Workflow
 
-Use the local `docs/workflows/feature-workflow.md`, then `agents/workflows/feature-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/feature-workflow.md`, then `agents/workflows/feature-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/feature-workflow.md).

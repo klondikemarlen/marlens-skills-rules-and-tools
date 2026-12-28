@@ -8,25 +8,6 @@ function read(relativePath) {
 const reference = read("../docs/references/code-organization-reference.md")
 const authoritativeReview = read("../docs/references/code-review/code-structure-and-readability.md")
 const authoritativeSelfImprovement = read("../docs/workflows/self-improvement-workflow.md")
-const packagedSelfImprovement = read("../skills/tune/workflow.md")
-
-function domainGuidance(workflow) {
-  return workflow
-    .split("\n")
-    .filter(
-      (line) =>
-        line.includes("Before proposing a reorganization") ||
-        line.includes("Treat domain discovery as a recurring phase") ||
-        line.includes("Revisit domain hypotheses before proposing refactoring")
-    )
-    .join("\n")
-    .replaceAll("../../docs/references/code-organization-reference.md", "REFERENCE")
-    .replaceAll("../references/code-organization-reference.md", "REFERENCE")
-    .replaceAll("docs/references/code-organization-reference.md", "REFERENCE")
-}
-
-assert.equal(domainGuidance(authoritativeSelfImprovement), domainGuidance(packagedSelfImprovement))
-
 assert.match(reference, /## Domain Discovery Checkpoint/)
 assert.match(reference, /repeated change clusters and code churn/)
 assert.match(reference, /Do not reorganize based on folder names or churn counts alone/)
@@ -38,13 +19,11 @@ assert.match(
   authoritativeReview,
   /record each candidate's evidence, responsibilities, boundary, and smallest safe next action/
 )
-for (const workflow of [authoritativeSelfImprovement, packagedSelfImprovement]) {
-  assert.match(workflow, /domain discovery as a recurring phase/)
-  assert.match(
-    workflow,
-    /Revisit domain hypotheses before proposing refactoring or organization changes/
-  )
-}
+assert.match(authoritativeSelfImprovement, /domain discovery as a recurring phase/)
+assert.match(
+  authoritativeSelfImprovement,
+  /Revisit domain hypotheses before proposing refactoring or organization changes/
+)
 const scenario = {
   folders: [
     "release/paths/github_to_gitlab/validate.ts",

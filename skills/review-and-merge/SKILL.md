@@ -5,7 +5,7 @@ description: Explicit operator review and merge. Add "with override" to allow a 
 
 # Review and Merge
 
-Use the local `docs/workflows/review-and-merge-workflow.md`, then `agents/workflows/review-and-merge-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/review-and-merge-workflow.md`, then `agents/workflows/review-and-merge-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/review-and-merge-workflow.md).
 
 Use this only for an explicit operator request. For an authorized Feature or Evolve delivery, select [Autonomous Merge](../autonomous-merge/SKILL.md) instead.
 

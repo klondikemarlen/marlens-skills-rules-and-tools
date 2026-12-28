@@ -10,7 +10,9 @@ Resolve project-local guidance and the user's target, constraints, and exit inte
 
 Choose the scope from the current request first. A follow-up such as “as you see fit” about a specific audit delegates the choice of improvement within that audit; it does not select unrelated tickets. Follow an explicit change of scope, and preserve limits such as “assessment only.” Apply a checkout default only when neither the request nor the work it clearly continues supplies a scope.
 
-**MSSRT checkout default.** For an unscoped invocation in `klondikemarlen/marlens-skills-rules-and-tools`, select all issues open when the pass starts and use [the backlog procedure](#continue-through-a-selected-backlog). Report a disposition for every selected ticket, including deferred and keep-open reviews. Without a project-specific default, select one bounded improvement.
+Without a project-specific default, select one bounded improvement.
+
+**MSSRT checkout only.** For an unscoped invocation targeting `klondikemarlen/marlens-skills-rules-and-tools`, select all issues open when the pass starts and use [the backlog procedure](#continue-through-a-selected-backlog). Report a disposition for every selected ticket, including deferred and keep-open reviews. Installing this skill does not select that backlog in another project.
 
 Carry guidance forward only when the required text is still visible and known current for the same source and scope. If the guidance changes, the task moves into a new target or scope, or the necessary text is no longer visible (for example, after compaction), resolve the applicable source again and read the affected sections before acting. A stale read or a handoff summary is not a substitute. If required guidance is unreachable, name the source and stop the affected action; continue independently authorized work.
 

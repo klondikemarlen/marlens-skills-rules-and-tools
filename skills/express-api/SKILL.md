@@ -5,4 +5,4 @@ description: Use when adding backend features in Node.js + Express + TypeScript 
 
 # Express API
 
-Use the local `docs/workflows/express-light-rail-backend-workflow.md`, then `agents/workflows/express-light-rail-backend-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/express-light-rail-backend-workflow.md`, then `agents/workflows/express-light-rail-backend-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/express-light-rail-backend-workflow.md).
