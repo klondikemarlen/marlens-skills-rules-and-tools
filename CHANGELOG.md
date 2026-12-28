@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2498) - 2026-12-28
+
+### Changed
+
+- Route 22 skill fallbacks to the same procedures as their repository guides. Existing workflow links open section indexes; project-local workflows still take priority.
+
 ## [7.0.31](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2497) - 2026-12-28
 
 ### Changed

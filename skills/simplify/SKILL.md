@@ -5,4 +5,4 @@ description: Use when asked to make a codebase easier to understand; investigate
 
 # Simplify Code
 
-Use the local `docs/workflows/simplify-workflow.md`, then `agents/workflows/simplify-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/simplify-workflow.md`, then `agents/workflows/simplify-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/simplify-workflow.md).

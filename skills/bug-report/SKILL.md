@@ -5,4 +5,4 @@ description: Use when investigating, drafting, or filing version-aware GitHub bu
 
 # Bug Report
 
-Use the local `docs/workflows/github-bug-reporting-workflow.md`, then `agents/workflows/github-bug-reporting-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/github-bug-reporting-workflow.md`, then `agents/workflows/github-bug-reporting-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/github-bug-reporting-workflow.md).

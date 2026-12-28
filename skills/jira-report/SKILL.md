@@ -5,4 +5,4 @@ description: Draft or file Jira reports, or review a live saved Jira description
 
 # Jira Report
 
-Use the local `docs/workflows/jira-reporting-workflow.md`, then `agents/workflows/jira-reporting-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/jira-reporting-workflow.md`, then `agents/workflows/jira-reporting-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/jira-reporting-workflow.md).

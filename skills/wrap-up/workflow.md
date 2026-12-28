@@ -1,113 +1,47 @@
 # Wrap-Up Workflow
 
-Use when closing a requested unit of work, including when asked to wrap up, finish, or report completion. This workflow closes loops; it does not authorize a new implementation campaign.
+Read the [packaged Wrap-Up Workflow](../../docs/workflows/wrap-up-workflow.md) from this installation. Resolve the link from this file’s directory, not the target project. Do not restart local workflow lookup.
 
 ## Intent
 
-**WHY this workflow exists:** A task can appear finished while delivery, release, installation, review, or cleanup is still incomplete. Explicit closeout prevents premature success claims and preserves useful evidence without disturbing unrelated resources.
-
-**WHAT this workflow produces:** An accurate completion, incomplete, or blocked status; relevant delivery evidence; safely handled owned temporary resources; and deduplicated, correctly routed session insights when warranted.
+[Intent](../../docs/workflows/wrap-up-workflow.md#intent)
 
 ## Decision Rules
 
-- Project-local instructions and the task's authorized target/scope govern. Preserve exact repository, issue, PR, release, install, and environment targets; never infer blanket personal-repository authority.
-- Check the actual delivery/release/install state before saying something is delivered. A merge alone does not prove release, publication, installation, or user-visible behavior. Claim only observed status.
-- If requested work is incomplete, continue reachable work already authorized by the request. If a prerequisite prevents completion, state the exact missing prerequisite and what was attempted; do not relabel incomplete work as success or exit early.
-- Do not turn wrap-up into another implementation campaign. Do not add unrelated fixes or broaden scope. Work required to meet the already-requested outcome remains in scope.
-- Normal wrap-up authorizes verified disposable task cleanup by default under [Worktree and Branch Cleanup](../feature/workflow.md#worktree-and-branch-cleanup), including its ownership, delivery, contents, and Docker safeguards. Complete those checks, then remove the scoped resources without another disposal prompt. Preserve explicit retention/read-only instructions, primary checkouts, unrelated or uncommitted user changes, and uncertain resources; ask only for a genuinely unresolved safety or scope decision.
-- After the requested implementation, verification, and release work is complete, use [Data Mine](../data-mine/SKILL.md) to inspect the current session and the completed task's commit history. Deduplicate against existing guidance/issues, route findings to their actual owners, and file only where the current task or local workflow authorizes it. No blanket external issue permission and no external implementation are implied.
-- Bare wrap-up does not authorize ending the OMP session. An explicit request to wrap up and exit authorizes scheduling supported runtime exit after the final response, but only once the work is complete. Never exit in place of reporting a blocker or unfinished work.
-- An authorized installed-plugin update uses [Current-Session Restart](../../docs/references/omp-plugin-install-reference.md#applying-installed-updates-to-the-current-session) after delivery and verification are complete. This is a scoped resume handoff, not permission for restart-all or an implicit wrap-up-and-exit.
+[Decision Rules](../../docs/workflows/wrap-up-workflow.md#decision-rules)
 
 ## Retiring a Merged Worktree
 
-[Worktree and Branch Cleanup](../feature/workflow.md#worktree-and-branch-cleanup) owns disposal authority and safety. For normal same-origin GitHub Feature/Evolve delivery on Linux, use the combined checkpoint for a task checkout directly in the primary checkout's sibling `<repo>-worktrees` directory. Run from the surviving primary, after establishing authorization and all gates for the exact PR base and head:
-
-```bash
-retire-merged-worktree merge "$task_worktree" \
-  --pr "$pr" --branch "$topic" --base "$delivery_base" --head "$reviewed_head" \
-  --disposable --source-reviewed
-```
-
-Use `--disposable` only after verifying exact ownership, local data, dependent PRs, and absence of active consumers, including external users and services. Use `--source-reviewed` only if no outstanding Verifier review needs the checkout. Otherwise prepare the native handoff as specified in Worktree and Branch Cleanup and pass `--handoff <absolute-path>` with the retained source identity. If the source or any task resource must stay, use `--retain '<reason>'` instead of authorizing disposal.
-
-For Docker-backed worktrees, first finish the project's scoped wrapper cleanup, check protected resources, and supply `--compose-clean`; the checkpoint itself never touches Docker. Repeat `--generated <relative-path>` only for exact ignored artifact directories whose task provenance and contents were checked. Use `--copied <relative-path>` for other verified task-local file copies; the standard `.envrc` copy is recognized automatically. Copies must be byte-identical regular files and are compared without printing them. Other uncertain data is retained.
-
-Follow the project's merge method with `--method squash`, `rebase`, or `queue` when applicable; the default is `merge`.
-
-The command confirms GitHub's actual merged state, checks freshly fetched delivery history and checkout state, and reports the worktree, local and remote topic, and checkout container as removed, already absent, or retained with a reason. It never adopts an unrecorded orphan, deletes another task's resources, or switches the primary to a different branch. Merge success and retention can coexist: read the dispositions even when the command exits successfully. Use the same arguments with `closeout` (without `--method`) to reconcile a queued or separately merged PR once merged, or retry one retained checkout after resolving its blocker.
-
-The checkpoint reports missed candidates among standard sibling worktrees using up to 100 recent same-origin merged PRs. This inventory is read-only and bounded, so absence from it is not proof of disposal or ownership. For a candidate from an earlier cycle, carry its exact path and PR into the existing closeout evidence. Use exact `closeout` only under that candidate's own disposal authority and after verifying its ownership, data, dependents, and review needs; never clean an entire inventory by default.
-
-For a verified disposable checkout when the combined path does not apply, use the one-path form `retire-merged-worktree <absolute-worktree-path>` instead of a separate `git worktree remove` on Linux in the standard layout. It does not verify delivery or clean refs; complete the ordinary policy checks independently. Use the installed package's `bin/retire-merged-worktree` when it is not on `PATH`. For other platforms, hosts, or worktree layouts, use ordinary cleanup under Worktree and Branch Cleanup.
+[Retiring a Merged Worktree](../../docs/workflows/wrap-up-workflow.md#retiring-a-merged-worktree)
 
 ### Hand Off Ownership Repair
 
-Use [Cleanup’s ownership repair stage](../../docs/workflows/cleanup-workflow.md#repair-ownership-left-by-docker) when Docker leaves root-owned directories behind. Leave the worktree registered until repair succeeds and ordinary Git removal can proceed.
+[Hand Off Ownership Repair](../../docs/workflows/wrap-up-workflow.md#hand-off-ownership-repair)
 
 ### Handle an Unregistered Leftover
 
-If the path remains but Git no longer registers it, report partial cleanup. If this toolkit recorded the checkout before Git removal, recheck what remains and confirm the same exact disposable artifact paths before retrying `closeout` with the same PR, topic, head, and disposition arguments. This removes only the recorded, now-writable leftover as the ordinary user, verifies both its path and registration are absent, and then reconciles topic refs. It does not request elevation.
-
-If there is no retirement record, the directory was replaced, or other contents remain, retain the directory and report why. Do not infer ownership from its path or use the one-path form to adopt it. The record does not prove that artifacts are still disposable or that external writers have stopped; confirm both before retrying. Do not use elevated deletion.
+[Handle an Unregistered Leftover](../../docs/workflows/wrap-up-workflow.md#handle-an-unregistered-leftover)
 
 ## Verification-Only Compose Runtime
 
-Before verification can create resources, record the owning checkout, wrapper, resolved Compose project and whether its exact private network already exists (including its ID). A failed lookup is not absence. A retained checkout does not by itself require keeping a runtime created solely for a lint or test run.
-
-When QA finishes, compare against that baseline. Inspect project labels, all project containers (including stopped ones), network endpoints, pending jobs, other users and dependent services. If the runtime was absent beforehand, belongs only to this verification and has no remaining consumers, declare the exact intended dispositions, including the retained checkout, gateway and named volumes. Run the owning wrapper’s scoped `down` without volume removal, then verify those dispositions from fresh observations. A successful command alone is not proof.
-
-If the network predated QA, the baseline is unknown, there is concurrent or pending use, or the wrapper would affect unrelated resources, retain the runtime and state why. An empty network does not establish ownership. Never prune the daemon or use `down -v` for this cleanup.
+[Verification-Only Compose Runtime](../../docs/workflows/wrap-up-workflow.md#verification-only-compose-runtime)
 
 ## Process
 
-1. **Reconstruct the requested finish line.** Use the original request and existing issue/plan as source of scope, acceptance criteria, target, and non-goals. Recover unresolved cleanup for the same task from the earlier closeout and its handoff, even if the latest turn only edited a tracker item, QA instructions, or another follow-up. Retain the repository, immutable task base/head revisions, and relevant paths for commit-history mining before cleanup removes worktrees or topic refs. Do not invent new criteria or drop accepted ones.
-2. **Check completion and delivery state.** Compare actual work with each acceptance criterion; inspect relevant review, merge, release, publication, installation, and user-visible verification state required by the project. Distinguish completed, not applicable, unverified, failed, and blocked gates. Use existing records and CI rather than duplicating evidence.
-   If the work has a linked ticket, apply [Ticket Lifecycle](../feature/workflow.md#ticket-lifecycle) in its authoritative tracker. Read its current status and allowed transitions. Use the project’s mapping for what actually happened: a merge and green CI do not establish deployment, UAT, acceptance, or release. Transition only the linked ticket, only when authorized and necessary, and read it back. Leave it unchanged on read-only closeout or when the mapping is unknown; report the observed delivery and the missing mapping instead of guessing Done.
-3. **Resolve what is reachable.** If required work remains, continue it under the existing authorization and local feature/release process. If blocked, finish other reachable required work and retain the exact blocker, attempted path, and missing prerequisite. Do not start new goals merely because a follow-up seems useful.
-   If the authorized disposition is to close a PR without merging, follow [Closing Without Merging](../pr/workflow.md#closing-without-merging) for its discussion explanation and remote read-back.
-   For a completed PR or execution scope, apply [Plan Retirement](../../docs/plans/README.md#plan-retirement) before disposing of task artifacts: preserve useful knowledge with its existing owner, retain PR-specific evidence in the owning task record, repair references, and remove only an exhausted plan. Active plans, valuable historical records, and explicit retention requirements remain protected.
-4. **Clean up.** Select [Cleanup](../cleanup/SKILL.md) to verify scope, stop task runtimes, repair Docker ownership blockers when needed, and reconcile files and refs. Apply [Verify Task Cleanup Before Exit](#verify-task-cleanup-before-exit) after the cleanup stage.
-5. **Mine insights after completion.** Once implementation, verification, and release work are complete, use [Data Mine](../data-mine/SKILL.md) for current-session signals and the retained task commit range. Its [Commit-History Mining](../data-mine/workflow.md#commit-history-mining) procedure checks actual diffs and the accepted result, deduplicates, and routes supported findings through the existing classifications. Broader history mining requires an explicitly selected bounded scope. Make only currently authorized changes or filings; do not create a second ledger or execute changes in external repositories.
-6. **Report truthfully.** State the requested outcome, evidence, and outstanding gates. Cleanup is complete only after the owning workflow checks the final state; a successful command, merge, or source review is not proof of disposal. Report incomplete work and its next action rather than claiming success.
-7. **Honor explicit exit.** Schedule exit after the final response only for an explicit wrap-up-and-exit request, after delivery and [verified task cleanup](#verify-task-cleanup-before-exit) are complete. Call the supported exit tool before the final response; do not defer cleanup to a post-exit message. If required cleanup is blocked or no supported exit mechanism is available, report the exact limitation and leave the session running.
+[Process](../../docs/workflows/wrap-up-workflow.md#process)
 
 ## Verify Task Cleanup Before Exit
 
-Apply [Worktree and Branch Cleanup](../feature/workflow.md#worktree-and-branch-cleanup) to the completed task's exact worktree, local and remote topic refs, and associated Compose resources. Check delivery, local-only work and data, dependents, and current users before removal. Use the owning wrapper for any disposable Compose resources before removing the checkout. For a separately merged PR in the supported layout, run [the existing retirement checkpoint in `closeout` mode](#retiring-a-merged-worktree) from the surviving primary checkout.
-
-A successful Compose shutdown is not checkout or branch retirement. For an exact merged PR when closeout cannot run now, use `retire-merged-worktree inspect <absolute-worktree-path> --pr N --branch NAME --base NAME --head SHA` from the surviving primary. It reads the current origin base without fetching or changing anything. `pending closeout` supplies the exact command arguments; complete the normal disposal checks and add only the authorized disposition flags before running them. If origin's history is not available locally, fetch the exact delivery history and inspect again. Inspect any superseded PR separately with its own path, branch, PR, and head. If its historical merge is no longer on the current base, report the retained topic separately; backup refs or old merged status alone do not authorize force-deletion.
-
-For `pending standalone retirement`, recheck that the exact detached checkout is still at the verified delivered head. Run the one-path command only after the independent [disposal checks](#retiring-a-merged-worktree), including ignored files, dependent consumers, and any runtime or review handoff. It does not reconcile either topic ref. A different detached head needs its own evidence of delivery; do not create a branch or delete a ref to make inspection pass.
-
-If `localBranch.nextCommand` identifies an eligible local topic, confirm that this exact ref is disposable, no session depends on it, and no concurrent Git operations are using the checkout set. Then run the supplied `retire-local-topic` arguments from the primary checkout. The command rechecks the delivered PR, the expected local tip, its history, and branch use before deleting only that local ref. It does not remove the detached checkout, its files, or any remote ref. Preserve refs that have moved, are checked out elsewhere, or have unaccounted commits. Do not substitute a force-delete.
-
-Verify each disposition: check both the checkout path and Git registry, the exact refs, and any affected Compose resources. If closeout stops before all required dispositions are established, keep the exact worktree path, PR/base/head and topic ref, affected runtime or protected resources, and the blocker or next safe action in the existing task handoff. On a later exit request, recheck that scope before scheduling exit; a completed follow-up does not clear it. If the previous closeout omitted the disposition, recover the exact task identities from existing records and inspect them. If that is not possible, leave the session running and name the missing evidence rather than sweeping other worktrees.
-
-Record removed, already absent, or retained with a specific reason and next action. A failed lookup, cleanup still owed, or unknown consumer status is not completion; finish independent safe cleanup and do not schedule exit while required cleanup remains unresolved. Verified intentional retention of protected or explicitly preserved resources is a valid disposition.
-
-Include [temporary configuration backups created during Cleanup](../../docs/workflows/cleanup-workflow.md#reconcile-configuration-backups-created-during-cleanup) in this check. Reconcile redundant backups or verify intentional private retention before scheduling an exit that depends on this cleanup.
-
-For example, a merged stack child's Compose runtime is down, but its worktree and local topic still need reconciliation. A later tracker-only correction and exit request must carry that Git cleanup forward. Inspect the child's exact identity, finish the safe dispositions or report the blocker, and leave protected volumes and unrelated checkouts alone.
-
-For example, after a PR merges, a peer may take a follow-up that needs only the merged revision. Give them that revision and the surviving checkout, then retire the disposable task stack, worktree, and topic refs and verify their absence. A sent or acknowledged message alone does not show the peer needs the old checkout or that anything was removed. If the peer still needs exact local source or a service, verify that dependency and retain only what it needs; do not stop its runtime or remove its checkout.
+[Verify Task Cleanup Before Exit](../../docs/workflows/wrap-up-workflow.md#verify-task-cleanup-before-exit)
 
 ## Concise Closeout
 
-Keep completion bookkeeping current as substantive work finishes. Do not spend a tool turn solely marking todo entries complete or recording completion, whether through a direct call, eval cell, loop, or nested tool wrapper. Pair necessary bookkeeping with the actual final substantive action in the same turn; do not invent filler work to justify a bookkeeping call. If no substantive action remains, give the final response instead of starting another completion-only tool turn. Do not dump internal todo structures into tool output or the user-facing report.
-
-Establish readiness for the final response first: required review, verification, delivery, and cleanup gates must have their truthful dispositions. Never mark an incomplete gate complete to shorten closeout. Continue reachable required work; when blocked, report the exact missing prerequisite rather than success. Once readiness is established, send the final response without further completion-only orchestration.
-
-When review findings arrive after a completion response or during another discussion, apply [Findings Delivered After Completion](../code-review/workflow.md#findings-delivered-after-completion). Reassess the affected completion claim and disposition the findings within existing authority; do not stop at disclosing them.
+[Concise Closeout](../../docs/workflows/wrap-up-workflow.md#concise-closeout)
 
 ## Recovering Interrupted Verifier Review
 
-When investigating a lingering activity label, distinguish observed unnecessary tool orchestration from a stale UI status, scheduler delay, or advisor latency. A screenshot or unmeasured wait alone does not establish which caused the delay. Keep required advisor/review gates intact, and do not claim guidance changes fix runtime/UI behavior or improve latency without measured evidence.
-
-Apply [Recovering Interrupted Verifier Review](../../docs/workflows/wrap-up-workflow.md#recovering-interrupted-verifier-review) for named review and required lint setup. For PR/MR reviews, [Named Verifier Review](../../docs/workflows/verified-merge-workflow.md#named-verifier-review) covers the standalone live preflight, handing off the exact request without duplicate dispatch, and confirming pickup separately from a retained verdict. A prepared request or a delivered page is not proof of active review. If pickup cannot be confirmed, leave the gate outstanding and continue independent work. Do not start a file watcher or blindly rerun verification.
-
-After stopping an owned wait, report exactly what stopped and what verification remains outstanding. Stopping an observer does not cancel its review request or stop a separately dispatched reviewer. Do not silently start a replacement job.
+[Recovering Interrupted Verifier Review](../../docs/workflows/wrap-up-workflow.md#recovering-interrupted-verifier-review)
 
 ## Reporting
 
-Prefer concise, reader-useful evidence and links already available in the owning issue/PR/release record. Distinguish merge from release/install and pass from unrun or blocked checks. Preserve material residual risks and the next action for incomplete work; do not publish internal bookkeeping or duplicate an existing record. An explicit requested report format takes precedence.
+[Reporting](../../docs/workflows/wrap-up-workflow.md#reporting)

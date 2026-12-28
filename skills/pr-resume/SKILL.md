@@ -5,4 +5,4 @@ description: Use when the user wants to resume the OMP conversation behind a Git
 
 # PR Resume
 
-Use the local `docs/workflows/pr-resume-workflow.md`, then `agents/workflows/pr-resume-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/pr-resume-workflow.md`, then `agents/workflows/pr-resume-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/pr-resume-workflow.md).

@@ -5,4 +5,4 @@ description: Use when discovering domain concepts, invariants, boundaries, and t
 
 # Domain Map
 
-Use the local `docs/workflows/domain-modeling-workflow.md`, then `agents/workflows/domain-modeling-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/domain-modeling-workflow.md`, then `agents/workflows/domain-modeling-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/domain-modeling-workflow.md).

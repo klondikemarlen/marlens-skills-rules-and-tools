@@ -5,4 +5,4 @@ description: Use when asked to move a project forward without a named implementa
 
 # Advance a Project
 
-Use the local `docs/workflows/advance-workflow.md`, then `agents/workflows/advance-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/advance-workflow.md`, then `agents/workflows/advance-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/advance-workflow.md).

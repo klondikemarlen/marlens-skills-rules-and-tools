@@ -5,4 +5,4 @@ description: Use for app-aligned UI wireframes, interactive design previews, and
 
 # Prototype
 
-Use the local `docs/workflows/ui-prototyping-workflow.md`, then `agents/workflows/ui-prototyping-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/ui-prototyping-workflow.md`, then `agents/workflows/ui-prototyping-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/ui-prototyping-workflow.md).

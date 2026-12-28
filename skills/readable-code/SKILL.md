@@ -5,4 +5,4 @@ description: Apply human-readable naming, spacing, cohesive organization, and cl
 
 # Readable Code
 
-Use the local `docs/workflows/readable-code-workflow.md`, then `agents/workflows/readable-code-workflow.md`; otherwise use the [packaged workflow](workflow.md).
+Use the local `docs/workflows/readable-code-workflow.md`, then `agents/workflows/readable-code-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/readable-code-workflow.md).
