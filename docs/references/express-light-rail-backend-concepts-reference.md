@@ -145,7 +145,10 @@ Let Sequelize map model attributes to columns. Its [6.37.8 query generator](http
 Check the generated query, not the table header. With `displayName` mapped to `display_name` and only the root ID projected, the example generates this PostgreSQL clause in 6.37.8:
 
 ```sql
-ORDER BY "Expense"."submitted_at" DESC, "category"."display_name" ASC, "Expense"."id" ASC
+ORDER BY
+  "Expense"."submitted_at" DESC,
+  "category"."display_name" ASC,
+  "Expense"."id" ASC
 ```
 
 If the projection includes `"Expense"."submitted_at" AS "submittedAt"`, the same query can [order by the selected alias](https://github.com/sequelize/sequelize/blob/cb7f99ad05de56137672ab95586359ff6ceba004/src/dialects/abstract/query-generator.js#L2266-L2278) instead. Both forms sort on the mapped column.
@@ -241,8 +244,17 @@ import type { Knex } from "knex"
 export async function up(knex: Knex): Promise<void> {
   await knex.schema.createTable("source_events", (table) => {
     table.increments("id")
-    table.integer("source_id").nullable().references("id").inTable("sources").onUpdate("CASCADE").onDelete("SET NULL")
-    table.string("source_identifier").notNullable().unique({ indexName: "source_events_identifier_unique" })
+    table
+      .integer("source_id")
+      .nullable()
+      .references("id")
+      .inTable("sources")
+      .onUpdate("CASCADE")
+      .onDelete("SET NULL")
+    table
+      .string("source_identifier")
+      .notNullable()
+      .unique({ indexName: "source_events_identifier_unique" })
     table.integer("attempt_count").notNullable().defaultTo(0)
     table.check("attempt_count >= 0", [], "source_events_attempt_count_check")
 
@@ -276,7 +288,12 @@ export async function up(knex: Knex): Promise<void> {
     table.timestamp("updated_at").notNullable().defaultTo(knex.fn.now())
     table.timestamp("deleted_at").nullable()
 
-    table.foreign("source_id").references("id").inTable("sources").onUpdate("CASCADE").onDelete("SET NULL")
+    table
+      .foreign("source_id")
+      .references("id")
+      .inTable("sources")
+      .onUpdate("CASCADE")
+      .onDelete("SET NULL")
     table.unique(["source_identifier"], { indexName: "source_events_identifier_unique" })
     table.check("attempt_count >= 0", [], "source_events_attempt_count_check")
   })
@@ -491,7 +508,9 @@ Before adding or retaining a second representation, trace what in-scope consumer
 For example, a workflow search already has a numeric relevance `score`. Its computed `searchRank` only sorts the results; no consumer displays a rank or requires that field independently. Order the authorized, filtered results directly by `score` descending, then by unique workflow `id` ascending before pagination:
 
 ```sql
-ORDER BY score DESC, id ASC
+ORDER BY
+  score DESC,
+  id ASC
 ```
 
 If the results are workflow `21` with score `90`, workflow `12` with score `90`, and workflow `30` with score `100`, a page size of two yields IDs `[30, 12]` on page one and `[21]` on page two. The score, not the ID, decides relevance; the ID only resolves equal scores. Use the same inputs to verify ordered pages before and after removing the projection. Preserve any other established sort precedence, null handling, pagination semantics, and equivalent list/export ordering. Update affected consumers together where the contract permits; do not remove an accepted wire field or sort key merely because a new caller can use `score`.
@@ -859,9 +878,12 @@ When a caller needs only whether a persisted condition holds, express the comple
 For example, suppose an existing guard asks whether the authorized workflow has a later finished step in the current nullable group. Its organization/workflow scope is already authorized, deleted rows are excluded, and two null group IDs count as the same group. This candidate query leaves part of that persisted predicate in JavaScript:
 
 ```sql
-SELECT group_id
-FROM workflow_steps
-WHERE organization_id = :authorizedOrganizationId
+SELECT
+  group_id
+FROM
+  workflow_steps
+WHERE
+  organization_id = :authorizedOrganizationId
   AND workflow_id = :workflowId
   AND position > :currentPosition
   AND finished_at IS NOT NULL
@@ -875,19 +897,29 @@ const hasLaterFinishedStep = candidateSteps.some((step) => step.group_id === cur
 Instead, return the answer directly without transferring candidate records:
 
 ```sql
-SELECT CASE WHEN EXISTS (
-  SELECT 1
-  FROM workflow_steps
-  WHERE organization_id = :authorizedOrganizationId
-    AND workflow_id = :workflowId
-    AND position > :currentPosition
-    AND finished_at IS NOT NULL
-    AND deleted_at IS NULL
-    AND (
-      group_id = :currentGroupId
-      OR (group_id IS NULL AND :currentGroupId IS NULL)
-    )
-) THEN 1 ELSE 0 END AS hasLaterFinishedStep;
+SELECT
+  CASE
+    WHEN EXISTS (
+      SELECT
+        1
+      FROM
+        workflow_steps
+      WHERE
+        organization_id = :authorizedOrganizationId
+        AND workflow_id = :workflowId
+        AND position > :currentPosition
+        AND finished_at IS NOT NULL
+        AND deleted_at IS NULL
+        AND (
+          group_id = :currentGroupId
+          OR (
+            group_id IS NULL
+            AND :currentGroupId IS NULL
+          )
+        )
+    ) THEN 1
+    ELSE 0
+  END AS hasLaterFinishedStep;
 ```
 
 Use the actual policy-scoped query and supported driver bindings; the minimal organization/workflow predicates are illustrative, not replacements for authorization. Do not interpolate inputs into SQL. Preserve soft-delete/default scopes, null semantics, transaction visibility, isolation, and required locking. A query-form change does not itself prevent concurrent-write races. Decode the driver's numeric/boolean result into the existing boolean contract rather than treating a result row or a string `"0"` as truthy.
@@ -920,17 +952,45 @@ Suppose the policy authorizes organization 7 and the validated request filter se
 The matching population is IDs 11 and 12, not every visible record and not just the page. With cost-field and aggregate access explicitly authorized, these illustrative parameterized SQL queries share that population; pagination affects only the records query:
 
 ```sql
-WITH matching AS (
-  SELECT id, cost FROM expenses
-  WHERE organization_id = :authorizedOrganizationId AND status = :status
-)
-SELECT id, cost FROM matching ORDER BY id LIMIT :limit OFFSET :offset;
+WITH
+  matching AS (
+    SELECT
+      id,
+      cost
+    FROM
+      expenses
+    WHERE
+      organization_id = :authorizedOrganizationId
+      AND status = :status
+  )
+SELECT
+  id,
+  cost
+FROM
+  matching
+ORDER BY
+  id
+LIMIT
+  :limit
+OFFSET
+  :offset;
 
-WITH matching AS (
-  SELECT id, cost FROM expenses
-  WHERE organization_id = :authorizedOrganizationId AND status = :status
-)
-SELECT COUNT(*) AS totalCount, COALESCE(SUM(cost), 0) AS totalCost FROM matching;
+WITH
+  matching AS (
+    SELECT
+      id,
+      cost
+    FROM
+      expenses
+    WHERE
+      organization_id = :authorizedOrganizationId
+      AND status = :status
+  )
+SELECT
+  COUNT(*) AS totalCount,
+  COALESCE(SUM(cost), 0) AS totalCost
+FROM
+  matching;
 ```
 
 `authorizedOrganizationId` comes from the server's policy decision, not an unrestricted client parameter; `status` is the supported request filter. Use the actual policy-scoped model/query and supported bindings in production, not this minimal organization predicate as a replacement for the project's access policy. Preserve its read-consistency, transaction, ordering, and serialization contracts.
