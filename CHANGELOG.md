@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2508) - 2026-12-28
+
+### Changed
+
+- Clarify nested create and update permissions, and distinguish public validation errors from unexpected controller failures.
+
 ## [7.1.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2506) - 2026-12-28
 
 ### Fixed

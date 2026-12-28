@@ -28,9 +28,9 @@ For cumulative field permissions, prefer one explicit base allow-list, condition
 
 ### Mapping Expected Service Failures
 
-A policy answers whether the caller may attempt an operation. A service checks whether the resource can make that transition. For example, a caller denied access to an invoice gets the endpoint's existing denial or concealment response; the service does not run. An authorized caller trying to submit an already closed invoice reaches the service, which throws `InvoiceStateError("A closed invoice cannot be submitted.")` before writing.
+A policy decides whether the caller may attempt the operation. Preserve denial (`403`) or concealment (`404`) before service execution. The service checks the transition before writing: submitting a closed invoice can be an established `409` conflict, not a validation failure.
 
-Suppose this API already reports invoice conflicts as `409`, and its `InvoiceConflict` base guarantees that `message` is safe for this audience. A controller can handle every member with the same public outcome without importing the error types of nested services:
+Apply the [HTTP error defaults](code-organization-reference.md#internal-errors-public-messages-and-logs) where no intentional contract exists. Here the existing error types guarantee public messages, and middleware handles unexpected failures:
 
 ```typescript
 try {
@@ -40,14 +40,15 @@ try {
   if (error instanceof InvoiceConflict) {
     return response.status(409).json({ message: error.message })
   }
+  if (error instanceof InvoiceValidationError) {
+    return response.status(422).json({ message: error.message })
+  }
 
   return next(error)
 }
 ```
 
-Here the existing request error middleware owns sanitized logging and the generic `500` response; it never sends the arbitrary exception or its technical context to the caller. Follow functionally comparable sibling endpoints for equivalent failures, including status, response shape, and disclosure. Differ when the accepted task, a concrete bug, or a binding security or API requirement calls for it. Keep outcomes distinct when they require different handling, such as missing permission, a hidden resource, or a retryable outage. The example's statuses are not project defaults.
-
-For example, if comparable invoice actions delegate an unexpected storage failure to middleware, do not add a one-off catch or pin the middleware's incidental `500` as the new action's own contract. Test the deliberate conflict response and retain required checks and their established denial or concealment responses. If the API explicitly promises a failure response, test that promise rather than treating it as incidental.
+An invalid date can return “Choose a date in the billing period.” A storage failure returns `500` with “Could not submit the invoice.” Keep diagnostics on the authorized middleware path, without duplicate logging. Follow comparable actions for equivalent outcomes and response shapes; preserve distinct handling such as retryable outages. Test promised responses where owned, not incidental middleware details in each action.
 
 ### Delegated Policy Construction
 
