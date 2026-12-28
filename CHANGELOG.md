@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.0.26](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2476) - 2026-12-28
+
+### Changed
+
+- Explain what Budget, Balanced, and Quality verification results establish, and require explicit coverage decisions for new and changed checks.
+
 ## [7.0.25](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2475) - 2026-12-28
 
 ### Fixed
