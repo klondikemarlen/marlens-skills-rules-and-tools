@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2502) - 2026-12-28
+
+### Changed
+
+- Clarify when a partial update replaces child records, how to report the first invalid selection, and when to recalculate a stored total.
+
 ## [7.1.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2500) - 2026-12-28
 
 ### Changed
