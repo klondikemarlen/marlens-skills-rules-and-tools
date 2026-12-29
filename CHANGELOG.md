@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2525) - 2026-12-29
+
+### Changed
+
+- Clarify how workflow state controls writable fields, when persistence checks suffice, and how tests reference saved records.
+
 ## [8.0.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2516) - 2026-12-29
 
 ### Changed
