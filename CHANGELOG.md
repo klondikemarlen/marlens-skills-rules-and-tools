@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2531) - 2026-12-29
+
+### Changed
+
+- Show how to test rollback without mistaking an early failure for a reverted write.
+
 ## [8.0.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2525) - 2026-12-29
 
 ### Changed
