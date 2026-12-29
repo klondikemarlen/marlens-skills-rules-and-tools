@@ -68,13 +68,6 @@
     "skills": [
       "./skills"
     ],
-    "settings": {
-      "reconcileAuthoredGlobalMemory": {
-        "type": "boolean",
-        "default": false,
-        "description": "Allow MSSRT to soft-invalidate authored global memories fully covered by installed, synced, recallable guidance."
-      }
-    },
     "verificationDependencies": [
       "@vue/compiler-core",
       "@vue/compiler-sfc",
