@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2516) - 2026-12-29
+
+### Changed
+
+- Clarify when nested writes check visibility on a loaded record instead of applying a collection filter.
+
 ## [8.0.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2514) - 2026-12-29
 
 ### Removed

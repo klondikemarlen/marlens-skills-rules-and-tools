@@ -174,7 +174,7 @@ In class controllers, name private policy builders for the records they authoriz
 **Which record changes?** For `/projects/:projectId/attachments`, the project can be lookup context only. Check `show()` on each ancestor. A viewer may manage attachments without permission to edit the project.
 
 - POST: use the unsaved-record builder pattern below with the saved route project, then call `attachmentPolicy.create()`.
-- PATCH and DELETE: find the visible attachment by both route IDs within its policy scope. Where concealment applies, return the same 404 for hidden, wrong-project and missing records. Then require `attachmentPolicy.update()` or `attachmentPolicy.destroy()` respectively. Visibility alone never permits a write.
+- PATCH and DELETE: look up the attachment by both route IDs. If policy scopes filter only the index, check `attachmentPolicy.show()` on the loaded record. If the member query already enforces visibility, keep that filter. Where concealment applies, return the same 404 for hidden, wrong-project and missing records. Then require `attachmentPolicy.update()` or `attachmentPolicy.destroy()` respectively. Visibility alone never permits a write.
 
 Let the child policy compose inherited requirements. Keep an independent parent mutation check when the operation also changes the parent or the contract requires it, as in the membership example below.
 
