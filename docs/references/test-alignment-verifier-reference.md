@@ -179,6 +179,35 @@ Both error matchers prove failure as well as the expected message; do not replac
 
 Preserve transition, race, and rollback setup and scenario identities when reorganizing tests. A coupled invariant is not a general multi-expect exception for non-controller tests. Keep the complete causal sequence in each focused scenario that needs it; assert a real returned or persisted object/collection when it naturally represents the invariant, or use separate tests for distinct observations. Never discard an intervening failure, stale completion, or rollback operation merely to reach one expectation.
 
+### Rollback Without Masking an Early Failure
+
+Suppose a transfer debits the sender before crediting the recipient in one transaction. Here the test harness fails teardown if an armed fault never fired. The fault fires only after the debit write succeeds.
+
+```ts
+test("a completed transfer debits the sender", async () => {
+  const sender = await accountFactory.create({ balance: 100 })
+  const recipient = await accountFactory.create({ balance: 0 })
+
+  await transfer(sender.id, recipient.id, 30)
+
+  expect(await readBalance(sender.id)).toBe(70)
+})
+
+test("a failed credit rolls back the debit", async () => {
+  const sender = await accountFactory.create({ balance: 100 })
+  const recipient = await accountFactory.create({ balance: 0 })
+  faults.failNextCredit(recipient.id)
+
+  await transfer(sender.id, recipient.id, 30).catch(() => undefined)
+
+  expect(await readBalance(sender.id)).toBe(100)
+})
+```
+
+Reuse an existing success control if it exercises the same setup and write. It rules out a broken baseline, not a failure unique to the faulted run. If an early abort could leave the same balance, independently establish that the intended fault fired after the write before relying on this pattern. Without that evidence, unchanged storage alone doesn't prove rollback.
+
+Catch only the single operation when persisted state is the sole contract. Leave setup and fresh reads outside the catch. Don't use a settlement array or branch on an incidental error. If rejection itself matters, test it separately with a native rejection matcher.
+
 ### Direct Assertions for One Spy Delivery Sequence
 
 Prefer a supported native call matcher for a single call or absence. When count and order define one delivery contract, compare a single spy's actual `.mock.calls` directly with the complete expected nested argument list. Keep that list inline instead of mapping the recorded calls or manufacturing a summary. Assert only arguments the delivery contract specifies; if a framework adds incidental arguments, capture just the error through a one-argument adapter as in the next example.
