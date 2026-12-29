@@ -54,17 +54,17 @@ If `ProjectAttachmentsPolicy.create()` happens to use the same membership check 
 
 ## Alternative Allow Paths for One Action
 
-When one action has several ways to grant permission, prefer one positive guard per sufficient path, followed by an explicit deny. Unlike the independent actions above, these guards all decide the same permission. A project note may be updated by its author or its assigned editor, but both must have project access. Compute the shared access check once and name it in both guards so each states the full rule.
+Keep mandatory denials and prerequisites first. For example, reject a suspended account before checking an existing independent administrator grant, then check ownership and otherwise deny. Prefer that broad-to-narrow order only when observable behavior is unchanged. Don't add an administrator exception.
+
+For a note with just two grants, repeat a cheap, pure membership predicate so each guard states the complete grant:
 
 ```ts
 export function canUpdateProjectNote(userId: string, note: ProjectNote): boolean {
-  const hasProjectAccess = note.project.memberIds.includes(userId)
-
-  if (hasProjectAccess && note.authorId === userId) {
+  if (note.authorId === userId && note.project.memberIds.has(userId)) {
     return true
   }
 
-  if (hasProjectAccess && note.editorId === userId) {
+  if (note.editorId === userId && note.project.memberIds.has(userId)) {
     return true
   }
 
@@ -72,13 +72,19 @@ export function canUpdateProjectNote(userId: string, note: ProjectNote): boolean
 }
 
 type ProjectNote = {
-  project: { memberIds: readonly string[] }
+  project: { memberIds: ReadonlySet<string> }
   authorId: string
   editorId: string | null
 }
 ```
 
-Without access, neither role check runs. If the author path grants permission, the editor check does not run. When changing an existing policy, preserve its conditions and evaluation order; don't compute path-specific checks eagerly. Keep early denials or required preconditions when they protect later checks, and keep named shared predicates for genuine domain invariants.
+Neither role matches? Membership isn't checked. Name and reuse a result when repeating the check is expensive or unsafe, preserving required timing and evaluation order.
+
+## State-Dependent Writes
+
+For ordinary child edits, select the policy from the loaded parent's effective state, not the request body. For example, `workItem?.state === "editable"` selects the editable comment policy; every other value, including missing state, selects the read-only policy. Delegate `create()`, `update()` and both corresponding field allowlists to the same selection.
+
+The editable policy checks actor grants: contributors can create with `body` and a create-only `category`; authors can update `body`. The read-only policy denies both writes and returns two empty lists. Keep state selection out of actor checks and unrelated getters. For a dedicated transition such as closing the work item, the policy authorizes the actor and the service validates the transition.
 
 ## Template
 
