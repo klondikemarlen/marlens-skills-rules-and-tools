@@ -10,7 +10,9 @@ Run an already-authorized command directly by default when it needs neither loca
 
 Use a current-user preview when the user explicitly requests one for the command or when it is needed to explain an unavoidable native interaction, such as an application credential window. A request to preview one command does not carry over to later commands. The preview can explain a command even if it will not prompt for credentials. Choose the execution identity separately: opening a preview does not make a current-user operation an administrator operation.
 
-The window leads with the affected resource, meaningful progress, why the operation is needed, and the execution identity. For an administrator request, the exact executable and quoted arguments appear beside **Continue**, with the working directory. Long commands wrap and can be scrolled; **Copy Command** copies the complete quoted command, not the directory or an elevation wrapper. Copying does not approve or run anything. For a current-user request, the exact command and directory are in **Details**. **Details** also shows the user goal, intended effect, and requesting agent.
+Lead `context.completionEffect` with one short sentence naming the change and its target. Administrator previews show the exact executable and quoted arguments directly below it. Long commands wrap and scroll; **Copy Command** copies the whole command without approving it. Check the execution identity and affected resources before continuing. **Details** contains the working directory, reason, project, goal, requesting agent and, for current-user requests, the exact command.
+
+With current package indexes, request `/usr/bin/apt-get install omp-tab-tether=0.10.1` directly. If a refresh is required, preview `/usr/bin/apt-get update` separately and proceed to installation only after success. Never substitute a friendly approximation for the actual argument vector.
 
 **Continue** immediately closes the explanation and permits only the approved executable and argument vector to proceed. Any credentials stay in the existing OS/application UI; the caller still waits for the actual command result.
 
@@ -63,7 +65,7 @@ The CLI writes elapsed-time progress to stderr after accepting a valid request, 
 
 Stdout remains one final JSON result. The approval event precedes execution; it does not mean that execution or a credential prompt succeeded.
 
-On Wayland, when the requesting shell has no desktop launch activation token, the preview asks to start minimized rather than requesting keyboard focus from an unrelated window. Look for **Command approval pending** in the desktop notification list and choose **Show Preview**. It asks the desktop to bring forward the same pending window, without approving it, opening a duplicate, or extending the deadline. The notice contains no command or resource details. If notifications are unavailable or disabled, find the existing window in the desktop's normal window switcher. Focus, minimization, and notification visibility remain under desktop policy.
+On Wayland without a launch activation token, the preview opens without requesting activation or minimization. Choose **Show Preview** in the **Command approval pending** notification or select the window in GNOME Activities Overview. Neither approves the request nor extends its deadline. The notice contains no command or resource details. Desktop policy controls focus and notifications.
 
 ## Customize the Approval Timeout
 
