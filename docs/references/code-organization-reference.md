@@ -273,6 +273,8 @@ permittedAttributes() {
 
 Here the accepted change adds the permitted scalar field; the nested bulk-replace permission API remains required. Use the actual policy and permission contract, not these illustrative identifiers. Review accepts the inline shape without demanding `inheritedAttributes` or `travelSegmentActualsAttributes` aliases. Retain meaningful computations, sequencing/snapshot locals, or reused results when needed to preserve permission behavior and evaluation order/count. This exception is bounded to the existing policy-allowlist idiom, not a universal preference for inline calls.
 
+Declare field groups in the standard action methods. For example, `permittedAttributesForCreate()` lists `name`; `permittedAttributesForUpdate()` lists `name` and adds `billingContact` only for owners. Incidental overlap doesn't need a shared getter or `fields(isCreate)` builder. Compose standard methods when the contract deliberately inherits future changes, preserving evaluation order and existing permissions.
+
 #### Simple Serializer Projections
 
 A simple field projection such as `...pick(record, [fields])` may stay inline in a serializer response when it makes the output shape clearer and a one-use temporary adds no meaning. Do not introduce an `attributes` alias solely because the projection is a function call. Preserve expanded field lists and existing local conventions; this exception does not justify compacting or rewriting unrelated serializers.
@@ -2887,6 +2889,8 @@ Protected work should expose its ownership through an intention-revealing `With.
 
 ## Error Ownership and Local Recovery
 
+A generic decimal parser shouldn't import and throw `ServiceValidationError`. Let it return a defined invalid result or throw its own standard error. Only the service maps a recognized invalid input to its validation failure; propagate unexpected faults. If only this operation needs the check, validate inline without extracting a parser or adding an error subtype.
+
 ### Reuse Existing Error Types for Message-Only Failures
 
 Use the closest existing error type with an inline message when only the wording differs. For example, if `MissingExportTitleError` would only call `super("An export title is required.")` without adding a failure contract, throw `new ValidationError("An export title is required.")` at the validation site instead.
@@ -3078,6 +3082,10 @@ Construct directly with prepared local values and preserve the untouched rejecti
 For an SDK-only Microsoft Graph upload contract, pass non-`GraphError` rejections through. Select `GraphUploadNameConflictError` for `nameAlreadyExists` before the general `GraphUploadError`; the subtype lets callers recover. `detailsFromGraphError(message, cause)` prepares the message and retains only an integer HTTP status in `100..599` for monitoring, alongside the untouched cause. The constructor accepts those prepared details or a local `{ message, cause }` directly. Use standalone labels at each boundary (“Failed to create the Microsoft Graph upload session” vs. “Failed to send file content to Microsoft Graph”), not a stage enum used only for wording. Keep structured fields with actual recovery, monitoring, or machine-readable consumers.
 
 Check each message alone, conflict identity, original cause identity, unchanged unrecognized rejection, and no transfer after failed session creation. Use the existing error base, diagnostics allowlist and recovery/presentation boundaries. If the existing contract logs and rethrows unchanged, preserve it as in [Effect-Oriented Method Slices](#effect-oriented-method-slices); better wording is not a reason to wrap.
+
+## Persisted Field Validation
+
+Before adding a custom model validator, exercise valid, excessive-scale and out-of-range writes through the supported ORM and database paths. If a decimal column already enforces the required precision, scale and error response, don't duplicate it. Rounding isn't rejection. Keep checks for uncovered paths, earlier boundary guarantees or distinct business limits such as a percentage between 0 and 100.
 
 ## Text Validation Ownership
 
