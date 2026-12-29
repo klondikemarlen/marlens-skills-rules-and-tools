@@ -106,6 +106,8 @@ When a plugin feature has a user-visible terminal effect that users need to insp
 
 Feed representative, visibly labeled **Sample** or **Demo** data through the same formatter and rendering API as the corresponding real surface. Reuse the rendering owner, not a second renderer or persistent demo mode. Keep the sample label visible in retained output so it cannot be mistaken for a project result. A hand-drawn card or mockup is only an explicitly labeled illustrative prototype, never evidence of the installed UI.
 
+When asked to **show it here**, use the installed renderer in the requested conversation if safe and confirm the result is visible there. Otherwise say why, expand the actual panel in the isolated terminal, and embed its capture using a presentation method this conversation supports. Include a short observed text excerpt in case the image fails. If the capture isn't visible, report the handoff incomplete. A local path, raw tool output or successful isolated QA doesn't show the user the panel. Only offer interactive shortcuts on a live surface.
+
 Name the demonstrated surface precisely:
 
 - **Manual notifications:** preview the notification path used by the manual command.
