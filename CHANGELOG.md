@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2510) - 2026-12-29
+
+### Fixed
+
+- Show pending approvals in GNOME Overview and put the exact administrator command directly below its intended effect.
+
 ## [7.1.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2508) - 2026-12-28
 
 ### Changed
