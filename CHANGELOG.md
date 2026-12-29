@@ -6,6 +6,14 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [7.1.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2511) - 2026-12-29
+
+### Changed
+
+- Distinguish ancestor visibility from permission to create, update or delete a child.
+- Check source meaning before blocking imports, and distinguish atomic saves from additional concurrency controls.
+- Preserve the list history entry after creation and show requested terminal demos in the conversation.
+
 ## [7.1.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2510) - 2026-12-29
 
 ### Fixed

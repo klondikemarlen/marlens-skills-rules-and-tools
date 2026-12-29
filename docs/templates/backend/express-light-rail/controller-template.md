@@ -171,6 +171,13 @@ When the action already loads the parent model for a policy or service, pass it 
 
 In class controllers, name private policy builders for the records they authorize. Keep permission checks visible in the action. A single policy can use `buildPolicy`; functional handlers need no builders. Don't duplicate a parent check the child policy already owns.
 
+**Which record changes?** For `/projects/:projectId/attachments`, the project can be lookup context only. Check `show()` on each ancestor. A viewer may manage attachments without permission to edit the project.
+
+- POST: use the unsaved-record builder pattern below with the saved route project, then call `attachmentPolicy.create()`.
+- PATCH and DELETE: find the visible attachment by both route IDs within its policy scope. Where concealment applies, return the same 404 for hidden, wrong-project and missing records. Then require `attachmentPolicy.update()` or `attachmentPolicy.destroy()` respectively. Visibility alone never permits a write.
+
+Let the child policy compose inherited requirements. Keep an independent parent mutation check when the operation also changes the parent or the contract requires it, as in the membership example below.
+
 Check the action as well as the policy. Where standard actions on narrower policies are the convention, a draft-only parent preflight calls `draftPolicy.update()`, not `generalPolicy.canEditDraft()`. Keep the draft predicate private and leave general updates available to other callers. Return the required `403` before child lookup, then check the child's distinct permission on success. Preserve deliberate actions such as `publish()`.
 
 For example, bind `POST /projects/:projectId/members` to `create` and `PATCH /projects/:projectId/members/:projectMemberId` to `update`. This excerpt assumes an existing authenticated controller base whose route adapter forwards thrown errors to middleware. `ProjectMembershipPolicy` governs membership operations on a `Project`; `ProjectMemberPolicy` governs an individual member. The existing action-specific allowlists accept `role`, not `projectId`.
