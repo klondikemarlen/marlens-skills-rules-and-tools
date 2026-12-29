@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2514) - 2026-12-29
+
+### Removed
+
+- **Breaking:** Removed `/mssrt memory reconcile`, `conventions-memory reconcile` and the `reconcileAuthoredGlobalMemory` setting. Old opt-ins no longer run. Existing memories and prior retirements are unchanged. Use `/mssrt memory sync on`, `off` or `status` to manage only imported conventions.
+
 ## [7.1.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2511) - 2026-12-29
 
 ### Changed
