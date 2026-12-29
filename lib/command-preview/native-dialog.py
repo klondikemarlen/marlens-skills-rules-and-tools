@@ -145,8 +145,7 @@ def main():
                 self.state = "waiting"
                 wayland = self.window.get_display().__gtype__.name == "GdkWaylandDisplay"
                 if wayland and not self.demo and not has_activation_token:
-                    # A shell without launch activation cannot identify the focused terminal.
-                    self.window.minimize()
+                    # Map for Overview without requesting activation from another application.
                     self.window.set_visible(True)
                 else:
                     self.window.present()
@@ -222,7 +221,12 @@ def main():
 
             content.append(self.text("Demo · No authentication or execution" if self.demo
                                      else execution_copy["header"], "dim-label"))
-            content.append(self.text(targets[0]["value"], "title-1"))
+            content.append(self.text(context["completionEffect"], "title-2"))
+            if show_admin_command:
+                content.append(self.text(exact_command, "monospace"))
+            self.section(content, "Execution identity",
+                         f"Demo only; would use {execution_identity}" if self.demo
+                         else execution_identity)
             self.section(content, "What happened", context["whatHappened"])
             pull_request_url = context.get("pullRequestUrl")
             if pull_request_url:
@@ -232,14 +236,8 @@ def main():
                     label=f"View PR #{pull_request_number}",
                     halign=Gtk.Align.START,
                 ))
-            content.append(self.text(request["reason"]))
-            if context.get("repository"):
-                self.section(content, "Project", context["repository"])
-            for target in targets[1:]:
+            for target in targets:
                 self.section(content, target["label"], target["value"])
-            self.section(content, "Execution identity",
-                         f"Demo only; would use {execution_identity}" if self.demo
-                         else execution_identity)
 
             if terminal:
                 cwd_prefix = command["cwd"].rstrip("/") + "/"
@@ -254,9 +252,11 @@ def main():
             detail_content.set_margin_top(12)
             if not show_admin_command:
                 self.section(detail_content, "Exact command (quoted arguments)", exact_command)
-                self.section(detail_content, "Working directory", command["cwd"])
+            self.section(detail_content, "Working directory", command["cwd"])
+            self.section(detail_content, "Reason", request["reason"])
+            if context.get("repository"):
+                self.section(detail_content, "Project", context["repository"])
             self.section(detail_content, "User goal", context["task"])
-            self.section(detail_content, "Intended effect", context["completionEffect"])
             self.section(detail_content, "Requested by", context["agent"])
             execution_details = execution_copy["details"]
             if terminal:
@@ -302,20 +302,6 @@ def main():
             self.continue_button.add_css_class("suggested-action")
             self.continue_button.connect("clicked", self.approve)
             if show_admin_command:
-                approval_command = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-                approval_command.set_margin_start(24)
-                approval_command.set_margin_end(24)
-                approval_command.set_margin_top(8)
-                self.section(approval_command, "Working directory", command["cwd"])
-                self.section(approval_command, "Exact command (quoted arguments)", exact_command)
-                command_scroller = Gtk.ScrolledWindow(
-                    hscrollbar_policy=Gtk.PolicyType.NEVER,
-                    vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
-                    propagate_natural_height=True,
-                    max_content_height=150,
-                )
-                command_scroller.set_child(approval_command)
-                footer.append(command_scroller)
                 copy_command = Gtk.Button(label="Copy Command")
                 copy_command.connect(
                     "clicked", lambda _button: self.window.get_clipboard().set(exact_command)
