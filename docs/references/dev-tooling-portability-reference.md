@@ -6,7 +6,9 @@ Use when making project development tools reproducible or deciding whether a pro
 
 When a tool needs to match the repository’s chosen runtime or dependency versions, prefer declaring it as a project development dependency and committing the matching lockfile. Document the supported install and launch commands from the project directory, including how the consuming process finds the local executable. Keep independently managed workstation prerequisites in their existing installation channels; this is not a reason to change version managers or remove global tools.
 
-For example, a TypeScript repository can declare `typescript` and `typescript-language-server` in `devDependencies`, configure its editor agent to invoke `typescript-language-server --stdio` by name, and launch the agent through a package script such as `npm run editor`. npm adds `node_modules/.bin` to the script’s `PATH`, which the agent inherits. From a clean checkout on the project’s supported Node version, run `npm ci`, launch the agent the documented way with no global language server on `PATH`, and use Go to Definition on an imported TypeScript symbol. Confirm it opens the expected declaration; installation, startup, or a version check alone does not prove the editor consumed the local tool.
+Try the ordinary launch first. For example, in a trusted TypeScript 5 project with `typescript` and `typescript-language-server` in `devDependencies`, run `npm ci`. With no global language server or manual `PATH` additions, start `omp` from the project directory and request references to an exported symbol. Confirm the result includes its use in another file. With local discovery enabled, OMP finds the server in `node_modules/.bin`; document the plain launch.
+
+A successful `npm run editor` alone doesn't show a wrapper is needed: npm changes executable lookup for the editor and its children. If ordinary discovery fails, prefer a supported tool-specific setting. If a wrapper is still necessary, scope it to that consumer and document how it changes command resolution. Repeat the same lookup.
 
 ## Shared Dev Wrapper Pattern
 

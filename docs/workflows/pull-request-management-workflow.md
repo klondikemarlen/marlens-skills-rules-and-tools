@@ -44,13 +44,13 @@ Before beginning edits on a stacked PR, and when changing the target PR, inspect
 
 If the target is above that PR, warn before editing with links to both the target and the bottom unmerged PR. Recommend placing prerequisite/shared fixes in the lower layer that owns them. This is advisory, not a prohibition: honor deliberate upper-layer work or an explicit override, and do not repeat the warning while the target and stack context are unchanged. Do not silently retarget, rebase, merge, or expand scope. If membership or order is unresolved, name that uncertainty instead of inventing a bottom PR.
 
-| Observed Situation | Expected Decision |
-| --- | --- |
-| Target is the verified bottom open PR. | Proceed within scope; no upper-layer warning. |
-| Target depends on a lower open PR. | Warn with both links before editing; recommend the owning lower layer for shared fixes. |
-| Former bottom is merged; its child is now lowest open. | Use the child as bottom; do not warn merely because the merged prerequisite existed. |
-| Remote membership or dependency order is unknown. | State the unknown order; do not invent membership or retarget. |
-| User deliberately selected the upper layer after the advisory. | Continue that scoped work without repeated warnings or unauthorized lower-layer edits. |
+| Observed Situation                                             | Expected Decision                                                                       |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Target is the verified bottom open PR.                         | Proceed within scope; no upper-layer warning.                                           |
+| Target depends on a lower open PR.                             | Warn with both links before editing; recommend the owning lower layer for shared fixes. |
+| Former bottom is merged; its child is now lowest open.         | Use the child as bottom; do not warn merely because the merged prerequisite existed.    |
+| Remote membership or dependency order is unknown.              | State the unknown order; do not invent membership or retarget.                          |
+| User deliberately selected the upper layer after the advisory. | Continue that scoped work without repeated warnings or unauthorized lower-layer edits.  |
 
 Exercise these cases through a read-only guidance consumer using supplied remote-state evidence, including a target change. Check the actual warning/no-warning decision and links, not matching wording. This procedure adds no runtime guard or automatic stack mutation.
 
@@ -175,7 +175,10 @@ number=PULL_NUMBER
    - Implementation: what user-visible or maintainer-relevant behavior changed.
    - Screenshots: [required for UI changes at readiness](#ui-screenshots-at-readiness).
    - Testing instructions: runnable steps a reviewer can execute without branch-author context.
-5. After creating or updating a PR body, read the remote PR body and discussion through GitHub. Confirm the body follows the authoritative template or permitted fallback, reflects the latest intended description, preserves issue links and relevant existing images/captions or prerequisites, and has no competing agent-generated description. Confirm links resolve. The remote body—not a local draft or artifact—is the active canonical reviewer description.
+5. Before publishing each new or rewritten body, including each changed PR in a stack, compare its headings and order with that PR’s required template sections, applying explicit local exceptions. Restore missing or abbreviated sections rather than substituting a scope and QA summary. Leave compliant sections intact. Without a template, follow the local contract or the fallback above.
+
+   After each write, read the saved body and discussion through GitHub. Repeat the same comparison on the saved body. Confirm it reflects the intended description, preserves authoritative issue links and relevant existing images, captions and prerequisites, and has no competing agent-generated description. Confirm links resolve. The saved body is canonical.
+
 6. Keep testing instructions reproducible and usable without branch-author context, subject to local policy for their placement. Follow the [Testing Instructions Workflow](testing-instructions-workflow.md): put end-user/QA checks before separate developer setup/checks when needed, preserve relevant prerequisites before actions that need them, and use the project's existing template headings and structure.
 7. Do not claim verification that was not performed.
 8. Perform the initial complete-PR self-review before requesting review or merging. Apply the current work level to later fixups rather than restarting that review. Record material findings, decisions, limitations, fixups, blockers, and a `PASS`/`FAIL`/`BLOCKED` outcome in the evidence location selected by [Description and Evidence Placement](#description-and-evidence-placement).
