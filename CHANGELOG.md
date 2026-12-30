@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2548) - 2026-12-30
+
+### Changed
+
+- Keep a single editable-state gate in one policy. Separate permission to act from the fields a client may submit.
+- Use the trusted route parent for nested writes and constrain both list results and counts to that parent.
+
 ## [8.0.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2546) - 2026-12-30
 
 ### Fixed

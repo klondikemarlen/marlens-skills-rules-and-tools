@@ -82,9 +82,30 @@ Neither role matches? Membership isn't checked. Name and reuse a result when rep
 
 ## State-Dependent Writes
 
-For ordinary child edits, select the policy from the loaded parent's effective state, not the request body. For example, `workItem?.state === "editable"` selects the editable comment policy; every other value, including missing state, selects the read-only policy. Delegate `create()`, `update()` and both corresponding field allowlists to the same selection.
+Use trusted effective state from the loaded record or parent, never state proposed in the request body. Keep one resource policy when state only enables or disables one set of grants. For work-item comments, the policy can use a private `isEditable()` predicate (`this.record.workItem?.effectiveState === "editable"`):
 
-The editable policy checks actor grants: contributors can create with `body` and a create-only `category`; authors can update `body`. The read-only policy denies both writes and returns two empty lists. Keep state selection out of actor checks and unrelated getters. For a dedicated transition such as closing the work item, the policy authorizes the actor and the service validates the transition.
+| Comment Policy Method            | Editable Work Item     | Locked, Unknown, or Missing State |
+| -------------------------------- | ---------------------- | --------------------------------- |
+| `create()`                       | Allow contributors     | Deny                              |
+| `update()`                       | Allow the author       | Deny                              |
+| `permittedAttributesForCreate()` | `["body", "category"]` | `[]`                              |
+| `permittedAttributesForUpdate()` | `["body"]`             | `[]`                              |
+
+Each action checks editability and its actor grant. The allowlists check editability but don't repeat the actor grants; they describe input for callers who pass the action. A deny-only case does not need its own policy class.
+
+Use dispatch when multiple recognized states have materially different grants or writable fields. For example, if comment moderation gains its own permission set, use `EditableCommentPolicy` and `ModerationCommentPolicy` over a shared `ReadOnlyCommentPolicy`:
+
+| State Policy Method              | Shared Read-Only Policy                                          | Editable Override      | Moderation Override  |
+| -------------------------------- | ---------------------------------------------------------------- | ---------------------- | -------------------- |
+| `show()`                         | Allow actors with access to the work item; deny if it is missing | Inherit                | Inherit              |
+| `create()`                       | Deny                                                             | Allow contributors     | Inherit              |
+| `update()`                       | Deny                                                             | Allow the author       | Allow moderators     |
+| `permittedAttributesForCreate()` | `[]`                                                             | `["body", "category"]` | Inherit              |
+| `permittedAttributesForUpdate()` | `[]`                                                             | `["body"]`             | `["moderationNote"]` |
+
+The outer resource policy selects one member policy from trusted effective state: editable, moderation, or the read-only default (including locked, unknown, or missing state). It forwards `show()`, `create()`, `update()`, and both allowlists to that policy with the same user and record; it makes no access decisions of its own. A recordless collection entry point forwards `applyScope()` directly to the shared scope implementation on `ReadOnlyCommentPolicy`, without selecting a record state. Put shared decisions there and override only decisions that vary.
+
+Ordinary writes must not accept state transitions in their allowlists. For a dedicated transition such as closing the work item, the policy authorizes the actor and the service validates the transition.
 
 ## Template
 

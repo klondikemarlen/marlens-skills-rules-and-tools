@@ -116,8 +116,14 @@ export class {ResourceNames}Controller extends BaseController<{ResourceName}> {
     await {DestroyService}.perform(resource, this.currentUser)
     return this.response.status(204).send()
   }
+
+  private buildPolicy(resource: {ResourceName} = {ResourceName}.build()): {ResourceNamePolicy} {
+    return new {ResourceNamePolicy}(this.currentUser, resource)
+  }
 }
 ```
+
+Only `create()` uses the default when an empty unsaved resource supplies all the policy context. `build()` does not persist anything. If create authorization depends on attributes or a trusted route parent, prepare the unsaved subject explicitly and pass it to `buildPolicy()`. Member actions always pass the loaded record; index continues to use the policy scope.
 
 ### Optional Has-Many Response Loading
 
