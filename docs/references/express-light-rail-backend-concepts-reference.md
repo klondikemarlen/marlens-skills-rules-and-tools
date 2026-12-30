@@ -74,7 +74,28 @@ private buildTravelDeskInvoicesPolicy() {
 }
 ```
 
-The builder is inherently bound to the calling policy's user and record; preserve both inputs, construction timing, and the delegated result or thrown failure. Do not add caching, a factory layer, or apply this preference to every constructor or controller policy setup.
+The builder is bound to the calling policy's user and record. Preserve construction timing and the delegated result or thrown failure. Do not add caching, a factory layer, or apply this preference to every constructor or controller policy setup.
+
+For inherited access, `ProjectAttachmentPolicy` takes a `ProjectAttachment`, not a `Project`. Its parent-policy builder uses the same actor and the child's trusted association. For example, on a model where `project` is required policy context:
+
+```typescript
+class ProjectAttachmentPolicy {
+  constructor(
+    private readonly user: User,
+    private readonly record: ProjectAttachment
+  ) {}
+
+  update() {
+    return this.record.authorId === this.user.id && this.buildProjectPolicy().show()
+  }
+
+  private buildProjectPolicy() {
+    return new ProjectPolicy(this.user, this.record.project)
+  }
+}
+```
+
+Here the author check is the child grant and parent visibility is an inherited prerequisite; neither alone permits the update. Supply the association as shown in [Nested Record Loading](../templates/backend/express-light-rail/controller-template.md#nested-record-loading): attach the trusted route parent to an unsaved child, or include the registered association in the persisted child query. The policy builder only constructs the policy; it neither loads nor mutates the record. For a parent-only preflight, use the parent policy directly instead of building a child.
 
 ### Predictive Previews and Execution
 

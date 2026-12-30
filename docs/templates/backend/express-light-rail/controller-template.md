@@ -176,7 +176,31 @@ In class controllers, name private policy builders for the records they authoriz
 - POST: use the unsaved-record builder pattern below with the saved route project, then call `attachmentPolicy.create()`.
 - PATCH and DELETE: look up the attachment by both route IDs. If policy scopes filter only the index, check `attachmentPolicy.show()` on the loaded record. If the member query already enforces visibility, keep that filter. Where concealment applies, return the same 404 for hidden, wrong-project and missing records. Then require `attachmentPolicy.update()` or `attachmentPolicy.destroy()` respectively. Visibility alone never permits a write.
 
-Let the child policy compose inherited requirements. Keep an independent parent mutation check when the operation also changes the parent or the contract requires it, as in the membership example below.
+Let the child policy [compose inherited requirements](../../../references/express-light-rail-backend-concepts-reference.md#delegated-policy-construction). If the attachment policy needs the project, load its registered association in the persisted lookup rather than assigning it afterward. For an unsaved attachment, attach the route-resolved project in the record builder instead:
+
+```typescript
+private loadAttachment(project: Project): Promise<ProjectAttachment | null> {
+  return ProjectAttachment.findOne({
+    where: {
+      id: this.request.params.attachmentId,
+      projectId: project.id,
+    },
+    include: ["project"],
+  })
+}
+
+private buildAttachment(project: Project): ProjectAttachment {
+  const attachment = ProjectAttachment.build({ projectId: project.id })
+  attachment.project = project
+  return attachment
+}
+
+private buildAttachmentPolicy(attachment: ProjectAttachment): ProjectAttachmentPolicy {
+  return new ProjectAttachmentPolicy(this.currentUser, attachment)
+}
+```
+
+In create, pass `this.buildAttachment(project)` to the policy builder after resolving the route project; never take the association from the writable body. For persisted actions, pass the loaded attachment. The include supplies policy context; it does not enforce either route membership or authorization. Keep existing visibility and action checks and any independent parent mutation check when the operation also changes the parent or the contract requires it, as in the membership example below.
 
 Check the action as well as the policy. Where standard actions on narrower policies are the convention, a draft-only parent preflight calls `draftPolicy.update()`, not `generalPolicy.canEditDraft()`. Keep the draft predicate private and leave general updates available to other callers. Return the required `403` before child lookup, then check the child's distinct permission on success. Preserve deliberate actions such as `publish()`.
 
