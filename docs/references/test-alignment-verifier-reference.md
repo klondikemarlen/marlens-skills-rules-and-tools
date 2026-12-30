@@ -342,6 +342,8 @@ Every authored or modified test file must contain at least one meaningful succes
 
 A rejection-only file can pass with universally broken setup. A test named “positive,” an unrelated token success, or positive coverage only in another file does not establish that the subject can succeed.
 
+Recheck the complete file after removing overlapping tests. For example, deleting a rollback test may leave a bulk-create service with only successful batches. Keep the deletion, but test that the service rejects a mismatched source with a native rejection matcher. Controller coverage doesn't replace that check. If a meaningful service rejection survives, add nothing.
+
 Inspect the complete file and needed subject/setup/helpers, not test names or positive/negative counts. Reuse qualifying scenarios already in that file; do not add redundant tests or an exhaustive matrix. Preserve native assertion frameworks, including `node:assert`. If source or setup needed to establish relevance is missing, report the exact review limitation rather than claim compliance. Authoring and review use this same rule; the [semantic assertion-focus check](test-alignment-verifier-reference.md#semantic-assertion-focus-check) assesses it, not a syntax counter.
 
 For example, a final-destination service file with only missing-departure and missing-arrival rejection tests lacks a successful setup control. Add an independently arranged complete two-leg itinerary and assert the exact final location while retaining both association regressions. The successful result demonstrates usable fixtures; the rejections protect the same subject's invalid-input behavior.
