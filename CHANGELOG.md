@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2546) - 2026-12-30
+
+### Fixed
+
+- Skip administrator approval when Linux already prevents the command from gaining privileges.
+
 ## [8.0.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2531) - 2026-12-29
 
 ### Changed
