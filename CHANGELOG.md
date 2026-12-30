@@ -6,6 +6,14 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2549) - 2026-12-30
+
+### Changed
+
+- Preserve service rejection coverage when removing duplicate tests. Match logging to the errors it covers and name the affected resource in public errors.
+- Distinguish fixed enum references and useful SQL aliases from cases that need different treatment.
+- Keep lasting product stories discoverable and verify local development tools through the editor that uses them.
+
 ## [8.0.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2548) - 2026-12-30
 
 ### Changed
