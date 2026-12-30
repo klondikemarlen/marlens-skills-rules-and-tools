@@ -50,6 +50,33 @@ try {
 
 An invalid date can return “Choose a date in the billing period.” A storage failure returns `500` with “Could not submit the invoice.” Keep diagnostics on the authorized middleware path, without duplicate logging. Follow comparable actions for equivalent outcomes and response shapes; preserve distinct handling such as retryable outages. Test promised responses where owned, not incidental middleware details in each action.
 
+If the catch instead owns reporting and response mapping, place its existing diagnostic according to the approved reporting scope. Here, the catch reports both the recognized conflict and an unexpected failure without logging raw errors:
+
+```typescript
+} catch (error) {
+  logger.error("Invoice submission failed")
+
+  if (error instanceof InvoiceConflict) {
+    return response.status(409).json({ message: error.message })
+  }
+
+  return response.status(500).json({ message: "Could not submit the invoice." })
+}
+```
+
+When the conflict is intentionally not logged and the catch reports only unexpected failures, keep the diagnostic after the guard:
+
+```typescript
+} catch (error) {
+  if (error instanceof InvoiceConflict) {
+    return response.status(409).json({ message: error.message })
+  }
+
+  logger.error("Invoice submission failed")
+  return response.status(500).json({ message: "Could not submit the invoice." })
+}
+```
+
 ### Delegated Policy Construction
 
 When one policy constructs another for delegation, put construction in a private, domain-named method on the calling policy. Keep the action focused on the permission decision. For example, replace inline construction:

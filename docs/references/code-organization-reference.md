@@ -1072,6 +1072,8 @@ const invoiceSaleTypeFromProvider = {
 
 Multiword machine values follow snake_case too. Inspect affected producers, stored data/migrations, validators, API consumers, UI labels, and integration conversion together. Preserve unknown-value handling and map only supported provider values at the application boundary. Do not rename upstream contracts or raw snapshots, silently change persisted/public values without migration, or initiate a repository-wide enum rewrite.
 
+When adding or directly editing a model's enum reference, prefer `static readonly Statuses = WorkflowStepResponseStatuses` (for example, on `WorkflowStepResponse`). TypeScript prevents reassignment through the class property; `readonly` does not freeze the enum at runtime or change stored/API values. Keep intentionally reassignable enum statics mutable. Leave unrelated declarations and non-enum statics outside this default.
+
 When defining a named closed set of field keys consumed both as a type and at runtime, prefer one string enum. Preserve the exact field names already accepted by the property, storage, or API contract, even when they use camelCase:
 
 ```typescript
@@ -1868,6 +1870,8 @@ For daylight-saving gap/fold regressions, use established historical transitions
 Every authored or modified test file must contain at least one meaningful successful scenario and one meaningful negative scenario for its subject. When two tests are counterparts, exercise the same operation and assert contrasting outcomes of the same contract. For a validator whose entire promise is acceptance or rejection, explicitly check that a meaningful valid input completes successfully and that an invalid input fails with the relevant error. Do not pin an incidental return value or object identity. If the operation promises a result, identity, or side effect, assert that observable on success; merely checking that nothing threw is insufficient. Paired tests need not use identical fixtures or matchers, and this does not require a one-to-one matrix.
 
 A rejection-only file can pass with universally broken setup. A test named “positive,” an unrelated token success, or positive coverage only in another file does not establish that the subject can succeed.
+
+Recheck the complete file after removing overlapping tests. For example, deleting a rollback test may leave a bulk-create service with only successful batches. Keep the deletion, but test that the service rejects a mismatched source with a native rejection matcher. Controller coverage doesn't replace that check. If a meaningful service rejection survives, add nothing.
 
 Inspect the complete file and needed subject/setup/helpers, not test names or positive/negative counts. Reuse qualifying scenarios already in that file; do not add redundant tests or an exhaustive matrix. Preserve native assertion frameworks, including `node:assert`. If source or setup needed to establish relevance is missing, report the exact review limitation rather than claim compliance. Authoring and review use this same rule; the [semantic assertion-focus check](test-alignment-verifier-reference.md#semantic-assertion-focus-check) assesses it, not a syntax counter.
 
@@ -3027,7 +3031,11 @@ Describe validation and conflicts in terms of the user's action or product rule:
 
 **Diagnostic safety.** For a failed SharePoint copy, keep the original cause internally; return or persist “Could not copy the attachment to SharePoint” on the existing failure path. The existing logging owner reports “SharePoint attachment copy failed” once with approved context only. Logs are their own disclosure boundary: use audience- and retention-appropriate allowlisting or redaction. When translating a provider error, build its public `message` and a separate logging view. Validate values, not just types: a documented request ID matching `/^req_[0-9]+$/u` may yield `{ "providerRequestId": "req_1042" }`; omit unrecognized values. Pass the view, never the error object, raw provider response, auth headers, or sensitive URLs. Keep causes out of the logger's and other serializers' traversal; non-enumerability alone is not proof. Check actual logs with synthetic sensitive input.
 
+**Catch placement.** When an HTTP catch owns a diagnostic for every error it handles, log once immediately inside the catch and leave a blank line before the response guards. Keep fallback-only logging below the guards that intentionally return without logging. Do not duplicate middleware-owned diagnostics, broaden logged categories or context, or change the explicit guards, statuses, or messages. See the [contrasting response mappings](express-light-rail-backend-concepts-reference.md#mapping-expected-service-failures).
+
 When a later check contradicts a handoff, name the operation, what the known or caller-guaranteed earlier checkpoint established, and what the later check found. Ordinary policy denial uses its existing denial path. If withdrawal passed policy but an under-lock recheck found the requester ineligible before any write, report those facts internally, not a guessed cause such as account deactivation; keep the safe public response. Do not add a check, lock, class, handler, or status to produce this diagnostic.
+
+When writing a resource error, name the kind of resource, not a protected record. In a workflow that also handles itinerary attachments, say “Travel request attachment not found” rather than “Attachment not found.” Preserve concealment, statuses, and existing public message contracts. Errors unrelated to a resource need no added noun.
 
 ### Explicit Fixed-Family Error Types
 
@@ -3410,6 +3418,29 @@ Trusting an internal producer contract does not remove validation or authorizati
 ## Query Names and Cohesive Projections
 
 For SQL aliases and query variables, prefer descriptive entity-and-role names over generic or terse labels. Name the records represented (for example, SQL aliases `pending_workflow_search_document_changes` and `processed_workflow_search_document_changes`) and apply accepted naming changes consistently across the affected query scope without changing predicates or behavior.
+
+In SQL you author or review for the current change, use distinct table names directly when aliases would only shorten or restate them. For example, a PostgreSQL update does not need `si` and `s`:
+
+```sql
+UPDATE shipment_items
+SET
+  dispatched_at = shipments.dispatched_at
+FROM
+  shipments
+WHERE
+  shipment_items.shipment_id = shipments.id;
+```
+
+Keep aliases where they are necessary or distinguish meaningful roles, as in a self-join:
+
+```sql
+SELECT
+  employees.name,
+  managers.name AS manager_name
+FROM
+  employees
+  JOIN employees AS managers ON employees.manager_id = managers.id;
+```
 
 Name a model association after its natural plural domain collection, such as `tags` for `Tag[]`, rather than adding a generic `Records` suffix only because a primitive projection occupies that name. Give the derived values a descriptive name such as `tagNames`. Keep transport naming in the serializer contract, follow stronger project conventions, and limit renames to affected associations and callers.
 
