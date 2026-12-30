@@ -57,6 +57,12 @@ Before adding material, read the nearest relevant existing document and classify
 
 Update the narrowest existing document when it already owns the concept. Create a document only for a durable, independently discoverable concept. Keep non-obvious implementation rationale beside its source; do not duplicate method inventories, algorithm walkthroughs, or SQL mechanics in a source-directory README. That README explains the folder or layer's architectural purpose, responsibilities, boundaries, and dependency direction. For service layers, help humans and agents understand when to use the service and how to author services at that boundary, without repeating implementation specifics from code. Durable human-level domain concepts and architecture knowledge belong in the knowledge base, linked from source-adjacent guidance when useful.
 
+### Accepted Product Stories
+
+The authoritative delivery ticket owns the user story and its acceptance criteria for the change. When an accepted story answers a question readers will still have after delivery, summarize the current behavior in the relevant `docs/product/` page and make it discoverable from the project’s docs index. Name the actor, action, and observable outcome, and link the authoritative ticket or design source without copying acceptance criteria. Update an existing page when it owns the behavior; not every feature needs a product page. Keep proposals and unresolved decisions in their owning tickets or plans, implementation design in architecture or code, and verification steps in QA scenarios.
+
+For example, index **Correct a Pre-Approval Traveler List** under product behavior. The page can say: “An authorized travel planner can correct the traveler list while the request is a draft. The submitted request shows the list read-only.” Link the [traveler profile ownership ticket](https://github.com/icefoganalytics/travel-authorization/issues/494) for delivery scope. Leave request routing and the steps for testing draft and submitted states to their respective owners.
+
 ## Repository Documentation References
 
 Prefer repo-root `/docs/...` references over deep `../` chains in repository Markdown and source-comment `@see` references. For example, `/docs/references/code-organization-reference.md#service-orchestration-readability` names one stable repository target without encoding the referring file's depth.
