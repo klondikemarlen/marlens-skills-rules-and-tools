@@ -175,7 +175,9 @@ number=PULL_NUMBER
    - Implementation: what user-visible or maintainer-relevant behavior changed.
    - Screenshots: [required for UI changes at readiness](#ui-screenshots-at-readiness).
    - Testing instructions: runnable steps a reviewer can execute without branch-author context.
-5. Before publishing each new or rewritten body, including each changed PR in a stack, compare its headings and order with that PR’s required template sections, applying explicit local exceptions. Restore missing or abbreviated sections rather than substituting a scope and QA summary. Leave compliant sections intact. Without a template, follow the local contract or the fallback above.
+5. Before publishing each new or rewritten body, including each changed PR in a stack, compare its headings, order and checklist wording with that PR’s template, applying explicit local exceptions. Restore missing or abbreviated sections rather than substituting a scope and QA summary. Leave compliant sections intact. Without a template, follow the local contract or the fallback above.
+
+   Change only the checkbox marker when the assertion holds under expected conditions. If tests pass only with a local dependency override, leave `- [ ] Unit tests pass` unchanged and report the qualified result in the permitted evidence section. Check the original item once the expected setup passes.
 
    After each write, read the saved body and discussion through GitHub. Repeat the same comparison on the saved body. Confirm it reflects the intended description, preserves authoritative issue links and relevant existing images, captions and prerequisites, and has no competing agent-generated description. Confirm links resolve. The saved body is canonical.
 
@@ -323,3 +325,5 @@ See [GitHub Asynchronous Merge for PR Stacks](../references/engineering-techniqu
 ## Output Contract
 
 Before returning an agent-created PR, apply [Repository Metadata](#repository-metadata) against its live state. Report confirmed metadata or the specific unresolved field or policy exception in the handoff, not as a routine public PR comment. Return the PR URL, draft/review state, base/head branches, and any verification or blockers.
+
+For a single GitHub push confirmation, link the commit in its PR context once: `Pushed [the routing fix](https://github.com/OWNER/REPO/pull/NUMBER/commits/FULL_SHA).` Don't repeat the hash or overview link. Keep separate links for a full handoff or review request. Local-only commits need no PR link.
