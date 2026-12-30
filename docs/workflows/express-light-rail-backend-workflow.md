@@ -83,6 +83,8 @@ Use when adding or changing a backend feature in a Node.js + Express + TypeScrip
 
 Let the policy own request editability, not a new model validator. For example, create permits `pick(attributes, ["fundingPeriodId", "name"])`; update permits only `pick(attributes, ["name"])`. Authorize each action independently of its [field allowlist](../references/code-organization-reference.md#existing-policy-allowlists) and pass only accepted fields to writes. Forward already-restricted fields without a second allowlist; separate orchestration inputs as in [Service Write Field Projections](../templates/backend/express-light-rail/service-template.md#service-write-field-projections). Preserve independent model invariants.
 
+For an ordinary field change, consider the existing update first. A dispatcher with routing access alone can enter update, but submitting `routeId` and `name` changes only `routeId`. Combine independently granted fields for callers with both permissions. Keep the routing grant local to update, out of general edit checks reused by child policies. Return the full record only with separate read permission. Keep distinct workflow actions separate.
+
 Even when only `name` is writable, don't extract `request.body.name` into a positional service argument or rebuild `{ name }` in the controller. Let the policy, schema, or established typed input boundary interpret the entire payload. For example, after authorization:
 
 ```ts

@@ -165,6 +165,8 @@ Exercise authorization denials in policy or entry-point tests. In service tests,
 
 ### Nested Record Loading
 
+For both inline and standalone creation, take parent-derived fields from the authorized parent. If an item inherits project visibility, accept and validate its name but omit visibility from both create input types and allowlists. Assign it from the project, without a visibility mismatch check. Keep parent lookup, authorization and the usual handling of unknown fields.
+
 When a parent is required context for a child write, keep create and update under the same parent route: `POST /parents/:parentId/children` and `PATCH /parents/:parentId/children/:childId`. Take parent identity from the route, not the writable body. For a member write, match both the child ID and route parent ID; shared access scope does not prove that the child belongs to that parent. This does not require nesting independent reads or unrelated actions.
 
 When the action already loads the parent model for a policy or service, pass it explicitly to the child loader and use its ID in the lookup. Keep existing visibility predicates and required preloads. If the lookup and policy can use the route ID, do not load a parent model just to pass that model around.
