@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2551) - 2026-12-30
+
+### Changed
+
+- Compare outcomes with and without optional review feedback before reducing coverage for a model. Keep mandatory checks in place.
+
 ## [8.0.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2550) - 2026-12-30
 
 ### Changed
