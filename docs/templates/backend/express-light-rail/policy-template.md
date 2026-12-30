@@ -56,6 +56,8 @@ If `ProjectAttachmentsPolicy.create()` happens to use the same membership check 
 
 Keep mandatory denials and prerequisites first. For example, reject a suspended account before checking an existing independent administrator grant, then check ownership and otherwise deny. Prefer that broad-to-narrow order only when observable behavior is unchanged. Don't add an administrator exception.
 
+When the action decides between grants, make the last grant explicit too: use `if (isProjectMember()) return true` followed by `return false`, not `return isProjectMember()`. An action that only forwards another policy's decision can return it directly. This pattern doesn't govern scopes, allowlists or ordinary predicates.
+
 For a note with just two grants, repeat a cheap, pure membership predicate so each guard states the complete grant:
 
 ```ts

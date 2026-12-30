@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2561) - 2026-12-30
+
+### Changed
+
+- Distinguish field updates from read access and general edit grants. Keep inherited inputs, service imports and fresh responses with their existing owners.
+- Choose QA accounts by scenario, distinguish confirmed regressions from suspicions, preserve PR checklist wording and link pushed commits directly.
+
 ## [8.0.8](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2551) - 2026-12-30
 
 ### Changed
