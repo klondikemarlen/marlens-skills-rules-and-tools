@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2550) - 2026-12-30
+
+### Changed
+
+- Try ordinary project-local tool discovery before adding a launch wrapper.
+- Check every rewritten PR in a stack against its own description template before publishing and after saving.
+
 ## [8.0.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2549) - 2026-12-30
 
 ### Changed
