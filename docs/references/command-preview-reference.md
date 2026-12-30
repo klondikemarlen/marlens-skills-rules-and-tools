@@ -35,6 +35,8 @@ Terminal execution adds no elevation and preserves the launcher's process restri
 
 ## Prerequisites
 
+If Linux reports `NoNewPrivs=1` for the helper, administrator requests return `no-new-privileges` before opening the window. The command did not start. Use the existing manual handoff for an authorized operation; don't change `pkexec` permissions. Current-user previews and demos remain available.
+
 Run from a non-root Linux desktop session with Node.js supported by this package and `/usr/bin/python3` with PyGObject, GTK 4 and libadwaita supporting `Adw.ToolbarView`. Administrator execution additionally requires `/usr/bin/pkexec` supporting `--keep-cwd` and `--disable-internal-agent`, plus a working system polkit authentication agent. Current-user execution needs the selected command and any UI it normally uses; graphical GPG pinentry is one example, not a requirement for other commands. Missing preview prerequisites fail without execution; the helper never retries with a terminal password fallback. The package does not install system libraries or alter authentication policy.
 
 The optional terminal handoff also requires GTK 3 and VTE 2.91 Python introspection bindings (on Ubuntu, `gir1.2-vte-2.91`). Ordinary current-user and administrator requests do not need this terminal dependency.

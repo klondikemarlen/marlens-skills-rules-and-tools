@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
+import { existsSync } from "node:fs"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
@@ -27,6 +28,39 @@ function request() {
       cwd: "/",
     },
   }
+}
+
+for (const name of ["command-preview", "privilege-preview"]) {
+  test(
+    `when Linux blocks elevation, ${name} rejects before requesting approval`,
+    { skip: !existsSync("/usr/bin/setpriv") || process.getuid?.() === 0 },
+    () => {
+      const cli = fileURLToPath(new URL(`../../bin/${name}`, import.meta.url))
+      const input = request()
+      if (name === "command-preview") input.execution = "administrator"
+
+      const run = (value) =>
+        spawnSync("/usr/bin/setpriv", ["--no-new-privs", process.execPath, cli], {
+          input: JSON.stringify(value),
+          encoding: "utf8",
+          timeout: 5_000,
+        })
+
+      const result = run(input)
+      assert.equal(result.status, 1)
+      assert.equal(result.stderr, "")
+      assert.deepEqual(JSON.parse(result.stdout), {
+        result: "error",
+        reason: "no-new-privileges",
+        message:
+          "This process cannot gain administrator privileges (NoNewPrivs=1). The command did not start.",
+      })
+
+      const invalid = run({ ...input, execution: "invalid" })
+      assert.equal(invalid.status, 2)
+      assert.match(JSON.parse(invalid.stdout).message, /execution/u)
+    }
+  )
 }
 
 for (const execution of [undefined, "administrator", "current-user"]) {

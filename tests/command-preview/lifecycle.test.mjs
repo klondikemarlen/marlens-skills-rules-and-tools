@@ -69,7 +69,54 @@ function harness(events, { executorExitCode = 0, holdExecutor = false, terminalR
       })
     return executor
   }
-  return { calls, dialog, executor, inputLines, spawnProcess }
+  return {
+    calls,
+    dialog,
+    executor,
+    inputLines,
+    spawnProcess,
+    processStatus: () => "NoNewPrivs:\t0",
+  }
+}
+
+test("when elevation is blocked, no preview progress or process starts", async () => {
+  const boundary = harness(["ready", "approved"])
+  const progress = []
+
+  const outcome = await runPreview(request(), {
+    ...boundary,
+    processStatus: () => "Name:\tnode\nNoNewPrivs:\t1\nSeccomp:\t2\n",
+    reportProgress: (message) => progress.push(message),
+  })
+
+  assert.equal(outcome.reason, "no-new-privileges")
+  assert.deepEqual(progress, [])
+  assert.deepEqual(boundary.calls, [])
+})
+
+for (const status of ["", "NoNewPrivs: 10", "NoNewPrivs: unknown"]) {
+  test(`when process status is ${JSON.stringify(status)}, cancellation still works`, async () => {
+    const boundary = harness(["ready", "cancelled"])
+
+    const outcome = await runPreview(request(), { ...boundary, processStatus: () => status })
+
+    assert.equal(outcome.result, "cancelled")
+  })
+}
+
+for (const demo of [false, true]) {
+  test(`when demo is ${demo} and no elevation is needed, restrictions allow preview`, async () => {
+    const boundary = harness(["ready", "cancelled"])
+    const input = demo ? request() : { ...request(), execution: "current-user" }
+
+    const outcome = await runPreview(input, {
+      ...boundary,
+      demo,
+      processStatus: () => "NoNewPrivs: 1",
+    })
+
+    assert.equal(outcome.result, "cancelled")
+  })
 }
 
 test("when the terminal preview is cancelled, no terminal or approved command launches", async () => {
