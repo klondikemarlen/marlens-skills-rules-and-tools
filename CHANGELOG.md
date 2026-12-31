@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2578) - 2026-12-31
+
+### Changed
+
+- Distinguish permission to submit from required preloads and business prerequisites, including for administrators.
+- Explain how to maintain design artifacts without duplicating an index in the folder README.
+
 ## [8.1.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2574) - 2026-12-31
 
 ### Added

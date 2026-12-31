@@ -33,6 +33,8 @@ Keep the overlay small; [the shared-standards overlay template](../templates/sha
 
 ## Selecting Documentation Content
 
+For a README, first distinguish [folder guidance from a discovery index](../references/project-knowledge-base-reference.md#documentation-layers). Adding a design artifact alone doesn't change the folder's purpose or maintenance instructions.
+
 Before editing repository documentation:
 
 1. Name the durable reader question or architectural contract that changed. Update its existing durable owner only when the current knowledge no longer answers that question or describes the contract.
