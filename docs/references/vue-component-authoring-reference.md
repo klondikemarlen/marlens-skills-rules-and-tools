@@ -293,6 +293,16 @@ const props = defineProps<{
 
 If the wrapper already consumes the account record for its own work, pass `props.account.currency` to the editor instead of adding a second input for the same value. Do not fetch the record again or supply an invented default. Keep genuinely optional features and loading states explicit; the ready child still receives the context it requires.
 
+A required binding need not contain a non-empty value. For a selection input that accepts both empty states, declare the receiving prop without `?`:
+
+```typescript
+const props = defineProps<{
+  modelValue: string | null | undefined
+}>()
+```
+
+Pair the prop with `update:modelValue` and bind `<SelectionInput v-model="form.selection" />` without a cast. Check both template types and runtime validation: accept explicit `null` and `undefined`, but reject `<SelectionInput />` because the binding is missing. Validate non-empty selections separately on submission. Preserve supported non-empty types. If the child needs a concrete value, narrow it before rendering instead.
+
 ## Multiline Prop Object Types
 
 Prefer multiline object types passed to `defineProps`, even for a single property. Put the opening brace, each property, and the closing brace on separate lines:
@@ -1250,7 +1260,9 @@ Preserve required backend validation and legitimate direct-entry safety; UI gati
 
 Hide permission-restricted links from users without the required permission, using the existing permission owner. Keep three responsibilities distinct: navigation visibility avoids unavailable entry points; the accepted parent, route, or administration boundary owns access presentation and direct-entry handling; server authorization enforces access regardless of the UI. An admin-only navigation menu is not evidence that direct URL entry is protected.
 
-For example, an existing navigation owner can gate its administration link:
+If only the Edit link is restricted, check the existing update policy where the detail page renders it. Editors see Edit; read-only users don't. Leave direct editor URLs alone: don't add a permission fetch, redirect, or destination gate to hide a link. The API still rejects unauthorized writes.
+
+When the administration page itself is restricted, its navigation owner can gate the link:
 
 ```vue
 <template>

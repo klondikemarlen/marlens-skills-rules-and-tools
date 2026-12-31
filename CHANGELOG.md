@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2592) - 2026-12-31
+
+### Changed
+
+- Keep nullable Vue inputs required and hide unavailable Edit links without changing direct access.
+- Distinguish public sort defaults from fallbacks needed only for grouped pagination.
+
 ## [8.1.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2587) - 2026-12-31
 
 ### Changed
