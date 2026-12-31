@@ -1,6 +1,15 @@
 # Ubuntu Bug Reporting Workflow
 
-Use for Ubuntu distribution bugs on [Launchpad](https://bugs.launchpad.net/ubuntu). Investigation or drafting does not authorize posting, uploading diagnostics, changing packages, or rebooting. Follow the shared [version and privacy guidance](github-bug-reporting-workflow.md#intent), not GitHub's filing steps.
+## Intent
+
+**WHY this workflow exists:** A reboot can separate a live Ubuntu failure from its shutdown evidence. An interrupted submission can also leave a report on [Launchpad](https://bugs.launchpad.net/ubuntu) without a visible confirmation.
+
+**WHAT this workflow produces:** A private, sanitized draft with a next step or a verified link to the saved Ubuntu report or comment.
+
+**Decision Rules:**
+
+- Match the affected build, hardware and failure before choosing a new report or a recurrence. Follow the shared [version and privacy guidance](github-bug-reporting-workflow.md#intent), not GitHub's filing steps.
+- Investigation or drafting does not authorize posting, uploading diagnostics, changing packages, or rebooting. Check the saved result before retrying a write.
 
 ## Identify the Affected Build and Report
 
@@ -25,6 +34,6 @@ Before any write, confirm the destination, approved content and account. On resu
 - **Recurrence:** Confirm the exact bug and permission to comment. Post only the new comparison and reviewed evidence. Adding diagnostics with `apport-collect BUG_NUMBER` is a separate upload, not a prerequisite for commenting. Don't run it without specific approval and a safe opportunity to review what will be shared.
 - **Access:** Prefer the user's signed-in browser or an existing authorized Launchpad client with the narrowest sufficient access. Let the user sign in or approve temporary access on Launchpad. Never request passwords, cookies or tokens in chat or log them. Without a display, have the user open the canonical bug page in their desktop browser, verify the account and paste the draft into the comment form. For Apport's new-report handoff, have them open the private continuation URL directly from their local session, not through chat. Confirm the intended page actually appeared; launcher exit status is not proof.
 
-## Confirm the Result
+## Output Contract
 
 After a write, reload and compare the saved report or comment with the intended text and target. Return the canonical bug URL or the specific comment permalink. If blocked, give the private draft path, what remains unposted or unverified, and the exact next action. A draft, browser handoff or upload alone is not filing confirmation.
