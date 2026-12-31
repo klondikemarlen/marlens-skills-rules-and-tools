@@ -181,7 +181,9 @@ Preserve transition, race, and rollback setup and scenario identities when reorg
 
 ### Rollback Without Masking an Early Failure
 
-Suppose a transfer debits the sender before crediting the recipient in one transaction. Here the test harness fails teardown if an armed fault never fired. The fault fires only after the debit write succeeds.
+What would break if only part of the write persisted? For ordinary rejection coverage, name the success and rejection separately: “accepts a valid transfer” and “rejects an invalid account” with `await expect(transfer(...args)).rejects.toThrow(InvalidAccountError)` for the latter. Neither proves rollback.
+
+Test atomicity at the owning operation when a partial save would cause harm. A failed credit must not leave the sender debited. Here the existing harness fails teardown if the armed fault never fired in this run, and the fault can fire only after a successful debit.
 
 ```ts
 test("a completed transfer debits the sender", async () => {
@@ -191,6 +193,14 @@ test("a completed transfer debits the sender", async () => {
   await transfer(sender.id, recipient.id, 30)
 
   expect(await readBalance(sender.id)).toBe(70)
+})
+
+test("a failed credit rejects the transfer", async () => {
+  const sender = await accountFactory.create({ balance: 100 })
+  const recipient = await accountFactory.create({ balance: 0 })
+  faults.failNextCredit(recipient.id)
+
+  await expect(transfer(sender.id, recipient.id, 30)).rejects.toThrow(CreditError)
 })
 
 test("a failed credit rolls back the debit", async () => {
@@ -204,9 +214,9 @@ test("a failed credit rolls back the debit", async () => {
 })
 ```
 
-Reuse an existing success control if it exercises the same setup and write. It rules out a broken baseline, not a failure unique to the faulted run. If an early abort could leave the same balance, independently establish that the intended fault fired after the write before relying on this pattern. Without that evidence, unchanged storage alone doesn't prove rollback.
+Reuse a matching success test, but it cannot rule out an early abort in the faulted run. Without same-run evidence of the post-write fault, an unchanged balance proves nothing about rollback. Prefer a direct failure path or existing harness accounting over per-test flags and conditional teardown.
 
-Catch only the single operation when persisted state is the sole contract. Leave setup and fresh reads outside the catch. Don't use a settlement array or branch on an incidental error. If rejection itself matters, test it separately with a native rejection matcher.
+Throwing on unexpected success and conditionally rethrowing the wrong error in `catch` hides a rejection assertion in Act. Test public rejection separately with a native matcher. For persisted state alone, catch only the operation, not setup or fresh reads. Don't wrap it in a settlement array.
 
 ### Direct Assertions for One Spy Delivery Sequence
 
@@ -339,6 +349,8 @@ Do not add a default export to a third-party module or rewrite unrelated depende
 ### Meaningful Scenarios and Subject Ownership
 
 Every authored or modified test file must contain at least one meaningful successful scenario and one meaningful negative scenario for its subject. When two tests are counterparts, exercise the same operation and assert contrasting outcomes of the same contract. For a validator whose entire promise is acceptance or rejection, explicitly check that a meaningful valid input completes successfully and that an invalid input fails with the relevant error. Do not pin an incidental return value or object identity. If the operation promises a result, identity, or side effect, assert that observable on success; merely checking that nothing threw is insufficient. Paired tests need not use identical fixtures or matchers, and this does not require a one-to-one matrix.
+
+Before adding a missing counterpart, check what the subject owns. If a model file only retests Sequelize’s built-in `NotNull` behavior, remove the redundant tests rather than forcing `null` past the type checker. Keep HTTP coverage for omitted and null fields and focused model tests for custom validation or other application behavior.
 
 A rejection-only file can pass with universally broken setup. A test named “positive,” an unrelated token success, or positive coverage only in another file does not establish that the subject can succeed.
 
