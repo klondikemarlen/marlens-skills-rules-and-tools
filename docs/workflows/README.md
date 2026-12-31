@@ -38,6 +38,7 @@ Examples:
 - `learn-workflow.md`
 - `jira-reporting-workflow.md`
 - `github-bug-reporting-workflow.md`
+- `ubuntu-bug-reporting-workflow.md`
 - `domain-modeling-workflow.md`
 - `shape-workflow.md`
 - `ui-prototyping-workflow.md`

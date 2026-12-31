@@ -1,8 +1,11 @@
 ---
 name: bug-report
-description: Use when investigating, drafting, or filing version-aware GitHub bug reports.
+description: Investigate, draft, file or update version-aware GitHub and Ubuntu Launchpad bug reports, including recurrences across reboots.
 ---
 
 # Bug Report
 
-Use the local `docs/workflows/github-bug-reporting-workflow.md`, then `agents/workflows/github-bug-reporting-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/github-bug-reporting-workflow.md).
+Choose by reporting destination, not the operating system alone:
+
+- **GitHub:** Use the local `docs/workflows/github-bug-reporting-workflow.md`, then `agents/workflows/github-bug-reporting-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/github-bug-reporting-workflow.md).
+- **Ubuntu on Launchpad:** Use the local `docs/workflows/ubuntu-bug-reporting-workflow.md`, then `agents/workflows/ubuntu-bug-reporting-workflow.md`; otherwise use the [packaged workflow](../../docs/workflows/ubuntu-bug-reporting-workflow.md).

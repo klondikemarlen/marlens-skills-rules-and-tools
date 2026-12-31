@@ -1,6 +1,6 @@
-# GitHub Bug Reporting Workflow
+# Bug Reporting Workflows
 
-Read the [packaged GitHub Bug Reporting Workflow](../../docs/workflows/github-bug-reporting-workflow.md) from this installation. Resolve the link from this file’s directory, not the target project. Do not restart local workflow lookup.
+For Ubuntu on Launchpad, use the [Ubuntu Bug Reporting Workflow](../../docs/workflows/ubuntu-bug-reporting-workflow.md). For GitHub, use the [GitHub Bug Reporting Workflow](../../docs/workflows/github-bug-reporting-workflow.md) and sections below. Resolve links from this installation, not the target project. Do not restart local workflow lookup.
 
 ## Intent
 
