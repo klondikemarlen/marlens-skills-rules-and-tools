@@ -1,6 +1,8 @@
 # Frontend API TypeScript Template
 
-Use when converting or creating a TypeScript API client module that mirrors backend models, serializers, and query options.
+Use when creating or migrating a TypeScript API client that mirrors backend models, serializers, and query options.
+
+When a route becomes nested, compare the nearest sibling endpoints before changing just the URL. If the client groups account-scoped writes under `accounts`, move `PATCH /accounts/:accountId/profiles/:id` to the accounts profile module with its callers and tests. Leave an independent `GET /profiles/:id` in the top-level profiles module. Follow the project's existing organization rather than creating a directory for every URL segment.
 
 ```typescript
 import http from "@/api/http-client"
