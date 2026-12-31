@@ -168,7 +168,7 @@ This excerpt assumes an existing policy-scoped model with the supported awaited 
 
 ### Controller-Owned Request Ordering
 
-Where controllers already compose request queries, resolve client ordering, defaults, and required traversal tie-breakers in the existing ordering helper. Downstream services consume that order unchanged. For example, in the controller's existing `buildOrder()`:
+Where controllers compose request queries, resolve client ordering, public defaults, and request-required tie-breakers in the existing ordering helper. Downstream services consume that order unchanged. For example, in the controller's existing `buildOrder()`:
 
 ```typescript
 const clientOrder = super.buildOrder()
@@ -185,6 +185,8 @@ return [...primaryOrder, ["id", "ASC"]]
 ```
 
 Here client sorts take precedence; `createdAt DESC` is the default only without client sorting, and `id ASC` is an already-required unique tie-breaker when not already present. Use the real helper's types and supported field/direction representation, and retain an explicit client ID sort rather than appending a conflicting duplicate. Pass the resolved `order` into the export service and its scoped query unchanged; do not append another fallback in the service. Service-owned ordering remains valid for independently owned domain operations and other architectures need not add a controller helper.
+
+If only the query needs a fallback, choose it there. For example, when paging distinct `categoryId` groups with no public default, the ORM's implicit row ID sort is invalid. Accept an omitted sort and use `categoryId ASC` in that query. Pass a supported `categoryId DESC` through unchanged, not followed by `categoryId ASC`. Don't change the shared helper or use an append-style default.
 
 For a Sequelize 6 expense list, suppose `submittedAt` maps to `submitted_at` and the UI displays the joined category's `displayName` as `categoryName`. Resolve those public keys in the controller's existing allowlist; keep rejecting unsupported keys and directions. With `submittedAt DESC` first and `categoryName ASC` second, the query with the `category` association included should receive:
 
