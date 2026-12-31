@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2595) - 2026-12-31
+
+### Changed
+
+- Make nested setup visible before deciding whether to split a file.
+- Check examples against their assumptions and require evidence for claims about actual behavior.
+
 ## [8.1.5](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2592) - 2026-12-31
 
 ### Changed
