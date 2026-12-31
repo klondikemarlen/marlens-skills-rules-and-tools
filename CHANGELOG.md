@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2585) - 2026-12-31
+
+### Fixed
+
+- Match skill review evidence to what changed. Check new destinations through the installed consumer and test missing-source behavior with the source absent, not by repeating successful loads for wording edits.
+
 ## [8.1.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2580) - 2026-12-31
 
 ### Fixed
