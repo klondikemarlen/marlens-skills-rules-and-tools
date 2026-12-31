@@ -1834,7 +1834,31 @@ Exercise documents owned by two real departments with a missing-owner document b
 
 ## Oversized Responsibility Clusters
 
-Treat a large source file as a review signal, not an automatic split mandate. Inspect whether it combines independently changing responsibilities such as boundary parsing, state/persistence, external adapters, policy decisions, orchestration, and CLI or transport wiring.
+Make [meaningful steps](#human-readability) and [nested fields](#diff-friendly-configuration-layouts) visible before judging file size. Even if a formatter accepts this compact setup, fewer lines don't simplify it:
+
+<!-- prettier-ignore -->
+```typescript
+await seedOrder({ buyer: { role: "member", active: true }, delivery: { rush: true, region: "north" } })
+```
+
+The same call, expanded:
+
+```typescript
+await seedOrder({
+  buyer: {
+    role: "member",
+    active: true,
+  },
+  delivery: {
+    rush: true,
+    region: "north",
+  },
+})
+```
+
+Both versions ask the reader to track four choices. If this setup repeats, ask which choices explain the scenario. In a rush delivery test, keep the delivery inputs visible; reuse existing buyer defaults only if they match and membership is incidental. More lines reveal work, not a reason to extract a helper. Keep simple expressions, imports, and destructuring concise.
+
+Inspect whether the file combines independently changing responsibilities such as boundary parsing, state/persistence, external adapters, policy decisions, orchestration, and CLI or transport wiring.
 
 For service files, generally prefer staying under roughly 500 lines as a soft organizational guideline. Weigh cohesion and readability when choosing whether to inline or extract helpers; do not pad, compress, or mechanically fragment code to meet a size target. Crossing that rough bound prompts responsibility review, not an automatic split or rejection of an otherwise cohesive service.
 
