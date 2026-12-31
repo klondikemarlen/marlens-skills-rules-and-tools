@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.4](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2587) - 2026-12-31
+
+### Changed
+
+- Review self-contained instructions without requiring history for illustrative links or proof of publication for candidate headings.
+- Separate TypeScript conversions from behavior changes and keep parent API names visible in nested calls.
+
 ## [8.1.3](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2585) - 2026-12-31
 
 ### Fixed
