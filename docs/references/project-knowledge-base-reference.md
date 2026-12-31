@@ -16,7 +16,9 @@ It is a project-local documentation model. This package provides the vocabulary 
 | Operating guidance       | `docs/workflows/`, `docs/templates/`, `docs/references/`, `docs/plans/`                        | How people and agents perform work, reusable shapes, background techniques, and time-bounded planning. |
 | Source-adjacent guidance | Nearest code README                                                                            | Folder/layer purpose, boundaries, service-authoring guidance, and links to durable knowledge.          |
 
-Use a root `docs/README.md` or `docs/index.md` as the discovery entry point. Section READMEs are indexes; the document they link to is authoritative for its subject.
+Use a root `docs/README.md` or `docs/index.md` as the discovery entry point. A knowledge-base section such as `docs/architecture/README.md` indexes its authoritative documents.
+
+A folder guide answers “What belongs here and how do I maintain it?” For example, `design/README.md` can say: “Keep editable diagrams and mockups here beside their rendered previews. Regenerate the preview when the source changes. Explain design decisions in `docs/architecture/` and link the relevant diagram from that explanation.” Don't add a parallel file list. Preserve local archive conventions, historical sources and intentional catalogs.
 
 ## Optional Knowledge Sections
 

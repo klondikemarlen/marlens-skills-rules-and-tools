@@ -28,7 +28,14 @@ For cumulative field permissions, prefer one explicit base allow-list, condition
 
 ### Mapping Expected Service Failures
 
-A policy decides whether the caller may attempt the operation. Preserve denial (`403`) or concealment (`404`) before service execution. The service checks the transition before writing: submitting a closed invoice can be an established `409` conflict, not a validation failure.
+A policy decides who may attempt submission. Keep actor-specific conditions there, including any that depend on state. Preserve denial (`403`) or concealment (`404`) before service execution. An administrator's grant doesn't waive a business prerequisite. Check the domain contract before moving an old policy condition: neither a universal requirement nor an override follows from a privileged shortcut. Keep any established override explicit in the domain rule or operation.
+
+Suppose owners may submit their own invoices and administrators may submit any invoice, but the parent order must already be approved. For either caller, the service stops before writing in both cases:
+
+- If the caller must preload the order and the input type doesn't guarantee it, destructure `const { order } = invoice` at service entry. Where `undefined` means unloaded, guard `order === undefined` with an internal error naming the missing `invoice.order` preload. Don't query again or let `order?.status` turn a loading mistake into a business rejection.
+- If the loaded order is pending, reject submission with the established transition error (for example, `409` conflict), not a preload or input validation error.
+
+Use the project's unloaded marker. Preserve legitimate loaded `null` and empty collections. A service that owns the lookup needs no caller preload.
 
 Apply the [HTTP error defaults](code-organization-reference.md#internal-errors-public-messages-and-logs) where no intentional contract exists. Here the existing error types guarantee public messages, and middleware handles unexpected failures:
 
