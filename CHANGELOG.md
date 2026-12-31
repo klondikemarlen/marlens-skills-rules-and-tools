@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.7](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2597) - 2026-12-31
+
+### Changed
+
+- Trace runtime delegation separately from imports when checking for circular decisions.
+- Prefer Lodash emptiness checks on known collections without treating missing results as empty.
+
 ## [8.1.6](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2595) - 2026-12-31
 
 ### Changed
