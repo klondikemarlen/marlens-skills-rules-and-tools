@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2580) - 2026-12-31
+
+### Fixed
+
+- Stop before collecting diagnostics or posting if `/skill:bug-report` cannot read the required reporting procedure.
+
 ## [8.1.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2578) - 2026-12-31
 
 ### Changed
