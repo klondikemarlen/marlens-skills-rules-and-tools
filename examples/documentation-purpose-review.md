@@ -50,6 +50,19 @@ During authoring and review, compare the actual proposed paragraph with the proj
 | Channel README explains when to use live updates, listener lifecycle, authorization boundaries, and where to find the event contract | Keep valid source-local guidance and a concise owner link; a README path is not itself a defect.                                                                                                                               |
 | Existing owner or project rule is unavailable                                                                                        | Name the missing source and leave the affected assessment `BLOCKED`, rather than approving from generic advice or moving details to a guessed destination.                                                                     |
 
+## Installed Skill Edits
+
+Suppose an installed shipping skill must read packing instructions before shipping. Review the whole selected passage and any material owner or implementation.
+
+| Edit                                                 | Evidence for the decision                                                                                                     |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| “Before shipping” becomes “before you ship”          | The comparison establishes unchanged behavior. Don't request another installation.                                            |
+| “Seal the parcel” moves into a linked procedure      | Verify the installed consumer retrieves the sealing step before acting. A working repository link isn't enough.               |
+| The skill now opens `parcel.md` instead of `pack.md` | Check the new destination. A confirmed missing file in the release is a failure; an unobserved load is not proof of breakage. |
+| An unavailable procedure must now stop shipment      | Withhold the procedure. Verify the consumer reports it and stops without shipping. A successful load can't test this branch.  |
+
+A current file alone can't tell you whether the link changed. Review the current instructions as supplied. If the decision depends on what moved, request the prior passage rather than guessing.
+
 ## Material Code-Alignment Cases
 
 Consider an operator guide whose current implementation pushes an artifact, confirms access, then applies it once. A failed apply propagates its error; an `applied: false` result does not mean deployment succeeded. These are illustrative source facts, not claims about WRAP or another consuming project.

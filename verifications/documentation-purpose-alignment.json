@@ -23,7 +23,7 @@
     },
     {
       "id": "readable-agent-instructions",
-      "question": "For changed agent instructions, apply Readable Agent Instructions in docs/references/guidance-precedence-reference.md. Assess goal, bounded caveat, authoritative owner, ordinary decision path, and conditional recovery. Reject compression or extraction that obscures authority, trigger scope, safety, failure or termination semantics. For required instructions moved behind links, inspect the actual supported consumer loading/retrieval evidence; link existence alone is not proof. Preserve required self-contained prompts and exact protocol identifiers; no word/token quota, universal split, new compiler, or model/advisor change is required. Missing material consumer evidence is BLOCKED, not inferred access or failure."
+      "question": "Apply Readable Agent Instructions in docs/references/guidance-precedence-reference.md. Preserve goal, caveats, owner, authority, triggers, safety, recovery, termination, required self-contained prompts and exact protocol identifiers. Use the comparison to identify changed decisions. Wording alone needs no new runtime proof. For newly linked required steps or changed destinations, verify supported consumer retrieval, not just link existence. For a changed missing-source response, require observed behavior with the source unavailable, not successful loads of unchanged routes. Apply both when both change. In current-file review assess the supplied instructions; a link alone implies neither extraction nor runtime success. Request prior text only if material. FAIL demonstrated violations; BLOCKED for missing material evidence, naming the specific decision and proof needed."
     },
     {
       "id": "material-code-alignment",
