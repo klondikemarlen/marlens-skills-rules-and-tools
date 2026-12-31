@@ -6,6 +6,12 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.1.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2574) - 2026-12-31
+
+### Added
+
+- Use `/skill:bug-report` for Ubuntu Launchpad reports. Save a private draft before restarting, match the incident to the right boot and verify a submitted comment before retrying.
+
 ## [8.0.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2573) - 2026-12-31
 
 ### Changed
