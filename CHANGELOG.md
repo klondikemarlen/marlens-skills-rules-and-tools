@@ -6,6 +6,14 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2569) - 2026-12-31
+
+### Changed
+
+- Apply collection visibility to rows and counts. Keep ordinary updates in one policy and enforce server-owned fields at runtime.
+- Separate rejection tests from proof of rollback. Test application validation rather than built-in ORM behavior.
+- Prefer established authentication protocols over custom handshakes.
+
 ## [8.0.9](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2561) - 2026-12-30
 
 ### Changed

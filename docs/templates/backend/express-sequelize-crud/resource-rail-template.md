@@ -125,6 +125,8 @@ export class {ResourceNames}Controller extends BaseController<{ResourceName}> {
 
 Only `create()` uses the default when an empty unsaved resource supplies all the policy context. `build()` does not persist anything. If create authorization depends on attributes or a trusted route parent, prepare the unsaved subject explicitly and pass it to `buildPolicy()`. Member actions always pass the loaded record; index continues to use the policy scope.
 
+For a raw projection behind the same index, adapt the collection policy at the query boundary instead of branching on an empty-scope sentinel in the controller. Apply the same visibility and search predicates to the paginated rows and the unpaginated count. If a search matches three records but the scope excludes all three, the usual response has no rows and a total of zero. Keep explicit member authorization and any separately required denial response.
+
 ### Optional Has-Many Response Loading
 
 When the existing response needs a registered has-many association, adapt these query excerpts under [Contextual Association Loading](../../../references/express-light-rail-backend-concepts-reference.md#sequelize-contextual-association-loading). They supplement the controller slice; they do not add an association to the model or broaden the serializer's fields.

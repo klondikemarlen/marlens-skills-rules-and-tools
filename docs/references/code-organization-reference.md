@@ -900,6 +900,8 @@ See [Ruby assignment syntax](https://docs.ruby-lang.org/en/3.3/syntax/assignment
 
 **Goal:** Keep application code focused on product-specific policies and behavior. For generic parsing, traversal, tokenization, serialization, or equivalent plumbing, compare the standard library, existing framework facilities, installed dependencies, an established maintained library, and bespoke code. Prefer the option that lowers net owned complexity, including compatibility, security, maintenance, and the adapter code the project still owns. Keep project-specific policy and result models explicit at the boundary.
 
+For authentication, prefer a platform credential check or a maintained standard protocol that verifies the required identity across the trust boundary. A standard signature primitive alone doesn't make a custom handshake a standard protocol. The application still decides consent, membership and what the verified party may do.
+
 **Caveat:** Neither avoiding all dependencies nor adding a package for every small operation reduces ownership. A small clear local implementation can be preferable when its contract is simple and the alternatives add more risk or integration work. Do not replace a working dependency or impose a new framework without an evidenced need.
 
 For a new third-party candidate, verify package identity and provenance, established adoption, maintenance and release history, relevant security advisories and response, transitive dependencies, license, and runtime/API fit. Prefer mature, widely used projects; low stars or sparse adoption are reasons to avoid a candidate by default unless concrete suitability and review evidence justify an exception. Stars and downloads are screening signals, not security guarantees or numeric admission quotas. A stable, mature library need not release frequently. Record the consequential tradeoff and a representative integration check in the existing task evidence; unavailable material evidence is uncertainty, not a clean security assessment.
@@ -1868,6 +1870,8 @@ Control the clock explicitly in time-dependent tests rather than relying on wall
 For daylight-saving gap/fold regressions, use established historical transitions rather than assuming a future date will still observe daylight saving time. Verify the chosen zone/date against the supported runtime's timezone data and retain the parser's nonexistent-time, ambiguous-time, and explicit-offset contracts. Keep future-date scheduling tests separate from historical transition tests; neither a frozen clock nor an expected calendar rule guarantees future timezone policy.
 
 Every authored or modified test file must contain at least one meaningful successful scenario and one meaningful negative scenario for its subject. When two tests are counterparts, exercise the same operation and assert contrasting outcomes of the same contract. For a validator whose entire promise is acceptance or rejection, explicitly check that a meaningful valid input completes successfully and that an invalid input fails with the relevant error. Do not pin an incidental return value or object identity. If the operation promises a result, identity, or side effect, assert that observable on success; merely checking that nothing threw is insufficient. Paired tests need not use identical fixtures or matchers, and this does not require a one-to-one matrix.
+
+Before adding a missing counterpart, check what the subject owns. If a model file only retests Sequelize’s built-in `NotNull` behavior, remove the redundant tests rather than forcing `null` past the type checker. Keep HTTP coverage for omitted and null fields and focused model tests for custom validation or other application behavior.
 
 A rejection-only file can pass with universally broken setup. A test named “positive,” an unrelated token success, or positive coverage only in another file does not establish that the subject can succeed.
 
@@ -3333,6 +3337,8 @@ export type WorkflowStepCreationAttributes = Partial<
 ```
 
 Persisted properties and `playersAttributes` are optional at the top level; supplied array elements still have their original type, including any required properties. Use the actual supported subset of model attributes when the service accepts less than the full creation type, and keep service-only fields out of the model write.
+
+If the service intentionally accepts `Partial<CreationAttributes<Item>>`, keep that type when runtime policy already filters and validates inputs and the service assigns derived values last: `{ ...attributes, publicId: generateId(), createdById: actor.id }`. A selective `Omit` list neither filters requests nor guarantees server ownership. Keep narrower contracts where the service actually restricts inputs.
 
 When the caller must supply a field, keep that requirement outside the `Partial`. For example, if `eventId` is required in the invoice creation type and in the caller contract:
 
