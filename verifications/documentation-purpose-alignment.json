@@ -27,7 +27,7 @@
     },
     {
       "id": "material-code-alignment",
-      "question": "Compare material behavior claims with captured current implementation and supported configuration, not the documentation's own assertions. Where relevant, inspect actual ordering and parallel prerequisites, retry versus rerun behavior, partial failure, and what success means. Cite the source and document discrepancy and a concrete correction for unsupported or contradictory claims. If required implementation evidence cannot be recovered, return BLOCKED rather than assuming the claim is accurate or treating a speculative risk as a proven defect."
+      "question": "Test an example's reasoning under its stated assumptions; don't require proof that a hypothetical premise occurs. Verify actual behavior claims even inside examples against captured current implementation and supported configuration, not author assertions. Check ordering, parallel prerequisites, retry versus rerun, partial failure and success semantics where relevant. For contradictions cite source and passage and give a concrete correction. Return BLOCKED for missing required evidence, not approval or a speculative finding."
     },
     {
       "id": "whole-scope-cited-result",
