@@ -1,6 +1,9 @@
 # Bug Reporting Workflows
 
-For Ubuntu on Launchpad, use the [Ubuntu Bug Reporting Workflow](../../docs/workflows/ubuntu-bug-reporting-workflow.md). For GitHub, use the [GitHub Bug Reporting Workflow](../../docs/workflows/github-bug-reporting-workflow.md) and sections below. Resolve links from this installation, not the target project. Do not restart local workflow lookup.
+Read the selected procedure from this installation. Do not restart local lookup. If it is unavailable, report the missing source and stop before collecting diagnostics or posting.
+
+- [Ubuntu on Launchpad](../../docs/workflows/ubuntu-bug-reporting-workflow.md)
+- [GitHub](../../docs/workflows/github-bug-reporting-workflow.md) (section shortcuts below apply only to GitHub)
 
 ## Intent
 

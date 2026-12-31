@@ -16,7 +16,7 @@ and output contracts.
   produces, and the key decision rules.
 - **Specificity:** Keep project-specific details out of generic workflows. If a workflow is
   project-specific, put it under a project-named subtree or name that scope explicitly.
-- **Skill shims:** Keep substantive procedures here. Top-level `skills/` files should select project-local guidance first; their self-contained `workflow.md` fallbacks preserve the same behavioral contract for installed-package use. Update the fallback and its verifier when changing the authoritative procedure.
+- **Skill shims:** Select the project's `docs/workflows/` procedure, then its legacy `agents/workflows/` equivalent. Otherwise read the packaged owner relative to the installed skill. A `workflow.md` index can route to that owner without copying it. If a required source can't be read, report it and stop the affected work. When routing changes, check the links and verify retrieval in a fresh installation.
 - **Local precedence:** Project-local rules, docs, workflows, templates, and skills override this
   package. Use this package only as the base layer when the target project does not say otherwise.
 - **Command discovery:** Read project-local setup docs and wrappers before choosing commands. For
