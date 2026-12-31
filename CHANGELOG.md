@@ -6,6 +6,13 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ## Unreleased
 
+## [8.0.11](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2573) - 2026-12-31
+
+### Changed
+
+- Name test actors for the role or relationship that explains access. Keep neutral names when the role doesn't matter.
+- When routes become nested, follow sibling API modules for scoped writes and keep independent reads in place.
+
 ## [8.0.10](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/pull/2569) - 2026-12-31
 
 ### Changed
