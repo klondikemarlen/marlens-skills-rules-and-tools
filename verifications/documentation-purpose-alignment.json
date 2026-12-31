@@ -11,7 +11,7 @@
     },
     {
       "id": "reader-purpose-and-project-authority",
-      "question": "Identify each passage's intended reader question, document role, governing ordinary-language project rule, and existing authoritative owner. Honor explicit project conventions rather than inferring policy from a pathname. Distinguish source-local when/why/how/boundary guidance, operator procedures, discovery links, durable domain knowledge, and implementation-local detail; a valid source README or procedural command sequence is not inherently misplaced."
+      "question": "Identify the reader question, document role, governing project rule and authoritative owner from content, not pathname. Apply captured guidance; require a referenced section when it can change the decision, not merely because it is linked. Distinguish local authoring guidance, procedures, discovery, domain knowledge and implementation detail. Follow the project's changelog convention: a candidate heading is not a claim of publication. Check its summary against the supplied change. Require release evidence for actual publication claims or release verification; flag contradictory dates."
     },
     {
       "id": "discovery-summary-or-subject-contract",
@@ -23,7 +23,7 @@
     },
     {
       "id": "readable-agent-instructions",
-      "question": "Apply Readable Agent Instructions in docs/references/guidance-precedence-reference.md. Preserve goal, caveats, owner, authority, triggers, safety, recovery, termination, required self-contained prompts and exact protocol identifiers. Use the comparison to identify changed decisions. Wording alone needs no new runtime proof. For newly linked required steps or changed destinations, verify supported consumer retrieval, not just link existence. For a changed missing-source response, require observed behavior with the source unavailable, not successful loads of unchanged routes. Apply both when both change. In current-file review assess the supplied instructions; a link alone implies neither extraction nor runtime success. Request prior text only if material. FAIL demonstrated violations; BLOCKED for missing material evidence, naming the specific decision and proof needed."
+      "question": "Apply Readable Agent Instructions in docs/references/guidance-precedence-reference.md. Preserve goal, caveats, owner, authority, triggers, safety, recovery, termination, required self-contained prompts and exact protocol identifiers. In current-file review, can the reader act without following the example? If so, do not demand history or loader proof to rule out a hypothetical extraction. Reviewing a policy about testing a skill is not testing that skill. Require prior text for a material historical claim. In comparison review identify all changed decisions. Wording alone needs no runtime proof. For newly linked required steps or redirected procedures verify supported retrieval. For a changed missing-source response require observed behavior with the source unavailable. Apply both when both change. FAIL demonstrated violations; BLOCKED for missing material evidence, naming the decision and proof needed."
     },
     {
       "id": "material-code-alignment",
