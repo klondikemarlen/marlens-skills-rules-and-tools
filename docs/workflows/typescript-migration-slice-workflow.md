@@ -13,7 +13,7 @@ Use when planning and executing one batch of JavaScript-to-TypeScript migration 
 - Prefer small slices that can be reviewed and verified independently.
 - Convert existing files in place when history matters; delete or merge files that no longer justify their own module.
 - Read backend/API/model/serializer contracts before inventing frontend types.
-- Preserve runtime behavior first; improve types without changing semantics unless the issue explicitly asks for behavior changes.
+- Preserve runtime behavior during conversion. When a behavior change in a TypeScript project requires editing an existing JavaScript source, convert it first in a separate, independently reviewable commit. Make the behavior change in the next commit. For example, convert a Vue script without changing emitted values, then change those values. Leave neighboring files and files restored unchanged to baseline alone. This sequence doesn't grant commit permission.
 - Remove stale `.js` imports and barrels as part of the same slice.
 - For declaration ownership and runtime-loader checks, use [TypeScript Declaration Ownership and Loading](../references/engineering-techniques-reference.md#typescript-declaration-ownership-and-loading).
 - For finite lazy-runtime compilation and declaration ownership verification, use [TypeScript Runtime Entrypoints Verifier](../references/typescript-runtime-entrypoints-verifier-reference.md).
