@@ -301,7 +301,7 @@ const props = defineProps<{
 }>()
 ```
 
-With the matching `update:modelValue` event, `<SelectionInput v-model="form.selection" />` type-checks for both empty states without a cast. `<SelectionInput />` is invalid: the binding is missing. Check that runtime validation also accepts both values; validate non-empty selections separately on submission. Preserve supported non-empty types. If the child needs a concrete value, narrow it before rendering instead.
+Pair the prop with `update:modelValue` and bind `<SelectionInput v-model="form.selection" />` without a cast. Check both template types and runtime validation: accept explicit `null` and `undefined`, but reject `<SelectionInput />` because the binding is missing. Validate non-empty selections separately on submission. Preserve supported non-empty types. If the child needs a concrete value, narrow it before rendering instead.
 
 ## Multiline Prop Object Types
 
