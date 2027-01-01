@@ -4559,7 +4559,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Changed
 
-- Selects [implementation pace by pattern fit](docs/workflows/outcome-first-planning-workflow.md#choose-execution-mode-by-pattern-fit): precise planning for known-fit changes, bounded runnable modeling iterations for uncertain or model-breaking seams. Strengthens existing [pattern ownership](docs/references/code-organization-reference.md#pattern-fit-and-non-fit) checks so composition preserves responsibilities instead of stretching patterns or leaking their decisions.
+- Selects [implementation pace by pattern fit](docs/workflows/outcome-first-planning-workflow.md#choose-execution-mode-by-pattern-fit): precise planning for known-fit changes, bounded runnable modeling iterations for uncertain or model-breaking seams. Strengthens existing [pattern ownership](docs/references/operations-and-control-flow-reference.md#pattern-fit-and-non-fit) checks so composition preserves responsibilities instead of stretching patterns or leaking their decisions.
 
 ## [3.24.0](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/compare/cf039c95666f20c18968ffe7c42ae656b5f8d857...628d910049c974842ded3a13c0b6707a08b9d3b8) - 2026-10-23
 
@@ -4577,7 +4577,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Changed
 
-- Prefers the configured project-root convention for ordinary sibling runtime and type imports. Preserves resolver compatibility, supported Node root spellings, public package boundaries, relative barrel re-exports, and unrelated imports. Self-improvement reuses the [existing import guidance](docs/references/code-organization-reference.md#project-root-imports-and-paths) instead of recommending a conflicting sibling-relative default.
+- Prefers the configured project-root convention for ordinary sibling runtime and type imports. Preserves resolver compatibility, supported Node root spellings, public package boundaries, relative barrel re-exports, and unrelated imports. Self-improvement reuses the [existing import guidance](docs/references/types-modules-and-naming-reference.md#project-root-imports-and-paths) instead of recommending a conflicting sibling-relative default.
 
 ## [3.22.2](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/compare/c87ee5b38c32fcbe0b19bc1c9f5b34a666b7c55c...45cdf752c3075c7c3765d6cca870173356cf697f) - 2026-10-23
 
@@ -4619,7 +4619,7 @@ An open release PR’s version heading and UTC date identify a candidate, not a 
 
 ### Changed
 
-- Clarifies [Pattern Fit and Non-Fit](docs/references/code-organization-reference.md#pattern-fit-and-non-fit): preserve a pattern's responsibility, place non-fitting behavior with its actual owner, and generalize only from demonstrated common meaning or invariants. Planning, domain modeling, and semantic boundary review reuse this guidance; no new skill or executable verifier is introduced.
+- Clarifies [Pattern Fit and Non-Fit](docs/references/operations-and-control-flow-reference.md#pattern-fit-and-non-fit): preserve a pattern's responsibility, place non-fitting behavior with its actual owner, and generalize only from demonstrated common meaning or invariants. Planning, domain modeling, and semantic boundary review reuse this guidance; no new skill or executable verifier is introduced.
 
 ## [3.20.1](https://github.com/klondikemarlen/marlens-skills-rules-and-tools/commit/314d362303580407af0b7ec951362f0f76846da6) - 2026-10-22
 

@@ -31,7 +31,9 @@ const environmentExampleVerification = verifications.find(
 assert.equal(environmentExampleVerification?.executionScope, "changed-lines")
 assert.deepEqual(environmentExampleVerification?.pathTriggers, [".envrc.example"])
 assert.equal(
-  verifications.find((verification) => verification.id === "marlens-rules:no-oversized-source-files")?.pathTriggers,
+  verifications.find(
+    (verification) => verification.id === "marlens-rules:no-oversized-source-files"
+  )?.pathTriggers,
   undefined
 )
 
@@ -68,7 +70,11 @@ assert.ok(
   "Ship the complete authoring passage with assertion reviews"
 )
 
-const importPassage = authoringGuide.match(
+const moduleGuide = readFileSync(
+  path.join(root, "docs/references/types-modules-and-naming-reference.md"),
+  "utf8"
+)
+const importPassage = moduleGuide.match(
   /^In tests, prefer owning bundle\/barrel imports .*?^Do not add a default export [^\n]+/msu
 )?.[0]
 assert.ok(importPassage, "Locate the test import rules and example in the authoring guide")
@@ -84,7 +90,8 @@ const arrangePassages = [
   },
   {
     owner: authoringGuide,
-    passage: /^Keep component mount options and scenario-specific API response setup visible[^\n]+/mu,
+    passage:
+      /^Keep component mount options and scenario-specific API response setup visible[^\n]+/mu,
   },
   {
     owner: readFileSync(
@@ -146,7 +153,9 @@ const configurationPaths = [
   "package-lock.json",
 ]
 const automaticConfigurationPaths = configurationPaths.filter((changedPath) =>
-  configurationIntentVerification.pathTriggers.some((trigger) => path.matchesGlob(changedPath, trigger))
+  configurationIntentVerification.pathTriggers.some((trigger) =>
+    path.matchesGlob(changedPath, trigger)
+  )
 )
 assert.deepEqual(
   automaticConfigurationPaths,
@@ -196,8 +205,16 @@ function runEntry(projectDirectory, changedPaths, scope) {
 }
 
 function commitSnapshot(parent) {
-  const args = ["-c", "user.name=Path Policy", "-c", "user.email=policy@example.invalid",
-    "commit-tree", git(["write-tree"]), "-m", "Path policy fixture"]
+  const args = [
+    "-c",
+    "user.name=Path Policy",
+    "-c",
+    "user.email=policy@example.invalid",
+    "commit-tree",
+    git(["write-tree"]),
+    "-m",
+    "Path policy fixture",
+  ]
   if (parent) {
     args.push("-p", parent)
   }
@@ -206,7 +223,16 @@ function commitSnapshot(parent) {
 }
 
 function reviewScope({
-  base, target = base, comparison, head, review = "commit", paths, after = {}, before = {}, deleted = [], renames,
+  base,
+  target = base,
+  comparison,
+  head,
+  review = "commit",
+  paths,
+  after = {},
+  before = {},
+  deleted = [],
+  renames,
 }) {
   return {
     version: 1,
@@ -257,14 +283,25 @@ try {
   const tip = commitSnapshot(introduction)
 
   const tipScope = reviewScope({
-    base, target, comparison: introduction, head: tip, paths: ["tip-notes"], after: { "tip-notes": [[1, 1]] },
+    base,
+    target,
+    comparison: introduction,
+    head: tip,
+    paths: ["tip-notes"],
+    after: { "tip-notes": [[1, 1]] },
   })
   // The root path is tracked in both the index and reviewed tip, but was not changed by the tip.
   assert.equal(runEntry(gitProject, tipScope.changedPaths, tipScope).status, "N/A")
   assert.equal(runEntry(nonGitProject, tipScope.changedPaths, tipScope).status, "N/A")
 
   const finalScope = reviewScope({
-    base, target, comparison: base, head: tip, review: "final", paths: [forbiddenPath], after: { [forbiddenPath]: [[1, 1]] },
+    base,
+    target,
+    comparison: base,
+    head: tip,
+    review: "final",
+    paths: [forbiddenPath],
+    after: { [forbiddenPath]: [[1, 1]] },
   })
   unindexPath(forbiddenPath)
   assert.equal(runEntry(nested).status, "PASS")
@@ -274,7 +311,12 @@ try {
 
   const deletion = commitSnapshot(tip)
   const deletionScope = reviewScope({
-    base, comparison: tip, head: deletion, paths: [forbiddenPath], before: { [forbiddenPath]: [[1, 1]] }, deleted: [forbiddenPath],
+    base,
+    comparison: tip,
+    head: deletion,
+    paths: [forbiddenPath],
+    before: { [forbiddenPath]: [[1, 1]] },
+    deleted: [forbiddenPath],
   })
   indexPath(forbiddenPath)
   assert.equal(runEntry(gitProject).status, "FAIL")
@@ -286,16 +328,25 @@ try {
   indexPath(forbiddenPath, editedBlob)
   const modification = commitSnapshot(tip)
   const modificationScope = reviewScope({
-    base, comparison: tip, head: modification, paths: [forbiddenPath],
+    base,
+    comparison: tip,
+    head: modification,
+    paths: [forbiddenPath],
     after: { [forbiddenPath]: [[2, 2]] },
   })
-  assert.equal(runEntry(gitProject, modificationScope.changedPaths, modificationScope).status, "FAIL")
+  assert.equal(
+    runEntry(gitProject, modificationScope.changedPaths, modificationScope).status,
+    "FAIL"
+  )
 
   unindexPath(forbiddenPath)
   indexPath(allowedPath)
   const renameAway = commitSnapshot(tip)
   const renameAwayScope = reviewScope({
-    base, comparison: tip, head: renameAway, paths: [forbiddenPath],
+    base,
+    comparison: tip,
+    head: renameAway,
+    paths: [forbiddenPath],
     renames: [{ from: forbiddenPath, to: allowedPath }],
   })
   assert.equal(runEntry(gitProject, renameAwayScope.changedPaths, renameAwayScope).status, "PASS")
@@ -303,20 +354,34 @@ try {
   indexPath(allowedPath, editedBlob)
   const editedRename = commitSnapshot(tip)
   const editedRenameScope = reviewScope({
-    base, comparison: tip, head: editedRename, paths: [forbiddenPath, allowedPath],
-    after: { [allowedPath]: [[2, 2]] }, renames: [{ from: forbiddenPath, to: allowedPath }],
+    base,
+    comparison: tip,
+    head: editedRename,
+    paths: [forbiddenPath, allowedPath],
+    after: { [allowedPath]: [[2, 2]] },
+    renames: [{ from: forbiddenPath, to: allowedPath }],
   })
-  assert.equal(runEntry(gitProject, editedRenameScope.changedPaths, editedRenameScope).status, "PASS")
+  assert.equal(
+    runEntry(gitProject, editedRenameScope.changedPaths, editedRenameScope).status,
+    "PASS"
+  )
 
   const selectedSourceOnly = { ...editedRenameScope, changedPaths: [forbiddenPath] }
-  assert.equal(runEntry(gitProject, selectedSourceOnly.changedPaths, selectedSourceOnly).status, "BLOCKED")
+  assert.equal(
+    runEntry(gitProject, selectedSourceOnly.changedPaths, selectedSourceOnly).status,
+    "BLOCKED"
+  )
 
   unindexPath(allowedPath)
   indexPath(forbiddenPath)
   const renameIn = commitSnapshot(renameAway)
   const renameInScope = reviewScope({
-    base, comparison: renameAway, head: renameIn, paths: [forbiddenPath],
-    after: { [forbiddenPath]: [] }, renames: [{ from: allowedPath, to: forbiddenPath }],
+    base,
+    comparison: renameAway,
+    head: renameIn,
+    paths: [forbiddenPath],
+    after: { [forbiddenPath]: [] },
+    renames: [{ from: allowedPath, to: forbiddenPath }],
   })
   assert.equal(runEntry(gitProject, renameInScope.changedPaths, renameInScope).status, "FAIL")
 

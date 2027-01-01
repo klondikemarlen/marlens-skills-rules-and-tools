@@ -67,7 +67,7 @@ For example, index **Correct a Pre-Approval Traveler List** under product behavi
 
 ## Repository Documentation References
 
-Prefer repo-root `/docs/...` references over deep `../` chains in repository Markdown and source-comment `@see` references. For example, `/docs/references/code-organization-reference.md#service-orchestration-readability` names one stable repository target without encoding the referring file's depth.
+Prefer repo-root `/docs/...` references over deep `../` chains in repository Markdown and source-comment `@see` references. For example, `/docs/references/operations-and-control-flow-reference.md#service-orchestration-readability` names one stable repository target without encoding the referring file's depth.
 
 These are documentation references, not TypeScript import aliases or runtime filesystem paths. Validate the referenced file and heading fragment. Markdown, JSDoc, editors, and documentation-site renderers may interpret a leading slash differently; verify the intended surface before claiming clickability, and retain an evidenced project-specific constraint where needed. This preference does not authorize changing module-resolution configuration or bulk-rewriting unrelated references.
 

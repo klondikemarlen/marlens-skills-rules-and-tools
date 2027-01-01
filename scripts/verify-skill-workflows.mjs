@@ -481,7 +481,11 @@ if (
 if (!apiTypescriptTemplate.includes("Add legacy constants only for existing callers.")) {
   fail("API TypeScript template must make legacy constants conditional")
 }
-const codeOrganizationReference = read("docs/references/code-organization-reference.md")
+const codeOrganizationReference = [
+  read("docs/references/code-organization-reference.md"),
+  read("docs/references/types-modules-and-naming-reference.md"),
+  read("docs/references/operations-and-control-flow-reference.md"),
+].join("\n")
 const referencesIndex = read("docs/references/README.md")
 for (const requiredText of [
   "Code organization is not more folders",

@@ -132,7 +132,7 @@ Use an `attributes` argument for notification-row-like copy fields. Keep domain 
 
 For user-authored rich text, the initiating application action prepares these attributes with the project's existing sanitizer before constructing the event service. Pass the accepted representation explicitly to both channel paths; do not move normal-path sanitization into this coordinator or the mailer, reread raw content there, or assume that every project stores HTML. The single-recipient example above uses static copy; use this explicit attributes handoff when content comes from user input.
 
-When queued mailer arguments change, follow [Durable Job Payload Changes](../../references/code-organization-reference.md#durable-job-payload-changes): prove an actual queued prior payload remains readable or verify the deployment cutover before dropping it. Current producer calls alone are not that evidence.
+When queued mailer arguments change, follow [Durable Job Payload Changes](../../references/operations-and-control-flow-reference.md#durable-job-payload-changes): prove an actual queued prior payload remains readable or verify the deployment cutover before dropping it. Current producer calls alone are not that evidence.
 
 ```typescript
 type {EventServiceName}NotificationAttributes = {

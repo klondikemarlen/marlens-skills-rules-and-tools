@@ -19,7 +19,7 @@ Use this when a downstream API already follows an Express controller, Sequelize 
 
 ## Model Slice
 
-For resources with persisted foreign keys, follow [Model Key Declaration Order](../../../references/code-organization-reference.md#model-key-declaration-order): declare them after the primary key and before ordinary fields, without moving association declarations.
+For resources with persisted foreign keys, follow [Model Key Declaration Order](../../../references/types-modules-and-naming-reference.md#model-key-declaration-order): declare them after the primary key and before ordinary fields, without moving association declarations.
 
 ```ts
 export class {ResourceName} extends BaseModel<
@@ -219,7 +219,7 @@ export class {CreateService} extends BaseService {
 
 Use matching update and destroy services when the mutation has transaction, audit, validation, association reload, or side-effect behavior. Direct model calls are enough for trivial project-local paths.
 
-Follow [Create-Service Input Boundaries](../../../references/code-organization-reference.md#create-service-input-boundaries). The model slice requires `{searchField}`; guard required presence in `perform()` before the transaction, then pass narrowed required fields alongside supported policy-filtered optional attributes. Keep any database-state checks within their required transaction. Presence checks do not replace model-owned blank-text handling, normalization, format validation, or database constraints. An ensure service using this contract also accepts a partial payload and guards its lookup identity before querying; missing-record creation still goes through the create service's required-field checks.
+Follow [Create-Service Input Boundaries](../../../references/operations-and-control-flow-reference.md#create-service-input-boundaries). The model slice requires `{searchField}`; guard required presence in `perform()` before the transaction, then pass narrowed required fields alongside supported policy-filtered optional attributes. Keep any database-state checks within their required transaction. Presence checks do not replace model-owned blank-text handling, normalization, format validation, or database constraints. An ensure service using this contract also accepts a partial payload and guards its lookup identity before querying; missing-record creation still goes through the create service's required-field checks.
 
 For Sequelize 7, the managed transaction above relies on the project's automatic transaction propagation and nested reuse settings. Inspect the installed version, `disableClsTransactions`, `defaultTransactionNestMode`, and neighboring services before adopting it; see [Sequelize's managed transaction documentation](https://sequelize.org/docs/v7/querying/transactions/). With those guarantees, called services and queries join the active context without transaction parameters in constructors or helpers. Keep a multi-write service's transaction in `perform()` so it remains atomic standalone and its writes roll back if an outer transaction fails. Retain explicit transaction plumbing when propagation or reuse is unavailable; do not add transaction wrappers to ordinary lookups solely for this pattern.
 
@@ -246,7 +246,7 @@ export class {EnsureService} extends BaseService {
 }
 ```
 
-Use the domain's real reuse identity, including compound predicates where required, and preserve its uniqueness and concurrency contract; lookup-then-create alone does not guarantee concurrent calls converge. Required-new lifecycles continue to use strict creation, not ensure or repair. See [Service Orchestration Readability](../../../references/code-organization-reference.md#service-orchestration-readability) for ownership.
+Use the domain's real reuse identity, including compound predicates where required, and preserve its uniqueness and concurrency contract; lookup-then-create alone does not guarantee concurrent calls converge. Required-new lifecycles continue to use strict creation, not ensure or repair. See [Service Orchestration Readability](../../../references/operations-and-control-flow-reference.md#service-orchestration-readability) for ownership.
 
 ## Serializer Slice
 

@@ -107,7 +107,7 @@ These are separate callback excerpts, not two events to emit for every outcome. 
 
 This is not permission to log every raw payload, credentials, tokens, personal data, or otherwise restricted content. Preserve existing sanitization, redaction, retention limits, and stronger security policies; serialized does not mean safe. Separately authorized payload changes remain valid. Preserve useful permitted diagnostics, not unsafe data merely because it was previously logged.
 
-Keep user-visible job status distinct from this diagnostic event under [Internal Errors, Public Messages, and Logs](code-organization-reference.md#internal-errors-public-messages-and-logs).
+Keep user-visible job status distinct from this diagnostic event under [Internal Errors, Public Messages, and Logs](operations-and-control-flow-reference.md#internal-errors-public-messages-and-logs).
 
 ## Intermediary Responses to JSON Requests
 
