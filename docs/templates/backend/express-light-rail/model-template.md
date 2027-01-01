@@ -4,7 +4,7 @@ Use for the data-access rail. Keep this ORM-neutral and copy the target projectâ
 
 Follow sibling models' established declaration groups and section comments. Keep persisted fields and associations in their own meaningful groups, with lifecycle hooks distinct from unrelated static helpers where those categories exist. Preserve initialization dependencies and behavior; do not invent empty sections or impose a universal ORM layout.
 
-Within the persisted field group, follow [Model Key Declaration Order](../../../references/code-organization-reference.md#model-key-declaration-order): primary key field or fields, actual foreign keys, then ordinary persisted fields. Leave ORM association declarations in their existing section.
+Within the persisted field group, follow [Model Key Declaration Order](../../../references/types-modules-and-naming-reference.md#model-key-declaration-order): primary key field or fields, actual foreign keys, then ordinary persisted fields. Leave ORM association declarations in their existing section.
 
 ## Template
 

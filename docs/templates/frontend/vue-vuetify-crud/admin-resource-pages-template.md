@@ -86,7 +86,7 @@ onMounted(fetch{ResourceNames})
 
 ## Navigation Handler Names
 
-Name router-navigation handlers after their destination and effect; see [UI Navigation Handler Names](../../../references/code-organization-reference.md#ui-navigation-handler-names).
+Name router-navigation handlers after their destination and effect; see [UI Navigation Handler Names](../../../references/types-modules-and-naming-reference.md#ui-navigation-handler-names).
 
 ## Show/Form Slices
 

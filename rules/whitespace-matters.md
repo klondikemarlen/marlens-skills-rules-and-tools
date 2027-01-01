@@ -31,7 +31,7 @@ For a verbatim snapshot, distinguish repository normalization from live-state pa
 
 For new or intentionally corrected frontend application imports, group plugin dependencies first, then utilities, API clients, composables, and stores. Skip absent groups. Keep each group contiguous, with exactly one blank line between groups. Apply this order within the existing standard-library, third-party, and project-local sections. Project overrides and initialization-sensitive import order take precedence; preserve the imported bindings.
 
-When a grouping correction is requested during review, check the full requested diff for the same pattern, not just the highlighted import. In tests, a plugin used as a dependency belongs in the plugin group; a plugin being tested belongs in the separate final subject group under [Project-Root Imports and Paths](../docs/references/code-organization-reference.md#project-root-imports-and-paths). The same subject distinction applies to stores. Leave unrelated imports in place.
+When a grouping correction is requested during review, check the full requested diff for the same pattern, not just the highlighted import. In tests, a plugin used as a dependency belongs in the plugin group; a plugin being tested belongs in the separate final subject group under [Project-Root Imports and Paths](../docs/references/types-modules-and-naming-reference.md#project-root-imports-and-paths). The same subject distinction applies to stores. Leave unrelated imports in place.
 
 For example, a component that uses a plugin, a utility, a composable, and a store but no API client needs only these groups:
 

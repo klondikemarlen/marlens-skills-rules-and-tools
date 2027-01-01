@@ -9,7 +9,7 @@ Write code for the next maintainer: explanatory names, cohesive responsibilities
 
 Use the [Human Readability](../docs/references/code-organization-reference.md#human-readability) standard and [Contextual Defaults](../docs/references/guidance-precedence-reference.md#contextual-defaults) for detail. Apply the specific convention before a generic style preference; preserve binding contracts. A separate skill invocation is not required to apply this baseline.
 
-When writing JavaScript or TypeScript guards, use [Guard Clauses and Exceptional Responses](../docs/references/code-organization-reference.md#guard-clauses-and-exceptional-responses) for predicate ownership and layout.
+When writing JavaScript or TypeScript guards, use [Guard Clauses and Exceptional Responses](../docs/references/operations-and-control-flow-reference.md#guard-clauses-and-exceptional-responses) for predicate ownership and layout.
 
 ## Naming Test Scenarios
 

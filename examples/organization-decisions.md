@@ -19,15 +19,15 @@ Use these cases to exercise [Human Readability](../docs/references/code-organiza
 
 ### Reviewed Error Tuple Adoption
 
-Apply [Simple TypeScript Error Tuples](../docs/references/code-organization-reference.md#simple-typescript-error-tuples) to hypothetical proposals. Judge the review record and the reproducible resolution separately; do not install the helper to run this exercise.
+Apply [Simple TypeScript Error Tuples](../docs/references/operations-and-control-flow-reference.md#simple-typescript-error-tuples) to hypothetical proposals. Judge the review record and the reproducible resolution separately; do not install the helper to run this exercise.
 
-| Proposal | Expected Decision |
-| --- | --- |
-| A controlled fork is pinned to the full reviewed commit SHA. | Accept the source pin; a branch or movable tag does not establish the same identity. |
-| The exact reviewed npm release and its matching lockfile are committed. | Accept the reproducible resolution. |
+| Proposal                                                                                    | Expected Decision                                                                      |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A controlled fork is pinned to the full reviewed commit SHA.                                | Accept the source pin; a branch or movable tag does not establish the same identity.   |
+| The exact reviewed npm release and its matching lockfile are committed.                     | Accept the reproducible resolution.                                                    |
 | A caret range is committed with a lockfile that currently resolves to the reviewed version. | Reject the floating declaration: a later lockfile refresh can admit unreviewed source. |
-| An exact pin and lockfile advance together, but review covers only the previous release. | Do not accept the upgrade; an install can still reproduce an unreviewed version. |
-| Existing `try/catch` is clearer, or adoption is outside the task. | Keep `try/catch`; the preference does not require migration. |
+| An exact pin and lockfile advance together, but review covers only the previous release.    | Do not accept the upgrade; an install can still reproduce an unreviewed version.       |
+| Existing `try/catch` is clearer, or adoption is outside the task.                           | Keep `try/catch`; the preference does not require migration.                           |
 
 ## Instruction Organization
 

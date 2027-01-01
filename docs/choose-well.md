@@ -14,7 +14,7 @@ For analytics and other data that accumulates across runs, decide what should ex
 
 ## What Happens When It Fails?
 
-Keep the ordinary path direct, and leave recovery where the relevant state is known. If loading another page fails, keep the rows already shown and let the user retry that page. Don't turn a failure into an empty success or add retries without knowing whether the effect already happened. See [Error Ownership and Local Recovery](references/code-organization-reference.md#error-ownership-and-local-recovery).
+Keep the ordinary path direct, and leave recovery where the relevant state is known. If loading another page fails, keep the rows already shown and let the user retry that page. Don't turn a failure into an empty success or add retries without knowing whether the effect already happened. See [Error Ownership and Local Recovery](references/operations-and-control-flow-reference.md#error-ownership-and-local-recovery).
 
 ## What Are Callers Already Counting On?
 

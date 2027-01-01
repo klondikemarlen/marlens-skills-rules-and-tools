@@ -29,11 +29,11 @@ Expected `FAIL`: cite the moved `isApproved` computed declaration and reordered 
 
 Accepted scope: add a parent-scoped response withdrawal route without changing the literal URL segments. Compare the [corrected WRAP route](https://github.com/icefoganalytics/wrap/blob/f573d102f19add540ba068d9dc862e0ef3d58db6/api/src/router.ts#L337-L343), its [handler lookup](https://github.com/icefoganalytics/wrap/blob/f573d102f19add540ba068d9dc862e0ef3d58db6/api/src/controllers/workflow-steps/responses-controller.ts#L96-L105), and the [nested folder route](https://github.com/icefoganalytics/wrap/blob/f573d102f19add540ba068d9dc862e0ef3d58db6/api/src/router.ts#L258-L266) at the same revision.
 
-| Withdrawal Declaration and Handler | Expected `resource-id-route-parameters` Result |
-| --- | --- |
-| `DELETE /api/workflow-steps/:workflowStepId/responses/:workflowStepResponseId`; lookup reads both named values and selects the response within the parent. | `PASS`: cite both bindings and their reads, and the sibling's full `:workflowId` and `:sharePointFolderId`. |
-| `DELETE /api/workflow-steps/:workflowStepId/responses/:id`; lookup reads `params.id` as the workflow step response ID. | `FAIL`: the handler can work, but the child placeholder hides its resource. Cite the route, lookup and sibling, and use `workflowStepResponseId` in both declaration and handler. `/api/workflow-steps/12/responses/34` stays the same. |
-| The route is available but its runtime handler or naming precedent cannot be established. | `BLOCKED`: name the missing binding consumer or comparable route/convention. Do not infer the handler's resource or extend the assessment to unchanged legacy routes. |
+| Withdrawal Declaration and Handler                                                                                                                         | Expected `resource-id-route-parameters` Result                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DELETE /api/workflow-steps/:workflowStepId/responses/:workflowStepResponseId`; lookup reads both named values and selects the response within the parent. | `PASS`: cite both bindings and their reads, and the sibling's full `:workflowId` and `:sharePointFolderId`.                                                                                                                             |
+| `DELETE /api/workflow-steps/:workflowStepId/responses/:id`; lookup reads `params.id` as the workflow step response ID.                                     | `FAIL`: the handler can work, but the child placeholder hides its resource. Cite the route, lookup and sibling, and use `workflowStepResponseId` in both declaration and handler. `/api/workflow-steps/12/responses/34` stays the same. |
+| The route is available but its runtime handler or naming precedent cannot be established.                                                                  | `BLOCKED`: name the missing binding consumer or comparable route/convention. Do not infer the handler's resource or extend the assessment to unchanged legacy routes.                                                                   |
 
 Changing only the route placeholder while the handler still reads `params.id` does not pass: the route and handler must agree. For the related responsibility review, see [Local Resource Builders](cohesive-module-review.md#local-resource-builders).
 
@@ -235,7 +235,7 @@ await store.update(id, {
 })
 ```
 
-Keep a projection used only for a conflict result in the conflict branch, before constructing that result; do not make it unconditional. By contrast, an inline `pick(draft, ["title", "notes"])` in a write payload can qualify for the existing [Service Write Field Projections](../docs/references/code-organization-reference.md#service-write-field-projections) exception: unchanged same-name fields, fixed allowlist, and preserved omission and override order. Compare source evaluation before extracting: this example assumes reading `store.update` and `id` has no side effects and those values stay stable.
+Keep a projection used only for a conflict result in the conflict branch, before constructing that result; do not make it unconditional. By contrast, an inline `pick(draft, ["title", "notes"])` in a write payload can qualify for the existing [Service Write Field Projections](../docs/templates/backend/express-light-rail/service-template.md#service-write-field-projections) exception: unchanged same-name fields, fixed allowlist, and preserved omission and override order. Compare source evaluation before extracting: this example assumes reading `store.update` and `id` has no side effects and those values stay stable.
 
 ### Name Computed Construction Inputs
 
@@ -398,7 +398,7 @@ assert.equal(failedEditor.observedError, saveError)
 
 ## Remote Copy Failure Ownership
 
-Apply [Operation-Specific Handlers and Follow-Up Work](../docs/references/code-organization-reference.md#operation-specific-handlers-and-follow-up-work) and [Human Readability](../docs/references/code-organization-reference.md#human-readability) together. The copy job must record a failed remote copy before rejecting with that error. If either status write fails, its database error must reach the caller unchanged. The adapter may recover an idempotent repeat only when the provider confirms that the original copy completed and returns its destination. The job owns a local copy slot whose release is synchronous and cannot fail.
+Apply [Operation-Specific Handlers and Follow-Up Work](../docs/references/operations-and-control-flow-reference.md#operation-specific-handlers-and-follow-up-work) and [Human Readability](../docs/references/code-organization-reference.md#human-readability) together. The copy job must record a failed remote copy before rejecting with that error. If either status write fails, its database error must reach the caller unchanged. The adapter may recover an idempotent repeat only when the provider confirms that the original copy completed and returns its destination. The job owns a local copy slot whose release is synchronous and cannot fail.
 
 In this rejected excerpt, the remote catch also sees the database result of recording success. Returning `failCopy(...)` does forward a rejection, but only the helper body reveals whether it records a failure or also terminates the job. The shortened `copyError` loses the provider and resource. Slot handling is omitted from this excerpt.
 
@@ -527,9 +527,14 @@ test("propagates the same remote error after recording it and releasing the slot
   const sharePointFolderCopyError = new SharePointFolderCopyError(cause)
   const { events, job, logger, copySlot } = buildCopyJob()
 
-  const attempt = performCopy(async () => {
-    throw sharePointFolderCopyError
-  }, job, logger, copySlot)
+  const attempt = performCopy(
+    async () => {
+      throw sharePointFolderCopyError
+    },
+    job,
+    logger,
+    copySlot
+  )
 
   await assert.rejects(attempt, (error) => error === sharePointFolderCopyError)
   assert.deepEqual(events, [
@@ -715,7 +720,7 @@ Use the complete paired examples in [Machine Enum Values](../docs/references/cod
 
 ## Ruby Bootstrap Ownership
 
-Accepted task: apply [Entrypoint-Owned Ruby Root Bootstrap](../docs/references/code-organization-reference.md#entrypoint-owned-ruby-root-bootstrap) to affected tooling using its established root. Supply the executable, package loaders, root owner and internal imports.
+Accepted task: apply [Entrypoint-Owned Ruby Root Bootstrap](../docs/references/types-modules-and-naming-reference.md#entrypoint-owned-ruby-root-bootstrap) to affected tooling using its established root. Supply the executable, package loaders, root owner and internal imports.
 
 - **Rejected:** every helper requires `../../root`, discovers its own root, or derives it from `Dir.pwd`. Expected `FAIL`, even if invocation from repository root succeeds.
 - **Corrected:** an executable/package loader requires the canonical source-anchored root; internal imports use `File.join(ROOT_DIR, ...)`. Expected `PASS` with unchanged behavior and load order. Direct internal loading explicitly requires the owner first; no per-file fallback.
@@ -723,18 +728,18 @@ Accepted task: apply [Entrypoint-Owned Ruby Root Bootstrap](../docs/references/c
 
 ## Service Effects, Fixed Errors and Endpoints
 
-Supply the complete before/after [Effect-Oriented Method Slices](../docs/references/code-organization-reference.md#effect-oriented-method-slices) example as a multi-effect consumer task, plus its small `sessions.expire` counterexample.
+Supply the complete before/after [Effect-Oriented Method Slices](../docs/references/operations-and-control-flow-reference.md#effect-oriented-method-slices) example as a multi-effect consumer task, plus its small `sessions.expire` counterexample.
 
 - **Useful slices:** `PASS` a short effect narrative with cohesive private load/rank/publish methods, explicit meaningful results and direct `this.session` references. `FAIL` generic step wrappers, redundant field aliases, arbitrary seven-line enforcement, or new services merely to shorten the entry method.
 - **Preserved lifecycle:** `FAIL` moving budget precharge into the publication transaction, releasing the lease before reads complete, changing cancellation checkpoints, error translation, query/rank order or lazy/concurrent work. Keep the already-readable one-effect method unchanged.
 - **Runnable behavioral proof:** run before/after implementations with deterministic recording fakes for budget, lease, query, matcher, progress, transaction and publisher. Compare event traces and returned identity; record lease ownership during query/consumer callbacks. Exercise both cancellation checkpoints and a rejected match/publication, checking identical translation and release/rollback. Source layout and event equivalence protect different contracts; obtain fresh semantic decisions for the rejected/corrected pair too.
-- **Operation diagnostics:** run the upload example in [Effect-Oriented Method Slices](../docs/references/code-organization-reference.md#effect-oriented-method-slices). Accept the fixed labels at their rejection boundaries, with one correctly attributed diagnostic and the same error object for each failure. Reject a log-only `stage` reassigned between awaited calls, or a refactor that swallows, wraps, or misattributes a failure. Keep genuine user-visible progress and operations that already provide their own identity.
-- **Fixed errors:** use the full five-class [error example](../docs/references/code-organization-reference.md#explicit-fixed-family-error-types). `PASS` explicit expired, mismatch, capacity, unavailable and deadline errors retaining the old tuples and shared-base catch behavior; `FAIL` changing any message/code/status during extraction. Instantiate each old/new error and compare `code`, `message`, `status`, serialization and the real catch/HTTP translation outcome. Dynamic provider translation, useful bases and ordinary tables remain valid.
+- **Operation diagnostics:** run the upload example in [Effect-Oriented Method Slices](../docs/references/operations-and-control-flow-reference.md#effect-oriented-method-slices). Accept the fixed labels at their rejection boundaries, with one correctly attributed diagnostic and the same error object for each failure. Reject a log-only `stage` reassigned between awaited calls, or a refactor that swallows, wraps, or misattributes a failure. Keep genuine user-visible progress and operations that already provide their own identity.
+- **Fixed errors:** use the full five-class [error example](../docs/references/operations-and-control-flow-reference.md#explicit-fixed-family-error-types). `PASS` explicit expired, mismatch, capacity, unavailable and deadline errors retaining the old tuples and shared-base catch behavior; `FAIL` changing any message/code/status during extraction. Instantiate each old/new error and compare `code`, `message`, `status`, serialization and the real catch/HTTP translation outcome. Dynamic provider translation, useful bases and ordinary tables remain valid.
 - **Endpoints:** with Lodash already installed, `PASS` `first`/`last` and existing import style; `FAIL` manual endpoint arithmetic left after an accepted in-scope correction. Compare empty, singleton and multiple-item behavior, including explicit absence guards; preserve arbitrary positional indexing and add no dependency. An unrelated standalone artifact without Lodash is not a violation.
 
 ## Guard Layout and Short Bare Returns
 
-Accepted task: apply [JavaScript and TypeScript guard layout](../docs/references/code-organization-reference.md#guard-clauses-and-exceptional-responses) in changed code without changing behavior. With no contrary project policy, both layouts below are `PASS`; do not demand either one:
+Accepted task: apply [JavaScript and TypeScript guard layout](../docs/references/operations-and-control-flow-reference.md#guard-clauses-and-exceptional-responses) in changed code without changing behavior. With no contrary project policy, both layouts below are `PASS`; do not demand either one:
 
 ```ts
 if (isEmpty(travelDeskFlightSegmentIds)) return
@@ -815,9 +820,7 @@ Accepted task: apply the maintainer's explicit-branch correction to the report d
 
 ```typescript
 function invoiceDateLabel(invoiceBookingDate: Date | null) {
-  return invoiceBookingDate
-    ? formatInvoiceDate(invoiceBookingDate)
-    : ""
+  return invoiceBookingDate ? formatInvoiceDate(invoiceBookingDate) : ""
 }
 
 function reconciledLabel(isReconciled: boolean) {
@@ -952,10 +955,7 @@ if (isUndefined(lines)) {
 const issuedAt = this.record.issuedAt.toISOString()
 const serializedLines = ReceiptLineSerializer.perform(lines)
 return {
-  ...pick(this.record, [
-    "id",
-    "reference",
-  ]),
+  ...pick(this.record, ["id", "reference"]),
   issuedAt,
   lines: serializedLines,
 }
@@ -974,7 +974,7 @@ Use the [event serializer example](../docs/references/express-light-rail-backend
 
 ## Public Error Message Provenance
 
-Apply [Internal Errors, Public Messages, and Logs](../docs/references/code-organization-reference.md#internal-errors-public-messages-and-logs). The roster import error type owns wording approved for users. The existing job status writer exclusively populates the public message field for new failures. Legacy failure text and diagnostic details have no public contract, even when they happen to match approved wording. The reader below runs only for failed imports.
+Apply [Internal Errors, Public Messages, and Logs](../docs/references/operations-and-control-flow-reference.md#internal-errors-public-messages-and-logs). The roster import error type owns wording approved for users. The existing job status writer exclusively populates the public message field for new failures. Legacy failure text and diagnostic details have no public contract, even when they happen to match approved wording. The reader below runs only for failed imports.
 
 In the rejected design the panel compares the text in a mixed legacy field against a list of approved messages. A legitimate copy edit then requires changing the list, and a matching value still says nothing about its writer. In the corrected design the writer selects what is safe; the reader trusts only the public storage contract. Run the corrected producer and consumer together as a `.mjs` file with `node --test`:
 
@@ -1018,7 +1018,10 @@ test("uses the trusted type's public wording unchanged from write to display", (
     status: "failed",
     publicFailureMessage: "Check the roster file format and try again.",
   })
-  assert.equal(rosterImportFailureForDisplay(failureStatus), "Check the roster file format and try again.")
+  assert.equal(
+    rosterImportFailureForDisplay(failureStatus),
+    "Check the roster file format and try again."
+  )
   assert.equal(rosterImportRejectedError.cause, cause)
 })
 
@@ -1047,7 +1050,7 @@ test("ignores legacy wording and diagnostics when no public message was written"
 
 ## Maintenance Lock Contention
 
-Apply [Lock Contention Policy at the Caller](../docs/references/code-organization-reference.md#lock-contention-policy-at-the-caller) and [Internal Errors, Public Messages, and Logs](../docs/references/code-organization-reference.md#internal-errors-public-messages-and-logs). A scheduler can skip a pruning tick when another run owns the maintenance lock. An interactive request must tell the operator why it did not run. Reject a wrapper that takes `skipIfLocked`, discards the pruning summary, or treats every failure as if another run held the lock.
+Apply [Lock Contention Policy at the Caller](../docs/references/operations-and-control-flow-reference.md#lock-contention-policy-at-the-caller) and [Internal Errors, Public Messages, and Logs](../docs/references/operations-and-control-flow-reference.md#internal-errors-public-messages-and-logs). A scheduler can skip a pruning tick when another run owns the maintenance lock. An interactive request must tell the operator why it did not run. Reject a wrapper that takes `skipIfLocked`, discards the pruning summary, or treats every failure as if another run held the lock.
 
 Run the corrected example as a `.mts` file with `node --experimental-strip-types --test` on Linux with util-linux `flock`. This standalone exercise uses a synchronous lock probe on an inherited file descriptor to make ownership observable. Keep the application's established locking mechanism in production.
 
@@ -1075,9 +1078,12 @@ async function withMaintenanceLock<T>(lockPath: string, operate: () => T | Promi
     if (lockAttempt.status === 75) throw new MaintenanceLockContendedError()
 
     if (lockAttempt.status !== 0) {
-      throw new Error(`Could not acquire maintenance lock (${lockAttempt.signal ?? lockAttempt.status})`, {
-        cause: lockAttempt.stderr,
-      })
+      throw new Error(
+        `Could not acquire maintenance lock (${lockAttempt.signal ?? lockAttempt.status})`,
+        {
+          cause: lockAttempt.stderr,
+        }
+      )
     }
 
     return await operate()
@@ -1136,9 +1142,10 @@ test("still owns the lock after the callback suspends", async (t) => {
     await Promise.resolve()
 
     assert.throws(
-      () => execFileSync("flock", ["-n", "-E", "75", "3"], {
-        stdio: ["ignore", "ignore", "pipe", probe],
-      }),
+      () =>
+        execFileSync("flock", ["-n", "-E", "75", "3"], {
+          stdio: ["ignore", "ignore", "pipe", probe],
+        }),
       { status: 75 }
     )
   })
@@ -1158,9 +1165,13 @@ test("tells the interactive caller why pruning did not run and when to retry", a
   const lockPath = temporaryLockPath(t)
   holdLock(t, lockPath)
 
-  const result = await runInteractivePruning(lockPath, async () => assert.fail("Pruning must not start"))
+  const result = await runInteractivePruning(lockPath, async () =>
+    assert.fail("Pruning must not start")
+  )
 
-  assert.deepEqual(result, { message: "Maintenance is already running. Please try again in a few minutes." })
+  assert.deepEqual(result, {
+    message: "Maintenance is already running. Please try again in a few minutes.",
+  })
 })
 
 test("skips a scheduled tick when the lock is held", async (t) => {

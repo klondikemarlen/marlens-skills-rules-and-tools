@@ -22,7 +22,7 @@ Apply [Service Runtime Exports](code-organization-reference.md#service-runtime-e
 
 ## Safety Defaults
 
-Validate input at its agreed owner before persistence. Respect caller-owned formatting guarantees under [Text Validation Ownership](code-organization-reference.md#text-validation-ownership), without adding replacement defensive guards after an accepted removal. Authorize before sensitive reads and all writes. Use the project transaction helper for multi-write changes. Keep response fields explicit so private columns, lazy associations, and ORM metadata do not become API surface.
+Validate input at its agreed owner before persistence. Respect caller-owned formatting guarantees under [Text Validation Ownership](operations-and-control-flow-reference.md#text-validation-ownership), without adding replacement defensive guards after an accepted removal. Authorize before sensitive reads and all writes. Use the project transaction helper for multi-write changes. Keep response fields explicit so private columns, lazy associations, and ORM metadata do not become API surface.
 
 For cumulative field permissions, prefer one explicit base allow-list, conditional additions, and one final return when this makes the policy clearer. For example, an empty base can receive editable question fields for an authorized administrator and response fields for an authorized owner. Preserve the actual roles, overlapping-role behavior, exact field set, and deny-by-default contract; this layout is not permission to combine mutually exclusive rules or broaden authorization.
 
@@ -37,7 +37,7 @@ Suppose owners may submit their own invoices and administrators may submit any i
 
 Use the project's unloaded marker. Preserve legitimate loaded `null` and empty collections. A service that owns the lookup needs no caller preload.
 
-Apply the [HTTP error defaults](code-organization-reference.md#internal-errors-public-messages-and-logs) where no intentional contract exists. Here the existing error types guarantee public messages, and middleware handles unexpected failures:
+Apply the [HTTP error defaults](operations-and-control-flow-reference.md#internal-errors-public-messages-and-logs) where no intentional contract exists. Here the existing error types guarantee public messages, and middleware handles unexpected failures:
 
 ```typescript
 try {
@@ -139,7 +139,7 @@ For example, if sending a workflow includes recipients with direct or group gran
 
 ### Database Transaction Entry Point
 
-Keep straightforward service-owned guards on supplied inputs before the transaction. Keep checks that need its queries, locks, or snapshot inside it; see [Create-Service Input Boundaries](code-organization-reference.md#create-service-input-boundaries).
+Keep straightforward service-owned guards on supplied inputs before the transaction. Keep checks that need its queries, locks, or snapshot inside it; see [Create-Service Input Boundaries](operations-and-control-flow-reference.md#create-service-input-boundaries).
 
 Start required transactions through the project's established database owner, not a scoped model's `.sequelize` property. Where `@/models` exports the database as its default, use `import db from "@/models"` and `db.transaction(...)`. This applies to required read-only snapshots as well as multi-write transactions:
 
@@ -550,7 +550,7 @@ return {
 }
 ```
 
-This represents an existing response with those four fields and a required `Date` timestamp. Use the typed private helper under [Serializer Timestamp Conversion](code-organization-reference.md#serializer-timestamp-conversion) when Luxon is available, retaining the actual date contract. Retain the actual field list, nullability, timestamp conversion, and relation serializers; never spread the whole model or replace the allowlist with an exclusion list. Use this preference only where the installed utility preserves the existing response shape, including optional/missing-property behavior. Do not add a dependency solely for this syntax, rewrite unrelated serializers, or infer an identifier-naming convention from the example.
+This represents an existing response with those four fields and a required `Date` timestamp. Use the typed private helper under [Serializer Timestamp Conversion](operations-and-control-flow-reference.md#serializer-timestamp-conversion) when Luxon is available, retaining the actual date contract. Retain the actual field list, nullability, timestamp conversion, and relation serializers; never spread the whole model or replace the allowlist with an exclusion list. Use this preference only where the installed utility preserves the existing response shape, including optional/missing-property behavior. Do not add a dependency solely for this syntax, rewrite unrelated serializers, or infer an identifier-naming convention from the example.
 
 ### Shared and Independent Projections
 
@@ -577,7 +577,7 @@ By contrast, if a results screen requires a server-provided display position acr
 
 ## Human-Facing Report Formatting
 
-When a server-generated report serializer owns display presentation, destructure source attributes in `perform()`, pass them to named private `formatXyz` methods, and evaluate the formatted results into descriptive locals before constructing the report object. The methods own formatting and blank-value handling without reaching back into `this.record`; combined fields accept the explicit attributes they need. This applies [Private Helper Inputs](code-organization-reference.md#private-helper-inputs) and [Function Calls Before Construction](code-organization-reference.md#function-calls-before-construction) to meaningful report formatting, not to unchanged field projections.
+When a server-generated report serializer owns display presentation, destructure source attributes in `perform()`, pass them to named private `formatXyz` methods, and evaluate the formatted results into descriptive locals before constructing the report object. The methods own formatting and blank-value handling without reaching back into `this.record`; combined fields accept the explicit attributes they need. This applies [Private Helper Inputs](operations-and-control-flow-reference.md#private-helper-inputs) and [Function Calls Before Construction](code-organization-reference.md#function-calls-before-construction) to meaningful report formatting, not to unchanged field projections.
 
 For example, these methods belong inside an existing report serializer whose contract uses uppercase airline labels, blank strings for absent presentation values, two decimal places for amounts, and date-only ranges displayed as `MMM d, yyyy`:
 
@@ -624,7 +624,7 @@ private formatDateRange(
 
 Here `isNil` and `DateTime` use the project's existing nil predicate and Luxon imports; the dates are already validated ISO calendar-date strings. The explicit amount guard preserves `0` as `"0.00"`, the unformatted `isApproved` preserves `false`, and blank airline text remains `""`. Pass unchanged attributes directly; do not add pass-through `formatId`/`formatIsApproved` wrappers or meaningless temporary aliases. [Simple Serializer Projections](code-organization-reference.md#simple-serializer-projections) remain valid for unchanged allowlists.
 
-Adapt to the existing report contract rather than imposing these example defaults. Preserve null versus undefined/omission, meaningful empty strings and false values, accepted casing/blank behavior, date-only versus instant/timezone semantics, locale, currency and rounding precision, invalid-input handling, and required association preload errors. Keep required preload guards at the entrypoint before formatting; a blank formatter fallback must not conceal an unloaded association. Follow [Serializer Timestamp Conversion](code-organization-reference.md#serializer-timestamp-conversion) for actual timestamp inputs rather than treating them as calendar dates.
+Adapt to the existing report contract rather than imposing these example defaults. Preserve null versus undefined/omission, meaningful empty strings and false values, accepted casing/blank behavior, date-only versus instant/timezone semantics, locale, currency and rounding precision, invalid-input handling, and required association preload errors. Keep required preload guards at the entrypoint before formatting; a blank formatter fallback must not conceal an unloaded association. Follow [Serializer Timestamp Conversion](operations-and-control-flow-reference.md#serializer-timestamp-conversion) for actual timestamp inputs rather than treating them as calendar dates.
 
 Presentation does not transfer business ownership: totals, eligibility, rates, and other domain computations stay in their existing domain/service owners; the report serializer formats their results. Ordinary machine-facing API serializers retain their transport types and contracts rather than adopting human-facing display strings. Review every report serializer added or meaningfully changed within the accepted scope, not unrelated existing serializers. Consumers should reference this shared owner rather than copy the pattern into local READMEs, and claim adoption only after the published guidance is actually available in their resolved shared source.
 
@@ -850,7 +850,7 @@ class EventSerializer extends BaseSerializer<EventRecord, EventJson> {
 
 Omitting `travelOrder` reports that missing preload; supplying `travelOrder: {}` reports the missing fee preload instead. A loaded `passengers: []` still serializes as `[]`, and a loaded `serviceFeeTransaction: null` still serializes as `null`.
 
-Use the actual model/output types, imports, established preload errors, and dedicated serializer names. Do not invent a wrapper such as `this.record.event` when the record is already the event. Preserve all fields, normalization, ordering, context forwarding, sync/async behavior, and accepted null/empty outputs. Keep meaningful sorting/transformation in a parent private composition helper under [Service Orchestration Readability](code-organization-reference.md#service-orchestration-readability), not the associated model's field mapping.
+Use the actual model/output types, imports, established preload errors, and dedicated serializer names. Do not invent a wrapper such as `this.record.event` when the record is already the event. Preserve all fields, normalization, ordering, context forwarding, sync/async behavior, and accepted null/empty outputs. Keep meaningful sorting/transformation in a parent private composition helper under [Service Orchestration Readability](operations-and-control-flow-reference.md#service-orchestration-readability), not the associated model's field mapping.
 
 ## Existing Class-Based Serializer Dispatch
 
@@ -923,7 +923,7 @@ const include = [{ association: "category" }]
 const visibilityBypass = [{ association: "category", paranoid: false }]
 ```
 
-Apply the same normal include graph when a mutation response genuinely requires reloading, at the owning mutation service's final return step under [Service Orchestration Readability](code-organization-reference.md#service-orchestration-readability). The controller serializes that returned result directly; do not add a reload solely for this example or query from a serializer. Association presence, visibility, and requiredness are separate contracts: inspect creation requirements, same-organization/existence validation, and deletion restrictions before claiming that a category is guaranteed. A required foreign key or non-null TypeScript annotation alone is not that proof. Do not hide a broken loading/domain invariant with deleted data, a type assertion, or invented response fields; resolve it at its actual owner using the project's established failure behavior.
+Apply the same normal include graph when a mutation response genuinely requires reloading, at the owning mutation service's final return step under [Service Orchestration Readability](operations-and-control-flow-reference.md#service-orchestration-readability). The controller serializes that returned result directly; do not add a reload solely for this example or query from a serializer. Association presence, visibility, and requiredness are separate contracts: inspect creation requirements, same-organization/existence validation, and deletion restrictions before claiming that a category is guaranteed. A required foreign key or non-null TypeScript annotation alone is not that proof. Do not hide a broken loading/domain invariant with deleted data, a type assertion, or invented response fields; resolve it at its actual owner using the project's established failure behavior.
 
 Inactive is not deleted. Preserve the domain's existing inactive-record rules rather than treating inactivity as permission to bypass deletion filtering or as an automatic reason to hide an otherwise visible association. Explicitly requested recovery or administrative deleted-record views may deliberately include deleted data under their own authorization and response contract; this exception does not widen ordinary user-facing reads.
 
